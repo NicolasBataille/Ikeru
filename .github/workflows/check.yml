@@ -1,0 +1,29 @@
+name: Check
+
+# Runs scripts/check.sh (the same script as the Claude Code Stop hook) on
+# Linux: i18n lint, YAML syntax and a type-check of the Supabase edge
+# functions. Swift is built and tested by the macOS jobs of ci.yml.
+# Never deploys anything.
+
+on:
+  pull_request:
+  push:
+    branches: [master, dev]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: check.sh
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - run: bash scripts/check.sh
