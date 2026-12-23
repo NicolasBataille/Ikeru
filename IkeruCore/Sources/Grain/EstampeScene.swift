@@ -356,17 +356,19 @@ public struct EstampeScene: Sendable {
     }
 
     private func drawBlossoms(_ c: inout GrainCanvas, _ t: Float) {
-        let isYoung = spec.blossoms.count <= 12
-        let young = max(3.4, Float(min(c.width, c.height)) * (spec.blossoms.count <= 5 ? 0.034 : 0.022))
+        // A young tree carries few blossoms, and large ones: the first
+        // character learnt has to show. They shrink as they multiply, slower
+        // than their number grows, so that learning never makes the tree paler.
+        let count = Float(max(3, spec.blossoms.count))
+        let radius = Float(min(c.width, c.height)) * 0.034 * pow(3 / count, 0.42)
+        let isYoung = radius >= 2.4
         for (i, strength) in spec.blossoms.prefix(slots.count).enumerated() {
             let slot = slots[i]
             // Leaves sway by one pixel, each at its own pace.
             let sway = sin(t * 0.7 + slot.phase * 6.28) > 0.86 ? 1 : 0
-            // A young tree carries few blossoms, and large ones: the first
-            // character learnt has to show.
             if isYoung {
                 EstampeFlower.draw(
-                    on: &c, center: SIMD2(Float(slot.x + sway), Float(slot.y)), radius: young,
+                    on: &c, center: SIMD2(Float(slot.x + sway), Float(slot.y)), radius: radius,
                     open: strength >= GrainMemory.due - 0.01 ? 1 : (strength >= 0.24 ? 0.5 : 0.1),
                     season: season, turn: slot.phase, flat: true
                 )
