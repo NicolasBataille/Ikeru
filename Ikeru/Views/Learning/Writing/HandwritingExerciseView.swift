@@ -1,346 +1,255 @@
-import SwiftUI
 import IkeruCore
+import SwiftUI
 
 // MARK: - HandwritingExerciseView
 
-/// Full handwriting recognition exercise with canvas, controls, and feedback.
-/// Composes HandwritingCanvasView with toolbar and recognition results overlay.
+/// Write a character: once along the model, then from memory.
+///
+/// The strokes of every character taught here are in the bundle, so the second
+/// attempt is compared stroke by stroke (`StrokeCheck`) and the correction says
+/// what differs. A character without strokes goes through text recognition, and
+/// when even that has no verdict, the learner decides.
 struct HandwritingExerciseView: View {
 
     @Bindable var viewModel: HandwritingViewModel
 
-    /// Invoked when the learner accepts the current recognition result and
-    /// advances the session. The feedback tier is mapped to an FSRS `Grade`
-    /// via `DrillGradeMapping.handwriting` (blueprint §3). Defaults to a no-op
-    /// so the standalone `#Preview` (and any non-session use) still compiles.
+    /// Called once, when the learner moves on.
     var onComplete: (Grade) -> Void = { _ in }
 
+    private enum Moment: Int { case follow, followed, recall, checked, unsure }
+
+    @State private var moment: Moment = .follow
+    @State private var strokesFollowed = 0
+    @State private var hasSeenModel = false
+    @State private var verdict: StrokeCheck.Verdict?
+    @State private var attempt = 0
+    @State private var isChecking = false
+    @State private var prompt: DrillContent.WritingPrompt?
+    @State private var didComplete = false
+    @State private var padSize: CGFloat = 300
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var character: String { viewModel.targetCharacter }
+    private var model: [[CGPoint]]? { GlyphPress.shared.strokes(for: character) }
+    private var feedback: HandwritingFeedbackState { verdict?.feedback ?? viewModel.feedbackState }
+
     var body: some View {
-        VStack(spacing: IkeruTheme.Spacing.md) {
-            // Header with target character
-            characterHeader
-
-            // Drawing canvas
-            HandwritingCanvasView(
-                targetCharacter: viewModel.targetCharacter,
-                strokes: viewModel.strokes,
-                onStrokeCompleted: { points in
-                    viewModel.addStroke(points: points)
+        DrillScaffold(
+            title: title, hint: hint, step: moment.rawValue * 100 + attempt,
+            primary: primary, secondary: secondary,
+            // Large type may need the scroll to reach the tools.
+            holdsScroll: (moment == .follow || moment == .recall) && !typeSize.isAccessibilitySize
+        ) { space in
+            let size = min(330, space.width, space.height * (typeSize.isAccessibilitySize ? 0.5 : 0.61))
+            VStack(spacing: 4) {
+                square(size)
+                Group {
+                    if moment == .recall {
+                        padTools
+                    } else if let line = caption {
+                        line.font(.ikeruBodyLarge)
+                            .foregroundStyle(Color.ikeruTextSecondary)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
-            )
-            .tatamiRoom(.standard, padding: 0)
-
-            // Control toolbar
-            controlBar
-
-            // Recognition results
-            if viewModel.recognitionState.isLoading {
-                recognizingIndicator
+                // The square stays put when the tools take the place of the caption.
+                .frame(minHeight: 44)
             }
-
-            // When the recogniser couldn't read the scribble (error, no
-            // candidates, or below the confidence threshold) we show an honest
-            // self-grade panel instead of an automatic verdict — even when
-            // there is no `recognitionResult` (e.g. Vision threw). Otherwise, a
-            // real recognition result drives the normal feedback + candidates.
-            if viewModel.feedbackState == .unavailable {
-                selfGradeSection
-            } else if viewModel.recognitionResult != nil {
-                resultsSection
-            }
+            .onAppear { padSize = size }
+            .onChange(of: size) { _, new in padSize = new }
         }
-        .padding(IkeruTheme.Spacing.md)
-        .sensoryFeedback(.success, trigger: viewModel.feedbackState == .correct)
-        .sensoryFeedback(
-            .warning,
-            trigger: viewModel.feedbackState == .incorrect
-        )
-    }
-
-    // MARK: - Character Header
-
-    private var characterHeader: some View {
-        VStack(spacing: IkeruTheme.Spacing.xs) {
-            Text(viewModel.targetCharacter)
-                .font(.custom(
-                    IkeruTheme.Typography.FontFamily.kanjiSerif,
-                    size: IkeruTheme.Typography.Size.kanjiDisplay
-                ))
-                .foregroundStyle(Color.ikeruKanjiText)
-
-            Text("Write the character freehand")
-                .ikeruScaledFont(IkeruTheme.Typography.Size.body, relativeTo: .body)
-                .foregroundStyle(.ikeruTextSecondary)
+        .accessibilityIdentifier("drill.handwriting")
+        .sensoryFeedback(.success, trigger: moment == .checked && feedback == .correct)
+        .sensoryFeedback(.warning, trigger: moment == .checked && feedback != .correct)
+        .task(id: character) {
+            guard !character.isEmpty else { return }
+            if model == nil { go(to: .recall) }
+            prompt = await DrillContent.writingPrompt(for: character)
         }
     }
 
-    // MARK: - Control Bar
+    // MARK: - Words
 
-    private var controlBar: some View {
-        HStack(spacing: IkeruTheme.Spacing.md) {
-            // Undo button
-            Button {
-                viewModel.undoLastStroke()
-            } label: {
-                Label("Undo", systemImage: "arrow.uturn.backward")
-                    .ikeruScaledFont(IkeruTheme.Typography.Size.body, relativeTo: .body)
+    private var title: Text {
+        switch moment {
+        case .follow: Text("Drill.Write.Follow")
+        case .followed: Text("Drill.Write.Followed")
+        case .recall: prompt.map { Text("Drill.Write.Recall \($0.meaning.typeset)") } ?? Text("Drill.Write.Recall.Plain")
+        case .unsure: Text("Drill.Write.Unsure")
+        case .checked:
+            switch feedback {
+            case .correct: Text("Drill.Write.Right \(character)")
+            case .partial: Text("Drill.Write.Close")
+            case .incorrect, .idle, .unavailable: Text("Drill.Write.Wrong")
             }
-            .buttonStyle(.bordered)
-            .disabled(viewModel.strokes.isEmpty)
-
-            // Clear button
-            Button {
-                viewModel.clearCanvas()
-            } label: {
-                Label("Clear", systemImage: "trash")
-                    .ikeruScaledFont(IkeruTheme.Typography.Size.body, relativeTo: .body)
-            }
-            .buttonStyle(.bordered)
-            .disabled(viewModel.strokes.isEmpty)
-
-            Spacer()
-
-            // Submit button
-            Button {
-                Task {
-                    await viewModel.submitForRecognition()
-                }
-            } label: {
-                Label("Check", systemImage: "checkmark.circle")
-                    .ikeruScaledFont(IkeruTheme.Typography.Size.body, relativeTo: .body)
-            }
-            .buttonStyle(.borderedProminent)
-            .disabled(viewModel.strokes.isEmpty || viewModel.recognitionState.isLoading)
         }
     }
 
-    // MARK: - Recognizing Indicator
-
-    private var recognizingIndicator: some View {
-        HStack(spacing: IkeruTheme.Spacing.sm) {
-            ProgressView()
-            Text("Recognizing...")
-                .ikeruScaledFont(IkeruTheme.Typography.Size.caption, relativeTo: .caption)
-                .foregroundStyle(.ikeruTextSecondary)
+    private var hint: Text? {
+        switch moment {
+        case .follow:
+            let count = model?.count ?? 1
+            let position = min(count, strokesFollowed + 1)
+            return Text("Onboarding.Lesson.Write.Body \(position) \(count)")
+        case .followed: return Text("Drill.Write.Followed.Body")
+        case .recall:
+            guard let readings = prompt?.readings, !readings.isEmpty else { return Text("Drill.Write.Recall.Body") }
+            return Text("Drill.Write.Recall.Readings \(readings)")
+        case .unsure: return Text("Drill.Write.Unsure.Body")
+        case .checked: return remark
         }
     }
 
-    // MARK: - Results Section
+    private var remark: Text? {
+        switch verdict?.remark {
+        case .clean: Text("Drill.Write.Remark.Clean")
+        case .count(let drawnCount, let expectedCount):
+            Text("Drill.Write.Remark.Count \(character) \(expectedCount) \(drawnCount)")
+        case .order: Text("Drill.Write.Remark.Order")
+        case .direction(let position): Text("Drill.Write.Remark.Direction \(position)")
+        case .rival(let other): Text("Drill.Write.Remark.Rival \(other)")
+        case .shape(let position): Text("Drill.Write.Remark.Shape \(position)")
+        case nil: nil
+        }
+    }
+
+    /// Meaning and readings. While writing from memory they are the question,
+    /// and stand at the top.
+    private var caption: Text? {
+        guard let prompt, moment != .recall else { return nil }
+        return Text(verbatim: [prompt.meaning.typeset, prompt.readings].filter { !$0.isEmpty }.joined(separator: " · "))
+    }
+
+    // MARK: - The square
 
     @ViewBuilder
-    private var resultsSection: some View {
-        if let result = viewModel.recognitionResult {
-            VStack(spacing: IkeruTheme.Spacing.sm) {
-                // Feedback banner
-                feedbackBanner
-
-                // Candidate list
-                candidateList(result: result)
-
-                // Recognition duration
-                Text("Recognized in \(result.formattedDuration)")
-                    .ikeruScaledFont(IkeruTheme.Typography.Size.caption, relativeTo: .caption)
-                    .foregroundStyle(.ikeruTextSecondary)
-
-                // Retry button — only when the result wasn't a clean match, so
-                // the learner can improve their grade before continuing.
-                if viewModel.feedbackState != .correct {
-                    Button {
-                        viewModel.retry()
-                    } label: {
-                        Label("Try Again", systemImage: "arrow.counterclockwise")
-                            .ikeruScaledFont(IkeruTheme.Typography.Size.body, relativeTo: .body)
-                    }
-                    .buttonStyle(.bordered)
-                    .tint(Color.ikeruPrimaryAccent)
+    private func square(_ size: CGFloat) -> some View {
+        switch moment {
+        case .follow, .followed:
+            InkTracer(
+                character: character, strokes: model ?? [], size: size,
+                onStroke: { strokesFollowed = $0 },
+                onFinish: {
+                    hasSeenModel = true
+                    go(to: .followed)
                 }
-
-                // Continue — accept the current result and advance the session.
-                // Maps the feedback tier → FSRS Grade (DrillGradeMapping).
-                Button {
-                    onComplete(DrillGradeMapping.handwriting(
-                        feedback: viewModel.feedbackState,
-                        topConfidence: viewModel.recognitionResult?.candidates.first?.confidence
-                    ))
-                } label: {
-                    Label("Continue", systemImage: "arrow.right")
-                        .ikeruScaledFont(IkeruTheme.Typography.Size.body, relativeTo: .body)
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(Color.ikeruPrimaryAccent)
+            )
+            .id("\(character)\(size)")
+        case .recall, .checked:
+            pad(size)
+        case .unsure:
+            VStack(spacing: 12) {
+                pad(size * 0.72)
+                InkCharacter(text: character, size: size * 0.36)
+                    .accessibilityElement()
+                    .accessibilityLabel(Text(verbatim: character))
             }
-            .tatamiRoom(.standard)
         }
     }
 
-    // MARK: - Self-Grade Section
+    private func pad(_ size: CGFloat) -> some View {
+        InkPad(
+            strokes: viewModel.strokes.map { $0.map { CGPoint(x: $0.x * size / padSize, y: $0.y * size / padSize) } },
+            size: size,
+            correction: moment == .checked && feedback != .correct ? model : nil,
+            stressed: verdict?.stroke,
+            isLocked: moment != .recall || isChecking
+        ) { viewModel.addStroke(points: $0) }
+    }
 
-    /// Shown when recognition is unavailable/inconclusive (remediation 7.8).
-    /// Rather than auto-passing (or silently failing) a scribble the recogniser
-    /// couldn't read, the learner compares the target (in the header) against
-    /// their own drawing (still on the canvas above) and grades themselves
-    /// honestly. Both verdicts advance the session via the same `onComplete`
-    /// contract: "I got it" → `.good`, "Missed it" → `.again`.
-    private var selfGradeSection: some View {
-        VStack(spacing: IkeruTheme.Spacing.sm) {
-            HStack(spacing: IkeruTheme.Spacing.sm) {
-                Image(systemName: "questionmark.circle")
-                    .font(.system(size: IkeruTheme.Typography.Size.heading2))
-                Text("Recognition unavailable — grade yourself")
-                    .ikeruScaledFont(IkeruTheme.Typography.Size.body, weight: .medium, relativeTo: .body)
-                    .fixedSize(horizontal: false, vertical: true)
+    private var padTools: some View {
+        DrillInlineActions {
+            DrillQuietButton(
+                title: "Drill.Write.Undo", symbol: "arrow.uturn.backward", isEnabled: !viewModel.strokes.isEmpty,
+                isSymbolOnly: typeSize.isAccessibilitySize
+            ) {
+                viewModel.undoLastStroke()
             }
-            .foregroundStyle(.ikeruTextSecondary)
+            DrillQuietButton(
+                title: "Drill.Write.Clear", symbol: "eraser", isEnabled: !viewModel.strokes.isEmpty,
+                isSymbolOnly: typeSize.isAccessibilitySize
+            ) {
+                viewModel.clearCanvas()
+            }
+        }
+    }
 
-            Text("Compare your writing above with the target. Did you get it right?")
-                .ikeruScaledFont(IkeruTheme.Typography.Size.caption, relativeTo: .caption)
-                .foregroundStyle(.ikeruTextSecondary)
-                .multilineTextAlignment(.center)
+    // MARK: - Buttons
 
-            // Redraw without grading.
-            Button {
+    private var primary: DrillAction {
+        switch moment {
+        case .follow, .followed:
+            DrillAction(title: "Drill.Write.ByHeart", isEnabled: moment == .followed) { go(to: .recall) }
+        case .recall:
+            DrillAction(title: "Grammar.Validate", isEnabled: !viewModel.strokes.isEmpty && !isChecking, run: check)
+        case .checked:
+            DrillAction(title: "Continue") { complete(grade) }
+        case .unsure:
+            DrillAction(title: "Drill.Write.Good", identifier: "drill.good") { complete(.good) }
+        }
+    }
+
+    private var secondary: DrillAction? {
+        switch moment {
+        case .follow:
+            DrillAction(title: "Drill.Write.SkipModel", identifier: "drill.secondary") { go(to: .recall) }
+        case .followed, .recall:
+            model == nil ? nil : DrillAction(title: "Drill.Write.SeeModel", identifier: "drill.secondary", run: showModel)
+        case .checked:
+            DrillAction(title: "Drill.Write.Restart", identifier: "drill.secondary") {
+                hasSeenModel = true
                 viewModel.retry()
-            } label: {
-                Label("Try Again", systemImage: "arrow.counterclockwise")
-                    .ikeruScaledFont(IkeruTheme.Typography.Size.body, relativeTo: .body)
+                verdict = nil
+                attempt += 1
+                go(to: .recall)
             }
-            .buttonStyle(.bordered)
-            .tint(Color.ikeruPrimaryAccent)
-
-            // Honest self-verdict. Both advance the session via `onComplete`.
-            HStack(spacing: IkeruTheme.Spacing.md) {
-                Button {
-                    onComplete(.again)
-                } label: {
-                    Label("Missed it", systemImage: "xmark")
-                        .ikeruScaledFont(IkeruTheme.Typography.Size.body, relativeTo: .body)
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.bordered)
-                .tint(Color.ikeruDanger)
-
-                Button {
-                    onComplete(.good)
-                } label: {
-                    Label("I got it", systemImage: "checkmark")
-                        .ikeruScaledFont(IkeruTheme.Typography.Size.body, relativeTo: .body)
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(Color.ikeruPrimaryAccent)
-            }
-        }
-        .tatamiRoom(.standard)
-    }
-
-    // MARK: - Feedback Banner
-
-    private var feedbackBanner: some View {
-        HStack(spacing: IkeruTheme.Spacing.sm) {
-            Image(systemName: feedbackIcon)
-                .font(.system(size: IkeruTheme.Typography.Size.heading2))
-            Text(feedbackText)
-                .ikeruScaledFont(IkeruTheme.Typography.Size.body, weight: .medium, relativeTo: .body)
-        }
-        .foregroundStyle(feedbackColor)
-    }
-
-    private var feedbackIcon: String {
-        switch viewModel.feedbackState {
-        case .correct:
-            "checkmark.circle.fill"
-        case .partial:
-            "exclamationmark.circle.fill"
-        case .incorrect:
-            "xmark.circle.fill"
-        case .idle, .unavailable:
-            "questionmark.circle"
+        case .unsure:
+            DrillAction(title: "Drill.Again", identifier: "drill.again") { complete(.again) }
         }
     }
 
-    private var feedbackText: String {
-        switch viewModel.feedbackState {
-        case .correct:
-            "Correct! Well done."
-        case .partial:
-            "Close! Your character was recognized but not as the top match."
-        case .incorrect:
-            "Not quite. Try again!"
-        case .idle, .unavailable:
-            ""
+    // MARK: - Gestures
+
+    private func go(to next: Moment) {
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.35)) { moment = next }
+    }
+
+    private func showModel() {
+        viewModel.retry()
+        strokesFollowed = 0
+        attempt += 1
+        go(to: .follow)
+    }
+
+    private func check() {
+        if let model {
+            verdict = StrokeCheck.compare(
+                drawn: viewModel.strokes, canvas: padSize, model: model, rivals: DrillContent.lookAlikes(of: character)
+            )
+            go(to: .checked)
+            return
+        }
+        isChecking = true
+        viewModel.canvasSize = padSize
+        Task {
+            await viewModel.submitForRecognition()
+            isChecking = false
+            go(to: viewModel.feedbackState == .unavailable ? .unsure : .checked)
         }
     }
 
-    private var feedbackColor: Color {
-        switch viewModel.feedbackState {
-        case .correct:
-            Color.ikeruPrimaryAccent
-        case .partial:
-            Color.ikeruPrimaryAccent
-        case .incorrect:
-            Color.ikeruDanger
-        case .idle, .unavailable:
-            .ikeruTextSecondary
-        }
+    /// « Easy » is for who wrote it without having just seen the model.
+    private var grade: Grade {
+        let confidence = verdict?.closeness ?? viewModel.recognitionResult?.candidates.first?.confidence
+        return DrillGradeMapping.handwriting(feedback: feedback, topConfidence: hasSeenModel ? nil : confidence)
     }
 
-    // MARK: - Candidate List
-
-    private func candidateList(result: RecognitionResult) -> some View {
-        VStack(alignment: .leading, spacing: IkeruTheme.Spacing.xs) {
-            Text("Candidates")
-                .ikeruScaledFont(IkeruTheme.Typography.Size.caption, weight: .semibold, relativeTo: .caption)
-                .foregroundStyle(.ikeruTextSecondary)
-
-            ForEach(Array(result.candidates.enumerated()), id: \.offset) { index, candidate in
-                candidateRow(candidate: candidate, rank: index + 1)
-            }
-
-            if result.candidates.isEmpty {
-                Text("No characters recognized")
-                    .ikeruScaledFont(IkeruTheme.Typography.Size.caption, relativeTo: .caption)
-                    .foregroundStyle(.ikeruTextSecondary)
-            }
-        }
-    }
-
-    private func candidateRow(candidate: RecognitionCandidate, rank: Int) -> some View {
-        let isTarget = candidate.character == viewModel.targetCharacter
-
-        return HStack(spacing: IkeruTheme.Spacing.sm) {
-            Text("\(rank).")
-                .ikeruScaledFont(IkeruTheme.Typography.Size.caption, design: .monospaced, relativeTo: .caption)
-                .foregroundStyle(.ikeruTextSecondary)
-                .frame(width: 24, alignment: .trailing)
-
-            Text(candidate.character)
-                .font(.custom(
-                    IkeruTheme.Typography.FontFamily.kanjiSerif,
-                    size: IkeruTheme.Typography.Size.heading3
-                ))
-                .foregroundStyle(
-                    isTarget
-                        ? Color.ikeruPrimaryAccent
-                        : Color.ikeruKanjiText
-                )
-
-            Spacer()
-
-            Text("\(Int(candidate.confidence * 100))%")
-                .ikeruScaledFont(IkeruTheme.Typography.Size.caption, design: .monospaced, relativeTo: .caption)
-                .foregroundStyle(
-                    isTarget
-                        ? Color.ikeruPrimaryAccent
-                        : .ikeruTextSecondary
-                )
-        }
-        .padding(.vertical, IkeruTheme.Spacing.xs)
-        .background(
-            isTarget
-                ? Color.ikeruPrimaryAccent.opacity(0.1)
-                : Color.clear
-        )
+    private func complete(_ grade: Grade) {
+        guard !didComplete else { return }
+        didComplete = true
+        onComplete(grade)
     }
 }
 
@@ -348,9 +257,7 @@ struct HandwritingExerciseView: View {
 
 #Preview("HandwritingExerciseView") {
     let viewModel = HandwritingViewModel()
-    viewModel.loadTarget(character: "\u{5c71}")
-
+    viewModel.loadTarget(character: "山")
     return HandwritingExerciseView(viewModel: viewModel)
-        .background(Color.ikeruBackground)
-        .preferredColorScheme(.dark)
+        .background(IkeruScreenBackground())
 }

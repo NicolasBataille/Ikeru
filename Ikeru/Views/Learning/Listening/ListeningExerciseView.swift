@@ -1,266 +1,147 @@
-import SwiftUI
 import IkeruCore
+import SwiftUI
 
 // MARK: - ListeningExerciseView
 
-/// Displays a listening exercise with play/pause button, playback rate selector,
-/// and multiple-choice comprehension questions.
+/// A word one only hears. Its spelling appears with the answer, or before it
+/// for who cannot listen right now.
 struct ListeningExerciseView: View {
 
     @Bindable var viewModel: ListeningViewModel
 
-    /// Invoked when the learner accepts their answer and advances the session.
-    /// Correctness is mapped to an FSRS `Grade` via `DrillGradeMapping.listening`
-    /// (blueprint §3); listening is XP-only downstream (`listeningSubtitled` is
-    /// `.perCompletion`), so the grade shapes only the completion signal, never
-    /// an FSRS write. Defaults to a no-op so the standalone `#Preview` compiles.
+    /// Called once, when the learner moves on.
     var onComplete: (Grade) -> Void = { _ in }
 
-    @State private var hapticCorrect = false
-    @State private var hapticIncorrect = false
+    @State private var isReading = false
+    @State private var didComplete = false
+    @AppStorage("ikeru.audio.autoplay") private var isAutoplayOn = true
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var isRevealed: Bool { viewModel.exerciseResult != nil }
+    private var isCorrect: Bool { viewModel.exerciseResult == .correct }
 
     var body: some View {
-        VStack(spacing: IkeruTheme.Spacing.lg) {
-            audioControls
-            exerciseContent
-        }
-        .tatamiRoom(.standard)
-        .padding(.horizontal, IkeruTheme.Spacing.md)
-        .sensoryFeedback(.success, trigger: hapticCorrect)
-        .sensoryFeedback(.warning, trigger: hapticIncorrect)
-    }
-
-    // MARK: - Audio Controls
-
-    private var audioControls: some View {
-        VStack(spacing: IkeruTheme.Spacing.md) {
-            // Play button with waveform indicator
-            Button {
-                Task {
-                    await viewModel.playAudio()
-                }
-            } label: {
-                HStack(spacing: IkeruTheme.Spacing.sm) {
-                    Image(systemName: viewModel.isPlaying ? "pause.circle.fill" : "play.circle.fill")
-                        .font(.system(size: 44))
-                        .foregroundStyle(Color.ikeruPrimaryAccent)
-
-                    if viewModel.isPlaying {
-                        waveformIndicator
-                    } else {
-                        Text("Tap to listen")
-                            .font(.ikeruBody)
-                            .foregroundStyle(.ikeruTextSecondary)
-                    }
-                }
-            }
-            .buttonStyle(.plain)
-
-            // Playback rate selector
-            PlaybackRateSelector(
-                selectedRate: Binding(
-                    get: { viewModel.playbackRate },
-                    set: { viewModel.setPlaybackRate($0) }
-                ),
-                isCompact: true
-            )
-        }
-    }
-
-    // MARK: - Waveform Indicator
-
-    private var waveformIndicator: some View {
-        HStack(spacing: 3) {
-            ForEach(0..<5, id: \.self) { index in
-                WaveformBar(index: index, isAnimating: viewModel.isPlaying)
-            }
-        }
-        .frame(height: 24)
-    }
-
-    // MARK: - Exercise Content
-
-    @ViewBuilder
-    private var exerciseContent: some View {
         if let exercise = viewModel.currentExercise {
-            VStack(spacing: IkeruTheme.Spacing.md) {
-                // Question
-                Text(exercise.question)
-                    .font(.ikeruHeading3)
-                    .foregroundStyle(Color.ikeruTextPrimary)
-                    .multilineTextAlignment(.center)
-
-                // Answer choices
-                VStack(spacing: IkeruTheme.Spacing.sm) {
-                    ForEach(exercise.allChoices, id: \.self) { choice in
-                        answerButton(choice: choice, exercise: exercise)
-                    }
-                }
-
-                // Play Again + Continue (visible after answering)
-                if viewModel.exerciseResult != nil {
-                    Button {
-                        Task {
-                            await viewModel.playAudio()
-                        }
-                    } label: {
-                        Label("Play Again", systemImage: "arrow.clockwise")
-                    }
-                    .ikeruButtonStyle(.secondary)
-
-                    // Continue — accept the answer and advance the session. Maps
-                    // correctness → FSRS Grade (DrillGradeMapping.listening).
-                    Button {
-                        onComplete(DrillGradeMapping.listening(
-                            isCorrect: viewModel.exerciseResult == .correct
-                        ))
-                    } label: {
-                        Label("Continue", systemImage: "arrow.right")
-                    }
-                    .ikeruButtonStyle(.primary)
-                }
-            }
+            page(exercise)
         } else if viewModel.loadingState.isLoading {
-            ProgressView()
-                .tint(Color.ikeruPrimaryAccent)
-        }
-    }
-
-    // MARK: - Answer Button
-
-    private func answerButton(choice: String, exercise: ListeningExercise) -> some View {
-        let isSelected = viewModel.selectedAnswer == choice
-        let isAnswered = viewModel.exerciseResult != nil
-        let isCorrectChoice = choice == exercise.correctAnswer
-
-        return Button {
-            guard !isAnswered else { return }
-            viewModel.submitAnswer(choice)
-            if exercise.isCorrect(answer: choice) {
-                hapticCorrect.toggle()
-            } else {
-                hapticIncorrect.toggle()
-            }
-        } label: {
-            HStack {
-                Text(choice)
-                    .font(.ikeruBody)
-                    .foregroundStyle(answerForeground(isSelected: isSelected, isAnswered: isAnswered, isCorrectChoice: isCorrectChoice))
-
-                Spacer()
-
-                if isAnswered && isCorrectChoice {
-                    Image(systemName: "checkmark.circle.fill")
-                        .foregroundStyle(Color.ikeruOnAccent)
-                } else if isAnswered && isSelected && !isCorrectChoice {
-                    Image(systemName: "xmark.circle.fill")
-                        .foregroundStyle(Color.ikeruError)
-                }
-            }
-            .padding(IkeruTheme.Spacing.md)
-            .background {
-                answerBackgroundView(
-                    isSelected: isSelected,
-                    isAnswered: isAnswered,
-                    isCorrectChoice: isCorrectChoice
-                )
-            }
-        }
-        .buttonStyle(.plain)
-        .disabled(isAnswered)
-    }
-
-    // MARK: - Answer Appearance
-
-    private func answerForeground(isSelected: Bool, isAnswered: Bool, isCorrectChoice: Bool) -> Color {
-        guard isAnswered else { return .ikeruTextPrimary }
-        if isCorrectChoice { return Color.ikeruOnAccent }
-        if isSelected { return .ikeruTextPrimary }
-        return Color.ikeruTextPrimary.opacity(0.35)
-    }
-
-    @ViewBuilder
-    private func answerBackgroundView(
-        isSelected: Bool,
-        isAnswered: Bool,
-        isCorrectChoice: Bool
-    ) -> some View {
-        if isAnswered {
-            if isCorrectChoice {
-                Color.ikeruPrimaryAccent
-            } else if isSelected {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.ikeruSurface)
-                    Rectangle().fill(Color.ikeruError.opacity(0.22))
-                }
-            } else {
-                Color.ikeruSunken
-            }
+            ProgressView().tint(Color.ikeruPrimaryAccent)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
-            ZStack {
-                RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.ikeruSurface)
-                Rectangle().fill(Color.ikeruSunken)
+            // Something must be on screen for the owner's `.task` to run.
+            Color.clear
+        }
+    }
+
+    private func page(_ exercise: ListeningExercise) -> some View {
+        DrillScaffold(
+            title: title(exercise), hint: hint, step: isRevealed ? 1 : 0,
+            primary: DrillAction(title: "Continue", isEnabled: isRevealed, run: complete)
+        ) { space in
+            stage(exercise, width: space.width)
+        } answers: {
+            VStack(spacing: 8) {
+                ForEach(Array(exercise.allChoices.enumerated()), id: \.offset) { index, choice in
+                    DrillOptionRow(
+                        text: choice, state: state(of: choice, in: exercise),
+                        identifier: "drill.option.\(index)"
+                    ) { pick(choice) }
+                }
+            }
+        }
+        .accessibilityIdentifier("drill.listening")
+        .sensoryFeedback(.success, trigger: isRevealed && isCorrect)
+        .sensoryFeedback(.error, trigger: isRevealed && !isCorrect)
+        .task {
+            guard isAutoplayOn, !isRevealed else { return }
+            try? await Task.sleep(for: .milliseconds(450))
+            guard !Task.isCancelled, !viewModel.isPlaying else { return }
+            await viewModel.playAudio()
+        }
+        .onDisappear { viewModel.stopAudio() }
+    }
+
+    // MARK: - Words
+
+    private func title(_ exercise: ListeningExercise) -> Text {
+        guard isRevealed else {
+            // Only a passage carries a question of its own.
+            return exercise.exerciseType == .passageComprehension
+                ? Text(verbatim: exercise.question) : Text("Drill.Ear.Title")
+        }
+        return isCorrect ? Text("Drill.Ear.Right") : Text("Drill.Word.Wrong \(exercise.correctAnswer.typeset)")
+    }
+
+    private var hint: Text? {
+        guard isRevealed else { return Text("Drill.Ear.Body") }
+        guard !isCorrect, let picked = viewModel.selectedAnswer, let word = viewModel.word(meaning: picked) else {
+            return nil
+        }
+        return Text("Drill.Word.Wrong.Body \(picked.typeset) \(word.reading)")
+    }
+
+    // MARK: - The sound, then the word
+
+    private func stage(_ exercise: ListeningExercise, width: CGFloat) -> some View {
+        VStack(spacing: 8) {
+            if isRevealed || isReading {
+                if let word = viewModel.currentWord {
+                    DrillWord(japanese: word.japanese, reading: word.reading, size: 68, width: width)
+                } else {
+                    Text(verbatim: exercise.transcript ?? exercise.audioText)
+                        .font(.ikeruBodyLarge)
+                        .foregroundStyle(Color.ikeruTextPrimary)
+                }
+            } else {
+                DrillEarButton(isPlaying: viewModel.isPlaying, diameter: 100) { play(.normal) }
+            }
+            DrillInlineActions {
+                if isRevealed || isReading {
+                    DrillQuietButton(title: "Listen", symbol: "speaker.wave.2") { play(.normal) }
+                }
+                DrillQuietButton(title: "Drill.Slowly", symbol: "tortoise") { play(.slower) }
+                if !isRevealed, !isReading {
+                    DrillQuietButton(title: "Drill.Ear.Read", symbol: "eye") {
+                        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.3)) { isReading = true }
+                    }
+                }
             }
         }
     }
 
-    private func answerCornerColor(
-        isSelected: Bool,
-        isAnswered: Bool,
-        isCorrectChoice: Bool
-    ) -> Color {
-        guard isAnswered else { return TatamiTokens.goldDim }
-        if isCorrectChoice { return .ikeruPrimaryAccent }
-        if isSelected { return Color.ikeruError.opacity(0.7) }
-        return TatamiTokens.goldDim.opacity(0.3)
+    private func state(of choice: String, in exercise: ListeningExercise) -> DrillOptionState {
+        guard let picked = viewModel.selectedAnswer, isRevealed else { return .open }
+        if exercise.isCorrect(answer: choice) { return .right }
+        return choice == picked ? .missed : .faded
+    }
+
+    // MARK: - Gestures
+
+    private func play(_ rate: PlaybackRate) {
+        viewModel.setPlaybackRate(rate)
+        Task { await viewModel.playAudio() }
+    }
+
+    private func pick(_ choice: String) {
+        guard !isRevealed else { return }
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.35)) { viewModel.submitAnswer(choice) }
+        if isAutoplayOn { play(.normal) }
+    }
+
+    private func complete() {
+        guard !didComplete else { return }
+        didComplete = true
+        onComplete(DrillGradeMapping.listening(isCorrect: isCorrect))
     }
 }
 
-// MARK: - WaveformBar
-
-/// Animated waveform bar for audio playback indicator.
-private struct WaveformBar: View {
-    let index: Int
-    let isAnimating: Bool
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    @State private var height: CGFloat = 4
-
-    /// Reduce Motion: freeze at a fixed, per-bar height instead of animating —
-    /// still reads as a waveform glyph, just static.
-    private static let staticHeights: [CGFloat] = [10, 18, 24, 16, 12]
+/// Small actions side by side, or one above the other in large type.
+struct DrillInlineActions<Content: View>: View {
+    @ViewBuilder let content: Content
 
     var body: some View {
-        Rectangle()
-            .fill(Color.ikeruPrimaryAccent)
-            .frame(width: 3, height: height)
-            .onAppear {
-                if isAnimating {
-                    startAnimation()
-                }
-            }
-            .onChange(of: isAnimating) { _, newValue in
-                if newValue {
-                    startAnimation()
-                } else {
-                    height = 4
-                }
-            }
-    }
-
-    private func startAnimation() {
-        guard !reduceMotion else {
-            height = Self.staticHeights[index % Self.staticHeights.count]
-            return
-        }
-        let delay = Double(index) * 0.1
-        withAnimation(
-            .easeInOut(duration: 0.4)
-            .repeatForever(autoreverses: true)
-            .delay(delay)
-        ) {
-            height = CGFloat.random(in: 8...24)
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) { content }
+            VStack(spacing: 0) { content }
         }
     }
 }
@@ -268,23 +149,14 @@ private struct WaveformBar: View {
 // MARK: - Preview
 
 #Preview("ListeningExerciseView") {
-    let audioService = AudioService()
     let vocabulary = [
         VocabularyItem(japanese: "猫", reading: "ねこ", meaning: "cat", jlptLevel: .n5),
         VocabularyItem(japanese: "犬", reading: "いぬ", meaning: "dog", jlptLevel: .n5),
         VocabularyItem(japanese: "鳥", reading: "とり", meaning: "bird", jlptLevel: .n5),
         VocabularyItem(japanese: "魚", reading: "さかな", meaning: "fish", jlptLevel: .n5)
     ]
-    let vm = ListeningViewModel(
-        audioService: audioService,
-        vocabulary: vocabulary,
-        passages: []
-    )
-
-    ListeningExerciseView(viewModel: vm)
-        .background(Color.ikeruBackground)
-        .preferredColorScheme(.dark)
-        .task {
-            await vm.loadExercise(type: .wordRecognition, level: .n5)
-        }
+    let viewModel = ListeningViewModel(audioService: AudioService(), vocabulary: vocabulary, passages: [])
+    ListeningExerciseView(viewModel: viewModel)
+        .background(IkeruScreenBackground())
+        .task { await viewModel.loadExercise(type: .wordRecognition, level: .n5) }
 }
