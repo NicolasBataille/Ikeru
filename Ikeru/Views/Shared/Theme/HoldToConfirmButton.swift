@@ -61,7 +61,7 @@ struct HoldToConfirmButton: View {
             ZStack(alignment: .leading) {
                 // Base surface — danger-tinted glass pill.
                 Capsule(style: .continuous)
-                    .fill(.ultraThinMaterial)
+                    .fill(Color.ikeruSurface)
 
                 Capsule(style: .continuous)
                     .fill(Color.ikeruDanger.opacity(0.10))
@@ -74,7 +74,7 @@ struct HoldToConfirmButton: View {
                         colors: [
                             Color.ikeruDanger.opacity(0.95),
                             Color.ikeruDanger.opacity(0.70),
-                            Color(hex: IkeruTheme.Colors.warning).opacity(0.65)
+                            Color.ikeruWarning.opacity(0.65)
                         ],
                         startPoint: .leading,
                         endPoint: .trailing
@@ -86,8 +86,8 @@ struct HoldToConfirmButton: View {
                         .fill(
                             LinearGradient(
                                 colors: [
-                                    Color.white.opacity(0),
-                                    Color.white.opacity(0.25)
+                                    Color.ikeruTextPrimary.opacity(0),
+                                    Color.ikeruTextPrimary.opacity(0.25)
                                 ],
                                 startPoint: .leading,
                                 endPoint: .trailing

@@ -22,6 +22,10 @@ public struct GrammarCloze: Sendable, Equatable, Identifiable {
     /// The point's title, e.g. `てもいい (Permission)` — shown after answering.
     public let title: String
 
+    /// The title in the bundle's first language, whatever the learner's: it
+    /// names the point's card, which must survive a change of language.
+    public let name: String
+
     /// The JAPANESE sentence with the element replaced by `____`.
     public let sentence: String
 
@@ -51,9 +55,10 @@ public struct GrammarCloze: Sendable, Equatable, Identifiable {
 
     public init(pointID: Int, title: String, sentence: String,
                 answer: String, translation: String = "",
-                distractors: [String] = []) {
+                distractors: [String] = [], name: String? = nil) {
         self.pointID = pointID
         self.title = title
+        self.name = name ?? title
         self.sentence = sentence
         self.answer = answer
         self.translation = translation

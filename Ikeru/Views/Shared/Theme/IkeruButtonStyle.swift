@@ -4,10 +4,10 @@ import IkeruCore
 // MARK: - Button Variant
 
 public enum IkeruButtonVariant: Sendable {
-    case primary       // gold-tinted glass, prominent
-    case secondary     // outline glass
-    case rpg           // gradient glass with glow
-    case danger        // outlined terracotta
+    case primary       // a block of ink: the one thing to do
+    case secondary     // outlined sheet
+    case rpg           // same block as `primary`, stronger haptic
+    case danger        // outlined, terracotta
     case ghost         // text only
     case glassPill     // small floating pill
 }
@@ -32,242 +32,89 @@ private struct IkeruButtonContent: View {
     let variant: IkeruButtonVariant
     let configuration: ButtonStyleConfiguration
 
+    @Environment(\.isEnabled) private var isEnabled
+
     var body: some View {
         configuration.label
-            .ikeruScaledFont(fontSize, weight: fontWeight, relativeTo: .body)
-            .tracking(trackingValue)
+            .ikeruScaledFont(fontSize, weight: .semibold, relativeTo: .body)
             .foregroundStyle(foregroundColor)
             .frame(minHeight: minHeight)
             .padding(.horizontal, horizontalPadding)
-            .background(backgroundView)
-            .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-            .overlay(overlayBorder)
-            .modifier(SumiCornerAccent(variant: variant))
-            .shadow(
-                color: shadowColor,
-                radius: configuration.isPressed ? shadowRadius * 0.6 : shadowRadius,
-                y: configuration.isPressed ? 4 : 8
-            )
-            .scaleEffect(configuration.isPressed ? 0.97 : 1.0)
-            .opacity(configuration.isPressed ? 0.92 : 1.0)
-            .animation(.spring(response: 0.28, dampingFraction: 0.86), value: configuration.isPressed)
-            .modifier(HapticFeedbackModifier(
-                variant: variant,
-                trigger: configuration.isPressed
-            ))
+            .background(background)
+            .clipShape(shape)
+            .overlay(outline)
+            .contentShape(shape)
+            .scaleEffect(configuration.isPressed ? 0.98 : 1)
+            .opacity(isEnabled ? 1 : 0.45)
+            .animation(.spring(response: 0.26, dampingFraction: 0.86), value: configuration.isPressed)
+            .modifier(HapticFeedbackModifier(variant: variant, trigger: configuration.isPressed))
     }
 
-    // MARK: - Sizing
+    private var shape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: variant == .glassPill ? minHeight / 2 : 14, style: .continuous)
+    }
+
+    // MARK: Sizing
 
     private var minHeight: CGFloat {
         switch variant {
-        case .glassPill: return 38
-        case .ghost:     return 40
-        case .primary:   return 50   // denser block — the bold label fills it
-        default:         return 54
+        case .glassPill: 40
+        case .ghost: 44
+        default: 54
         }
     }
 
     private var horizontalPadding: CGFloat {
         switch variant {
-        case .glassPill: return IkeruTheme.Spacing.md
-        case .ghost:     return IkeruTheme.Spacing.sm
-        default:         return IkeruTheme.Spacing.lg
-        }
-    }
-
-    private var cornerRadius: CGFloat {
-        switch variant {
-        // Primary is an ink block, not a pill: the tight continuous radius
-        // echoes the sumi-cornered tatami cards it sits among (redesign
-        // 2026-07-19, owner feedback — the capsule read as generic).
-        case .primary:   return IkeruTheme.Radius.xs
-        case .glassPill: return IkeruTheme.Radius.full
-        case .rpg:       return IkeruTheme.Radius.lg
-        default:         return IkeruTheme.Radius.md
+        case .glassPill: IkeruTheme.Spacing.md
+        case .ghost: IkeruTheme.Spacing.sm
+        default: IkeruTheme.Spacing.lg
         }
     }
 
     private var fontSize: CGFloat {
         switch variant {
-        case .glassPill, .ghost:
-            return IkeruTheme.Typography.Size.body
-        case .primary:
-            return 19   // the block's label carries it — bodyLarge read lost in the width
-        default:
-            return IkeruTheme.Typography.Size.bodyLarge
+        case .glassPill, .ghost: IkeruTheme.Typography.Size.body
+        default: IkeruTheme.Typography.Size.bodyLarge
         }
     }
 
-    private var fontWeight: Font.Weight {
-        switch variant {
-        case .glassPill, .ghost:
-            return .medium
-        case .primary:
-            return .bold
-        default:
-            return .semibold
-        }
-    }
-
-    /// Primary speaks a little louder: wide, confident letterform against the
-    /// gold ground. Others keep the theme's quiet body tracking.
-    private var trackingValue: CGFloat {
-        switch variant {
-        case .primary: return 0.8
-        default:       return IkeruTheme.Typography.Tracking.body
-        }
-    }
-
-    // MARK: - Foreground
+    // MARK: Ink
 
     private var foregroundColor: Color {
         switch variant {
-        case .primary:    return Color(hex: 0x1A1218)
-        case .secondary:  return Color.ikeruPrimaryAccent
-        case .rpg:        return Color(hex: 0x1A1218)
-        case .danger:     return Color.ikeruDanger
-        case .ghost:      return Color.ikeruTextSecondary
-        case .glassPill:  return Color.ikeruTextPrimary
+        case .primary, .rpg: .ikeruOnAccent
+        case .secondary: .ikeruPrimaryAccent
+        case .danger: .ikeruDanger
+        case .ghost: .ikeruTextSecondary
+        case .glassPill: .ikeruTextPrimary
         }
     }
-
-    // MARK: - Background
 
     @ViewBuilder
-    private var backgroundView: some View {
+    private var background: some View {
         switch variant {
-        case .primary:
-            ZStack {
-                LinearGradient.ikeruGold
-                LinearGradient.ikeruGlassEdge
-                    .blendMode(.plusLighter)
-                    .opacity(0.6)
-            }
-
-        case .rpg:
-            ZStack {
-                LinearGradient(
-                    colors: [
-                        Color(hex: 0xE5BC8A),
-                        Color(hex: 0xE8B4B8),
-                        Color(hex: 0xD4A574)
-                    ],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-                LinearGradient.ikeruGlassEdge
-                    .blendMode(.plusLighter)
-                    .opacity(0.5)
-            }
-
-        case .secondary, .danger, .glassPill:
-            ZStack {
-                Rectangle().fill(.ultraThinMaterial)
-                Rectangle().fill(Color.white.opacity(0.04))
-            }
-
-        case .ghost:
-            Color.clear
-        }
-    }
-
-    // MARK: - Border Overlay
-
-    @ViewBuilder
-    private var overlayBorder: some View {
-        switch variant {
-        case .secondary:
-            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                .strokeBorder(
-                    LinearGradient(
-                        colors: [
-                            Color.ikeruPrimaryAccent.opacity(0.6),
-                            Color.ikeruPrimaryAccent.opacity(0.25)
-                        ],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    ),
-                    lineWidth: 1
-                )
-
-        case .glassPill:
-            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                .strokeBorder(
-                    Color.white.opacity(0.18),
-                    lineWidth: 0.6
-                )
-
-        case .danger:
-            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                .strokeBorder(
-                    Color.ikeruDanger.opacity(0.55),
-                    lineWidth: 1
-                )
-
-        case .rpg:
-            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                .strokeBorder(
-                    LinearGradient(
-                        colors: [
-                            Color.white.opacity(0.45),
-                            Color.white.opacity(0.05)
-                        ],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    ),
-                    lineWidth: 0.8
-                )
-
-        // Primary dropped the white glass edge — that hairline was the tell
-        // of the generic "glass capsule" look. Its signature is the sumi
-        // corner accent instead (see SumiCornerAccent).
-        default:
-            EmptyView()
-        }
-    }
-
-    // MARK: - Shadow
-
-    private var shadowColor: Color {
-        switch variant {
-        case .primary, .rpg: return Color(hex: 0xD4A574, opacity: 0.35)
-        case .secondary:     return Color.black.opacity(0.3)
-        default:             return Color.clear
-        }
-    }
-
-    private var shadowRadius: CGFloat {
-        switch variant {
-        case .primary, .rpg: return 24
-        default:             return 12
-        }
-    }
-}
-
-// MARK: - Sumi Corner Accent
-//
-// The primary button's signature: dark ink corner brackets drawn just inside
-// the gold block — the same sumi-corner language as the tatami cards and the
-// Home hero CTA, so the app's main action reads as part of the composition
-// instead of a generic glass capsule (owner feedback, 2026-07-19).
-private struct SumiCornerAccent: ViewModifier {
-    let variant: IkeruButtonVariant
-
-    func body(content: Content) -> some View {
-        if case .primary = variant {
-            // Positive inset draws the brackets INSIDE the gold block — a
-            // seal stamped into the ink. The first cut used a negative inset,
-            // which floated them on the dark background outside the button
-            // and read as a broken hitbox (owner feedback).
-            content.sumiCorners(
-                color: Color(hex: 0x1A1218).opacity(0.5),
-                size: 7,
-                weight: 1.3,
-                inset: 7
+        case .primary, .rpg:
+            // One block of ink, wiped darker towards the foot. Pressed, the
+            // wipe climbs: the block takes the weight of the finger.
+            GrainBokashi(
+                from: .action, to: .actionDeep,
+                span: configuration.isPressed ? 0.05...0.9 : 0.55...1.35
             )
-        } else {
-            content
+        case .secondary, .danger, .glassPill:
+            Color.ikeruSurface.overlay(Color.ikeruTextPrimary.opacity(configuration.isPressed ? 0.06 : 0))
+        case .ghost:
+            Color.ikeruTextPrimary.opacity(configuration.isPressed ? 0.06 : 0)
+        }
+    }
+
+    @ViewBuilder
+    private var outline: some View {
+        switch variant {
+        case .secondary: shape.strokeBorder(Color.ikeruPrimaryAccent.opacity(0.55), lineWidth: 1.2)
+        case .danger: shape.strokeBorder(Color.ikeruDanger.opacity(0.6), lineWidth: 1.2)
+        case .glassPill: shape.strokeBorder(Color.ikeruHairline, lineWidth: 1)
+        case .primary, .rpg, .ghost: EmptyView()
         }
     }
 }

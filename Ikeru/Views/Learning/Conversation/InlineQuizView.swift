@@ -25,9 +25,8 @@ struct InlineQuizView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
             Rectangle()
-                .fill(Color(hex: IkeruTheme.Colors.surface, opacity: 0.6))
+                .fill(Color.ikeruSurface.opacity(0.6))
         }
-        .sumiCorners(color: TatamiTokens.goldDim, size: 6, weight: 1.0)
         .padding(.vertical, IkeruTheme.Spacing.xs)
     }
 
@@ -41,15 +40,15 @@ struct InlineQuizView: View {
                     IkeruTheme.Typography.FontFamily.kanjiSerif,
                     size: IkeruTheme.Typography.Size.heading2
                 ))
-                .foregroundStyle(Color(hex: IkeruTheme.Colors.primaryAccent))
+                .foregroundStyle(Color.ikeruPrimaryAccent)
 
             Image(systemName: "questionmark.circle.fill")
                 .font(.caption)
-                .foregroundStyle(Color(hex: IkeruTheme.Colors.secondaryAccent))
+                .foregroundStyle(Color.ikeruSecondaryAccent)
 
             Text("Quick Quiz")
                 .font(.ikeruCaption)
-                .foregroundStyle(Color(hex: IkeruTheme.Colors.secondaryAccent))
+                .foregroundStyle(Color.ikeruSecondaryAccent)
         }
     }
 
@@ -95,8 +94,8 @@ struct InlineQuizView: View {
             .font(.ikeruCaption)
             .foregroundStyle(
                 isCorrect
-                    ? Color(hex: IkeruTheme.Colors.success)
-                    : Color(hex: IkeruTheme.Colors.secondaryAccent)
+                    ? Color.ikeruSuccess
+                    : Color.ikeruSecondaryAccent
             )
     }
 
@@ -112,15 +111,15 @@ struct InlineQuizView: View {
 
     private func optionTextColor(for option: String) -> Color {
         guard hasAnswered else {
-            return Color(hex: IkeruTheme.Colors.kanjiText)
+            return Color.ikeruKanjiText
         }
 
         if option == correctAnswer {
-            return Color(hex: IkeruTheme.Colors.success)
+            return Color.ikeruSuccess
         }
 
         if option == selectedAnswer {
-            return Color(hex: IkeruTheme.Colors.secondaryAccent)
+            return Color.ikeruSecondaryAccent
         }
 
         return .ikeruTextSecondary
@@ -128,18 +127,18 @@ struct InlineQuizView: View {
 
     private func optionBackground(for option: String) -> Color {
         guard hasAnswered else {
-            return Color(hex: IkeruTheme.Colors.background, opacity: 0.4)
+            return Color.ikeruBackground.opacity(0.4)
         }
 
         if option == correctAnswer {
-            return Color(hex: IkeruTheme.Colors.success, opacity: 0.15)
+            return Color.ikeruSuccess.opacity(0.15)
         }
 
         if option == selectedAnswer, option != correctAnswer {
-            return Color(hex: IkeruTheme.Colors.secondaryAccent, opacity: 0.15)
+            return Color.ikeruSecondaryAccent.opacity(0.15)
         }
 
-        return Color(hex: IkeruTheme.Colors.background, opacity: 0.2)
+        return Color.ikeruBackground.opacity(0.2)
     }
 
     @ViewBuilder
@@ -147,11 +146,11 @@ struct InlineQuizView: View {
         if option == correctAnswer {
             Image(systemName: "checkmark.circle.fill")
                 .font(.caption)
-                .foregroundStyle(Color(hex: IkeruTheme.Colors.success))
+                .foregroundStyle(Color.ikeruSuccess)
         } else if option == selectedAnswer {
             Image(systemName: "xmark.circle.fill")
                 .font(.caption)
-                .foregroundStyle(Color(hex: IkeruTheme.Colors.secondaryAccent))
+                .foregroundStyle(Color.ikeruSecondaryAccent)
         }
     }
 }
@@ -160,7 +159,7 @@ struct InlineQuizView: View {
 
 #Preview("InlineQuizView") {
     ZStack {
-        Color(hex: IkeruTheme.Colors.background).ignoresSafeArea()
+        Color.ikeruBackground.ignoresSafeArea()
 
         InlineQuizView(
             character: "食",

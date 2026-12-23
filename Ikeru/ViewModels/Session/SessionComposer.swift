@@ -54,6 +54,11 @@ final class SessionComposer {
         }
     }
 
+    /// Whether the app chooses what this learner meets next.
+    static var isGuided: Bool {
+        ActiveProfileResolver.activeProfileID().flatMap(GuideMemoryStore().load)?.leads ?? false
+    }
+
     // MARK: - Home Recommendation (startSession)
 
     struct HomeRecommendationPlan {
@@ -84,10 +89,13 @@ final class SessionComposer {
             durationMinutes: durationMinutes,
             profile: snapshot,
             unlockedTypes: unlockedTypes,
-            availableCards: cards
+            availableCards: cards,
+            isGuided: Self.isGuided
         )
         let plan = await sessionPlanner.compose(inputs: inputs)
-        let scheduled = NewCardPresentationScheduler.schedulingPresentations(for: plan.exercises)
+        let scheduled = NewCardPresentationScheduler.schedulingPresentations(
+            for: plan.exercises, teachesEverything: Self.isGuided
+        )
         let exercises = scheduled.exercises
         let srsCards = Self.srsCards(from: exercises)
         guard !srsCards.isEmpty else { return nil }
@@ -140,7 +148,9 @@ final class SessionComposer {
             availableCards: cards
         )
         let plan = await sessionPlanner.compose(inputs: inputs)
-        let scheduled = NewCardPresentationScheduler.schedulingPresentations(for: plan.exercises)
+        let scheduled = NewCardPresentationScheduler.schedulingPresentations(
+            for: plan.exercises, teachesEverything: Self.isGuided
+        )
         let exercises = scheduled.exercises
         let srsCards = Self.srsCards(from: exercises)
         guard !srsCards.isEmpty else {
@@ -413,7 +423,10 @@ enum NewCardPresentationScheduler {
 
     static func schedulingPresentations(
         for exercises: [ExerciseItem],
-        offsetRange: ClosedRange<Int> = defaultOffsetRange
+        offsetRange: ClosedRange<Int> = defaultOffsetRange,
+        /// The course brings words, kanji and grammar nobody has shown either:
+        /// they are met before they are asked, like the signs.
+        teachesEverything: Bool = false
     ) -> Result {
         var seen = Set<UUID>()
         var deferred: [(sourceIndex: Int, card: CardDTO)] = []
@@ -421,7 +434,7 @@ enum NewCardPresentationScheduler {
         for (index, item) in exercises.enumerated() {
             guard case .srsReview(let card) = item,
                   card.fsrsState.reps == 0,
-                  card.isKana,
+                  card.isKana || teachesEverything,
                   !seen.contains(card.id) else { continue }
             seen.insert(card.id)
             deferred.append((index, card))
@@ -433,7 +446,8 @@ enum NewCardPresentationScheduler {
 
         var working = exercises
         var addedSeconds = 0
-        var presenting = seen
+        let presenting = seen
+        var untested: [CardDTO] = []
 
         // Reverse source-index order: inserting a later item first never
         // shifts an earlier, not-yet-processed item's recorded sourceIndex.
@@ -473,7 +487,10 @@ enum NewCardPresentationScheduler {
             // dupliqué). On ne l'insère donc toujours pas — on garde
             // simplement la présentation.
             let available = srsReviewCount(after: sourceIndex, in: working)
-            guard available >= minimumSRSGap else { continue }
+            guard available >= minimumSRSGap else {
+                untested.append(card)
+                continue
+            }
 
             let target = min(Int.random(in: offsetRange), available)
             let insertAt = insertionIndex(
@@ -484,6 +501,16 @@ enum NewCardPresentationScheduler {
             let testItem = ExerciseItem.srsReview(card)
             working.insert(testItem, at: insertAt)
             addedSeconds += testItem.estimatedDurationSeconds
+        }
+
+        // A guided session is mostly new things: the last ones shown are asked
+        // at the very end, once the tests of the others have come between.
+        // Left for tomorrow they would be announced as new all over again.
+        if teachesEverything {
+            for card in untested.reversed() {
+                working.append(.srsReview(card))
+                addedSeconds += ExerciseItem.srsReview(card).estimatedDurationSeconds
+            }
         }
 
         return Result(

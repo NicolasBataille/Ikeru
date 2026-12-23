@@ -152,6 +152,28 @@ public final class HomeViewModel {
     /// started (not while the choose-your-kana gate is up).
     public private(set) var nextStep: NextStep?
 
+    /// What the learner knows, as the print at the top of Home shows it.
+    public private(set) var garden: Garden = .empty
+
+    /// One character waiting in today's session, with the ink it has left.
+    public struct TodayCharacter: Identifiable, Sendable, Equatable {
+        public let id: UUID
+        public let front: String
+        public let strength: Double
+        public let isNew: Bool
+        /// A kana or a kanji, as opposed to a word or a pattern.
+        public let isCharacter: Bool
+    }
+
+    /// The first characters of the next session, most faded first.
+    public private(set) var todayCharacters: [TodayCharacter] = []
+
+    /// Cards the next session will show for the first time.
+    public private(set) var newCards: [CardDTO] = []
+
+    /// Why this session, today.
+    public private(set) var reason: TodayReason = .firstSteps
+
     /// The honest mix of today's composed session — drives the hero label so it
     /// can't claim "À RÉVISER" while the breakdown is all-new (or vice versa).
     public enum TodayKind: Sendable { case empty, allNew, allReview, mixed }
@@ -189,6 +211,8 @@ public final class HomeViewModel {
     /// on Home, which fire together on first appear — without this, two
     /// concurrent runs could race the study-set gate and the preview compose.
     private var isLoadingData = false
+    /// Something changed while a load was running: what it read may be stale.
+    private var needsAnotherLoad = false
 
     /// Whether Home should show 「今日は休 / Rest day」 instead of the
     /// session CTA. Driven by `RestDayDetector.shouldShowRestDay(...)`.
@@ -381,13 +405,23 @@ public final class HomeViewModel {
     /// Loads all home screen data from local SwiftData.
     /// Called on .onAppear to refresh after session completion.
     public func loadData() async {
-        // Serialize overlapping loads (see `isLoadingData`): the first call runs
-        // the full load; a concurrent second one returns rather than racing the
-        // seed. Sequential calls (e.g. refresh-on-return) are unaffected.
-        if isLoadingData { return }
+        // Serialize overlapping loads (see `isLoadingData`): a concurrent call
+        // returns rather than racing the first, which then reads once more. A
+        // profile switched during a load would otherwise leave Home on the
+        // previous learner.
+        if isLoadingData {
+            needsAnotherLoad = true
+            return
+        }
         isLoadingData = true
         defer { isLoadingData = false }
+        repeat {
+            needsAnotherLoad = false
+            await loadOnce()
+        } while needsAnotherLoad
+    }
 
+    private func loadOnce() async {
         let startTime = CFAbsoluteTimeGetCurrent()
 
         await loadProfile()
@@ -408,6 +442,7 @@ public final class HomeViewModel {
         await loadSkillBalance()
         await loadNextStep()
         await composeSessionPreview()
+        await loadGarden()
 
         hasLoaded = true
 
@@ -432,14 +467,14 @@ public final class HomeViewModel {
     /// review history. Once the learner confirms a set in the chooser,
     /// `hasChosenStudySet` flips and this returns false.
     private func refreshStudySetGate() async {
+        let kana = await cardRepository.allCards().filter(\.isKana)
         if StudySetStore.hasChosenStudySet {
-            needsStudySetChoice = false
-            return
+            // The choice is stored per device, the cards per profile: a second
+            // learner on this phone still has everything to choose.
+            needsStudySetChoice = kana.isEmpty
+        } else {
+            needsStudySetChoice = !kana.contains { $0.fsrsState.lastReview != nil || $0.fsrsState.reps > 0 }
         }
-        let hasStudiedKana = (await cardRepository.allCards()).contains {
-            $0.isKana && ($0.fsrsState.lastReview != nil || $0.fsrsState.reps > 0)
-        }
-        needsStudySetChoice = !hasStudiedKana
     }
 
     private func loadRPGState() async {
@@ -575,8 +610,7 @@ public final class HomeViewModel {
     /// caused three different numbers to be displayed simultaneously.
     private func composeSessionPreview() async {
         let cards = await cardRepository.allCards()
-        let durationMinutes = UserDefaults.standard.integer(forKey: "ikeru.session.defaultDurationMinutes")
-        let effectiveDuration = durationMinutes > 0 ? durationMinutes : 15
+        let effectiveDuration = SessionLength.minutes()
 
         // L'aperçu construit désormais le MÊME instantané que la séance réelle,
         // et le même ensemble déverrouillé.
@@ -618,7 +652,8 @@ public final class HomeViewModel {
             durationMinutes: effectiveDuration,
             profile: snapshot,
             unlockedTypes: unlockedTypes,
-            availableCards: cards
+            availableCards: cards,
+            isGuided: SessionComposer.isGuided
         )
         let plan = await sessionPlanner.compose(inputs: inputs)
 
@@ -649,6 +684,22 @@ public final class HomeViewModel {
         }
         sessionPreviewNewCount = newCount
         sessionPreviewReviewCount = reviewCount
+        let now = Date()
+        newCards = srsItems.compactMap { item in
+            guard case .srsReview(let card) = item, card.fsrsState.reps == 0 else { return nil }
+            return card
+        }
+        todayCharacters = srsItems.compactMap { item -> TodayCharacter? in
+            guard case .srsReview(let card) = item else { return nil }
+            let isNew = card.fsrsState.reps == 0
+            let retrievability = FSRSService.retrievability(for: card.fsrsState, now: now)
+            return TodayCharacter(
+                id: card.id, front: card.shownFront,
+                strength: isNew ? 0 : Double(GrainMemory.strength(retrievability: retrievability)),
+                isNew: isNew, isCharacter: card.isKana || card.type == .kanji
+            )
+        }
+        .sorted { ($0.isNew ? 1 : 0, $0.strength) < ($1.isNew ? 1 : 0, $1.strength) }
 
         // What can still be offered once there is nothing due. Computed from
         // the same `cards` snapshot the preview used, so the proposal and the
@@ -656,6 +707,24 @@ public final class HomeViewModel {
         caughtUpOffers = DefaultSessionPlanner.caughtUpAvailability(cards: cards)
         Logger.ui.debug(
             "Session preview (planner): \(srsItems.count) SRS (\(newCount) new / \(reviewCount) review), ~\(self.sessionPreviewMinutes) min"
+        )
+    }
+
+    /// The garden and the sentence that goes with it. Runs last: it reads the
+    /// counts the session preview has just settled.
+    private func loadGarden() async {
+        let now = Date()
+        let hasDictionary = modelContainer.schema.entities.contains { $0.name == "VocabularyEntry" }
+        garden = Garden(
+            cards: await cardRepository.allCards(),
+            dictionary: hasDictionary ? await vocabularyRepository.allEntries() : []
+        )
+        let known = garden.plants.filter(\.isKnown)
+        reason = TodayAdvisor.reason(
+            reviewCount: sessionPreviewReviewCount, newCount: sessionPreviewNewCount,
+            hasStudied: !known.isEmpty,
+            lastReview: known.compactMap { $0.state?.lastReview }.max(),
+            nextDue: garden.nextDue(after: now), now: now
         )
     }
 

@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import IkeruCore
 
 // MARK: - Color from Hex
@@ -16,24 +17,40 @@ extension Color {
 // MARK: - Theme Color Accessors
 
 extension Color {
+    /// A colour with a daylight (paper) and a night (ink) value.
+    init(paper: UInt32, ink: UInt32) {
+        self.init(uiColor: UIColor { traits in
+            UIColor(Color(hex: traits.userInterfaceStyle == .light ? paper : ink))
+        })
+    }
+
     // Backgrounds
-    static var ikeruBackground: Color { Color(hex: IkeruTheme.Colors.background) }
-    static var ikeruSurface: Color { Color(hex: IkeruTheme.Colors.surface) }
+    static let ikeruBackground = Color(paper: IkeruPaper.background, ink: IkeruTheme.Colors.background)
+    static let ikeruSurface = Color(paper: IkeruPaper.surface, ink: IkeruTheme.Colors.surface)
+    /// Hollows: tracks, wells, writing areas.
+    static let ikeruSunken = Color(paper: IkeruPaper.surfaceSunken, ink: IkeruNight.surfaceSunken)
 
     // Accents
-    static var ikeruPrimaryAccent: Color { Color(hex: IkeruTheme.Colors.primaryAccent) }
-    static var ikeruSecondaryAccent: Color { Color(hex: IkeruTheme.Colors.secondaryAccent) }
-    static var ikeruTertiaryAccent: Color { Color(hex: IkeruTheme.Colors.tertiaryAccent) }
-    static var ikeruSuccess: Color { Color(hex: IkeruTheme.Colors.success) }
-    static var ikeruWarning: Color { Color(hex: IkeruTheme.Colors.warning) }
-    static var ikeruDanger: Color { Color(hex: IkeruTheme.Colors.danger) }
-    static var ikeruError: Color { Color(hex: IkeruTheme.Colors.danger) }
+    static let ikeruPrimaryAccent = Color(paper: IkeruPaper.primaryAccent, ink: IkeruTheme.Colors.primaryAccent)
+    static let ikeruSecondaryAccent = Color(paper: IkeruPaper.secondaryAccent, ink: IkeruTheme.Colors.secondaryAccent)
+    static let ikeruTertiaryAccent = Color(paper: IkeruPaper.tertiaryAccent, ink: IkeruTheme.Colors.tertiaryAccent)
+    static let ikeruSuccess = Color(paper: IkeruPaper.success, ink: IkeruTheme.Colors.success)
+    static let ikeruWarning = Color(paper: IkeruPaper.warning, ink: IkeruTheme.Colors.warning)
+    static let ikeruDanger = Color(paper: IkeruPaper.danger, ink: IkeruTheme.Colors.danger)
+    static let ikeruError = ikeruDanger
+    /// The seal's vermilion: at most one per screen.
+    static let ikeruSeal = Color(paper: IkeruPaper.seal, ink: IkeruNight.seal)
 
     // Text
-    static var ikeruTextPrimary: Color { Color(hex: IkeruTheme.Colors.textPrimary) }
-    static var ikeruTextSecondary: Color { Color(hex: IkeruTheme.Colors.textSecondary) }
-    static var ikeruTextTertiary: Color { Color(hex: IkeruTheme.Colors.textTertiary) }
-    static var ikeruKanjiText: Color { Color(hex: IkeruTheme.Colors.kanjiText) }
+    static let ikeruTextPrimary = Color(paper: IkeruPaper.textPrimary, ink: IkeruTheme.Colors.textPrimary)
+    static let ikeruTextSecondary = Color(paper: IkeruPaper.textSecondary, ink: IkeruTheme.Colors.textSecondary)
+    static let ikeruTextTertiary = Color(paper: IkeruPaper.textTertiary, ink: IkeruNight.textTertiary)
+    static let ikeruKanjiText = ikeruTextPrimary
+    /// Text printed on a block of `ikeruPrimaryAccent`.
+    static let ikeruOnAccent = Color(paper: IkeruPaper.onAccent, ink: IkeruNight.onAccent)
+
+    /// Thin rules and outlines, printed in the text ink.
+    static let ikeruHairline = ikeruTextPrimary.opacity(0.14)
 }
 
 // MARK: - ShapeStyle Convenience Accessors
@@ -42,6 +59,10 @@ extension ShapeStyle where Self == Color {
     // Backgrounds
     static var ikeruBackground: Color { Color.ikeruBackground }
     static var ikeruSurface: Color { Color.ikeruSurface }
+    static var ikeruSunken: Color { Color.ikeruSunken }
+    static var ikeruSeal: Color { Color.ikeruSeal }
+    static var ikeruOnAccent: Color { Color.ikeruOnAccent }
+    static var ikeruHairline: Color { Color.ikeruHairline }
 
     // Accents
     static var ikeruPrimaryAccent: Color { Color.ikeruPrimaryAccent }
@@ -58,47 +79,3 @@ extension ShapeStyle where Self == Color {
     static var ikeruTextTertiary: Color { Color.ikeruTextTertiary }
     static var ikeruKanjiText: Color { Color.ikeruKanjiText }
 }
-
-// MARK: - Premium Gradients
-
-extension LinearGradient {
-    /// Subtle warm gradient for hero backgrounds.
-    static var ikeruHeroWarm: LinearGradient {
-        LinearGradient(
-            colors: [
-                Color(hex: 0x1A1218),
-                Color(hex: 0x0F0D14),
-                Color(hex: 0x0A0A0F)
-            ],
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
-        )
-    }
-
-    /// Gold accent gradient for buttons and highlights.
-    static var ikeruGold: LinearGradient {
-        LinearGradient(
-            colors: [
-                Color(hex: 0xE5BC8A),
-                Color(hex: 0xD4A574),
-                Color(hex: 0xB88A5C)
-            ],
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
-        )
-    }
-
-    /// Glass highlight — top edge sheen.
-    static var ikeruGlassEdge: LinearGradient {
-        LinearGradient(
-            colors: [
-                Color.white.opacity(0.22),
-                Color.white.opacity(0.04),
-                Color.clear
-            ],
-            startPoint: .top,
-            endPoint: .bottom
-        )
-    }
-}
-

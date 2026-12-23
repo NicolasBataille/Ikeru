@@ -122,6 +122,7 @@ extension SessionViewModel {
 
         // Track consecutive correct (display / Live Activity streak only).
         trackCorrectness(isCorrect: isRecallSuccess)
+        gradedCards.append(GradedCard(card: card, grade: grade))
 
         // Card-derived grade side-effects (first-review `newItemsLearned`
         // counting, leech detection). Extracted so the `.kanjiStudy` drill
@@ -348,7 +349,8 @@ extension SessionViewModel {
 
         // `.kanjiStudy` and `.writingPractice` both carry a real, gradeable
         // card, so write their FSRS grade WITHOUT advancing `currentIndex`
-        // (their cards are not in `sessionQueue`). Every other non-SRS kind is
+        // (their cards are not in `sessionQueue`). `.grammarExercise` does the
+        // same for the card of its point. Every other non-SRS kind is
         // XP-only (no backing card). XP is still awarded below for all kinds.
         //
         // `nonSRSGradedCardIDs` de-dupes: if this same card was already graded
@@ -359,6 +361,17 @@ extension SessionViewModel {
         switch exercise {
         case .kanjiStudy(let card), .writingPractice(let card):
             gradeableCard = nonSRSGradedCardIDs.contains(card.id) ? nil : card
+        case .grammarExercise:
+            // The first answer about a point creates its card: from here on it
+            // fades and comes back like a character.
+            if let cloze = grammarCloze {
+                let card = await GrammarMemory.card(for: cloze, in: cardRepository)
+                gradeableCard = nonSRSGradedCardIDs.contains(card.id) ? nil : card
+                grammarClozes.removeAll { $0 == cloze }
+                grammarClozes.append(cloze)
+            } else {
+                gradeableCard = nil
+            }
         default:
             gradeableCard = nil
         }
@@ -392,6 +405,7 @@ extension SessionViewModel {
         // the XP/RPG update (parity with `gradeAndAdvance`) and before the
         // exercise pointer advances. Every other non-SRS kind is XP-only.
         if let card = gradeableCard {
+            gradedCards.append(GradedCard(card: card, grade: grade))
             await applyCardGradeSideEffects(preGradeCard: card, grade: grade)
         }
 
@@ -559,5 +573,15 @@ extension SessionViewModel {
             lastLeechEvent = leechEvent
             lastLeechIntervention = effects.intervention
         }
+    }
+
+    /// See `GrammarMemory.ordered`.
+    func ordered(_ clozes: [GrammarCloze]) async -> [GrammarCloze] {
+        guard !clozes.isEmpty else { return [] }
+        let remembered = await cardRepository.allCards().filter { $0.type == .grammar }.map(\.front)
+        return GrammarMemory.ordered(
+            clozes, remembered: Set(remembered),
+            read: GrammarReadLog.read(by: ActiveProfileResolver.activeProfileID())
+        )
     }
 }

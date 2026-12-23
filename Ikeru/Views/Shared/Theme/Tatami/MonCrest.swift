@@ -77,7 +77,7 @@ struct MonCrestShape: Shape {
                 MonCrest(kind: kind, size: 32, color: .ikeruPrimaryAccent)
                 Text(kind.rawValue)
                     .font(.system(size: 10))
-                    .foregroundStyle(.white.opacity(0.6))
+                    .foregroundStyle(Color.ikeruTextPrimary.opacity(0.6))
             }
         }
     }

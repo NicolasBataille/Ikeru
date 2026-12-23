@@ -344,11 +344,11 @@ extension Character {
     VStack(alignment: .leading, spacing: 16) {
         KanaRubyText(
             "こんにちは！元気(げんき)ですか？",
-            textColor: .white
+            textColor: .ikeruTextPrimary
         )
         KanaRubyText(
             "今日(きょう)は友達(ともだち)と映画(えいが)を見(み)ました。(Today I watched a movie.)",
-            textColor: .white
+            textColor: .ikeruTextPrimary
         )
     }
     .padding()
@@ -360,7 +360,7 @@ extension Character {
     VStack(alignment: .leading, spacing: 16) {
         KanaRubyText(
             "今日(きょう)は友達(ともだち)と映画(えいが)を見(み)ました。(Today I watched a movie.)",
-            textColor: .white,
+            textColor: .ikeruTextPrimary,
             showFurigana: false
         )
     }

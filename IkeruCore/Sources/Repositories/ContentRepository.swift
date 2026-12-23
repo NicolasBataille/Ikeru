@@ -71,7 +71,8 @@ import SQLite3
 ///     explanation TEXT,
 ///     explanation_fr TEXT,
 ///     examples TEXT,          -- JSON array
-///     examples_fr TEXT        -- JSON array
+///     examples_fr TEXT,       -- JSON array
+///     examples_furigana TEXT  -- JSON array, Japanese only — scripts/furigana/
 /// );
 /// ```
 ///
@@ -194,6 +195,12 @@ public final class ContentRepository: Sendable {
     ///   - limit: Maximum examples to return.
     public func exampleSentences(for word: String, limit: Int) async -> [SentenceExample] {
         await actor.exampleSentences(for: word, limit: limit)
+    }
+
+    /// Every sentence of the bundle that has a translation in the learner's
+    /// language.
+    public func sentences() async -> [SentenceExample] {
+        await actor.exampleSentences(for: nil, limit: .max)
     }
 
     /// Fetch vocabulary items for a given JLPT level.
@@ -599,7 +606,7 @@ actor ContentDatabaseActor {
         )
         let sql = """
             SELECT id, \(title), cloze_sentence, cloze_answer, \(examples),
-                   COALESCE(cloze_distractors, '[]')
+                   COALESCE(cloze_distractors, '[]'), title
             FROM grammar_points
             WHERE jlpt_level = ?
               AND TRIM(COALESCE(cloze_sentence, '')) != ''
@@ -626,7 +633,8 @@ actor ContentDatabaseActor {
                 sentence: columnText(stmt, 2),
                 answer: columnText(stmt, 3),
                 translation: translation,
-                distractors: Self.decodeStrings(columnText(stmt, 5))
+                distractors: Self.decodeStrings(columnText(stmt, 5)),
+                name: columnText(stmt, 6)
             )
             guard !cloze.sentence.isEmpty, !cloze.answer.isEmpty else { continue }
             results.append(cloze)
@@ -644,8 +652,10 @@ actor ContentDatabaseActor {
         let examples = localizedColumn(
             english: "examples", french: "examples_fr", table: "grammar_points"
         )
+        // Older bundles have no readings: the examples then show bare.
+        let readings = columnNames(of: "grammar_points").contains("examples_furigana") ? "examples_furigana" : "'[]'"
         let sql = """
-            SELECT id, jlpt_level, \(title), \(explanation), \(examples)
+            SELECT id, jlpt_level, \(title), \(explanation), \(examples), \(readings)
             FROM grammar_points WHERE jlpt_level = ?
             """
 
@@ -665,7 +675,8 @@ actor ContentDatabaseActor {
                 jlptLevel: JLPTLevel(rawValue: columnText(stmt, 1)) ?? .n5,
                 title: columnText(stmt, 2),
                 explanation: columnText(stmt, 3),
-                examples: decodeJSONArray(columnText(stmt, 4))
+                examples: decodeJSONArray(columnText(stmt, 4)),
+                annotatedExamples: decodeJSONArray(columnText(stmt, 5))
             )
             results.append(grammar)
         }
@@ -846,7 +857,8 @@ actor ContentDatabaseActor {
     /// Ordered by `id` so a word's examples are stable across launches — the
     /// view shows only the first few, and a set that reshuffled every time
     /// would read as a bug.
-    func exampleSentences(for word: String, limit: Int) -> [SentenceExample] {
+    /// Without a word, every sentence.
+    func exampleSentences(for word: String?, limit: Int) -> [SentenceExample] {
         guard openIfNeeded() else { return [] }
         guard limit > 0 else { return [] }
 
@@ -860,10 +872,10 @@ actor ContentDatabaseActor {
         let furiganaColumn = hasFurigana ? "COALESCE(furigana, '')" : "''"
         let sql = """
             SELECT japanese, \(translationColumn), \(furiganaColumn) FROM sentences
-            WHERE vocabulary_word = ?
+            WHERE (?1 IS NULL OR vocabulary_word = ?1)
               AND TRIM(COALESCE(\(translationColumn), '')) NOT IN ('', '[]')
             ORDER BY id
-            LIMIT ?
+            LIMIT ?2
             """
         var stmt: OpaquePointer?
         guard sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK else {
@@ -872,8 +884,12 @@ actor ContentDatabaseActor {
         }
         defer { sqlite3_finalize(stmt) }
 
-        sqlite3_bind_text(stmt, 1, word, -1, SQLITE_TRANSIENT)
-        sqlite3_bind_int(stmt, 2, Int32(limit))
+        if let word {
+            sqlite3_bind_text(stmt, 1, word, -1, SQLITE_TRANSIENT)
+        } else {
+            sqlite3_bind_null(stmt, 1)
+        }
+        sqlite3_bind_int64(stmt, 2, Int64(limit))
 
         var examples: [SentenceExample] = []
         while sqlite3_step(stmt) == SQLITE_ROW {

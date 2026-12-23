@@ -19,9 +19,9 @@ public enum FeedbackState: Sendable, Equatable {
 
     public var color: Color {
         switch self {
-        case .correct: Color(hex: IkeruTheme.Colors.success)        // jade green
-        case .partial: Color(hex: IkeruTheme.Colors.warning)        // amber
-        case .incorrect: Color(hex: IkeruTheme.Colors.secondaryAccent) // vermillion
+        case .correct: Color.ikeruSuccess        // jade green
+        case .partial: Color.ikeruWarning        // amber
+        case .incorrect: Color.ikeruSecondaryAccent // vermillion
         }
     }
 }
@@ -62,6 +62,16 @@ public final class SessionViewModel {
     /// Drives the "Review mistakes" CTA on the summary screen. Reset on
     /// every session start (including when re-starting in mistakes mode).
     public internal(set) var missedCardIDs: Set<UUID> = []
+
+    /// One answer of the session, with the card as it was before it.
+    public struct GradedCard: Identifiable, Sendable {
+        public let id = UUID()
+        public let card: CardDTO
+        public let grade: Grade
+    }
+
+    /// Every answer given, in order. The end screen re-inks these.
+    public internal(set) var gradedCards: [GradedCard] = []
 
     /// Total cards graded `.good`, `.easy`, or `.hard` this session — i.e.
     /// every grade except `.again`, matching `missedCardIDs`' definition of
@@ -149,6 +159,9 @@ public final class SessionViewModel {
     /// for the second completion). The SRS deck path (`gradeAndAdvance`) is
     /// separate and unaffected, so legitimate same-day requeues still re-grade.
     var nonSRSGradedCardIDs: Set<UUID> = []
+
+    /// Whether the learner left this session before its end.
+    public internal(set) var wasCutShort = false
 
     /// Whether the session is complete (all exercises finished).
     ///
@@ -272,6 +285,16 @@ public final class SessionViewModel {
     /// generateur — le conteneur degrade alors vers l'echappatoire.
     public internal(set) var grammarClozes: [GrammarCloze] = []
 
+    /// The question on screen: for a drill the most useful one, for a grammar
+    /// card that has faded its own.
+    public var grammarCloze: GrammarCloze? {
+        switch currentExercise {
+        case .grammarExercise: grammarClozes.first
+        case .srsReview(let card): GrammarMemory.cloze(for: card, in: grammarClozes)
+        default: nil
+        }
+    }
+
     /// The profile's desired retention, snapshotted at session start — feeds
     /// the per-card predicted intervals under the grade buttons so they match
     /// what `gradeCard` will actually schedule.
@@ -312,7 +335,6 @@ public final class SessionViewModel {
     public internal(set) var feedbackState: FeedbackState?
 
     // MARK: - Adaptive Session State
-
 
     /// The most recent leech event detected during this session, if any.
     public internal(set) var lastLeechEvent: LeechEvent?
@@ -384,12 +406,6 @@ public final class SessionViewModel {
     /// updated after every grade.
     public internal(set) var skillContribution: SessionSkillContribution = .zero
 
-    /// User-tunable target session duration (minutes). Read from `@AppStorage`
-    /// so changes in Settings reflect immediately without rebuilding the VM.
-    @ObservationIgnored
-    @AppStorage("ikeru.session.defaultDurationMinutes")
-    var defaultDurationMinutes: Int = 15
-
     // MARK: - Init
 
     public init(
@@ -438,7 +454,6 @@ public final class SessionViewModel {
     public func clearLevelUp() {
         levelUpLevel = nil
     }
-
 
     /// Pauses the current session.
     public func pauseSession() {
@@ -500,6 +515,7 @@ public final class SessionViewModel {
     /// The one production call site (`ActiveSessionView`'s "End Session"
     /// button) now wraps this in `Task { await ... }` itself.
     public func endSession() async {
+        wasCutShort = true
         Logger.ui.info(
             "Session ended early: \(self.reviewedCount)/\(self.sessionQueue.count) reviewed, \(self.xpEarned) XP"
         )

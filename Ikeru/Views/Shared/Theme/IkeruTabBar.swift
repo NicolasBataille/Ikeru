@@ -1,168 +1,123 @@
 import SwiftUI
 import IkeruCore
 
-// MARK: - Tatami Tab Bar
+// MARK: - IkeruTabBar
 //
-// Mode-aware tab bar. In `.beginner` it renders SF Symbols + localized
-// labels (BeginnerTabCell). In `.tatami` it renders the kanji-only
-// strip (TatamiTabCell). Both modes share a sliding kintsugi gold rail
-// driven by `matchedGeometryEffect`.
+// Four places at most, always in the same order, always labelled. The active one carries a
+// flower — nine grains of ink — rather than a coloured pill.
 
 struct IkeruTabBar: View {
 
     @Binding var selection: AppTab
     let tabs: [AppTab]
-    @Environment(\.displayMode) private var displayMode
-    @Namespace private var railNamespace
 
-    private static let tapSpring: Animation =
-        .spring(response: 0.35, dampingFraction: 0.86)
+    @Environment(\.displayMode) private var displayMode
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Namespace private var flower
 
     var body: some View {
         HStack(spacing: 0) {
             ForEach(tabs) { tab in
-                Group {
-                    switch displayMode {
-                    case .beginner:
-                        BeginnerTabCell(
-                            tab: tab,
-                            isActive: selection == tab,
-                            railNamespace: railNamespace,
-                            onTap: { tap(tab) }
-                        )
-                    case .tatami:
-                        TatamiTabCell(
-                            tab: tab,
-                            isActive: selection == tab,
-                            railNamespace: railNamespace,
-                            onTap: { tap(tab) }
-                        )
-                    }
-                }
-                .tourAnchor(tourTarget(for: tab))
+                cell(tab)
             }
         }
-        .padding(.horizontal, 22)
-        // MEASURED on an iPhone 14 Pro, not estimated. Instrumenting the bar
-        // with a GeometryReader and reading it off the device gave
-        // `height=76.33 safeBottom=34.0`, which settled two things at once:
-        //
-        //  1. The bar DOES own the bottom safe area (`MainTabView` hands it
-        //     over) — `safeBottom=34` is its overlap into the home-indicator
-        //     region, not a second inset stacked underneath. At 76pt it was
-        //     already SHORTER than a standard iOS tab bar (~83pt).
-        //  2. So height was never the complaint. The content was ASYMMETRIC —
-        //     8pt of air above the icons against 22 + 3 below — and that
-        //     lopsidedness is what reads as "space under the icons". Three
-        //     earlier rounds shortened the bar; none touched the real problem.
-        //
-        // 12/14 balances it while keeping the labels clear of the home
-        // indicator, which draws ~8pt from the bottom edge.
-        //
-        // Rebalance from a fresh measurement if this changes. Those two numbers
-        // cost one instrumented build and were worth more than three rounds of
-        // adjusting by eye.
+        .padding(.horizontal, 10)
+        // MEASURED on an iPhone 14 Pro, not estimated: the bar owns the bottom
+        // safe area (`MainTabView` hands it over), and 12 above / 14 below is
+        // what reads as balanced while staying clear of the home indicator.
         .padding(.top, 12)
         .padding(.bottom, 14)
-        .background(.ultraThinMaterial)
-        .overlay(alignment: .top) {
-            FusumaRail(opacity: 0.7)
-        }
+        .background(Color.ikeruSurface)
+        .overlay(alignment: .top) { IkeruDivider() }
         .sensoryFeedback(.selection, trigger: selection)
     }
 
-    private func tap(_ tab: AppTab) {
-        withAnimation(Self.tapSpring) { selection = tab }
-    }
-
-    /// Maps a tab to its feature-tour spotlight target (3-tab IA).
-    private func tourTarget(for tab: AppTab) -> TourTarget {
-        switch tab {
-        case .explore:  return .exploreTab
-        case .practice: return .practiceTab
-        case .settings: return .settingsTab
-        }
-    }
-}
-
-// MARK: - Tatami Tab Cell
-
-private struct TatamiTabCell: View {
-    let tab: AppTab
-    let isActive: Bool
-    let railNamespace: Namespace.ID
-    let onTap: () -> Void
-
-    var body: some View {
-        Button(action: onTap) {
-            VStack(spacing: 2) {
-                if isActive {
-                    MonCrest(kind: monKind, size: 10, color: .ikeruPrimaryAccent)
-                } else {
-                    Color.clear.frame(height: 10)
-                }
-                Text(japaneseLabel)
-                    .font(.system(size: 17, design: .serif))
-                    .foregroundStyle(
-                        isActive ? Color.ikeruPrimaryAccent : TatamiTokens.paperGhost
-                    )
+    private func cell(_ tab: AppTab) -> some View {
+        let isActive = selection == tab
+        return Button {
+            withAnimation(reduceMotion ? nil : .spring(response: 0.32, dampingFraction: 0.84)) {
+                selection = tab
+            }
+        } label: {
+            VStack(spacing: 3) {
                 ZStack {
-                    Color.clear.frame(height: 3)
+                    Color.clear.frame(height: 7)
                     if isActive {
-                        KintsugiTabRail()
-                            .matchedGeometryEffect(id: "tab-rail", in: railNamespace)
+                        GrainFlower()
+                            .matchedGeometryEffect(id: "flower", in: flower)
                     }
                 }
+                Image(systemName: tab.icon)
+                    .symbolVariant(isActive ? .fill : .none)
+                    .font(.system(size: 20, weight: .regular))
+                    .frame(height: 24)
+                label(tab)
+                    .font(.system(size: 11, weight: isActive ? .bold : .medium))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
+            .foregroundStyle(isActive ? Color.ikeruPrimaryAccent : .ikeruTextSecondary)
             .frame(maxWidth: .infinity)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(accessibilityLabel)
-        // GAP-01 two-client merge test: tapping between tabs mid-scenario
-        // (Explore → Settings) needs a stable, non-localized target — see
-        // `EtudeView.kanaRow`'s identifier, added by the same effort.
+        .accessibilityLabel(Text(tab.title))
+        .accessibilityAddTraits(isActive ? .isSelected : [])
+        .accessibilityShowsLargeContentViewer {
+            Label { Text(tab.title) } icon: { Image(systemName: tab.icon) }
+        }
         .accessibilityIdentifier("tabBar.\(String(describing: tab))")
+        .tourAnchor(tourTarget(for: tab))
     }
 
-    private var japaneseLabel: String {
-        switch tab {
-        case .practice: return "\u{7DF4}\u{7FD2}" // 練習 — Practice (matches the IA)
-        case .explore:  return "\u{5B66}\u{7FD2}" // 学習
-        case .settings: return "\u{8A2D}\u{5B9A}" // 設定
+    @ViewBuilder
+    private func label(_ tab: AppTab) -> some View {
+        switch displayMode {
+        case .beginner: LivingLabel(tab.word, tab.title, helpSize: 8)
+        case .tatami: Text(verbatim: tab.japaneseTitle)
         }
     }
 
-    private var accessibilityLabel: LocalizedStringKey {
+    /// Maps a tab to its feature-tour spotlight target.
+    private func tourTarget(for tab: AppTab) -> TourTarget {
         switch tab {
-        case .practice: return "Practice"
-        case .explore:  return "Explore"
-        case .settings: return "Settings"
-        }
-    }
-
-    private var monKind: MonKind {
-        switch tab {
-        case .practice: return .asanoha
-        case .explore:  return .kikkou
-        case .settings: return .maru
+        case .explore: .exploreTab
+        case .practice: .practiceTab
+        case .garden: .gardenTab
+        case .settings: .settingsTab
         }
     }
 }
 
-// MARK: - Preview
+/// The smallest flower of the app: five petals and a heart, one grain each.
+struct GrainFlower: View {
+    var size: CGFloat = 7
+
+    var body: some View {
+        Canvas { context, area in
+            let cell = area.width / 5
+            let petals: [(Int, Int)] = [(1, 0), (3, 0), (0, 2), (4, 2), (2, 4), (1, 1), (3, 1), (1, 3), (3, 3), (2, 1), (1, 2), (3, 2), (2, 3)]
+            var bloom = Path()
+            for (x, y) in petals {
+                bloom.addRect(CGRect(x: CGFloat(x) * cell, y: CGFloat(y) * cell, width: cell, height: cell))
+            }
+            context.fill(bloom, with: .color(.ikeruSeal))
+            context.fill(
+                Path(CGRect(x: 2 * cell, y: 2 * cell, width: cell, height: cell)),
+                with: .color(.ikeruWarning)
+            )
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+    }
+}
 
 #Preview("IkeruTabBar") {
-    struct Wrapper: View {
-        @State var selection: AppTab = .practice
-        var body: some View {
-            ZStack(alignment: .bottom) {
-                IkeruScreenBackground()
-                IkeruTabBar(selection: $selection, tabs: AppTab.allCases)
-            }
-        }
+    @Previewable @State var selection: AppTab = .practice
+    ZStack(alignment: .bottom) {
+        IkeruScreenBackground()
+        IkeruTabBar(selection: $selection, tabs: AppTab.bar)
     }
-    return Wrapper().preferredColorScheme(.dark)
 }
 
 // MARK: - Tab-bar clearance

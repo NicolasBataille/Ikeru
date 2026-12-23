@@ -69,6 +69,8 @@ import os
 /// xcrun simctl launch booted com.ikeru.app \
 ///   -mockProfile -mockLevel=15 -mockDue=25 -mockMastered=120
 ///
+/// # `-mockName=Camille` for pictures of the app.
+///
 /// # ...or the one shape the sliders cannot express — nothing due at all:
 /// xcrun simctl launch booted com.ikeru.app -mockProfile -mockNothingDue
 /// ```
@@ -129,8 +131,15 @@ public enum TestFixtures {
             "Seeding fixture profile: level=\(level) due=\(dueCount) mastered=\(masteredCount) nothingDue=\(nothingDue)"
         )
 
-        let profile = UserProfile(displayName: placeholderDisplayName)
+        let profile = UserProfile(displayName: AppEnvironment.stringArg("mockName") ?? placeholderDisplayName)
         context.insert(profile)
+
+        // The days are played once the course can be read, see `JourneyFixture`.
+        if AppEnvironment.intArg("mockJourney") != nil {
+            try? context.save()
+            profileVM.loadProfile()
+            return true
+        }
 
         populate(
             context: context,
@@ -251,6 +260,7 @@ public enum TestFixtures {
             logger.error("wipeAll save failed: \(error.localizedDescription)")
         }
         UserDefaults.standard.removeObject(forKey: ActiveProfileResolver.activeProfileIDKey)
+        GuideMemoryStore().clearAll()
         profileVM.loadProfile()
         logger.info("wipeAll: cleared all persisted state")
     }

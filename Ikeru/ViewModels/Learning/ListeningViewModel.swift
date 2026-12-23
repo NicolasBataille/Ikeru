@@ -43,6 +43,17 @@ public final class ListeningViewModel {
     /// Loading state for async exercise loading.
     public private(set) var loadingState: LoadingState<ListeningExercise> = .idle
 
+    /// The word being played, once its spelling may be shown.
+    public var currentWord: VocabularyItem? {
+        guard let exercise = currentExercise else { return nil }
+        return vocabulary.first { $0.reading == exercise.audioText && $0.meaning == exercise.correctAnswer }
+    }
+
+    /// The word one of the proposals stands for.
+    public func word(meaning: String) -> VocabularyItem? {
+        vocabulary.first { $0.meaning == meaning }
+    }
+
     // MARK: - Dependencies
 
     private let audioService: AudioService
@@ -141,6 +152,11 @@ public final class ListeningViewModel {
             text: exercise.audioText,
             rate: playbackRate
         )
+    }
+
+    /// Silences the exercise when it leaves the screen.
+    public func stopAudio() {
+        audioService.stop()
     }
 
     /// Sets the playback rate.

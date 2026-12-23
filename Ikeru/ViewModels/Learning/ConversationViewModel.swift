@@ -60,6 +60,13 @@ public final class ConversationViewModel: Identifiable {
     /// user to go set up an AI key would be a dark pattern.
     public private(set) var isOffline: Bool = false
 
+    /// Companies whose AI is set up but may not be called before the learner
+    /// says so. Empty when nothing is waiting.
+    public private(set) var companiesAwaitingConsent: [String] = []
+
+    /// Whether the learner can speak instead of typing.
+    public var isVoiceAvailable: Bool { speechDelegate != nil }
+
     /// Error message to display, if any.
     public private(set) var errorMessage: String?
 
@@ -148,6 +155,11 @@ public final class ConversationViewModel: Identifiable {
         await conversationService.aiRouter.refreshTierStatuses()
         let statuses = conversationService.aiRouter.tierStatuses
         isAIAvailable = statuses.values.contains { $0 == .available }
+        companiesAwaitingConsent = isAIAvailable
+            ? [] : conversationService.aiRouter.tiersAwaitingConsent.map(\.companyName)
+        #if DEBUG
+        if AppEnvironment.hasFlag("mockAwaitingConsent") { companiesAwaitingConsent = [AITier.gemini.companyName] }
+        #endif
         isOffline = await Self.confirmOffline(networkChecker)
 
         await loadKnownVocabulary()

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ikeru : apprendre le japonais, de zéro au JLPT N5</title>
+<meta name="description" content="Une app iPhone en français pour apprendre les hiragana, les katakana, les kanji et la grammaire du JLPT N5. Sans abonnement, sans pub, sans compte. Ce que tu oublies s’efface, une séance le ravive.">
+<link rel="canonical" href="https://nicolasbataille.github.io/Ikeru/">
+<link rel="alternate" hreflang="fr" href="https://nicolasbataille.github.io/Ikeru/">
+<link rel="alternate" hreflang="en" href="https://nicolasbataille.github.io/Ikeru/en.html">
+<link rel="alternate" hreflang="x-default" href="https://nicolasbataille.github.io/Ikeru/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ikeru : apprendre le japonais, de zéro au JLPT N5">
+<meta property="og:description" content="Une app iPhone en français pour apprendre les hiragana, les katakana, les kanji et la grammaire du JLPT N5. Sans abonnement, sans pub, sans compte. Ce que tu oublies s’efface, une séance le ravive.">
+<meta property="og:url" content="https://nicolasbataille.github.io/Ikeru/">
+<meta property="og:image" content="https://nicolasbataille.github.io/Ikeru/assets/share-fr.png">
+<meta property="og:locale" content="fr_FR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f1eee5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0a0f" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="assets/icon.png">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="stylesheet" href="site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "MobileApplication", "name": "Ikeru", "operatingSystem": "iOS, watchOS", "applicationCategory": "EducationalApplication", "inLanguage": ["fr", "en"], "description": "Une app iPhone en français pour apprendre les hiragana, les katakana, les kanji et la grammaire du JLPT N5. Sans abonnement, sans pub, sans compte. Ce que tu oublies s’efface, une séance le ravive.", "url": "https://nicolasbataille.github.io/Ikeru/", "image": "https://nicolasbataille.github.io/Ikeru/assets/icon.png", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Par quoi commencer pour apprendre le japonais ?", "acceptedAnswer": {"@type": "Answer", "text": "Par les hiragana, puis les katakana : 46 signes de base chacun. Avec eux, tu peux lire la prononciation de tous les mots. Ikeru commence là, puis ajoute les premiers kanji, le vocabulaire et la grammaire."}}, {"@type": "Question", "name": "Que faut-il savoir pour le JLPT N5 ?", "acceptedAnswer": {"@type": "Answer", "text": "Les kana, une centaine de kanji, quelques centaines de mots et les bases de la grammaire. Il n’existe pas de liste officielle : celle d’Ikeru compte 91 kanji, 693 mots et 51 points de grammaire."}}, {"@type": "Question", "name": "Est-ce que l’app est vraiment en français ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui. Les explications, les sens des mots et les corrections sont écrits en français. Elle existe aussi en anglais."}}, {"@type": "Question", "name": "Et après le N5 ?", "acceptedAnswer": {"@type": "Answer", "text": "Ikeru s’arrête là, volontairement. Si tu prépares le N4 ou plus, il te faudra un autre outil."}}, {"@type": "Question", "name": "Je connais déjà les kana. Je recommence tout ?", "acceptedAnswer": {"@type": "Answer", "text": "Non. Tu le dis au début, et ton jardin est déjà planté."}}]}</script>
+</head>
+<body>
+<div class="hero">
+  <div class="lake" aria-hidden="true"></div>
+  <div class="wrap">
+    <header class="top">
+      <img class="grain" src="assets/icon.png" width="40" height="40" alt=""><b>Ikeru</b>
+      <nav><a href="#memory">Mémoire</a><a href="#sakura">Sakura</a><a href="#faq">Questions</a><a class="keep" href="en.html" hreflang="en">English</a></nav>
+    </header>
+    <h1>Ton japonais est un jardin.</h1>
+    <p>Ce que tu sais y fleurit. Ce que tu oublies s’efface, grain par grain. Ikeru t’apprend le japonais de zéro au JLPT N5, et le garde en vie.</p>
+    <a class="button" href="https://testflight.apple.com/join/kC7FfYxW">Essayer la bêta</a>
+    <p class="note">Gratuite, sur TestFlight. iPhone et Apple Watch.</p>
+    <picture><source srcset="assets/phone-fr-night.png" media="(prefers-color-scheme: dark)"><img class="phone" src="assets/phone-fr.png" width="720" height="1579" alt="L’accueil d’Ikeru : une estampe du mont Fuji au lever du jour, et le nombre de caractères qui pâlissent."></picture>
+  </div>
+</div>
+<main>
+  <section id="memory"><div class="wrap">
+    <h2>Ce que tu oublies s’efface</h2>
+    <p>Dans Ikeru, un caractère bien su est imprimé net. Quand ta mémoire faiblit, son encre s’en va. Avance dans le temps pour voir ce qui tiendrait sans réviser.</p>
+    <div class="fade">
+      <output id="said" for="days">Aujourd’hui</output>
+      <canvas id="ink" width="472" height="72" aria-hidden="true"></canvas>
+      <input id="days" type="range" min="0" max="100" value="0" aria-label="Avancer dans le temps">
+      <div class="ends" aria-hidden="true"><span>Aujourd’hui</span><span>3 mois</span></div>
+    </div>
+    <p class="note">Les courbes sont celles de FSRS, la méthode de répétition espacée de l’app. Les six durées sont un exemple.</p>
+  </div></section>
+  <section class="line"><div class="wrap two">
+    <div><h2>Ta première minute</h2><p>Pas de visite guidée, pas de compte à créer. Tu entends あ, tu le traces du doigt, et la première fleur de ton jardin s’ouvre. Ensuite, chaque caractère vient avec une petite histoire pour le retenir.</p></div>
+    <div class="shot"><img src="assets/write-fr.png" width="603" height="1311" loading="lazy" alt="L’écriture du caractère 山, trait par trait."></div>
+  </div></section>
+  <section class="line"><div class="wrap two flip">
+    <div><h2>Des erreurs qui servent</h2><p>Tu t’es trompé de mot ? L’app te dit comment se dit celui que tu as choisi. Un trait à l’envers ? Il apparaît en rouge sur ton tracé. Une particule de travers ? La règle arrive avec la phrase.</p></div>
+    <div class="shot"><img src="assets/mistake-fr.png" width="603" height="1311" loading="lazy" alt="Une phrase remise dans le bon ordre, avec l’explication."></div>
+  </div></section>
+  <section class="line" id="sakura"><div class="wrap">
+    <h2>Dix rencontres avec Sakura</h2>
+    <p>Ta voisine t’attend au konbini, au comptoir à ramen, à la gare. Tu choisis tes réponses ou tu les construis, et elle réagit. Tout est dans l’app, même en avion.</p></div>
+    <div class="strip" tabindex="0" role="region" aria-label="Les dix rencontres">
+        <figure><img class="grain" src="assets/talk-first-hello.png" width="200" height="150" loading="lazy" alt=""><figcaption>Premier bonjour<span>Saluer une nouvelle voisine</span></figcaption></figure>
+        <figure><img class="grain" src="assets/talk-cafe-intro.png" width="200" height="150" loading="lazy" alt=""><figcaption>Un café avec Sakura<span>Commander un café et parler de toi</span></figcaption></figure>
+        <figure><img class="grain" src="assets/talk-konbini.png" width="200" height="150" loading="lazy" alt=""><figcaption>Bento de 20 heures<span>Acheter un repas au konbini</span></figcaption></figure>
+        <figure><img class="grain" src="assets/talk-way-to-station.png" width="200" height="150" loading="lazy" alt=""><figcaption>Tourner au chat blanc<span>Demander ton chemin et le suivre</span></figcaption></figure>
+        <figure><img class="grain" src="assets/talk-ramen.png" width="200" height="150" loading="lazy" alt=""><figcaption>Deux places au comptoir<span>Commander un plat et remercier</span></figcaption></figure>
+        <figure><img class="grain" src="assets/talk-fireworks-date.png" width="200" height="150" loading="lazy" alt=""><figcaption>Rendez-vous à la gare<span>Fixer une heure et un lieu de rendez-vous</span></figcaption></figure>
+        <figure><img class="grain" src="assets/talk-weekend.png" width="200" height="150" loading="lazy" alt=""><figcaption>Raconte ton week-end<span>Raconter ton week-end à une amie</span></figcaption></figure>
+        <figure><img class="grain" src="assets/talk-sakura-home.png" width="200" height="150" loading="lazy" alt=""><figcaption>Chez Sakura<span>Entrer chez quelqu’un avec les bons mots</span></figcaption></figure>
+        <figure><img class="grain" src="assets/talk-snow-cat.png" width="200" height="150" loading="lazy" alt=""><figcaption>Le chat noir dans la neige<span>Parler du froid et décrire un animal</span></figcaption></figure>
+        <figure><img class="grain" src="assets/talk-airport.png" width="200" height="150" loading="lazy" alt=""><figcaption>Le parapluie de l’an prochain<span>Dire au revoir et promettre de revenir</span></figcaption></figure>
+    </div>
+  </section>
+  <section class="line"><div class="wrap">
+    <h2>Et avec ton IA, si tu veux</h2>
+    <p>Ikeru sait quels mots tu connais. Il en fait une demande que n’importe quelle IA comprend. Tu la copies, tu rapportes la réponse, et l’app la vérifie avant d’en faire une nouvelle rencontre. Sans clé, et sans rien envoyer à ta place.</p>
+  </div></section>
+  <section class="line"><div class="wrap">
+    <h2>Tout est là, dès le départ</h2>
+    <table>
+      <tr><th scope="row">Contenu</th><td>Tous les kana, 91 kanji, 693 mots et 51 points de grammaire : le programme du JLPT N5, et pas au-delà.</td></tr>
+      <tr><th scope="row">Prix</th><td>Aucun achat intégré, aucun abonnement, aucune publicité.</td></tr>
+      <tr><th scope="row">Compte</th><td>Aucun. Une sauvegarde en ligne existe, éteinte par défaut.</td></tr>
+      <tr><th scope="row">Hors ligne</th><td>Leçons, séances, voix et rencontres fonctionnent sans réseau.</td></tr>
+      <tr><th scope="row">Appareils</th><td>iPhone et Apple Watch, avec des widgets et des raccourcis Siri.</td></tr>
+      <tr><th scope="row">Code</th><td>Ouvert, et lisible sur GitHub.</td></tr>
+    </table>
+  </div></section>
+  <section class="line" id="faq"><div class="wrap">
+    <h2>Questions</h2>
+    <details><summary>Par quoi commencer pour apprendre le japonais ?</summary><p>Par les hiragana, puis les katakana : 46 signes de base chacun. Avec eux, tu peux lire la prononciation de tous les mots. Ikeru commence là, puis ajoute les premiers kanji, le vocabulaire et la grammaire.</p></details>
+    <details><summary>Que faut-il savoir pour le JLPT N5 ?</summary><p>Les kana, une centaine de kanji, quelques centaines de mots et les bases de la grammaire. Il n’existe pas de liste officielle : celle d’Ikeru compte 91 kanji, 693 mots et 51 points de grammaire.</p></details>
+    <details><summary>Est-ce que l’app est vraiment en français ?</summary><p>Oui. Les explications, les sens des mots et les corrections sont écrits en français. Elle existe aussi en anglais.</p></details>
+    <details><summary>Et après le N5 ?</summary><p>Ikeru s’arrête là, volontairement. Si tu prépares le N4 ou plus, il te faudra un autre outil.</p></details>
+    <details><summary>Je connais déjà les kana. Je recommence tout ?</summary><p>Non. Tu le dis au début, et ton jardin est déjà planté.</p></details>
+  </div></section>
+  <section class="line" style="text-align:center"><div class="wrap">
+    <h2>Plante ton premier caractère.</h2>
+    <a class="button" href="https://testflight.apple.com/join/kC7FfYxW">Essayer la bêta</a>
+  </div></section>
+</main>
+<footer><div class="wrap"><a href="privacy.html">Confidentialité</a><a href="https://github.com/NicolasBataille/Ikeru">Code source</a></div></footer>
+<script src="site.js" defer></script>
+</body>
+</html>

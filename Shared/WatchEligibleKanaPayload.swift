@@ -11,8 +11,8 @@ import IkeruCore
 /// Two defects this closes (chantier: "le quiz de la montre interroge sur
 /// des kana que l'apprenant n'a pas choisis, et note des cartes qu'il n'a
 /// jamais rencontrees"):
-///  1. Without this, `WatchQuizViewModel.startSession()` drew from the
-///     entire `KanaData.hiragana` catalog regardless of which groups were
+///  1. Without this, the watch quiz drew from the entire
+///     `KanaData.hiragana` catalog regardless of which groups were
 ///     selected on the phone.
 ///  2. The P2 presentation phase (see `NewCardPresentationScheduler`) gives
 ///     a never-graded kana an ungraded encounter before its first real FSRS
@@ -79,10 +79,9 @@ public struct WatchEligibleKanaPayload: Codable, Sendable, Equatable {
     // MARK: - Pool filtering
 
     /// Restricts `pool` (typically `KanaData.hiragana`) to the entries whose
-    /// `character` appears in `characters`. Pure and shared so the Watch
-    /// quiz's own pool-building (`WatchQuizViewModel.eligiblePool`) and this
-    /// type's tests exercise the exact same logic, rather than two
-    /// hand-written copies that could silently drift apart.
+    /// `character` appears in `characters`. The rule the watch follows; its
+    /// own pool (`WatchGarden.material(at:)`) applies it to every kana the
+    /// phone accepts, not to hiragana alone.
     ///
     /// An empty (or absent — see `fromContext`) `characters` list correctly
     /// yields an empty pool here; callers must not special-case that away.

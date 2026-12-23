@@ -1,30 +1,56 @@
 # Ikeru 生ける
 
-A Japanese learning app for French speakers, built for iPhone, with an Apple
-Watch companion and a home-screen widget.
+A Japanese learning app for French and English speakers, on iPhone, with an
+Apple Watch app, complications, widgets and a Live Activity.
 
-Ikeru takes a beginner from their first hiragana to the **JLPT N5** perimeter —
-and stops there, deliberately. It is not a path to fluency, and it doesn't claim
-to be one.
+*Ikeru* means "to keep alive". Your Japanese is a garden: what you know is
+printed crisp, what you forget crumbles grain by grain, and a session inks it
+again. The app takes a beginner from their first hiragana to the **JLPT N5**
+perimeter — and stops there, deliberately. It is not a path to fluency, and it
+doesn't claim to be one.
 
 [![TestFlight](https://img.shields.io/badge/TestFlight-public%20beta-blue)](https://testflight.apple.com/join/kC7FfYxW)
+&nbsp; Web page: <https://nicolasbataille.github.io/Ikeru/>
+
+<p>
+  <img src="docs/assets/phone-en.png" width="240" alt="The home screen: a lake, a blossoming tree, and 18 characters that are fading.">
+  <img src="docs/assets/write-en.png" width="240" alt="Writing the character 山, stroke by stroke.">
+  <img src="docs/assets/mistake-en.png" width="240" alt="A sentence put back in the right order, with the explanation.">
+</p>
 
 ---
 
 ## What it does
 
-- **Spaced repetition** on kana, kanji and vocabulary, scheduled with **FSRS-5**
-  rather than a hand-rolled interval ladder — with one deliberate deviation,
-  documented in `FSRSService`: due dates always land at least a day out, and
-  same-day relearning is the session layer's job instead.
-- **Stroke order** — animated, and traceable, with on-device handwriting
-  recognition scoring the attempt.
-- **Sakura**, an AI conversation partner that adapts to what the learner has
-  actually studied, with furigana over kanji and translations hidden until
-  tapped.
-- **Pitch accent** drills, including a haptic mode on the Watch.
-- **Listening and shadowing**, on bundled audio that works with no network.
-- **Local-first storage**, with optional encrypted cloud backup.
+- **A first lesson instead of a tour**: hear あ, trace it, recognise it, and the
+  first blossom of the garden opens. About a minute, no account.
+- **Memory you can see.** Ink strength is the recall probability given by
+  **FSRS-5**, computed on the phone. A slider shows what would be left in a
+  week, a month or three. One deliberate deviation from FSRS, documented in
+  `FSRSService`: due dates land at least a day out, and same-day relearning is
+  the session layer's job.
+- **Six kinds of exercise** — recall, grammar, handwriting, sentence building,
+  listening, speaking — that say *why* an answer was wrong: the reading of the
+  word you picked, the stroke drawn backwards, the rule of the particle.
+- **Ten encounters with Sakura**, written in advance and played offline: no key,
+  no network. Free conversation with an AI also exists, with the learner's own
+  key and after an explicit consent screen.
+- **A notebook for the AI you already use**: the app writes a request with the
+  words you know; the answer you paste back is checked line by line and becomes
+  a new encounter. The app contacts nobody.
+- **Your own texts**, pasted or photographed: cut into words, readings on
+  demand, unknown words one tap away from your cards.
+- **On the wrist**: a thirty-second quiz, and the pitch accent of words played
+  as taps.
+- **Local-first storage**, with an optional cloud backup, off by default.
+
+### The dithering
+
+Every picture is drawn by the code, pixel by pixel, in `IkeruCore/Sources/Grain`:
+the lake follows the learner's hour and season, a blossom opens for each
+character known, and the same grain dissolves the ink of what is being
+forgotten. It never carries text that has to be read at small size, holds still
+with *Reduce Motion* and in Low Power Mode, and stops when nobody is looking.
 
 ### Honest scope
 
@@ -32,24 +58,26 @@ The shipped content bundle is, exactly:
 
 | | |
 |---|---:|
-| kanji | 90 |
+| kanji | 91 |
 | radicals | 79 |
 | kana | 142 |
 | vocabulary | 693 |
-| grammar points | 31 |
-| example sentences | 335 |
-| bundled audio clips | 1259 |
+| grammar points | 51 |
+| example sentences | 632 |
+| encounters | 10 |
+| bundled audio clips | 1739 |
 
-Of those sentences, 96 are Ikeru's own and 239 come from Tatoeba. Of the
+Of those sentences, 96 are Ikeru's own and 536 come from Tatoeba. Of the
 vocabulary, 205 words are Ikeru's own list and 488 come from the Tanos JLPT N5
 list — but every English and French meaning is written for Ikeru, including for
 the imported words. The split is recorded per row (`vocabulary.list_source`), so
 that claim is a query rather than a promise.
 
-The bundled audio now covers everything the app speaks: all 208 drillable kana,
-all 665 distinct vocabulary readings, and all 335 example sentences — imported
-ones included, which was not true before. Measured after regeneration: 1258
-texts, 0 failures, nothing left falling back to on-device synthesis.
+The bundled audio covers what the lessons speak: all 208 drillable kana, all 665
+distinct vocabulary readings, all 632 example sentences. Two things still use
+the voice of the phone: the lines of the encounters, and the second and third
+examples of a grammar point. `python3 scripts/generate-audio.py --missing` lists
+them.
 
 That is JLPT N5 and no further. N4 and beyond are not in the app, and the
 onboarding copy says so.
@@ -66,8 +94,12 @@ what would close it. It is kept deliberately unflattering.
 Ikeru/          iOS app target — SwiftUI views, view models
 IkeruCore/      Swift package — models, services, repositories, theme
 IkeruWatch/     watchOS companion, embedded in the iPhone app
-IkeruWidget/    home-screen widget extension
+IkeruWatchWidget/  complications, embedded in the watch app
+IkeruWidget/    home-screen, lock-screen and Live Activity extension
+Shared/         views and payloads compiled into several of these targets
 IkeruTests/     app-target tests
+scripts/        content pipeline, lint, store pictures (StoreShots)
+docs/           the web page and the privacy policy
 ```
 
 **IkeruCore** holds everything that isn't a view, so it can be tested without a
@@ -76,7 +108,7 @@ provider chain, the content repositories.
 
 - **Swift 6**, strict concurrency. Actors for shared mutable state, `Sendable`
   value types across isolation boundaries.
-- **SwiftData** with a versioned schema (currently V4) and tested migrations.
+- **SwiftData** with a versioned schema (currently V6) and tested migrations.
 - **iOS 17+**, watchOS 10+, arm64, iPhone only.
 
 ### Cloud sync

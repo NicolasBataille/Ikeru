@@ -39,10 +39,11 @@
         "を",
         "が",
         "も",
-        "か"
+        "か",
+        "し"
       ],
       "reading": "なに",
-      "why": "何を/何が/何も/何か -> なに. Devant です/の/で/compteur -> なん, que le tokeniseur donne deja. 25 occurrences sur 51 corrigees."
+      "why": "何を/何が/何も/何か -> なに. Devant です/の/で/compteur -> なん, que le tokeniseur donne deja. 25 occurrences sur 51 corrigees. 何し : 『何してるの？』 -> なにしてるの."
     },
     {
       "token": "日",
@@ -118,6 +119,57 @@
       ],
       "reading": "し",
       "why": "四月 -> しがつ, jamais よんがつ. Le tokeniseur donne よん."
+    },
+    {
+      "token": "九",
+      "next_starts": [
+        "時"
+      ],
+      "reading": "く",
+      "why": "九時 -> くじ, jamais きゅうじ. 『授業は九時に始まります。』"
+    },
+    {
+      "token": "本",
+      "prev_ends": [
+        "何"
+      ],
+      "reading": "ぼん",
+      "why": "何本 -> なんぼん ; le tokeniseur garde le ぽん de 一本. 『一日に何本ありますか。』"
+    },
+    {
+      "token": "中",
+      "prev_ends": [
+        "一日"
+      ],
+      "reading": "じゅう",
+      "why": "一日中 -> いちにちじゅう (toute la journee). 電話中 garde ちゅう."
+    },
+    {
+      "token": "父",
+      "next_starts": [
+        "さん"
+      ],
+      "reading": "とう",
+      "why": "父さん sans お -> とうさん. 『父さんはどこへ行ったんだろう。』"
+    },
+    {
+      "token": "山",
+      "prev_ends": [
+        "富士"
+      ],
+      "reading": "さん",
+      "why": "富士山 -> ふじさん. Exemples de grammaire."
+    },
+    {
+      "token": "開い",
+      "prev_ends": [
+        "が"
+      ],
+      "next_starts": [
+        "て"
+      ],
+      "reading": "あい",
+      "why": "窓が開いています -> あいています (etre ouvert) ; ひらいて se dit d'une fleur ou d'un livre. Exemples de grammaire."
     }
   ],
   "compounds": {

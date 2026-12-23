@@ -7,10 +7,15 @@
 		<string>NotoSerifJP-Bold.ttf</string>
 		<string>NotoSerifJP-Medium.ttf</string>
 	</array>
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>LaunchPage</string>
+	</dict>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>UIUserInterfaceStyle</key>
-	<string>Dark</string>
+	<string>Automatic</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Ikeru uses the camera to read Japanese text you photograph, so you can turn it into study cards. Photos stay on your device.</string>
 	<key>NSMicrophoneUsageDescription</key>

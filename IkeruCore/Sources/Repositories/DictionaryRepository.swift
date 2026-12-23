@@ -158,8 +158,10 @@ public final class DictionaryRepository: Sendable {
 
     private let actor: DictionaryDatabaseActor
 
-    public init(bundleURL: URL) {
-        self.actor = DictionaryDatabaseActor(bundleURL: bundleURL)
+    /// - Parameter courseURL: the content bundle, whose word list settles which
+    ///   homonym a beginner's text means. See `CourseVocabulary`.
+    public init(bundleURL: URL, courseURL: URL? = nil) {
+        self.actor = DictionaryDatabaseActor(bundleURL: bundleURL, courseURL: courseURL)
     }
 
     /// Entries for each requested spelling. Absent spellings are simply not in
@@ -172,6 +174,33 @@ public final class DictionaryRepository: Sendable {
     /// Convenience for a single spelling.
     public func entries(for form: String) async -> [DictionaryEntry] {
         await entries(forForms: [form])[form] ?? []
+    }
+
+    /// The usual reading of each word whose given reading the dictionary knows
+    /// to be wrong. A word it does not have says nothing, and neither does one
+    /// with several readings when the given one is among them: 七 is しち and なな.
+    public func usualReadings(contradicting given: [String: String]) async -> [String: String] {
+        let sounds = given.mapValues(Self.sound)
+        var forms = Set(given.keys)
+        for sound in sounds.values { forms.formUnion([sound, sound.applyingTransform(.hiraganaToKatakana, reverse: false) ?? sound]) }
+        let known = await entries(forForms: forms)
+        return given.reduce(into: [:]) { wrong, pair in
+            let (word, sound) = (pair.key, sounds[pair.key] ?? "")
+            guard let entries = known[word], let usual = entries.first, Self.sound(word) != sound,
+                  !entries.contains(where: { Self.sound($0.reading) == sound }) else { return }
+            let katakana = sound.applyingTransform(.hiraganaToKatakana, reverse: false) ?? sound
+            let said = (known[sound] ?? []) + (known[katakana] ?? [])
+            // 良い is said いい, which the dictionary keeps as a word of its own.
+            guard Set(said.map(\.id)).isDisjoint(with: entries.map(\.id)),
+                  Set(said.map(\.glossEN)).isDisjoint(with: entries.map(\.glossEN)) else { return }
+            wrong[word] = usual.reading
+        }
+    }
+
+    /// ア and あ are the same sound.
+    private static func sound(_ reading: String) -> String {
+        let bare = reading.filter { !$0.isWhitespace }
+        return bare.applyingTransform(.hiraganaToKatakana, reverse: true) ?? bare
     }
 
     /// Whether the dictionary opened. Views ask before offering the feature:
@@ -189,9 +218,12 @@ actor DictionaryDatabaseActor {
     private let bundleURL: URL
     nonisolated(unsafe) private var db: OpaquePointer?
     private var didAttemptOpen = false
+    private let courseURL: URL?
+    private lazy var course = courseURL.map(CourseVocabulary.load(from:))
 
-    init(bundleURL: URL) {
+    init(bundleURL: URL, courseURL: URL?) {
         self.bundleURL = bundleURL
+        self.courseURL = courseURL
     }
 
     nonisolated deinit {
@@ -265,6 +297,7 @@ actor DictionaryDatabaseActor {
         }
         for key in result.keys {
             result[key]?.sort { DictionaryEntry.rank($0) < DictionaryEntry.rank($1) }
+            if let course, let entries = result[key] { result[key] = course.settle(entries, for: key) }
         }
         return result
     }

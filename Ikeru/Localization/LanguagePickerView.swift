@@ -16,7 +16,7 @@ struct LanguagePickerView: View {
 
     var body: some View {
         ZStack {
-            MarbleBackground(variant: .auxiliary)
+            IkeruScreenBackground()
 
             VStack(alignment: .leading, spacing: 24) {
                 header

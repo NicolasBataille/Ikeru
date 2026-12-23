@@ -4,294 +4,161 @@ import os
 
 // MARK: - ExerciseTransitionContainer
 
-/// Container that renders the current exercise with matchedGeometryEffect
-/// transitions between exercise types for smooth 60fps morphing.
+/// Shows the current exercise of a session and moves from one to the next.
 struct ExerciseTransitionContainer: View {
-
-    /// The current exercise to display.
     let exercise: ExerciseItem?
-
-    /// Callback when the user completes an SRS card via swipe.
+    /// Place of the exercise in the session. The same card can come twice in a
+    /// row (a miss is asked again), so its id is not enough to know we moved.
+    let position: Int
     let onSwipeGrade: (SwipeDirection) -> Void
-
-    /// Callback when the user completes an SRS card via button.
     let onButtonGrade: (Grade) -> Void
-
-    /// Callback when the user completes a NON-SRS drill exercise (kanji study,
-    /// writing practice, sentence construction). Distinct from the SRS grade
-    /// closures above: this routes to `SessionViewModel.completeCurrentExercise`
-    /// which advances the exercise pointer without moving the SRS queue pointer.
-    /// Each drill maps its own internal result → `Grade` before calling this.
+    /// Completion of an exercise that is not a card review. Each one turns its
+    /// own result into a `Grade` first, see `DrillGradeMapping`.
     let onExerciseComplete: (Grade) -> Void
-
-    /// The current card for SRS review exercises.
     let currentCard: CardDTO?
-
-    /// Upcoming cards (up to 3). The deck view renders a peek for each.
     let upcomingCards: [CardDTO]
-
-    /// Feedback state for correct/incorrect overlay.
-    let feedbackState: FeedbackState?
-
-    /// Session vocabulary pool (level-scoped) for the audio drills (Shadowing +
-    /// word/meaning Listening). The container is the composition root
-    /// (blueprint §2): it holds the pool and builds each audio drill's view
-    /// model lazily at render time, mirroring each view's `#Preview`. Empty when
-    /// no content bundle was available; the hosts then show a skip affordance.
+    /// Words of the learner's level, from which the drills build their
+    /// questions. Empty when the content bundle is missing: the drill then
+    /// offers to move on.
     let vocabularyPool: [VocabularyItem]
-
-    /// Les exercices de grammaire a trou du bundle. Vide sur un bundle
-    /// anterieur au generateur — l'hote affiche alors l'echappatoire.
-    var grammarClozes: [GrammarCloze] = []
-
-    /// Profile retention snapshotted by the session — powers the per-card
-    /// predicted intervals under the grade buttons.
+    /// The grammar question to ask now, for a drill or for a faded point.
+    var grammarCloze: GrammarCloze?
     var desiredRetention: Double = 0.9
-
-    /// Whether the current `.srsReview` exercise is a brand-new kana card's
-    /// ungraded presentation pass (see `SessionViewModel.isPresentingNewCard`)
-    /// rather than a normal graded touch-and-reveal test. Branches
-    /// `srsReviewView` to `NewCardPresentationView`.
-    var isPresentingNewCard: Bool = false
-
-    /// Forwarded so the presentation view's auto-advance timer can pause
-    /// itself while the session is paused, instead of ticking silently
-    /// under the pause overlay (`ActiveSessionView.pauseOverlay`).
-    var isPaused: Bool = false
-
-    /// Callback when the user's new-card presentation pass auto-advances
-    /// (or the user replays the audio, which does NOT call this — only the
-    /// auto-advance timer does). Routes to
-    /// `SessionViewModel.completeNewCardPresentation`, which writes no FSRS
-    /// grade.
+    /// First meeting with a character: shown, not asked.
+    var isPresentingNewCard = false
+    var showsSwipeHint = false
     var onPresentationAcknowledged: () -> Void = {}
 
-    @Namespace private var exerciseAnimation
     @State private var isRevealed = false
+    @State private var verdict: Grade?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(GuideModel.self) private var guide: GuideModel?
 
-    /// Read-only content repository used ONLY to fetch kana stroke-trace data
-    /// for `NewCardPresentationView` (see below). Built once per process via
-    /// `static let` (not `@State`) — `ActiveSessionView` re-renders this
-    /// container on every elapsed-time timer tick, and a `@State` initial
-    /// value re-evaluates on every construction, which would open (lazily,
-    /// harmlessly, but pointlessly) a fresh actor each time.
-    ///
-    /// This is a SECOND connection to the same bundled `n5-content.sqlite`
-    /// that `SessionViewModel` already opens for the vocabulary pool — that
-    /// repository is `private` to `SessionViewModel` and threading it down
-    /// here would mean editing `SessionViewModel`/`ActiveSessionView`, outside
-    /// this pass's scope. Mirrors the existing per-screen pattern already
-    /// used by `HomeView.makeContentRepository()` / `EtudeView.makeContentRepository()`
-    /// — read-only bundle, so a second connection is redundant but not unsafe.
-    private static let kanaContentRepository: ContentRepository? = BundledContent.makeRepository()
+    private var isSimple: Bool { guide?.gradesSimply ?? false }
 
     var body: some View {
         ZStack {
-            if let exercise {
-                // SRS reviews are rendered with a stable view identity so the
-                // DeckView's matchedGeometryEffect can smoothly promote peeks
-                // into the current slot when cards advance. Destroying the view
-                // via `.id()` on every card would break that animation.
-                if case .srsReview = exercise {
-                    srsReviewView
-                        .transition(.opacity)
-                } else {
-                    exerciseView(for: exercise)
-                        .matchedGeometryEffect(id: "exerciseCard", in: exerciseAnimation)
-                        .transition(
-                            .asymmetric(
-                                insertion: .promoteFromPeek,
-                                removal: .identity
-                            )
-                        )
-                        .id(exercise.stableID)
+            switch exercise {
+            case .srsReview:
+                if let currentCard {
+                    if isPresentingNewCard, currentCard.type == .grammar, let grammarCloze {
+                        MeetGrammarView(cloze: grammarCloze, onSeen: onPresentationAcknowledged)
+                            .id(position)
+                            .transition(.opacity)
+                    } else if isPresentingNewCard {
+                        // A new identity per card: several can follow each
+                        // other, and each must play its own sound and strokes.
+                        MeetCardView(card: currentCard, onSeen: onPresentationAcknowledged)
+                            .id(position)
+                            .transition(.opacity)
+                    } else if currentCard.type == .grammar, let grammarCloze {
+                        // A pattern is reviewed by using it, not by turning a card.
+                        GrammarClozeDrillHost(cloze: grammarCloze, onComplete: onExerciseComplete)
+                            .id(position)
+                            .transition(.opacity)
+                    } else {
+                        review(currentCard).transition(.opacity)
+                    }
                 }
-            } else {
-                emptyStateView
+            case .some(let exercise):
+                drill(exercise)
+                    .id(exercise.stableID)
+                    .transition(.opacity)
+            case nil:
+                EmptyView()
             }
         }
-        .animation(
-            .spring(response: 0.48, dampingFraction: 0.82),
-            value: currentCard?.id
-        )
-        .animation(
-            .spring(response: 0.42, dampingFraction: 0.82),
-            value: exercise?.stableID
-        )
-        .onChange(of: currentCard?.id) { _, _ in
+        .animation(.easeInOut(duration: 0.28), value: position)
+        .onChange(of: position) { _, _ in
             isRevealed = false
+            verdict = nil
         }
     }
 
-    // MARK: - Exercise View Router
+    // MARK: Review
 
-    @ViewBuilder
-    private func exerciseView(for exercise: ExerciseItem) -> some View {
-        switch exercise {
-        case .srsReview:
-            srsReviewView
-
-        case .kanjiStudy(let card):
-            // Kanji study reuses the handwriting drill against the real card's
-            // front character; completion writes a REAL FSRS grade for the card
-            // (via SessionViewModel.completeCurrentExercise → gradeCard).
-            HandwritingDrillHost(character: card.front, onComplete: onExerciseComplete)
-
-        case .grammarExercise:
-            GrammarClozeDrillHost(clozes: grammarClozes, onComplete: onExerciseComplete)
-
-        case .writingPractice(let card):
-            // Writing practice reuses the same handwriting drill and, like
-            // .kanjiStudy, writes a REAL FSRS grade for its backing card (via
-            // SessionViewModel.completeCurrentExercise → gradeCard). XP is also
-            // awarded (.perCompletion, grade-independent).
-            HandwritingDrillHost(character: card.front, onComplete: onExerciseComplete)
-
-        case .listeningExercise:
-            // Word/meaning listening drill built lazily from the session
-            // vocabulary pool. XP-only completion (no FSRS write).
-            ListeningDrillHost(vocabulary: vocabularyPool, onComplete: onExerciseComplete)
-
-        case .speakingExercise:
-            // Shadowing drill built lazily from the session vocabulary pool.
-            // XP-only completion (no FSRS write).
-            ShadowingDrillHost(vocabulary: vocabularyPool, onComplete: onExerciseComplete)
-
-        case .sentenceConstruction:
-            // Self-contained token-arrangement drill (built-in N5 templates);
-            // XP-only completion.
-            SentenceConstructionDrillHost(onComplete: onExerciseComplete)
-
-        case .vocabularyStudy:
-            // Multiple-choice recall built lazily from the session vocabulary
-            // pool. XP-only completion (no FSRS write): `.vocabularyStudy` has
-            // no backing SwiftData Card, so SessionViewModel awards XP without
-            // grading a card (the card-grade branch is gated on `.kanjiStudy`).
-            VocabularyRecallDrillHost(vocabulary: vocabularyPool, onComplete: onExerciseComplete)
-
-        // `.fillInBlank` and `.readingPassage` used to land here on a
-        // `placeholderExerciseView` whose « Complete » button graded `.good`
-        // (OBS2-023). Retired on 2026-09-09 — see `ExerciseType.retired` —
-        // and the placeholder went with them: an exercise joins this switch
-        // when it has a screen, never before.
-        }
-    }
-
-    // MARK: - SRS Review View
-
-    @ViewBuilder
-    private var srsReviewView: some View {
-        if let card = currentCard {
-            if isPresentingNewCard {
-                // `.id(card.id)` is load-bearing, not decoration: when a
-                // foundation-mode session introduces several new kana in a
-                // row (the common day-one shape — no due reviews, several
-                // intros back to back), consecutive intros stay in this SAME
-                // if-branch with no other structural change, so WITHOUT this
-                // id SwiftUI reuses the same `NewCardPresentationView`
-                // instance across cards. Its `.task` (autoplay, no id) would
-                // then never re-run for card #2+, and its `.task(id: isPaused)`
-                // auto-advance timer would never re-arm either (`isPaused`
-                // didn't change) — card #2 would sit silent and stuck
-                // forever, with no button and no swipe to escape it. Forcing
-                // a fresh identity per card makes both `.task`s fire again on
-                // every card, intro or not.
-                NewCardPresentationView(
-                    card: card,
-                    isPaused: isPaused,
-                    onAcknowledged: onPresentationAcknowledged,
-                    contentRepository: Self.kanaContentRepository
-                )
-                .id(card.id)
-            } else {
-            VStack(spacing: 0) {
-                Spacer()
-
-                SRSCardView(
-                    card: card,
-                    upcomingCards: upcomingCards,
-                    isRevealed: $isRevealed
-                ) { direction in
-                    onSwipeGrade(direction)
-                }
-                .padding(.horizontal, IkeruTheme.Spacing.lg)
-                // NOTE: the old `.overlay { feedbackOverlay }` drew a 3pt green/red
-                // stroke around the whole deck for 300ms after each grade.
-                // That border bled onto the newly-promoted current card,
-                // making it look like the swipe colour carried over. The
-                // outgoing ghost already conveys the grade colour via its
-                // own border, so the deck-level feedback overlay is redundant.
-
-                Spacer()
-
+    private func review(_ card: CardDTO) -> some View {
+        VStack(spacing: 0) {
+            SRSCardView(
+                card: card, upcomingCards: upcomingCards, isRevealed: $isRevealed, verdict: verdict,
+                isSimple: isSimple, onSwipe: onSwipeGrade
+            )
+            .padding(.bottom, 30)
+            ZStack {
                 if isRevealed {
                     GradeButtonsView(
-                        onGrade: { grade in
-                            onButtonGrade(grade)
-                        },
+                        onGrade: grade,
                         predictedIntervals: computePredictedIntervals(
-                            fsrsState: card.fsrsState,
-                            now: Date(),
-                            desiredRetention: desiredRetention
-                        )
+                            fsrsState: card.fsrsState, now: Date(), desiredRetention: desiredRetention
+                        ),
+                        isSimple: isSimple
                     )
-                    .padding(.horizontal, IkeruTheme.Spacing.md)
-                    .padding(.bottom, IkeruTheme.Spacing.md)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .transition(.opacity)
                 } else {
-                    // Tap-to-reveal is handled directly by `SRSCardView`'s
-                    // tap gesture. A quiet caption hints at the affordance
-                    // without the visual weight of a primary button.
-                    Text("Tap card to reveal", comment: "Hint shown below the SRS card before reveal — replaces the old 'Show answer' button")
-                        .ikeruScaledFont(11, weight: .semibold, relativeTo: .caption2)
-                        .tracking(2)
-                        .textCase(.uppercase)
-                        .foregroundStyle(TatamiTokens.paperGhost)
-                        .frame(maxWidth: .infinity)
-                        .padding(.bottom, IkeruTheme.Spacing.md)
-                        .transition(.opacity)
+                    Button {
+                        withAnimation(reduceMotion ? nil : .spring(response: 0.42, dampingFraction: 0.86)) {
+                            isRevealed = true
+                        }
+                    } label: {
+                        LivingLabel(.answer, "Session.ShowAnswer").frame(maxWidth: .infinity)
+                    }
+                    .ikeruButtonStyle(.primary)
+                    .accessibilityIdentifier("session.showAnswer")
+                    .transition(.opacity)
                 }
             }
-            .animation(.spring(response: 0.35, dampingFraction: 0.85), value: isRevealed)
+            // The foot keeps its height, so nothing jumps when the card turns.
+            .frame(minHeight: 66)
+            if showsSwipeHint, !isSimple {
+                Text("Session.SwipeHint")
+                    .font(.ikeruBody)
+                    .foregroundStyle(Color.ikeruTextSecondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 10)
+                    .opacity(isRevealed ? 1 : 0)
             }
         }
+        .padding(.horizontal, 20)
+        .padding(.top, 14)
+        .padding(.bottom, 12)
     }
 
-    // MARK: - Feedback Overlay
+    /// The ink answers first, then the card leaves.
+    private func grade(_ grade: Grade) {
+        guard verdict == nil else { return }
+        guard !reduceMotion else {
+            onButtonGrade(grade)
+            return
+        }
+        verdict = grade
+        Task {
+            try? await Task.sleep(for: .milliseconds(grade == .again ? 520 : 380))
+            onButtonGrade(grade)
+        }
+    }
+
+    // MARK: Drills
 
     @ViewBuilder
-    private var feedbackOverlay: some View {
-        if let feedback = feedbackState {
-            RoundedRectangle(cornerRadius: IkeruTheme.Radius.md)
-                .strokeBorder(feedback.color, lineWidth: 3)
-                .padding(.horizontal, IkeruTheme.Spacing.lg)
-                .transition(.opacity)
-                .animation(.easeOut(duration: 0.3), value: feedbackState)
-        }
-    }
-
-    // MARK: - Empty State
-
-    private var emptyStateView: some View {
-        VStack(spacing: IkeruTheme.Spacing.md) {
-            Image(systemName: "tray.fill")
-                .font(.system(size: 48))
-                .foregroundStyle(.ikeruTextSecondary)
-
-            Text("No exercises available")
-                .font(.ikeruHeading3)
-                .foregroundStyle(.ikeruTextSecondary)
-        }
-    }
-
-    // MARK: - Helpers
-
-    private func skillColor(for skill: SkillType) -> Color {
-        switch skill {
-        case .reading: Color(hex: IkeruTheme.Colors.Skills.reading)
-        case .writing: Color(hex: IkeruTheme.Colors.Skills.writing)
-        case .listening: Color(hex: IkeruTheme.Colors.Skills.listening)
-        case .speaking: Color(hex: IkeruTheme.Colors.Skills.speaking)
+    private func drill(_ exercise: ExerciseItem) -> some View {
+        switch exercise {
+        case .srsReview:
+            EmptyView()
+        case .kanjiStudy(let card), .writingPractice(let card):
+            // Both write a real grade for the card, see
+            // `SessionViewModel.completeCurrentExercise`.
+            HandwritingDrillHost(character: card.front, onComplete: onExerciseComplete)
+        case .grammarExercise:
+            GrammarClozeDrillHost(cloze: grammarCloze, onComplete: onExerciseComplete)
+        case .listeningExercise:
+            ListeningDrillHost(vocabulary: vocabularyPool, onComplete: onExerciseComplete)
+        case .speakingExercise:
+            ShadowingDrillHost(vocabulary: vocabularyPool, onComplete: onExerciseComplete)
+        case .sentenceConstruction:
+            SentenceConstructionDrillHost(onComplete: onExerciseComplete)
+        case .vocabularyStudy:
+            VocabularyRecallDrillHost(vocabulary: vocabularyPool, onComplete: onExerciseComplete)
         }
     }
 }
@@ -369,191 +236,6 @@ enum DrillGradeMapping {
     /// (`vocabularyStudy` is `.perGrade`) and is NEVER written to FSRS.
     static func vocabularyRecall(isCorrect: Bool) -> Grade {
         isCorrect ? .good : .again
-    }
-}
-
-// MARK: - New Card Presentation
-
-/// Ungraded "presentation" pass for a brand-new kana card the learner has
-/// never seen before: the glyph, its romaji reading (visible immediately —
-/// no reveal tap), and the pronunciation played automatically. No grading
-/// affordance — ON RENCONTRE, on n'évalue pas (2026-08 pedagogy review,
-/// "erreur de conception #1": grading a touch-and-reveal test on unseen
-/// material produces a first FSRS note that's noise, not signal). A tap
-/// anywhere replays the audio; the view advances on its own after
-/// `autoAdvanceSeconds` — no button, no added tap versus today's flow (see
-/// `SessionViewModel.completeNewCardPresentation`, called only by the
-/// auto-advance timer here, never by the tap).
-///
-/// Reuses the SAME `ikeru.audio.autoplay` `@AppStorage` key `SRSCardView`
-/// already gates its reveal-autoplay on, rather than introducing a second
-/// audio-preference flag.
-///
-/// **Stroke-order trace**: plays ONCE, automatically, as a motor-encoding
-/// reinforcement — not a drill. No tap, no grade, no button; it reuses the
-/// SAME rendering engine `KanjiDisplayView` already drives for kanji
-/// (`StrokeOrderViewModel` + `StrokeOrderView`), just fed kana SVG data from
-/// `ContentRepository.kanaStrokeData(for:)`. Covers 142 of the 208 kana
-/// catalogue characters (92 base + 50 dakuten); the 66 yōon digraphs
-/// (きゃ, etc.) have no KanjiVG file for a two-codepoint combination, so the
-/// lookup returns `nil` and the trace view is simply omitted — no reserved
-/// frame, no placeholder, no dead affordance. The fetch runs in its own
-/// `.task`, independent of the audio-autoplay and auto-advance tasks below,
-/// so a slow or missing trace never delays the card's appearance, its audio,
-/// or its 18s auto-advance.
-///
-/// **Mnemonic link**: `MnemonicService` (IkeruCore) exists but is
-/// kanji/radical-oriented and isn't injected into `SessionViewModel`'s
-/// dependency graph — wiring that reaches outside this pass's file scope.
-/// Left unwired rather than half-wired; no dead "tip" button is shown.
-private struct NewCardPresentationView: View {
-    let card: CardDTO
-    let isPaused: Bool
-    let onAcknowledged: () -> Void
-    /// `nil` when the bundle couldn't be resolved (see
-    /// `ExerciseTransitionContainer.kanaContentRepository`) — the trace
-    /// section just never appears in that case, same as a yōon lookup miss.
-    let contentRepository: ContentRepository?
-
-    @State private var audioService = AudioService()
-    @State private var strokeOrderViewModel = StrokeOrderViewModel()
-    @AppStorage("ikeru.audio.autoplay") private var isAudioAutoplayEnabled: Bool = true
-    @Environment(\.scenePhase) private var scenePhase
-
-    /// Clé composite du minuteur : `.task(id:)` exige un seul `Equatable`, et
-    /// les deux raisons de suspendre — surcouche affichée, app inactive —
-    /// doivent toutes deux le relancer.
-    private struct PresentationTimerKey: Equatable {
-        let isPaused: Bool
-        let scenePhase: ScenePhase
-    }
-
-    /// ~15-20s per the pedagogy review's "CARTE DE PRESENTATION" spec — long
-    /// enough to read the glyph, hear it, and register the romaji before the
-    /// card moves on by itself.
-    private static let autoAdvanceSeconds: Double = 18
-
-    var body: some View {
-        VStack(spacing: IkeruTheme.Spacing.lg) {
-            Spacer()
-
-            Text("MEETING A NEW CHARACTER", comment: "Kicker above a brand-new kana's presentation card — there is nothing to answer here, only to notice")
-                .ikeruScaledFont(11, weight: .semibold, relativeTo: .caption2)
-                .tracking(2)
-                .textCase(.uppercase)
-                .foregroundStyle(Color.ikeruTextTertiary)
-
-            Text(card.front)
-                .font(.system(size: 180, weight: .light, design: .serif))
-                .foregroundStyle(Color.ikeruTextPrimary)
-                .shadow(color: Color.ikeruPrimaryAccent.opacity(0.25), radius: 32, y: 4)
-                .minimumScaleFactor(0.4)
-                .lineLimit(1)
-
-            Text(card.back)
-                .font(.system(size: 32, weight: .semibold, design: .rounded))
-                .foregroundStyle(Color.ikeruPrimaryAccent)
-
-            // Kana stroke-order trace: only appears once fetched (or never,
-            // for a yōon digraph / missing bundle) — see the type's doc
-            // comment. No fixed frame reserved for the absent case, so there
-            // is no visual hole while it's missing or still loading.
-            if let strokeData = strokeOrderViewModel.strokeData {
-                StrokeOrderView(
-                    strokeData: strokeData,
-                    speed: .normal,
-                    isPlaying: strokeOrderViewModel.isAnimating,
-                    // Once the one-shot pass finishes, force the "fully
-                    // drawn" guide color for every stroke instead of the
-                    // view model's resting index (which sits ON the last
-                    // stroke, rendering it at 0.1 opacity per
-                    // `StrokeOrderView.guideColor` — fine for
-                    // `KanjiDisplayView`'s tap-to-dismiss flow, but wrong
-                    // here where the trace stays on screen for the
-                    // remainder of the ~18s card).
-                    currentStrokeIndex: strokeOrderViewModel.isAnimating
-                        ? strokeOrderViewModel.currentStrokeIndex
-                        : strokeData.strokes.count,
-                    onStrokeCompleted: {
-                        strokeOrderViewModel.advanceAnimationStroke()
-                    }
-                )
-                .frame(width: 120, height: 120)
-                .transition(.opacity)
-            }
-
-            Spacer()
-
-            // Commande explicite (OBS2-001). La carte s'avançait UNIQUEMENT
-            // toute seule, au bout de 18 s, sans aucun bouton — « no button,
-            // no added tap » était un choix assumé, mais il laisse l'apprenant
-            // sans prise : trop lent, il perd le caractère ; trop rapide, il
-            // attend. Le minuteur reste comme filet, il n'est plus le seul
-            // moyen d'avancer.
-            Button {
-                onAcknowledged()
-            } label: {
-                Text("I've seen it", comment: "Button on a new-character presentation card: advances to the next item. The card also advances on its own after a few seconds.")
-                    .frame(maxWidth: .infinity)
-            }
-            .ikeruButtonStyle(.secondary)
-            .padding(.horizontal, IkeruTheme.Spacing.lg)
-
-            Text("Tap the character to hear it again", comment: "Hint under a new-card presentation card — tapping the glyph replays the audio")
-                .ikeruScaledFont(11, weight: .semibold, relativeTo: .caption2)
-                .tracking(2)
-                .textCase(.uppercase)
-                .foregroundStyle(TatamiTokens.paperGhost)
-                .padding(.bottom, IkeruTheme.Spacing.md)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.horizontal, IkeruTheme.Spacing.lg)
-        .contentShape(Rectangle())
-        .onTapGesture {
-            Task { await audioService.playTTS(text: card.front) }
-        }
-        .task {
-            guard isAudioAutoplayEnabled else { return }
-            await audioService.playTTS(text: card.front)
-        }
-        // Independent of the audio task above: a missing/slow trace must
-        // never delay the audio or the auto-advance timer. Unkeyed, like
-        // the audio `.task` — this view already gets a fresh identity per
-        // card via `.id(card.id)` in the parent, so it re-runs per card
-        // without needing an explicit `id:`. Deliberately NOT gated on
-        // `isPaused`: the trace is a few seconds of non-interactive
-        // reinforcement, not a timer the learner can get stuck behind, so
-        // pausing mid-trace just leaves it visually frozen rather than
-        // needing its own pause/resume bookkeeping.
-        .task {
-            guard let contentRepository else { return }
-            guard let result = await contentRepository.kanaStrokeData(for: card.front) else { return }
-            await strokeOrderViewModel.loadStrokes(for: card.front, svgData: result.svg)
-            strokeOrderViewModel.startAnimation()
-        }
-        .animation(.easeIn(duration: 0.3), value: strokeOrderViewModel.strokeData)
-        // Keyed on `isPaused`: flipping it cancels whatever sleep is in
-        // flight and restarts this task. Paused → returns immediately
-        // (timer stops dead, nothing advances under the pause overlay).
-        // Resumed → a FRESH full-length sleep starts (no partial-countdown
-        // bookkeeping needed for a single ungraded intro step).
-        // Clé sur `isPaused` ET sur la phase de scène (OBS2-001). La pause
-        // explicite était déjà gérée ; une interruption RÉELLE — un appel, une
-        // notification, l'app mise en arrière-plan — ne l'était pas. Le
-        // `Task.sleep` continuait de courir, et l'apprenant retrouvait la
-        // séance avec le caractère déjà passé, sans moyen d'y revenir. Une
-        // rencontre qu'on ne peut pas rejouer et qu'une interruption consomme
-        // n'est pas une rencontre.
-        //
-        // Au retour, un sommeil PLEIN redémarre : c'est délibéré. Reprendre un
-        // décompte partiel ferait disparaître la carte presque aussitôt, ce qui
-        // est exactement le défaut qu'on corrige.
-        .task(id: PresentationTimerKey(isPaused: isPaused, scenePhase: scenePhase)) {
-            guard !isPaused, scenePhase == .active else { return }
-            try? await Task.sleep(for: .seconds(Self.autoAdvanceSeconds))
-            guard !Task.isCancelled else { return }
-            onAcknowledged()
-        }
     }
 }
 
@@ -688,6 +370,33 @@ private struct ListeningDrillHost: View {
     }
 }
 
+/// Asks a grammar question, or says there is none: a single proposal would not
+/// be a question.
+struct GrammarClozeDrillHost: View {
+    let onComplete: (Grade) -> Void
+    /// Kept for the whole question, so that the proposals do not move.
+    @State private var cloze: GrammarCloze?
+    @State private var options: GrammarClozeOptions?
+
+    init(cloze: GrammarCloze?, onComplete: @escaping (Grade) -> Void) {
+        self.onComplete = onComplete
+        _cloze = State(initialValue: cloze)
+        // The wrong answers written for this very sentence: each one teaches
+        // something, see `GrammarCloze.distractors`.
+        _options = State(initialValue: cloze.map {
+            GrammarClozeOptionsBuilder.build(answer: $0.answer, pool: $0.distractors)
+        })
+    }
+
+    var body: some View {
+        if let cloze, let options, options.options.count >= 2 {
+            GrammarClozeView(cloze: cloze, options: options, onComplete: onComplete)
+        } else {
+            DrillUnavailableView { onComplete(.again) }
+        }
+    }
+}
+
 /// Owns one multiple-choice vocabulary-recall question for the lifetime of a
 /// `.vocabularyStudy` exercise. Picks a random target from the session
 /// vocabulary pool and builds its answer options ONCE (the container keeps view
@@ -705,48 +414,6 @@ private struct ListeningDrillHost: View {
 /// Falls back to `DrillUnavailableView` when the pool can't yield a full
 /// question (needs ≥ N+1 distinct meanings, e.g. an empty content bundle) so
 /// the session never dead-ends on a degenerate one-option question.
-/// Tire une question a trou parmi celles du bundle et construit ses options.
-///
-/// Comme les autres hotes, il ne pose une question que s'il peut en poser une
-/// honnete : deux propositions au minimum. Sous ce seuil il montre
-/// `DrillUnavailableView` plutot qu'un QCM a un seul choix.
-private struct GrammarClozeDrillHost: View {
-    let clozes: [GrammarCloze]
-    let onComplete: (Grade) -> Void
-    @State private var question: Question?
-
-    private struct Question: Equatable {
-        let cloze: GrammarCloze
-        let options: GrammarClozeOptions
-    }
-
-    init(clozes: [GrammarCloze], onComplete: @escaping (Grade) -> Void) {
-        self.clozes = clozes
-        self.onComplete = onComplete
-        _question = State(initialValue: Self.buildQuestion(from: clozes))
-    }
-
-    var body: some View {
-        if let question {
-            GrammarClozeView(
-                cloze: question.cloze,
-                options: question.options,
-                onComplete: onComplete
-            )
-        } else {
-            DrillUnavailableView { onComplete(.again) }
-        }
-    }
-
-    private static func buildQuestion(from clozes: [GrammarCloze]) -> Question? {
-        guard let target = clozes.randomElement() else { return nil }
-        let pool = clozes.map(\.answer).filter { $0 != target.answer }
-        let options = GrammarClozeOptionsBuilder.build(answer: target.answer, pool: pool)
-        guard options.options.count >= 2 else { return nil }
-        return Question(cloze: target, options: options)
-    }
-}
-
 private struct VocabularyRecallDrillHost: View {
     let vocabulary: [VocabularyItem]
     let onComplete: (Grade) -> Void
@@ -800,57 +467,20 @@ private struct DrillUnavailableView: View {
     let onSkip: () -> Void
 
     var body: some View {
-        VStack(spacing: IkeruTheme.Spacing.lg) {
+        VStack(alignment: .leading, spacing: 8) {
             Spacer()
-
-            Image(systemName: "speaker.slash.fill")
-                .font(.system(size: 48))
-                .foregroundStyle(.ikeruTextSecondary)
-
-            Text("This exercise isn't available right now")
-                .font(.ikeruBody)
-                .foregroundStyle(.ikeruTextSecondary)
-                .multilineTextAlignment(.center)
-
+            Text("Drill.Unavailable.Title")
+                .font(.ikeruHeading1)
+                .foregroundStyle(Color.ikeruTextPrimary)
+                .accessibilityAddTraits(.isHeader)
+            Text("Drill.Unavailable.Body")
+                .font(.ikeruBodyLarge)
+                .foregroundStyle(Color.ikeruTextSecondary)
             Spacer()
-
-            Button("Continue") {
-                onSkip()
-            }
-            .ikeruButtonStyle(.primary)
-            .frame(maxWidth: .infinity)
-            .padding(.horizontal, IkeruTheme.Spacing.md)
-            .padding(.bottom, IkeruTheme.Spacing.md)
+            Button(action: onSkip) { Text("Continue").frame(maxWidth: .infinity) }
+                .ikeruButtonStyle(.primary)
         }
-    }
-}
-
-// MARK: - Promote From Peek Transition
-
-/// Matches SRSCardView.peekingCard styling (slightly smaller, offset, faded)
-/// when `active == true`, identity otherwise. Both states use the same
-/// concrete modifier type so `AnyTransition.modifier(active:identity:)`
-/// compiles without generic-parameter conflicts.
-private struct PromoteFromPeekModifier: ViewModifier {
-    let active: Bool
-
-    func body(content: Content) -> some View {
-        content
-            .scaleEffect(active ? 0.96 : 1.0)
-            .offset(y: active ? 8 : 0)
-            .opacity(active ? 0.0 : 1.0)
-    }
-}
-
-extension AnyTransition {
-    /// Insertion transition that animates a view from the peek position
-    /// (slightly smaller, offset down, faded) to full presentation.
-    /// Pairs cleanly with SRSCardView's fly-off dismissal.
-    static var promoteFromPeek: AnyTransition {
-        .modifier(
-            active: PromoteFromPeekModifier(active: true),
-            identity: PromoteFromPeekModifier(active: false)
-        )
+        .padding(20)
     }
 }
 

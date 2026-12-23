@@ -10,13 +10,13 @@ import SwiftUI
 
 enum TatamiTokens {
     // The single warm red of the entire UI. Used only on hanko stamps.
-    static let vermilion = Color(red: 0.78, green: 0.243, blue: 0.20)   // #C73E33
+    static let vermilion = Color.ikeruSeal
 
     // Subdued gold, used for hairline shadows and quiet sumi marks.
-    static let goldDim = Color(red: 0.541, green: 0.427, blue: 0.290)   // #8A6D4A
+    static let goldDim = Color(paper: 0x7F89A0, ink: 0x8A6D4A)
 
     // Paper-ghost — barely-visible labels.
-    static let paperGhost = Color(red: 0.478, green: 0.467, blue: 0.439) // #7A7770
+    static let paperGhost = Color.ikeruTextTertiary
 }
 
 // MARK: - Mon Kind

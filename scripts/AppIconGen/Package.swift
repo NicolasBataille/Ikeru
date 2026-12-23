@@ -1,10 +1,11 @@
-// swift-tools-version:5.9
+// swift-tools-version:6.0
 import PackageDescription
 
 let package = Package(
     name: "AppIconGen",
     platforms: [.macOS(.v14)],
+    dependencies: [.package(path: "../../IkeruCore")],
     targets: [
-        .executableTarget(name: "AppIconGen", path: "Sources")
+        .executableTarget(name: "AppIconGen", dependencies: ["IkeruCore"], path: "Sources")
     ]
 )

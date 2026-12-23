@@ -25,11 +25,11 @@ struct MnemonicView: View {
         HStack {
             Image(systemName: "lightbulb.max")
                 .font(.system(size: IkeruTheme.Typography.Size.body))
-                .foregroundStyle(Color(hex: IkeruTheme.Colors.primaryAccent))
+                .foregroundStyle(Color.ikeruPrimaryAccent)
 
             Text("Mnemonic")
                 .ikeruScaledFont(IkeruTheme.Typography.Size.heading3, weight: .semibold, relativeTo: .title3)
-                .foregroundStyle(Color(hex: IkeruTheme.Colors.textPrimary))
+                .foregroundStyle(Color.ikeruTextPrimary)
 
             Spacer()
 
@@ -66,7 +66,7 @@ struct MnemonicView: View {
             if let text = mnemonicText, !text.isEmpty {
                 Text(text)
                     .ikeruScaledFont(IkeruTheme.Typography.Size.body, relativeTo: .body)
-                    .foregroundStyle(Color(hex: IkeruTheme.Colors.textPrimary))
+                    .foregroundStyle(Color.ikeruTextPrimary)
                     .lineSpacing(4)
                     .frame(maxWidth: .infinity, alignment: .leading)
             } else {
@@ -83,12 +83,12 @@ struct MnemonicView: View {
     private var loadingIndicator: some View {
         HStack(spacing: IkeruTheme.Spacing.sm) {
             ProgressView()
-                .tint(Color(hex: IkeruTheme.Colors.primaryAccent))
+                .tint(Color.ikeruPrimaryAccent)
 
             Text("Generating mnemonic...")
                 .ikeruScaledFont(IkeruTheme.Typography.Size.caption, relativeTo: .caption2)
                 .foregroundStyle(
-                    Color(hex: IkeruTheme.Colors.textPrimary)
+                    Color.ikeruTextPrimary
                         .opacity(IkeruTheme.Colors.textSecondaryOpacity)
                 )
         }
@@ -100,7 +100,7 @@ struct MnemonicView: View {
         Text("No mnemonic available yet.")
             .ikeruScaledFont(IkeruTheme.Typography.Size.caption, relativeTo: .caption2)
             .foregroundStyle(
-                Color(hex: IkeruTheme.Colors.textPrimary)
+                Color.ikeruTextPrimary
                     .opacity(IkeruTheme.Colors.textSecondaryOpacity)
             )
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -116,7 +116,7 @@ struct MnemonicView: View {
             Text("Failed to generate mnemonic. Tap regenerate to try again.")
                 .ikeruScaledFont(IkeruTheme.Typography.Size.caption, relativeTo: .caption2)
                 .foregroundStyle(
-                    Color(hex: IkeruTheme.Colors.textPrimary)
+                    Color.ikeruTextPrimary
                         .opacity(IkeruTheme.Colors.textSecondaryOpacity)
                 )
         }

@@ -91,4 +91,8 @@ enum LaunchArguments {
     /// like every other flag here. A no-op if only one profile exists
     /// locally (nothing to switch to).
     static let switchToOldestProfile = "-switchToOldestProfile"
+
+    /// With `mockProfile`: a learner who started from nothing that many days
+    /// ago, brought there by the real course (0 = just out of onboarding).
+    static func mockJourney(_ days: Int) -> String { "-mockJourney=\(days)" }
 }
