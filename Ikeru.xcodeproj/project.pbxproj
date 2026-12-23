@@ -388,6 +388,7 @@
 		2AEA8F0957B7CC5B4D17418F /* GuideModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F657C2EA5BE1E9B6A4A5ACC /* GuideModelTests.swift */; };
 		D976570CC3FADB7590D10F4E /* GrowingAppUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3B4118EE0E5B92B0334B89E /* GrowingAppUITests.swift */; };
 		6099AD1618A160321A6FDAB1 /* RequestField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2658811378EA61D19B8676E6 /* RequestField.swift */; };
+		B36AA8C14062E6C1DC9A6250 /* SharedFolder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 977B7617B397F5D73C12A7E7 /* SharedFolder.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -813,6 +814,7 @@
 		7F657C2EA5BE1E9B6A4A5ACC /* GuideModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideModelTests.swift; sourceTree = "<group>"; };
 		A3B4118EE0E5B92B0334B89E /* GrowingAppUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrowingAppUITests.swift; sourceTree = "<group>"; };
 		2658811378EA61D19B8676E6 /* RequestField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RequestField.swift; sourceTree = "<group>"; };
+		977B7617B397F5D73C12A7E7 /* SharedFolder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedFolder.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -1289,6 +1291,7 @@
 		A0602841F6D8C0D39D5604DE /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				977B7617B397F5D73C12A7E7 /* SharedFolder.swift */,
 				EEC26D21B28CD7D093350336 /* CloudBackupManager.swift */,
 				96023A4A80ACD1E81B295E07 /* AppleSignInFlow.swift */,
 				193512742B1558C97B04DAB5 /* CloudSyncTriggers.swift */,
@@ -2059,6 +2062,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B36AA8C14062E6C1DC9A6250 /* SharedFolder.swift in Sources */,
 				6099AD1618A160321A6FDAB1 /* RequestField.swift in Sources */,
 				7183E6F299B39B12D4451C64 /* SentenceCard.swift in Sources */,
 				DC9D31BD036800FF9118D240 /* PlanView.swift in Sources */,

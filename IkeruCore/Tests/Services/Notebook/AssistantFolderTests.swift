@@ -1,0 +1,89 @@
+import Foundation
+import Testing
+@testable import IkeruCore
+
+@Suite("A folder shared with an assistant")
+struct AssistantFolderTests {
+    private let place = FileManager.default.temporaryDirectory.appendingPathComponent("folder.\(UUID().uuidString)")
+    private var folder: AssistantFolder { AssistantFolder(url: place) }
+    private var inbox: URL { place.appendingPathComponent(AssistantFolder.inbox) }
+
+    private func leave(_ text: String, as name: String) throws {
+        try FileManager.default.createDirectory(at: inbox, withIntermediateDirectories: true)
+        try Data(text.utf8).write(to: inbox.appendingPathComponent(name))
+    }
+
+    private func read(_ name: String) throws -> String {
+        try String(contentsOf: place.appendingPathComponent(name), encoding: .utf8)
+    }
+
+    @Test("The notebook is written with the way to answer it, and left alone when nothing changed")
+    func writes() throws {
+        let notebook = LearnerNotebook(garden: .empty, language: .french)
+        try folder.write(notebook)
+        #expect(try read(AssistantFolder.notebook) == notebook.page)
+        let guide = try read(AssistantFolder.guide)
+        #expect(guide.contains("inbox/nom.json") && guide.contains("inbox/nom.csv") && guide.contains("JLPT N5"))
+        let file = place.appendingPathComponent(AssistantFolder.notebook)
+        let old = Date(timeIntervalSince1970: 1_000_000)
+        try FileManager.default.setAttributes([.modificationDate: old], ofItemAtPath: file.path)
+        try folder.write(notebook)
+        #expect(try FileManager.default.attributesOfItem(atPath: file.path)[.modificationDate] as? Date == old)
+    }
+
+    @Test("An encounter, a text and words are taken; the example of the guide is one of them")
+    func takes() throws {
+        try leave("Voici :\n```json\n\(LearnerNotebook.example)\n```", as: "a.json")
+        try leave("水;みず;l’eau\n\nカフェ ; カフェ ; le café\n", as: "b.csv")
+        try leave("きのう、ねこが来ました。\n", as: "c.txt")
+        try leave("rien", as: "d.png")
+        let found = folder.deliveries(except: [])
+        #expect(found.map(\.file) == ["a.json", "b.csv", "c.txt"])
+        guard case .success(.encounter(let text)) = found[0].gift else { return #expect(Bool(false), "no encounter") }
+        #expect(throws: Never.self) { try GuidedTalkImport.read(text, id: "x") }
+        #expect(found[1].gift == .success(.words([
+            .init(word: "水", reading: "みず", meaning: "l’eau"), .init(word: "カフェ", reading: "カフェ", meaning: "le café")
+        ])))
+        #expect(found[2].gift == .success(.text("きのう、ねこが来ました。")))
+    }
+
+    @Test("What is wrong is refused with the reason", arguments: [
+        ("a.csv", "水;mizu;l’eau", "kana only"), ("a.csv", "water;みず;l’eau", "not Japanese"), ("a.csv", "水 l’eau", "expected"),
+        ("a.csv", "\n", "empty"), ("a.txt", "ねこがいる。\nThere is a cat in the garden of my neighbour.", "Japanese text only"),
+        ("a.json", "bonjour", "no JSON"), ("a.json", "{\"place\":\"cafe\"}", "missing")
+    ])
+    func refuses(file: String, text: String, reason: String) throws {
+        try leave(text, as: file)
+        guard case .failure(let refusal) = try #require(folder.deliveries(except: []).first).gift else {
+            return #expect(Bool(false), "\(text) was taken")
+        }
+        #expect(refusal.faults.joined().contains(reason))
+    }
+
+    @Test("A file is taken once, and again only once corrected")
+    func once() throws {
+        try leave("水;mizu;l’eau", as: "mots.csv")
+        let first = try #require(folder.deliveries(except: []).first)
+        #expect(folder.deliveries(except: [first.stamp]).isEmpty)
+        try leave("水;みず;l’eau, froide", as: "mots.csv")
+        let second = folder.deliveries(except: [first.stamp])
+        #expect(second.count == 1)
+        #expect((try? second.first?.gift.get()) != nil)
+    }
+
+    @Test("The assistant is told what became of each file")
+    func reports() throws {
+        try folder.write(LearnerNotebook(garden: .empty, language: .english))
+        try folder.report([.init(file: "a.csv", added: "2 words"), .init(file: "b.json", faults: [".turns is missing"])])
+        let answer = try read(AssistantFolder.answer)
+        #expect(answer.contains("`a.csv`: added, 2 words"))
+        #expect(answer.contains("`b.json`: refused") && answer.contains("  - .turns is missing"))
+    }
+
+    @Test("A folder that is gone gives nothing and says so")
+    func gone() {
+        #expect(folder.deliveries(except: []).isEmpty)
+        let nowhere = AssistantFolder(url: URL(fileURLWithPath: "/dev/null/ikeru"))
+        #expect(throws: (any Error).self) { try nowhere.write(LearnerNotebook(garden: .empty, language: .french)) }
+    }
+}

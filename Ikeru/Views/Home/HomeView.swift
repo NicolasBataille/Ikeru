@@ -83,6 +83,8 @@ struct HomeView: View {
     /// cover presented while another one is leaving.
     @State private var afterMoment: (() -> Void)?
     @State private var showsEverything = false
+    /// An encounter written for this learner, not played yet.
+    @State private var ownTalk: GuidedTalk?
 
     var body: some View {
         ZStack {
@@ -168,6 +170,8 @@ struct HomeView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 Task { await dailyTermViewModel?.reloadIfDayChanged() }
+                // Something may have been left there; never during a session.
+                if SharedFolder.shared.name != nil, !showSession, moment == nil { Task { await refresh() } }
             }
         }
         .onChange(of: dailyTermEnabled) { _, _ in
@@ -456,6 +460,9 @@ struct HomeView: View {
     private func refresh() async {
         await guide?.refresh(in: modelContext.container)
         await viewModel?.loadData()
+        await SharedFolder.shared.sync(in: modelContext.container)
+        let done = GuidedTalkJournal.done
+        ownTalk = OwnTalks.all().first { !done.contains($0.id) }
     }
 
     // MARK: - The one action
@@ -557,7 +564,7 @@ struct HomeView: View {
     @ViewBuilder
     private func sakuraInvitation(_ vm: HomeViewModel) -> some View {
         if vm.kanaProgress.total + vm.kanaProgress.learningTotal >= 20 || guide?.memory.start == .fromZero,
-           let talk = GuidedTalk.library.first(where: { !GuidedTalkJournal.done.contains($0.id) }) {
+           let talk = ownTalk ?? GuidedTalk.library.first(where: { !GuidedTalkJournal.done.contains($0.id) }) {
             Button { go(to: .sakura) } label: { SakuraInvitation(talk: talk) }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("home.sakura")

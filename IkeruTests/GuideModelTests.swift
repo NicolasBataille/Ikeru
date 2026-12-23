@@ -123,6 +123,44 @@ struct GuideModelTests {
         #expect(!new.contains { $0.front == "が" })
     }
 
+    @Test("What an assistant leaves in the shared folder reaches the learner, once, and stops with them")
+    func sharedFolder() async throws {
+        let phone = try makePhone(nil)
+        let place = FileManager.default.temporaryDirectory.appendingPathComponent("shared.\(UUID().uuidString)")
+        let inbox = place.appendingPathComponent(AssistantFolder.inbox)
+        try FileManager.default.createDirectory(at: inbox, withIntermediateDirectories: true)
+        let defaults = try #require(UserDefaults(suiteName: "folder.\(UUID().uuidString)"))
+        defer {
+            OwnTalks.clear(profileID: phone.profile)
+            leave()
+        }
+        let folder = SharedFolder(defaults: defaults)
+        await folder.sync(in: phone.container)
+        #expect(folder.name == nil, "nothing happens before a folder is chosen")
+
+        try Data(LearnerNotebook.example.utf8).write(to: inbox.appendingPathComponent("a.json"))
+        try Data("水;みず;l’eau\n犬;いぬ;le chien".utf8).write(to: inbox.appendingPathComponent("b.csv"))
+        try Data("ねこがいます。".utf8).write(to: inbox.appendingPathComponent("c.txt"))
+        try Data("水;mizu;l’eau".utf8).write(to: inbox.appendingPathComponent("d.csv"))
+        await folder.choose(place, in: phone.container)
+        #expect(folder.taken.map { $0.added != nil } == [true, true, true, false])
+        #expect(OwnTalks.all().count == 1)
+        #expect(await VocabularyRepository(modelContainer: phone.container).allEntries().map(\.word).sorted() == ["水", "犬"].sorted())
+        #expect(await TextImportRepository(modelContainer: phone.container).all().map(\.content) == ["ねこがいます。"])
+        let answer = try String(contentsOf: place.appendingPathComponent(AssistantFolder.answer), encoding: .utf8)
+        #expect(answer.contains("`d.csv`: refused"))
+
+        // The app opens again: nothing is taken twice.
+        await SharedFolder(defaults: defaults).sync(in: phone.container)
+        #expect(OwnTalks.all().count == 1)
+
+        folder.stop()
+        #expect(folder.name == nil)
+        try Data("猫;ねこ;le chat".utf8).write(to: inbox.appendingPathComponent("e.csv"))
+        await folder.sync(in: phone.container)
+        #expect(await VocabularyRepository(modelContainer: phone.container).allEntries().count == 2)
+    }
+
     @Test("A few rows known are only those rows")
     func fewRowsStayFew() {
         #expect(OnboardingPlanter.withMarks([.hVowels, .hK]) == [.hVowels, .hK])

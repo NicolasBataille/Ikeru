@@ -82,6 +82,54 @@ public struct LearnerNotebook: Sendable {
         return parts.joined(separator: "\n\n")
     }
 
+    /// What an assistant has to know to work in the shared folder.
+    public var folderGuide: String {
+        let (notebook, inbox, answer) = (AssistantFolder.notebook, AssistantFolder.inbox, AssistantFolder.answer)
+        return isFrench ? """
+            # Ikeru, dossier partagé
+
+            Ikeru est une app iPhone qui m’apprend le japonais, jusqu’au JLPT N5. Elle écrit dans ce dossier ce que je sais. Tu peux y déposer ce que tu prépares pour moi.
+
+            - `\(notebook)` : mes kana, mes kanji et mes mots, solides ou en train de pâlir. Ikeru le réécrit, ne le modifie pas.
+            - `\(inbox)/` : dépose tes fichiers ici, en UTF-8. Ikeru les lit quand je l’ouvre.
+            - `\(answer)` : ce qu’Ikeru a pris, et ce qu’il a refusé avec la raison. Corrige le fichier refusé, il sera relu.
+
+            ## Un texte à lire : `\(inbox)/nom.txt`
+
+            \(instructions(for: .text))
+
+            ## Des mots à apprendre : `\(inbox)/nom.csv`
+
+            Un mot par ligne, 50 au plus : `mot;lecture en kana;sens en français`. Par exemple `水;みず;l’eau`.
+
+            ## Une rencontre à jouer avec Sakura : `\(inbox)/nom.json`
+
+            \(instructions(for: .encounter))
+
+            """ : """
+            # Ikeru, shared folder
+
+            Ikeru is an iPhone app that teaches me Japanese, up to JLPT N5. It writes what I know in this folder. You can leave here what you prepare for me.
+
+            - `\(notebook)`: my kana, kanji and words, solid or fading. Ikeru rewrites it, do not edit it.
+            - `\(inbox)/`: leave your files here, in UTF-8. Ikeru reads them when I open it.
+            - `\(answer)`: what Ikeru took, and what it refused with the reason. Correct a refused file and it will be read again.
+
+            ## A text to read: `\(inbox)/name.txt`
+
+            \(instructions(for: .text))
+
+            ## Words to learn: `\(inbox)/name.csv`
+
+            One word per line, 50 at most: `word;reading in kana;meaning in English`. For instance `水;みず;water`.
+
+            ## An encounter to play with Sakura: `\(inbox)/name.json`
+
+            \(instructions(for: .encounter))
+
+            """
+    }
+
     private func instructions(for request: Request) -> String {
         switch request {
         case .encounter: isFrench ? Self.encounterFrench : Self.encounterEnglish

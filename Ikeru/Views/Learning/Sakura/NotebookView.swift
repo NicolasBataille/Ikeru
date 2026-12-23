@@ -16,6 +16,8 @@ struct NotebookView: View {
     @State private var isPreviewShown = false
     @State private var faults: [String]?
     @State private var isReading = false
+    @State private var isChoosingFolder = false
+    private var folder: SharedFolder { .shared }
     @Environment(\.modelContext) private var modelContext
     @Environment(\.locale) private var locale
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -35,6 +37,7 @@ struct NotebookView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 ask
                 bring
+                share
             }
             .padding(24)
             .containerRelativeFrame(.horizontal)
@@ -44,6 +47,10 @@ struct NotebookView: View {
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(isPresented: $isReading) { TextImportFlowView() }
         .sheet(isPresented: $isPreviewShown) { PromptPreview(text: requestBody) }
+        .fileImporter(isPresented: $isChoosingFolder, allowedContentTypes: [.folder]) { choice in
+            guard let url = try? choice.get() else { return }
+            Task { await folder.choose(url, in: modelContext.container) }
+        }
         .task {
             notebook = await .current(in: modelContext.container, language: ContentLanguage(locale: locale))
         }
@@ -142,6 +149,54 @@ struct NotebookView: View {
                 .controlSize(.large)
             }
             if let faults { corrections(faults) }
+        }
+    }
+
+    // MARK: 3. Or a folder both can open
+
+    private var share: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("Folder.Title").font(.ikeruHeading2).foregroundStyle(Color.ikeruTextPrimary)
+            if let name = folder.name {
+                VStack(alignment: .leading, spacing: 10) {
+                    Label {
+                        Text(verbatim: name.isEmpty ? "…" : name).font(.ikeruBodyLarge.weight(.semibold))
+                    } icon: {
+                        Image(systemName: folder.isLost ? "folder.badge.questionmark" : "folder")
+                            .foregroundStyle(folder.isLost ? Color.ikeruWarning : Color.ikeruPrimaryAccent)
+                    }
+                    .foregroundStyle(Color.ikeruTextPrimary)
+                    Text(folder.isLost ? "Folder.Lost" : "Folder.On").font(.ikeruBody).foregroundStyle(Color.ikeruTextSecondary)
+                    ForEach(folder.taken, id: \.file) { outcome in
+                        Label {
+                            Text(verbatim: outcome.added ?? outcome.file)
+                        } icon: {
+                            Image(systemName: outcome.added == nil ? "exclamationmark.triangle" : "checkmark")
+                                .foregroundStyle(outcome.added == nil ? Color.ikeruWarning : Color.ikeruSuccess)
+                                .accessibilityLabel(Text(outcome.added == nil ? "Folder.Refused" : "Folder.Taken"))
+                        }
+                        .font(.ikeruBody)
+                        .foregroundStyle(Color.ikeruTextPrimary)
+                    }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(16)
+                .sheetSurface(radius: 14)
+                Button { folder.stop() } label: { Text("Folder.Stop").frame(maxWidth: .infinity) }
+                    .ikeruButtonStyle(.ghost)
+                    .accessibilityIdentifier("folder.stop")
+            } else {
+                Text("Folder.Body")
+                    .font(.ikeruBody)
+                    .foregroundStyle(Color.ikeruTextSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button { isChoosingFolder = true } label: {
+                    Label("Folder.Choose", systemImage: "folder").frame(maxWidth: .infinity)
+                }
+                .ikeruButtonStyle(.secondary)
+                .accessibilityIdentifier("folder.choose")
+            }
         }
     }
 

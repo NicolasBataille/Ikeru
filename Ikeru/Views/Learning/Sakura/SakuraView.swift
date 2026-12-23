@@ -14,6 +14,7 @@ struct SakuraView: View {
     @State private var own = OwnTalks.all()
     @State private var path = NavigationPath()
     @State private var talkToRemove: GuidedTalk?
+    @Environment(GuideModel.self) private var guide: GuideModel?
     @Environment(\.locale) private var locale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -22,6 +23,8 @@ struct SakuraView: View {
 
     private let talks = GuidedTalk.library
     private var language: ContentLanguage { ContentLanguage(locale: locale) }
+    /// What an AI could add is for later: a beginner meets her first.
+    private var knowsHer: Bool { guide?.memory.start != .fromZero || !done.isEmpty || !own.isEmpty }
     /// The first one not finished yet; the first of all once they all are.
     private var recommended: GuidedTalk? { talks.first { !done.contains($0.id) } ?? talks.first }
 
@@ -81,8 +84,10 @@ struct SakuraView: View {
                         feature(recommended).padding(.horizontal, 24)
                     }
                     list.padding(.horizontal, 24).padding(.top, 34)
-                    ownTalks.padding(.horizontal, 24).padding(.top, 34)
-                    free.padding(.horizontal, 24).padding(.top, 34)
+                    if knowsHer {
+                        ownTalks.padding(.horizontal, 24).padding(.top, 34)
+                        free.padding(.horizontal, 24).padding(.top, 34)
+                    }
                 }
                 .containerRelativeFrame(.horizontal)
                 .padding(.bottom, 40)

@@ -13820,16 +13820,17 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What to do now, and why. The print follows the hour, the season and what you have learnt."
+            "value" : "What there is to do now, and why."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce qu’il y a à faire maintenant, et pourquoi. L’estampe suit l’heure, la saison et ce que tu as appris."
+            "value" : "Ce qu’il y a à faire maintenant, et pourquoi."
           }
         }
-      }
+      },
+      "extractionState" : "manual"
     },
     "Tour.Explore.Title" : {
       "localizations" : {
@@ -13852,16 +13853,17 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kana, words, grammar, your own texts and Sakura. For the days you feel like more."
+            "value" : "Kana, words, grammar, texts and Sakura."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les kana, les mots, la grammaire, tes propres textes et Sakura. Pour les jours où tu as envie de plus."
+            "value" : "Les kana, les mots, la grammaire, les textes et Sakura."
           }
         }
-      }
+      },
+      "extractionState" : "manual"
     },
     "Home.Hero.ToLearn" : {
       "localizations" : {
@@ -16674,13 +16676,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To answer whatever you write, Sakura needs an AI. A free key from Google is enough; it takes about two minutes."
+            "value" : "She needs an AI. A free key from Google is enough: two minutes."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pour répondre à tout ce que tu écris, Sakura a besoin d’une IA. Une clé gratuite de Google suffit ; compte deux minutes."
+            "value" : "Il lui faut une IA. Une clé gratuite de Google suffit : deux minutes."
           }
         }
       }
@@ -17128,13 +17130,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Katakana is much easier once hiragana feels automatic. You can always come back to it later."
+            "value" : "Katakana come faster once hiragana are known. They will still be here."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les katakana sont bien plus faciles à apprendre une fois que les hiragana sont automatiques. Tu pourras toujours y revenir plus tard."
+            "value" : "Les katakana viennent plus vite une fois les hiragana sus. Ils t’attendent."
           }
         }
       }
@@ -18307,32 +18309,34 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Furigana are the small kana above a kanji that tell you how to read it."
+            "value" : "The small kana above a kanji say how to read it."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les furigana sont les petits kana au-dessus d’un kanji qui disent comment le lire."
+            "value" : "Les petits kana au-dessus d’un kanji disent comment le lire."
           }
         }
-      }
+      },
+      "extractionState" : "manual"
     },
     "Settings.Furigana.NoteAuto" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Furigana are the small kana above a kanji. For now they follow the display mode."
+            "value" : "The small kana above a kanji. For now they follow the display mode."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les furigana sont les petits kana au-dessus d’un kanji. Pour l’instant, ils suivent le mode d’affichage."
+            "value" : "Les petits kana au-dessus d’un kanji. Pour l’instant, ils suivent le mode d’affichage."
           }
         }
-      }
+      },
+      "extractionState" : "manual"
     },
     "Settings.Help.Privacy" : {
       "localizations" : {
@@ -19186,13 +19190,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "From a first good morning to a goodbye at the airport. They work without a connection, and nothing leaves your phone."
+            "value" : "They work without a connection."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "D’un premier bonjour à un au revoir à l’aéroport. Elles marchent sans connexion, et rien ne quitte ton téléphone."
+            "value" : "Elles marchent sans connexion."
           }
         }
       }
@@ -19220,13 +19224,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Write what you like, she answers in Japanese and corrects you. An AI speaks for her here: yours, with a free key."
+            "value" : "An AI speaks for her. You need a free key."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Écris ce que tu veux, elle répond en japonais et te corrige. Ici, c’est une IA qui parle pour elle : la tienne, avec une clé gratuite."
+            "value" : "Une IA parle à sa place. Il te faut une clé gratuite."
           }
         }
       }
@@ -19475,13 +19479,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The ten encounters with Sakura need nothing. To talk with her freely, somebody has to answer: an AI of your choice, with your own key."
+            "value" : "The encounters with Sakura need nothing. To talk to her freely, you need an AI, with your own key."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les dix rencontres avec Sakura n’ont besoin de rien. Pour lui parler librement, il faut quelqu’un pour répondre : une IA de ton choix, avec ta propre clé."
+            "value" : "Les rencontres avec Sakura n’ont besoin de rien. Pour lui parler librement, il faut une IA, avec ta propre clé."
           }
         }
       }
@@ -19883,13 +19887,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ikeru knows exactly what you know. It can write a request that any AI understands: you copy it, you give it to the one you already use, you bring the answer back."
+            "value" : "Ikeru writes the request, you give it to your AI."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ikeru sait exactement ce que tu connais. Il en fait une demande que n’importe quelle IA comprend : tu la copies, tu la donnes à celle que tu utilises déjà, tu rapportes sa réponse."
+            "value" : "Ikeru écrit la demande, tu la donnes à ton IA."
           }
         }
       }
@@ -20036,13 +20040,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "There is no encounter in what you pasted. Copy the AI’s whole answer, from the first { to the last }."
+            "value" : "No encounter here. Copy the whole answer, from the first { to the last }."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il n’y a pas de rencontre dans ce que tu as collé. Copie toute la réponse de l’IA, du premier { au dernier }."
+            "value" : "Pas de rencontre ici. Copie toute la réponse, du premier { au dernier }."
           }
         }
       }
@@ -20053,13 +20057,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The AI made mistakes in this encounter, and Ikeru prefers not to teach you those. Send it the corrections: it usually gets it right the second time."
+            "value" : "This encounter has mistakes. Send them back to your AI, it will correct them."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’IA a fait des erreurs dans cette rencontre, et Ikeru préfère ne pas te les apprendre. Envoie-lui les corrections : la deuxième fois est souvent la bonne."
+            "value" : "Cette rencontre a des erreurs. Renvoie-les à ton IA, elle corrigera."
           }
         }
       }
@@ -20104,13 +20108,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Five or six exchanges on the subject you like, with your words."
+            "value" : "On any subject, with your words."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cinq ou six répliques sur le sujet que tu veux, avec tes mots."
+            "value" : "Sur le sujet que tu veux, avec tes mots."
           }
         }
       }
@@ -20138,13 +20142,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Copy the whole answer, then paste it here. Ikeru checks it line by line before letting it in."
+            "value" : "Paste its answer. Ikeru checks it before playing it."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Copie toute sa réponse, puis colle-la ici. Ikeru la vérifie réplique par réplique avant de la laisser entrer."
+            "value" : "Colle sa réponse. Ikeru la vérifie avant de la jouer."
           }
         }
       }
@@ -20172,13 +20176,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Almost all your words, and two or three new ones."
+            "value" : "Your words, and two or three new ones."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Presque uniquement tes mots, et deux ou trois nouveaux."
+            "value" : "Tes mots, et deux ou trois nouveaux."
           }
         }
       }
@@ -20206,13 +20210,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Copy the text, then paste it here. Ikeru splits it into words and points out the ones you don’t know."
+            "value" : "Paste the text. Ikeru shows you the words you do not know."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Copie le texte, puis colle-le ici. Ikeru le découpe en mots et te montre ceux que tu ne connais pas."
+            "value" : "Colle le texte. Ikeru te montre les mots que tu ne connais pas."
           }
         }
       }
@@ -20240,13 +20244,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The AI questions you itself, on what you are forgetting."
+            "value" : "The AI asks you about what is fading."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’IA t’interroge elle-même, sur ce que tu es en train d’oublier."
+            "value" : "L’IA t’interroge sur ce qui pâlit."
           }
         }
       }
@@ -20274,13 +20278,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Paste the request to your AI and answer it there, by voice if it allows it. Nothing to bring back."
+            "value" : "Paste the request in your AI and answer it there."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Colle la demande dans ton IA et réponds-lui là-bas, à voix haute si elle le permet. Rien à rapporter."
+            "value" : "Colle la demande dans ton IA et réponds-lui là-bas."
           }
         }
       }
@@ -20308,13 +20312,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The AI you already use can write you an encounter with the words you know. No key, no account: it all goes through copy and paste."
+            "value" : "By the AI you already use, with your words."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’IA que tu utilises déjà peut t’écrire une rencontre avec les mots que tu connais. Ni clé ni compte : tout passe par un copier-coller."
+            "value" : "Par l’IA que tu utilises déjà, avec tes mots."
           }
         }
       }
@@ -22192,16 +22196,17 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nothing to work on with this choice yet. Writing and kanji need kanji you have already started. Try another mix."
+            "value" : "Nothing to work on with this choice. Writing needs kanji already begun."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rien à travailler avec ce choix pour l’instant. L’écriture et les kanji demandent des kanji déjà commencés. Essaie un autre mélange."
+            "value" : "Rien à travailler avec ce choix. L’écriture demande des kanji déjà commencés."
           }
         }
-      }
+      },
+      "extractionState" : "manual"
     },
     "Compose.Opens.Grammar %lld %lld" : {
       "localizations" : {
@@ -23148,16 +23153,17 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tick the rows you are studying. The fainter a character looks, the more it needs you."
+            "value" : "Tick what you study. The palest need you most."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coche les lignes que tu étudies. Plus un caractère pâlit, plus il a besoin de toi."
+            "value" : "Coche ce que tu étudies. Les plus pâles ont besoin de toi."
           }
         }
-      }
+      },
+      "extractionState" : "manual"
     },
     "Kana.Pool.Guide.Dismiss" : {
       "localizations" : {
@@ -24414,16 +24420,17 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everything you read here is kept, with the words you took from it. You can come back to it and see how much more you understand."
+            "value" : "The texts you read are kept here. Read them again later: you will understand more."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tout ce que tu lis ici est gardé, avec les mots que tu en as tirés. Reviens-y plus tard pour voir tout ce que tu comprends en plus."
+            "value" : "Les textes que tu lis sont gardés ici. Relis-les plus tard : tu en comprendras plus."
           }
         }
-      }
+      },
+      "extractionState" : "manual"
     },
     "Text.Journal.Empty.Title" : {
       "localizations" : {
@@ -25250,16 +25257,17 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Words you learn in sessions line up here by themselves. You can add your own too."
+            "value" : "The words you learn in a session are kept here."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les mots appris en séance se rangent ici tout seuls. Tu peux aussi y poser les tiens."
+            "value" : "Les mots appris en séance se rangent ici."
           }
         }
-      }
+      },
+      "extractionState" : "manual"
     },
     "Words.Empty.Starters" : {
       "localizations" : {
@@ -26737,13 +26745,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Each day brings a word. You will find it here afterwards, even the ones you missed."
+            "value" : "Past words will be kept here."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chaque jour apporte un mot. Tu le retrouveras ici ensuite, même ceux que tu as manqués."
+            "value" : "Les mots passés se retrouveront ici."
           }
         }
       }
@@ -29282,13 +29290,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I didn’t get that. For example: “5-minute session”, “hide the texts”, “I’m going to Kyoto”."
+            "value" : "I did not understand. Try “a 5 minute session” or “hide the texts”."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Je n’ai pas compris. Par exemple : « séance de 5 minutes », « cache les textes », « je pars à Kyoto »."
+            "value" : "Je n’ai pas compris. Essaie « séance de 5 minutes » ou « cache les textes »."
           }
         }
       }
@@ -29840,6 +29848,142 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Te revoilà. On reprend en douceur."
+          }
+        }
+      }
+    },
+    "Folder.Title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Or without copying"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ou sans rien copier"
+          }
+        }
+      }
+    },
+    "Folder.Body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A folder your AI can open, in iCloud Drive for instance. Your notebook is written there, its answers arrive here."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un dossier que ton IA peut ouvrir, dans iCloud Drive par exemple. Ton carnet s’y écrit, ses réponses arrivent ici."
+          }
+        }
+      }
+    },
+    "Folder.Choose" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a folder"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir un dossier"
+          }
+        }
+      }
+    },
+    "Folder.On" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your notebook is up to date in it."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton carnet y est à jour."
+          }
+        }
+      }
+    },
+    "Folder.Lost" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikeru can no longer open it."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikeru ne peut plus l’ouvrir."
+          }
+        }
+      }
+    },
+    "Folder.Stop" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop sharing"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne plus partager"
+          }
+        }
+      }
+    },
+    "Folder.Taken" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouté"
+          }
+        }
+      }
+    },
+    "Folder.Refused" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To correct"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À corriger"
           }
         }
       }

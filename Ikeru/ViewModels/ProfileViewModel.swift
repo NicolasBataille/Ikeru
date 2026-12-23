@@ -188,6 +188,7 @@ public final class ProfileViewModel {
         // written for this learner, which are files.
         GuidedTalkJournal.clear(profileID: deletedID)
         OwnTalks.clear(profileID: deletedID)
+        SharedFolder.clear(profileID: deletedID)
 
         do {
             try modelContext.save()
