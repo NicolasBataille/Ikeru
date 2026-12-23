@@ -65,8 +65,12 @@ public struct EstampeScene: Sendable {
     /// Blossoms the tree can carry before it is full.
     public static let capacity = 320
 
-    public init(_ spec: EstampeSpec) {
-        self.spec = spec
+    public init(_ requested: EstampeSpec) {
+        self.spec = requested
+        // Drawing works from a copy kept inside the ranges the maths expects.
+        var spec = requested
+        spec.horizon = spec.horizon.isFinite ? min(1, max(0, spec.horizon)) : 0.66
+        spec.hour = spec.hour.isFinite ? spec.hour : 12
         season = EstampeSeason(month: spec.month)
         let sun = EstampeSun(month: spec.month, day: spec.day)
         weights = sun.weights(at: spec.hour)
@@ -96,7 +100,7 @@ public struct EstampeScene: Sendable {
     /// The picture at `time` seconds. A still picture is `frame(at: 0)`.
     public func frame(at time: Double) -> [UInt32] {
         var canvas = base
-        let t = Float(time.truncatingRemainder(dividingBy: 3600))
+        let t = time.isFinite ? Float(time.truncatingRemainder(dividingBy: 3600)) : 0
         drawStars(&canvas, t)
         drawHaze(&canvas, t)
         drawRipples(&canvas, t)
