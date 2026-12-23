@@ -57,12 +57,13 @@ struct VocabularyQuizView: View {
                 Spacer(minLength: 0)
                 DrillOptions(
                     options: viewModel.quizOptions, picked: viewModel.selectedOption,
-                    right: viewModel.correctOption, isAnswered: viewModel.isAnswered
+                    right: viewModel.correctOption, isAnswered: viewModel.isAnswered,
+                    spelling: Gloss.short
                 ) { viewModel.selectOption($0) }
                 Group {
                     if viewModel.isAnswered {
                         DrillFeedback(
-                            isCorrect: isRight, correction: "Kana.Quiz.Was \(viewModel.correctOption)",
+                            isCorrect: isRight, correction: "Kana.Quiz.Was \(Gloss.short(viewModel.correctOption))",
                             outcome: viewModel.lastOutcome
                         )
                         .transition(.opacity)

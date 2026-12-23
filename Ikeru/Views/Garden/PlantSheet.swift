@@ -86,7 +86,7 @@ struct PlantSheet: View {
 }
 
 /// The next sixty days of a memory, as a hillside of grain.
-private struct ForgettingCurve: View {
+struct ForgettingCurve: View {
     let plant: Garden.Plant
     let now: Date
 

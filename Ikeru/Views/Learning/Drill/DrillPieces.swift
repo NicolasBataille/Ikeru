@@ -18,8 +18,10 @@ struct DrillProgress: View {
                 .fixedSize()
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Drill.Progress \(min(index + 1, total)) \(total)"))
+        .accessibilityLabel(Text(spoken))
     }
+
+    private var spoken: LocalizedStringKey { "Drill.Progress \(min(index + 1, total)) \(total)" }
 }
 
 /// One of the four answers. Its state is told by a mark and an outline, not by
@@ -110,6 +112,8 @@ struct DrillOptions: View {
     let isAnswered: Bool
     var isLarge = false
     var identifier = "drill.optionButton"
+    /// How an option is written, when it is not the option itself.
+    var spelling: (String) -> String = { $0 }
     let pick: (String) -> Void
 
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -131,7 +135,7 @@ struct DrillOptions: View {
 
     private func option(_ text: String) -> some View {
         DrillOption(
-            text: text,
+            text: spelling(text),
             phase: DrillOption.phase(of: text, picked: picked, right: right, isAnswered: isAnswered),
             isLarge: isLarge
         ) { pick(text) }

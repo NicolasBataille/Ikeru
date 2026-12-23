@@ -129,6 +129,13 @@ extension GrammarPoint {
     /// « は (particule de thème) » → « は ».
     var pattern: String { titleParts.pattern }
 
+    /// The pattern for running text: it may break at a slash, never inside a word.
+    var unbroken: String {
+        pattern.components(separatedBy: " / ")
+            .map { $0.map(String.init).joined(separator: "\u{2060}") }
+            .joined(separator: " / ")
+    }
+
     /// « は (particule de thème) » → « Particule de thème ».
     var role: String {
         let role = titleParts.role

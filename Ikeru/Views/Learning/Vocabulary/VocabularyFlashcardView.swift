@@ -64,7 +64,7 @@ struct VocabularyFlashcardView: View {
                                     .font(.ikeruHeading3)
                                     .foregroundStyle(Color.ikeruPrimaryAccent)
                             }
-                            Text(verbatim: entry.meaning)
+                            Text(verbatim: Gloss.bare(entry.meaning))
                                 .font(.ikeruHeading2)
                                 .foregroundStyle(Color.ikeruTextPrimary)
                             ListenButton(text: entry.reading, diameter: 44)

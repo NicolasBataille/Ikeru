@@ -85,14 +85,14 @@ struct DrillSummary: View {
                             strength: isHeld ? (isInked ? 1 : 0.35) : (isInked ? 0.42 : 1), ghost: 0.22
                         )
                         .fixedSize(horizontal: true, vertical: false)
-                        Text(verbatim: item.back)
+                        Text(verbatim: Gloss.short(item.back))
                             .font(.ikeruCaption)
                             .foregroundStyle(Color.ikeruTextSecondary)
                             .lineLimit(1)
                             .frame(maxWidth: 110)
                     }
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(Text(verbatim: "\(item.front), \(item.back)"))
+                    .accessibilityLabel(Text(verbatim: "\(item.front), \(Gloss.short(item.back))"))
                 }
             }
         }

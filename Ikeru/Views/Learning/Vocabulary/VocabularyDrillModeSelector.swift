@@ -12,6 +12,7 @@ struct VocabularyDrillModeSelector: View {
     @Environment(\.locale) private var locale
     @State private var dueEntries: [VocabularyEntryDTO] = []
     @State private var allEntries: [VocabularyEntryDTO] = []
+    @State private var fillers: [String] = []
     @State private var hasLoaded = false
     @State private var isReview = false
     @State private var goFlashcard = false
@@ -41,14 +42,16 @@ struct VocabularyDrillModeSelector: View {
             VocabularyFlashcardView(viewModel: VocabularyDrillViewModel(
                 queue: dueEntries,
                 allEntries: allEntries,
-                vocabularyRepository: repo
+                vocabularyRepository: repo,
+                fillers: fillers
             ))
         }
         .navigationDestination(isPresented: $goQuiz) {
             VocabularyQuizView(viewModel: VocabularyDrillViewModel(
                 queue: dueEntries,
                 allEntries: allEntries,
-                vocabularyRepository: repo
+                vocabularyRepository: repo,
+                fillers: fillers
             ))
         }
     }
@@ -59,10 +62,11 @@ struct VocabularyDrillModeSelector: View {
         allEntries = await DisplayGlosses.resolve(await repo.allEntries(), locale: locale)
         dueEntries = await DisplayGlosses.resolve(await repo.dueEntries(before: Date()), locale: locale)
         // Nothing due: every word is offered instead, and the title says so.
-        isReview = !dueEntries.isEmpty
+        isReview = dueEntries.contains { $0.fsrsState.reps > 0 }
         if dueEntries.isEmpty {
             dueEntries = allEntries
         }
+        fillers = await DrillFillers.load()
         hasLoaded = true
     }
 }

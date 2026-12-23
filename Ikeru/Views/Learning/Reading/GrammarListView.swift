@@ -64,6 +64,7 @@ struct GrammarListView: View {
 
     private var header: some View {
         let known = points.filter { read.contains($0.id) }.count
+        let spoken: LocalizedStringKey = "Study.Grammar.Read \(known) \(points.count)"
         return VStack(alignment: .leading, spacing: IkeruTheme.Spacing.sm) {
             Text("Study.Grammar")
                 .font(.ikeruHeading1)
@@ -77,7 +78,7 @@ struct GrammarListView: View {
                     .fixedSize()
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text("Study.Grammar.Read \(known) \(points.count)"))
+            .accessibilityLabel(Text(spoken))
         }
     }
 
@@ -159,9 +160,10 @@ struct GrammarListView: View {
         let isRead = read.contains(point.id)
         return HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: point.pattern)
+                Text(verbatim: point.unbroken)
                     .font(.kanjiInline)
                     .foregroundStyle(Color.ikeruTextPrimary)
+                    .accessibilityLabel(Text(verbatim: point.pattern))
                 Text(verbatim: point.role)
                     .font(.ikeruBody)
                     .foregroundStyle(Color.ikeruTextSecondary)
