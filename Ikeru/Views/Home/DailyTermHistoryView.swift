@@ -1,234 +1,95 @@
 import SwiftUI
 import IkeruCore
 
-// MARK: - DailyTermHistoryView
-
-/// History of past daily terms — both seen and missed. Tapping a row
-/// opens the same reveal popup so a learner can catch up on the days
-/// they didn't open Ikeru, or revisit a term they already saw.
+/// The words of the past days. Those that were opened are printed; those that
+/// were missed wait in loose grains, and can still be opened.
 struct DailyTermHistoryView: View {
 
     let terms: [DailyTermDTO]
     var onSelect: (DailyTermDTO) -> Void
     var onDismiss: () -> Void
 
-    @State private var filter: Filter = .all
-
-    enum Filter: String, CaseIterable, Identifiable {
-        case all
-        case missed
-        case seen
-
-        var id: String { rawValue }
-
-        var label: LocalizedStringKey {
-            switch self {
-            case .all:    return "All"
-            case .missed: return "Missed"
-            case .seen:   return "Seen"
-            }
-        }
-    }
-
-    private var filtered: [DailyTermDTO] {
-        switch filter {
-        case .all:    return terms
-        case .missed: return terms.filter { $0.revealedAt == nil }
-        case .seen:   return terms.filter { $0.revealedAt != nil }
-        }
-    }
+    @Environment(\.locale) private var locale
 
     var body: some View {
         ZStack {
             IkeruScreenBackground()
-
-            ScrollView {
-                VStack(alignment: .leading, spacing: IkeruTheme.Spacing.lg) {
-                    header
-                    filterPicker
-
-                    if filtered.isEmpty {
-                        emptyState
-                    } else {
-                        VStack(spacing: IkeruTheme.Spacing.sm) {
-                            ForEach(filtered) { term in
-                                row(term)
-                            }
-                        }
-                    }
-                }
-                .padding(.horizontal, IkeruTheme.Spacing.md)
-                .padding(.top, IkeruTheme.Spacing.lg)
-                .padding(.bottom, IkeruTheme.Spacing.xl)
-            }
-
-            VStack {
-                HStack {
-                    Spacer()
-                    Button(action: onDismiss) {
-                        Image(systemName: "xmark")
-                            .font(.system(size: 14, weight: .semibold))
-                            .foregroundStyle(Color.ikeruTextSecondary)
-                            .padding(10)
-                            .background {
-                                Rectangle().fill(.ultraThinMaterial)
-                                    .overlay(Rectangle().strokeBorder(TatamiTokens.goldDim.opacity(0.4), lineWidth: 0.6))
-                            }
-                            .sumiCorners(color: TatamiTokens.goldDim, size: 5, weight: 0.9)
-                    }
-                    .buttonStyle(.plain)
-                }
-                .padding(.top, IkeruTheme.Spacing.md)
-                .padding(.trailing, IkeruTheme.Spacing.md)
-                Spacer()
-            }
-        }
-    }
-
-    // MARK: - Subviews
-
-    private var header: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("PAST TERMS")
-                .font(.ikeruMicro)
-                .ikeruTracking(.micro)
-                .foregroundStyle(Color.ikeruTextTertiary)
-            Text("Your discovery trail")
-                .font(.ikeruDisplaySmall)
-                .ikeruTracking(.display)
-                .foregroundStyle(Color.ikeruTextPrimary)
-        }
-    }
-
-    private var filterPicker: some View {
-        HStack(spacing: IkeruTheme.Spacing.xs) {
-            ForEach(Filter.allCases) { option in
-                let count = terms.filter { term in
-                    switch option {
-                    case .all:    return true
-                    case .missed: return term.revealedAt == nil
-                    case .seen:   return term.revealedAt != nil
-                    }
-                }.count
-                Button {
-                    withAnimation(.spring(response: 0.36, dampingFraction: 0.86)) {
-                        filter = option
-                    }
-                } label: {
-                    HStack(spacing: 6) {
-                        Text(option.label)
-                            .font(.ikeruCaption)
-                        Text("\(count)")
-                            .font(.ikeruMicro)
-                            .ikeruTracking(.micro)
-                            .foregroundStyle(Color.ikeruTextTertiary)
-                    }
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 7)
-                    .foregroundStyle(filter == option ? Color.ikeruTextPrimary : Color.ikeruTextSecondary)
-                    .background {
-                        Rectangle()
-                            .fill(filter == option
-                                  ? Color.ikeruPrimaryAccent.opacity(0.16)
-                                  : Color.white.opacity(0.04))
-                            .overlay(
-                                Rectangle().strokeBorder(
-                                    filter == option ? TatamiTokens.goldDim : TatamiTokens.goldDim.opacity(0.35),
-                                    lineWidth: 0.6
-                                )
-                            )
-                    }
-                    .sumiCorners(color: TatamiTokens.goldDim, size: 5, weight: 0.9)
+            VStack(alignment: .leading, spacing: 0) {
+                Button(action: onDismiss) {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(Color.ikeruTextSecondary)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-            }
-        }
-    }
-
-    private var emptyState: some View {
-        VStack(spacing: IkeruTheme.Spacing.sm) {
-            Image(systemName: "sparkles")
-                .font(.system(size: 28, weight: .light))
-                .foregroundStyle(Color.ikeruPrimaryAccent.opacity(0.6))
-            Text(filter == .all ? "No past terms yet" : "Nothing here for this filter")
-                .font(.ikeruBody)
-                .foregroundStyle(Color.ikeruTextSecondary)
-            Text(filter == .all
-                 ? "Each day's term will appear here once a new one arrives."
-                 : "Switch filter to see your other terms.")
-                .font(.ikeruCaption)
-                .foregroundStyle(Color.ikeruTextTertiary)
-                .multilineTextAlignment(.center)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, IkeruTheme.Spacing.xl)
-    }
-
-    @ViewBuilder
-    private func row(_ term: DailyTermDTO) -> some View {
-        Button {
-            onSelect(term)
-        } label: {
-            HStack(spacing: IkeruTheme.Spacing.md) {
-                statusIndicator(term)
-
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(spacing: 6) {
-                        Text(term.word)
-                            .font(.ikeruBodyLarge)
+                .accessibilityLabel(Text("Close"))
+                .padding(.leading, 8)
+                .padding(.top, 10)
+                ScrollView {
+                    VStack(alignment: .leading, spacing: IkeruTheme.Spacing.lg) {
+                        Text("DailyTerm.Past")
+                            .font(.ikeruHeading1)
                             .foregroundStyle(Color.ikeruTextPrimary)
-                        Text(term.reading)
-                            .font(.ikeruCaption)
-                            .foregroundStyle(Color.ikeruTextTertiary)
+                            .accessibilityAddTraits(.isHeader)
+                        if terms.isEmpty {
+                            Text("DailyTerm.Past.Empty")
+                                .font(.ikeruBodyLarge)
+                                .foregroundStyle(Color.ikeruTextSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        } else {
+                            LazyVStack(spacing: 0) {
+                                ForEach(terms) { term in
+                                    if term.id != terms.first?.id { IkeruDivider() }
+                                    Button { onSelect(term) } label: { row(term) }.buttonStyle(.plain)
+                                }
+                            }
+                            .sheetSurface()
+                        }
                     }
-                    Text(term.meaning)
-                        .font(.ikeruCaption)
-                        .foregroundStyle(Color.ikeruTextSecondary)
-                        .lineLimit(1)
-                }
-
-                Spacer()
-
-                VStack(alignment: .trailing, spacing: 2) {
-                    Text(shortDate(term.date))
-                        .font(.ikeruMicro)
-                        .ikeruTracking(.micro)
-                        .foregroundStyle(Color.ikeruTextTertiary)
-                    if term.addedToDictionary {
-                        Image(systemName: "books.vertical.fill")
-                            .font(.system(size: 11))
-                            .foregroundStyle(Color.ikeruTertiaryAccent)
-                    }
+                    .padding(.horizontal, IkeruTheme.Spacing.lg)
+                    .padding(.bottom, IkeruTheme.Spacing.xl)
                 }
             }
-            .tatamiRoom(.standard, padding: EdgeInsets(
-                top: IkeruTheme.Spacing.md,
-                leading: IkeruTheme.Spacing.md,
-                bottom: IkeruTheme.Spacing.md,
-                trailing: IkeruTheme.Spacing.md
-            ))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-    }
-
-    @ViewBuilder
-    private func statusIndicator(_ term: DailyTermDTO) -> some View {
-        let isMissed = term.revealedAt == nil
-        ZStack {
-            Rectangle()
-                .fill((isMissed ? Color.ikeruDanger : Color.ikeruPrimaryAccent).opacity(0.18))
-                .frame(width: 32, height: 32)
-                .sumiCorners(color: isMissed ? Color.ikeruDanger : TatamiTokens.goldDim, size: 5, weight: 0.9)
-            Image(systemName: isMissed ? "envelope.fill" : "checkmark")
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(isMissed ? Color.ikeruDanger : Color.ikeruPrimaryAccent)
         }
     }
 
-    private func shortDate(_ date: Date) -> String {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "MMM d"
-        return formatter.string(from: date)
+    private func row(_ term: DailyTermDTO) -> some View {
+        let isSeen = term.revealedAt != nil
+        let day = term.date.formatted(.dateTime.day().month(.wide).locale(locale))
+        return HStack(spacing: 16) {
+            InkCharacter(
+                text: term.word, size: 30, strength: isSeen ? 1 : 0.12, tint: isSeen ? .ink : .action, ghost: isSeen ? 0.1 : 0.3
+            )
+            .frame(maxWidth: 110, alignment: .leading)
+            .fixedSize(horizontal: true, vertical: false)
+            VStack(alignment: .leading, spacing: 2) {
+                if isSeen {
+                    Text(verbatim: term.meaning)
+                        .font(.ikeruBodyLarge)
+                        .foregroundStyle(Color.ikeruTextPrimary)
+                } else {
+                    Text("DailyTerm.Discover")
+                        .font(.ikeruBodyLarge)
+                        .foregroundStyle(Color.ikeruPrimaryAccent)
+                }
+                Text(verbatim: day)
+                    .font(.ikeruBody)
+                    .foregroundStyle(Color.ikeruTextSecondary)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            if term.addedToDictionary {
+                Image(systemName: "bookmark.fill")
+                    .font(.system(size: 13))
+                    .foregroundStyle(Color.ikeruPrimaryAccent)
+                    .accessibilityLabel(Text("DailyTerm.Kept"))
+            }
+        }
+        .multilineTextAlignment(.leading)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 }

@@ -120,6 +120,16 @@ public final class CardRepository: Sendable {
         return dto
     }
 
+    /// Creates the card of the course for `front`, under a name every phone of
+    /// this learner gives it.
+    public func plantCard(front: String, back: String, type: CardType, dueDate: Date) async {
+        do {
+            try await backgroundActor.plantCard(front: front, back: back, type: type, dueDate: dueDate)
+        } catch {
+            await reportSaveFailure(operation: "plantCard", error: error)
+        }
+    }
+
     /// Fetch a card by its ID.
     public func card(by id: UUID) async -> CardDTO? {
         await backgroundActor.card(by: id)
@@ -478,6 +488,24 @@ actor CardModelActor {
     /// Creates and persists a card. Returns the DTO (with the real card id)
     /// alongside an optional save error, so a failed save can be reported
     /// without losing the caller's handle on the created card.
+    func plantCard(front: String, back: String, type: CardType, dueDate: Date) throws {
+        let profile = fetchActiveProfile()
+        // A deleted card stays deleted everywhere: coming back takes a new name.
+        for turn in 0..<20 {
+            let id = CourseCardID.make(profile: profile?.id, type: type, front: front, turn: turn)
+            if let known = try modelContext.fetch(FetchDescriptor(predicate: #Predicate<Card> { $0.id == id })).first {
+                guard known.deletedAt == nil else { continue }
+                return
+            }
+            let card = Card(front: front, back: back, type: type, dueDate: dueDate)
+            card.id = id
+            card.profile = profile
+            modelContext.insert(card)
+            try modelContext.save()
+            return
+        }
+    }
+
     func createCard(
         front: String,
         back: String,

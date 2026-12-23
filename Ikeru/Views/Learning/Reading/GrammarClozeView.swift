@@ -1,225 +1,171 @@
-import SwiftUI
 import IkeruCore
+import SwiftUI
 
 // MARK: - GrammarClozeView
-//
-// L'exercice de grammaire, à la place du placeholder.
-//
-// Avant ce lot, une séance qui tirait `.grammarExercise` affichait une icône,
-// le titre « Grammar Exercise » et le mot « Grammar point » — un
-// `placeholderExerciseView`, sans aucun rapport avec les 51 points du bundle.
-// Le planificateur émettait même un `UUID()` fabriqué, qui ne désignait aucun
-// point.
 
-/// Une question à trou : la phrase amputée de son élément grammatical, et
-/// quatre propositions.
+/// A sentence with a hole. Touching a proposal lays it in the hole and says the
+/// sentence aloud, so it can be judged by ear; submitting is a gesture of its
+/// own, and only then comes the rule.
 ///
-/// La traduction reste sous la phrase, et ce n'est pas décoratif : sans elle
-/// plusieurs réponses remplissent le trou de façon défendable. `写真を撮っ____
-/// ですか。` seul admet trois réponses ; avec « Puis-je prendre une photo ? »
-/// il n'en admet qu'une.
+/// The translation is always there, and it is not decoration: `写真を撮っ____
+/// ですか。` alone has three good answers, « Puis-je prendre une photo ? » only
+/// one.
 struct GrammarClozeView: View {
 
     let cloze: GrammarCloze
     let options: GrammarClozeOptions
     let onComplete: (Grade) -> Void
 
-    /// Choix PROVISOIRE : selectionner ne valide pas. Le tap joue la phrase
-    /// completee par cette option, pour que l'apprenant la juge a l'oreille —
-    /// c'est le reflexe qu'on veut installer — et il peut changer d'avis
-    /// autant qu'il veut avant de valider.
+    /// Tried in the hole, not submitted.
     @State private var selectedIndex: Int?
-
-    /// Choix VALIDE. Tant qu'il est nil, rien n'est corrige ni note.
+    /// Submitted: only now is anything judged.
     @State private var submittedIndex: Int?
-
-    @State private var audioService = AudioService()
+    @State private var didComplete = false
+    @State private var rule: DrillContent.GrammarRule?
+    @State private var audio = AudioService()
+    @AppStorage("ikeru.audio.autoplay") private var isAutoplayOn = true
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var hasAnswered: Bool { submittedIndex != nil }
-    private var isCorrect: Bool { submittedIndex == options.correctIndex }
+    private var isCorrect: Bool { submittedIndex.map(isAccepted) ?? false }
 
     var body: some View {
-        VStack(spacing: IkeruTheme.Spacing.xl) {
-            Spacer(minLength: 0)
-
-            questionCard
-
-            VStack(spacing: IkeruTheme.Spacing.sm) {
-                ForEach(Array(options.options.enumerated()), id: \.offset) { index, option in
-                    optionButton(index: index, text: option)
+        DrillScaffold(
+            title: title, hint: hint, step: hasAnswered ? 1 : 0,
+            primary: hasAnswered
+                ? DrillAction(title: "Continue", word: .next, identifier: "grammar.continue", run: complete)
+                : DrillAction(
+                    title: "Grammar.Validate", isEnabled: selectedIndex != nil,
+                    identifier: "grammar.validate", run: submit
+                )
+        ) { space in
+            VStack(alignment: .leading, spacing: 8) {
+                sentence(width: space.width)
+                HStack(alignment: .center, spacing: 12) {
+                    Text(verbatim: cloze.translation.typeset)
+                        .font(.ikeruBodyLarge)
+                        .foregroundStyle(Color.ikeruTextSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    if hasAnswered {
+                        ListenButton(text: cloze.completed(with: shown ?? ""), diameter: 44)
+                    }
                 }
+                .frame(minHeight: 44)
             }
-
-            if hasAnswered {
-                revealFooter
-            } else if selectedIndex != nil {
-                validateButton
-            }
-
-            Spacer(minLength: 0)
+        } answers: {
+            proposals
         }
-        .padding(IkeruTheme.Spacing.lg)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .accessibilityIdentifier("grammar.cloze")
+        .sensoryFeedback(.success, trigger: hasAnswered && isCorrect)
+        .sensoryFeedback(.error, trigger: hasAnswered && !isCorrect)
+        .task { rule = await DrillContent.grammarRule(for: cloze.pointID) }
+        .onDisappear { audio.stop() }
     }
 
-    // MARK: - Question
+    // MARK: - Words
 
-    private var questionCard: some View {
-        VStack(spacing: IkeruTheme.Spacing.md) {
-            Text(japanese)
-                .ikeruScaledFont(22, weight: .regular, relativeTo: .title3)
-                .foregroundStyle(Color.ikeruTextPrimary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-
-            if !translation.isEmpty {
-                Text(translation)
-                    .ikeruScaledFont(14, weight: .regular, relativeTo: .footnote)
-                    .foregroundStyle(Color.ikeruTextSecondary)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .frame(maxWidth: .infinity)
-        .padding(IkeruTheme.Spacing.lg)
-        .background {
-            Rectangle()
-                .fill(Color.white.opacity(0.04))
-                .overlay { Rectangle().strokeBorder(TatamiTokens.goldDim.opacity(0.4), lineWidth: 0.8) }
-        }
-        .sumiCorners(color: TatamiTokens.goldDim, size: 6, weight: 1.0)
-        .accessibilityElement(children: .combine)
+    private var title: Text {
+        guard let submittedIndex else { return Text("Drill.Grammar.Title") }
+        guard isCorrect else { return Text("Drill.Grammar.Wrong \(cloze.answer)") }
+        return Text("Drill.Grammar.Right \(options.options[submittedIndex])")
     }
 
-    private var japanese: String { cloze.sentence }
-
-    /// Dans la langue de l'apprenant : elle vient de la colonne localisée, pas
-    /// d'une copie figée à la génération. La version figée affichait une glose
-    /// anglaise sous une UI française (constaté sur device le 2026-08-19).
-    private var translation: String { cloze.translation }
-
-    /// La phrase complète, le trou rempli par la bonne réponse. Montrée
-    /// seulement APRÈS coup — c'est elle qu'on fait entendre.
-    private var completedSentence: String {
-        cloze.completed(with: options.correctAnswer)
+    private var hint: Text? {
+        guard let submittedIndex else { return Text("Drill.Grammar.Body") }
+        let explanation = rule?.explanation ?? cloze.title
+        let picked = options.options[submittedIndex]
+        guard !isCorrect, let role = rule?.roles[picked] else { return Text(verbatim: explanation) }
+        return Text("Drill.Grammar.Wrong.Body \(explanation) \(picked) \(role)")
     }
 
-    // MARK: - Options
+    // MARK: - The sentence
 
-    private func optionButton(index: Int, text: String) -> some View {
-        Button {
-            guard !hasAnswered else { return }
-            selectedIndex = index
-            // On entend SA propre proposition, pas la bonne reponse : les
-            // quatre completions ont chacune leur clip (VOICEVOX, 51 x 4), donc
-            // aucune ne se distingue a la voix. Sans ces clips, la bonne aurait
-            // sonne « vraie » et les autres synthetiques — l'exercice se
-            // gagnait a l'oreille sans connaitre la grammaire.
-            let spoken = cloze.completed(with: text)
-            Task { await audioService.playTTS(text: spoken) }
-        } label: {
-            Text(text)
-                .ikeruScaledFont(17, weight: .regular, relativeTo: .body)
-                .foregroundStyle(Color.ikeruTextPrimary)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 14)
-                .background(background(for: index))
-                .sumiCorners(color: borderColor(for: index), size: 5, weight: 1.0)
-        }
-        .buttonStyle(.plain)
-        .disabled(hasAnswered)
-        .accessibilityIdentifier("grammar.option.\(index)")
+    /// What stands in the hole: the attempt, then the right answer.
+    private var shown: String? {
+        guard let submittedIndex else { return selectedIndex.map { options.options[$0] } }
+        return isCorrect ? options.options[submittedIndex] : cloze.answer
     }
 
-    /// Après réponse, la bonne est toujours marquée — y compris quand
-    /// l'apprenant s'est trompé. Une correction qui ne montre pas la réponse
-    /// juste apprend seulement qu'on a eu tort.
-    private func background(for index: Int) -> some View {
-        let fill: Color
-        if !hasAnswered {
-            fill = index == selectedIndex
-                ? Color.ikeruPrimaryAccent.opacity(0.14)
-                : Color.white.opacity(0.03)
-        } else if index == options.correctIndex {
-            fill = Color(red: 0.616, green: 0.729, blue: 0.486).opacity(0.18)
-        } else if index == submittedIndex {
-            fill = TatamiTokens.vermilion.opacity(0.18)
+    private func sentence(width: CGFloat) -> some View {
+        let (before, after) = ClozeReadings.units(for: cloze.sentence)
+        return DrillLine(
+            units: before + after, size: 29, width: width,
+            slot: DrillLine.Slot(
+                index: before.count, units: shown.map(ClozeReadings.answer), isSettled: hasAnswered,
+                capacity: max(2, options.options.map(\.count).max() ?? 2)
+            )
+        )
+        .accessibilityElement()
+        .accessibilityLabel(
+            shown.map { Text(verbatim: cloze.completed(with: $0)) }
+                ?? Text("Drill.Grammar.Hole \(cloze.sentence.replacingOccurrences(of: GrammarCloze.blank, with: "…"))")
+        )
+        .accessibilityIdentifier("grammar.sentence")
+    }
+
+    // MARK: - Proposals
+
+    @ViewBuilder
+    private var proposals: some View {
+        let isShort = options.options.allSatisfy { $0.count <= 5 } && !typeSize.isAccessibilitySize
+        if isShort {
+            LazyVGrid(columns: [GridItem(spacing: 8), GridItem()], spacing: 8) { rows(isCentered: true) }
         } else {
-            fill = Color.white.opacity(0.02)
+            VStack(spacing: 8) { rows(isCentered: false) }
         }
-        return Rectangle().fill(fill)
     }
 
-    private func borderColor(for index: Int) -> Color {
-        guard hasAnswered else {
-            return index == selectedIndex
-                ? Color.ikeruPrimaryAccent
-                : TatamiTokens.goldDim.opacity(0.5)
+    private func rows(isCentered: Bool) -> some View {
+        ForEach(Array(options.options.enumerated()), id: \.offset) { index, option in
+            DrillOptionRow(
+                text: option, reading: ClozeReadings.reading(of: option), state: state(of: index),
+                isCentered: isCentered, identifier: "grammar.option.\(index)"
+            ) { hold(index) }
         }
-        if index == options.correctIndex { return Color(red: 0.616, green: 0.729, blue: 0.486) }
-        if index == submittedIndex { return TatamiTokens.vermilion }
-        return TatamiTokens.goldDim.opacity(0.25)
     }
 
-    // MARK: - Validate
-
-    /// Valider est un geste distinct de choisir : on peut ecouter plusieurs
-    /// options, se raviser, puis trancher. Soumettre au premier tap privait
-    /// l'apprenant de l'ecoute comparative, qui est tout l'interet.
-    private var validateButton: some View {
-        Button {
-            submittedIndex = selectedIndex
-        } label: {
-            Text("Grammar.Validate")
-                .ikeruScaledFont(15, weight: .semibold, relativeTo: .body)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 14)
-        }
-        .ikeruButtonStyle(.primary)
-        .accessibilityIdentifier("grammar.validate")
+    private func state(of index: Int) -> DrillOptionState {
+        guard let submittedIndex else { return index == selectedIndex ? .held : .open }
+        if index == options.correctIndex || (index == submittedIndex && isCorrect) { return .right }
+        return index == submittedIndex ? .missed : .faded
     }
 
-    // MARK: - Reveal
+    /// Going somewhere takes に or へ alike: when one is expected and the other
+    /// is on offer, choosing it is not a mistake.
+    private func isAccepted(_ index: Int) -> Bool {
+        if index == options.correctIndex { return true }
+        guard cloze.sentence.contains("\(GrammarCloze.blank)行き") else { return false }
+        return Set([cloze.answer, options.options[index]]) == ["に", "へ"]
+    }
 
-    private var revealFooter: some View {
-        VStack(spacing: IkeruTheme.Spacing.md) {
-            // La phrase complète, à entendre — et JAMAIS avant d'avoir répondu :
-            // l'audio prononce l'élément manquant, donc le proposer plus tôt
-            // donnerait la réponse. Après coup c'est l'inverse : entendre le
-            // motif entier, au bon rythme, est ce qui l'installe.
-            HStack(spacing: IkeruTheme.Spacing.sm) {
-                Text(completedSentence)
-                    .ikeruScaledFont(17, weight: .regular, relativeTo: .body)
-                    .foregroundStyle(Color.ikeruTextPrimary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+    // MARK: - Gestures
 
-                ListenButton(text: completedSentence, diameter: 36, glyphSize: 13)
-            }
-            .padding(IkeruTheme.Spacing.sm)
-            .background(Color.white.opacity(0.03))
-            .clipShape(RoundedRectangle(cornerRadius: IkeruTheme.Radius.sm))
+    private func hold(_ index: Int) {
+        guard !hasAnswered else { return }
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { selectedIndex = index }
+        // One hears one's own proposal, not the answer: every completion has
+        // its own clip, so nothing gives the right one away.
+        say(options.options[index])
+    }
 
-            Text(cloze.title)
-                .ikeruScaledFont(13, weight: .semibold, relativeTo: .footnote)
-                .foregroundStyle(Color.ikeruPrimaryAccent)
-                .multilineTextAlignment(.center)
+    private func submit() {
+        guard let selectedIndex else { return }
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.35)) { submittedIndex = selectedIndex }
+        if !isAccepted(selectedIndex), isAutoplayOn { say(cloze.answer) }
+    }
 
-            // Une seule note, pas les quatre de FSRS : sur un QCM la justesse
-            // est déjà connue, et redemander « c'était facile ? » après coup
-            // ferait porter la planification par une auto-évaluation que la
-            // réponse contredit parfois.
-            Button {
-                onComplete(isCorrect ? .good : .again)
-            } label: {
-                Text("Continue")
-                    .ikeruScaledFont(15, weight: .semibold, relativeTo: .body)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 14)
-            }
-            .ikeruButtonStyle(.primary)
-            .accessibilityIdentifier("grammar.continue")
-        }
+    private func say(_ option: String) {
+        let spoken = cloze.completed(with: option)
+        Task { await audio.playTTS(text: spoken) }
+    }
+
+    /// Right or wrong, nothing in between: asking « was it easy? » after a
+    /// multiple choice would let a feeling contradict the answer.
+    private func complete() {
+        guard !didComplete else { return }
+        didComplete = true
+        onComplete(isCorrect ? .good : .again)
     }
 }

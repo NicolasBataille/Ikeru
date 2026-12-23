@@ -54,7 +54,9 @@ public actor KanaCardRepository {
 
         var created = 0
         for kana in KanaGroup.allBaseCharacters where !existingFronts.contains(kana.character) {
-            _ = await cardRepository.createCard(
+            // Named after the sign, like those of the course: two phones of one
+            // learner make the same card.
+            await cardRepository.plantCard(
                 front: kana.character,
                 back: kana.romaji,
                 type: .vocabulary,
@@ -94,7 +96,9 @@ public actor KanaCardRepository {
 
         let dueDates = Self.staggeredDueDates(count: toCreate.count, from: Date())
         for (kana, dueDate) in zip(toCreate, dueDates) {
-            _ = await cardRepository.createCard(
+            // Named after the sign, like those of the course: two phones of one
+            // learner make the same card.
+            await cardRepository.plantCard(
                 front: kana.character,
                 back: kana.romaji,
                 type: .vocabulary,

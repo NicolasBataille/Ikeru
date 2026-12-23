@@ -261,13 +261,7 @@ public struct DailyTermService: Sendable {
         let isFR = locale.language.languageCode?.identifier == "fr"
         let flavour = candidate.localizedFlavour(for: locale)
 
-        let weekdayPhrase = isFR
-            ? Self.weekdayPhraseFR(for: day, calendar: calendar)
-            : Self.weekdayPhrase(for: day, calendar: calendar)
-        let seasonPhrase = isFR
-            ? Self.seasonPhraseFR(for: day, calendar: calendar)
-            : Self.seasonPhrase(for: day, calendar: calendar)
-        let dayPhrase = "\(weekdayPhrase) \(seasonPhrase)".trimmingCharacters(in: .whitespaces)
+        let dayPhrase = Self.dayPhrase(for: day, calendar: calendar, isFrench: isFR)
 
         if dayPhrase.isEmpty {
             return flavour
@@ -343,55 +337,17 @@ public struct DailyTermService: Sendable {
         return year &* 100_003 &+ month &* 1_009 &+ dayValue &* 31
     }
 
-    static func weekdayPhrase(for day: Date, calendar: Calendar) -> String {
-        let weekday = calendar.component(.weekday, from: day)
-        switch weekday {
-        case 1: return "easy Sunday"
-        case 2: return "fresh-start Monday"
-        case 3: return "Tuesday"
-        case 4: return "midweek Wednesday"
-        case 5: return "Thursday"
-        case 6: return "almost-Friday"
-        case 7: return "slow Saturday"
-        default: return ""
+    /// "winter Wednesday", « mercredi d'hiver ».
+    static func dayPhrase(for day: Date, calendar: Calendar, isFrench: Bool) -> String {
+        let weekday = (calendar.component(.weekday, from: day) - 1) % 7
+        let season = calendar.component(.month, from: day) % 12 / 3 // winter first
+        if isFrench {
+            let days = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"]
+            let seasons = ["d’hiver", "de printemps", "d’été", "d’automne"]
+            return "\(days[weekday]) \(seasons[season])"
         }
-    }
-
-    static func seasonPhrase(for day: Date, calendar: Calendar) -> String {
-        let month = calendar.component(.month, from: day)
-        switch month {
-        case 3, 4, 5: return "spring day"
-        case 6, 7, 8: return "summer day"
-        case 9, 10, 11: return "autumn day"
-        case 12, 1, 2: return "winter day"
-        default: return "day"
-        }
-    }
-
-    /// French equivalents — masculine forms so they combine cleanly with
-    /// season adjectives. Used when the service's locale is `fr`.
-    static func weekdayPhraseFR(for day: Date, calendar: Calendar) -> String {
-        let weekday = calendar.component(.weekday, from: day)
-        switch weekday {
-        case 1: return "dimanche tranquille"
-        case 2: return "lundi de reprise"
-        case 3: return "mardi"
-        case 4: return "mercredi de mi-semaine"
-        case 5: return "jeudi"
-        case 6: return "vendredi qui approche"
-        case 7: return "samedi paisible"
-        default: return ""
-        }
-    }
-
-    static func seasonPhraseFR(for day: Date, calendar: Calendar) -> String {
-        let month = calendar.component(.month, from: day)
-        switch month {
-        case 3, 4, 5: return "printanier"
-        case 6, 7, 8: return "estival"
-        case 9, 10, 11: return "automnal"
-        case 12, 1, 2: return "hivernal"
-        default: return ""
-        }
+        let days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+        let seasons = ["winter", "spring", "summer", "autumn"]
+        return "\(seasons[season]) \(days[weekday])"
     }
 }

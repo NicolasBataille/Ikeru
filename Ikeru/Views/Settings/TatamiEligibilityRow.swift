@@ -5,7 +5,7 @@ import IkeruCore
 /// Settings row showing progress toward the Tatami-mode suggestion
 /// (`DisplayModeAdvancedThresholdMonitor`): two independent eligibility
 /// paths — cumulative competence (reviews AND mastery) OR longevity
-/// (active days) — rendered as two separate groups joined by "ou", each
+/// (active days) — shown as two gauges, each
 /// marked once ITS OWN criteria are met. Never flattened into one list of
 /// three counters: that reads as a checklist (AND), when the real rule is
 /// an OR between two routes (P1 fix, adversarial re-review of 353ac3e).
@@ -87,154 +87,95 @@ struct TatamiEligibilityRow: View {
 
     // MARK: - Content
 
+    /// One sentence, then two gauges: the two ways to get there. Either one
+    /// is enough, which the sentence says, so no "or" is needed between them.
     @ViewBuilder
     private func content(_ signals: Signals) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 16) {
-                Text("畳")
-                    .ikeruScaledFont(13, design: .serif, relativeTo: .caption)
-                    .foregroundStyle(TatamiTokens.paperGhost)
-                Text("Settings.TatamiEligibility.Title")
-                    .ikeruScaledFont(13, relativeTo: .caption)
-                    .foregroundStyle(Color.ikeruTextPrimary)
-                Spacer()
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("Settings.Tatami.Unlock")
+                    .font(.ikeruCaption)
+                    .foregroundStyle(Color.ikeruTextSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 8)
                 if isOffering(signals) {
                     Text("Settings.TatamiEligibility.Ready")
-                        .ikeruScaledFont(11, relativeTo: .caption2)
+                        .font(.ikeruCaption)
                         .foregroundStyle(Color.ikeruPrimaryAccent)
                 }
             }
 
-            // Two independent paths, either one sufficient — NOT a checklist
-            // of three cumulative criteria. Showing all three flat, with
-            // "Ready" sitting next to an untouched "Active days 0/30", read
-            // as the display lying (the badge was true because of the OTHER
-            // path). Explicit path groups + "ou" make the OR legible.
-            pathSection(
-                titleKey: "Settings.TatamiEligibility.PathCompetence",
-                isMet: signals.competencePathMet
-            ) {
-                progressLine(
-                    label: "Settings.TatamiEligibility.Reviews",
-                    current: signals.reviews,
-                    total: DisplayModeAdvancedThresholdMonitor.reviewsThreshold
-                )
-                progressLine(
-                    label: "Settings.TatamiEligibility.Mastery",
-                    current: signals.mastery,
-                    total: DisplayModeAdvancedThresholdMonitor.masteryThreshold
-                )
-            }
+            gauge(
+                title: "Settings.Tatami.ByPractice",
+                value: practiceRatio(signals),
+                isMet: signals.competencePathMet,
+                detail: practiceDetail(signals)
+            )
+            gauge(
+                title: "Settings.Tatami.ByDuration",
+                value: Double(min(signals.activeDays, daysGoal)) / Double(daysGoal),
+                isMet: signals.activeDaysPathMet,
+                detail: durationDetail(signals)
+            )
 
-            HStack {
-                Spacer()
-                Text("Settings.TatamiEligibility.Or")
-                    .ikeruScaledFont(9, relativeTo: .caption2)
-                    .foregroundStyle(Color.ikeruTextTertiary)
-                Spacer()
-            }
-
-            pathSection(
-                titleKey: "Settings.TatamiEligibility.PathActiveDays",
-                isMet: signals.activeDaysPathMet
-            ) {
-                progressLine(
-                    label: "Settings.TatamiEligibility.ActiveDays",
-                    current: signals.activeDays,
-                    total: DisplayModeAdvancedThresholdMonitor.activeDaysThreshold
-                )
-            }
-
-            // "Later" only makes sense as the answer to an actual OFFER —
-            // while the learner is still short of the thresholds this row is
-            // a progress tracker, and a postpone button under it reads as a
-            // non-sequitur (Nico's question, device pass 2026-07-19).
+            // "Later" only answers an actual offer.
             if isOffering(signals) {
                 Button {
                     dismissForCooldown()
                 } label: {
                     Text("Settings.TatamiEligibility.Later")
-                        .ikeruScaledFont(12, relativeTo: .caption2)
-                        .foregroundStyle(Color.ikeruTextSecondary)
+                        .font(.ikeruBody)
+                        .foregroundStyle(Color.ikeruPrimaryAccent)
+                        .frame(minHeight: 44)
                 }
                 .buttonStyle(.plain)
-                .padding(.top, 2)
             }
         }
         .padding(.horizontal, 16).padding(.vertical, 12)
-        .overlay(alignment: .bottom) {
-            Rectangle().fill(TatamiTokens.goldDim.opacity(0.2))
-                .frame(height: 1).padding(.horizontal, 16)
-        }
+        .overlay(alignment: .top) { IkeruDivider().padding(.leading, 16) }
     }
 
-    /// One eligibility path: a small header (title + a checkmark once THIS
-    /// path's own criteria are met) followed by its progress lines. `isMet`
-    /// is independent of the top "Ready" badge, which additionally accounts
-    /// for the dismissal cooldown — a path can be met while "Ready" is
-    /// suppressed, and that's not a contradiction to surface here.
-    @ViewBuilder
-    private func pathSection<Lines: View>(
-        titleKey: LocalizedStringKey,
-        isMet: Bool,
-        @ViewBuilder lines: () -> Lines
-    ) -> some View {
+    private var reviewsGoal: Int { DisplayModeAdvancedThresholdMonitor.reviewsThreshold }
+    private var masteryGoal: Int { DisplayModeAdvancedThresholdMonitor.masteryThreshold }
+    private var daysGoal: Int { DisplayModeAdvancedThresholdMonitor.activeDaysThreshold }
+
+    private func practiceDetail(_ signals: Signals) -> Text {
+        let reviews = Int(min(signals.reviews, reviewsGoal)), knownCount = Int(min(signals.mastery, masteryGoal))
+        let reviewsTotal = Int(reviewsGoal), masteryTotal = Int(masteryGoal)
+        return Text("Settings.Tatami.PracticeDetail \(reviews) \(reviewsTotal) \(knownCount) \(masteryTotal)")
+    }
+
+    private func durationDetail(_ signals: Signals) -> Text {
+        let days = Int(min(signals.activeDays, daysGoal)), total = Int(daysGoal)
+        return Text("Settings.Tatami.DurationDetail \(days) \(total)")
+    }
+
+    /// Both halves of the practice route must be met, so the slower one counts.
+    private func practiceRatio(_ signals: Signals) -> Double {
+        min(
+            Double(min(signals.reviews, reviewsGoal)) / Double(reviewsGoal),
+            Double(min(signals.mastery, masteryGoal)) / Double(masteryGoal)
+        )
+    }
+
+    private func gauge(title: LocalizedStringKey, value: Double, isMet: Bool, detail: Text) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 4) {
-                Text(titleKey)
-                    .ikeruScaledFont(10, relativeTo: .caption2)
-                    .foregroundStyle(Color.ikeruTextTertiary)
-                    .textCase(.uppercase)
+            HStack(spacing: 6) {
+                Text(title).font(.ikeruBody).foregroundStyle(Color.ikeruTextPrimary)
                 if isMet {
                     Image(systemName: "checkmark.circle.fill")
-                        .font(.system(size: 10))
-                        .foregroundStyle(Color.ikeruPrimaryAccent)
+                        .foregroundStyle(Color.ikeruSuccess)
                         .accessibilityLabel(Text("Settings.TatamiEligibility.PathMet"))
                 }
-                Spacer()
-            }
-            lines()
-        }
-    }
-
-    private func progressLine(label: LocalizedStringKey, current: Int, total: Int) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
-            HStack {
-                Text(label)
-                    .ikeruScaledFont(11, relativeTo: .caption2)
+                Spacer(minLength: 8)
+                Text(value, format: .percent.precision(.fractionLength(0)))
+                    .font(.ikeruStats)
                     .foregroundStyle(Color.ikeruTextSecondary)
-                Spacer()
-                // Plain numeric fragment — not a translatable phrase, mirrors
-                // the non-localized `value:` slot pattern used throughout
-                // SettingsView's rowChrome (verbatim `Text(String)`).
-                //
-                // Capped at `total`: once a learner blows past a threshold
-                // (e.g. 250 cards mastered against a 75 threshold), showing
-                // the raw count reads as a broken counter, not progress — the
-                // bar below already clamps its fill the same way, so the
-                // number and the bar now agree on the same effective state.
-                // Int() here is a no-op on an already-Int value — it keeps
-                // scripts/i18n-lint.py's type inference aligned (its
-                // heuristic doesn't recognize `min(...)` as Int-like, so it
-                // misclassifies the interpolation as %@ and flags a false
-                // specifier-mismatch against the catalog's %lld/%lld key).
-                Text("\(Int(min(current, total)))/\(total)")
-                    .ikeruScaledFont(11, design: .serif, relativeTo: .caption2)
-                    .foregroundStyle(Color.ikeruPrimaryAccent)
             }
-            progressBar(ratio: total > 0 ? Double(current) / Double(total) : 0)
+            GrainProgressBar(value: value)
+            detail.font(.ikeruCaption).foregroundStyle(Color.ikeruTextSecondary)
         }
-    }
-
-    private func progressBar(ratio: Double) -> some View {
-        GeometryReader { proxy in
-            ZStack(alignment: .leading) {
-                Rectangle().fill(TatamiTokens.goldDim.opacity(0.15))
-                Rectangle().fill(Color.ikeruPrimaryAccent)
-                    .frame(width: proxy.size.width * min(1, max(0, ratio)))
-            }
-        }
-        .frame(height: 3)
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: - Data

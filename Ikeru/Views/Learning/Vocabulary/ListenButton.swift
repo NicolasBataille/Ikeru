@@ -24,7 +24,7 @@ import IkeruCore
 struct ListenButton: View {
 
     let text: String
-    var diameter: CGFloat = 42
+    var diameter: CGFloat = 44
     var glyphSize: CGFloat = 15
 
     @State private var audioService = AudioService()
@@ -38,12 +38,12 @@ struct ListenButton: View {
                 .font(.system(size: glyphSize, weight: .semibold))
                 .foregroundStyle(Color.ikeruPrimaryAccent)
                 .frame(width: diameter, height: diameter)
-                .background(Color.ikeruPrimaryAccent.opacity(0.08))
-                .overlay(Circle().strokeBorder(TatamiTokens.goldDim.opacity(0.5), lineWidth: 1))
-                .clipShape(Circle())
+                .background(Color.ikeruPrimaryAccent.opacity(0.10), in: Circle())
+                // Fingers get 44 pt even where the disc is smaller.
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .contentShape(Circle())
         .accessibilityLabel(Text("Listen"))
     }
 }

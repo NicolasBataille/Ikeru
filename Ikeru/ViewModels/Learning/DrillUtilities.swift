@@ -6,27 +6,16 @@ import IkeruCore
 /// Free functions shared by KanaDrillViewModel and VocabularyDrillViewModel
 /// to avoid duplicating FSRS formatting, grading, and prediction logic.
 
-/// Format the time interval between two dates into a compact French string
-/// used on flashcard reveal buttons (e.g. "5 min", "2 h", "3 j", "1 mois").
+/// The time between two dates, as short as a button needs: « 5 min », « 2 h »,
+/// « 3 j », « 1 mois », in the language of the app.
 func formatFSRSInterval(from start: Date, to end: Date) -> String {
     let seconds = max(0, end.timeIntervalSince(start))
-    if seconds < 60 {
-        return "1 min"
-    }
-    let minutes = Int(ceil(seconds / 60))
-    if minutes < 60 {
-        return "\(minutes) min"
-    }
-    let hours = Int(ceil(seconds / 3_600))
-    if hours < 24 {
-        return "\(hours) h"
-    }
-    let days = Int(ceil(seconds / 86_400))
-    if days < 30 {
-        return "\(days) j"
-    }
-    let months = Int(ceil(seconds / (86_400 * 30)))
-    return "\(months) mois"
+    func whole(_ unit: Double) -> Int { Int((seconds / unit).rounded(.up)) }
+    let bundle = AppLocale.bundle(for: AppLocale().currentLocale)
+    if whole(60) < 60 { return String(localized: "Interval.Minutes \(max(1, Int(whole(60))))", bundle: bundle) }
+    if whole(3_600) < 24 { return String(localized: "Interval.Hours \(Int(whole(3_600)))", bundle: bundle) }
+    if whole(86_400) < 30 { return String(localized: "Interval.Days \(Int(whole(86_400)))", bundle: bundle) }
+    return String(localized: "Interval.Months \(Int(whole(86_400 * 30)))", bundle: bundle)
 }
 
 /// Ce que le chronomètre a décidé, pour le montrer à l'apprenant (OBS2-015).
@@ -42,12 +31,46 @@ public struct QuizGradeOutcome: Equatable, Sendable {
     /// Intervalle formaté (`formatFSRSInterval`) que la note appliquée produit
     /// VRAIMENT, avec la rétention du profil — jamais le défaut 0.9.
     public let nextInterval: String
+    /// Missed, and asked again before the drill ends: sooner than `nextInterval`.
+    public let comesBackHere: Bool
 
-    public init(grade: Grade, responseTimeMs: Int, isFirstEncounter: Bool, nextInterval: String) {
+    public init(
+        grade: Grade, responseTimeMs: Int, isFirstEncounter: Bool, nextInterval: String, comesBackHere: Bool = false
+    ) {
         self.grade = grade
         self.responseTimeMs = responseTimeMs
         self.isFirstEncounter = isFirstEncounter
         self.nextInterval = nextInterval
+        self.comesBackHere = comesBackHere
+    }
+}
+
+/// What a drill does with a miss: ask again a few questions later. The memory
+/// model alone would send a well-known character days away, right after the
+/// learner found out it had slipped. The practice session follows the same rule
+/// (`SessionRequeuePlanner`).
+struct DrillComebacks {
+    /// Then the item leaves the drill, so that a stubborn one cannot hold it open.
+    private static let limit = 2
+    /// Far enough for the answer to have left the eye.
+    private static let distance = 3
+
+    private var counts: [UUID: Int] = [:]
+
+    /// True once the item has been missed in this drill: its score is settled.
+    func holds(_ id: UUID) -> Bool { counts[id] != nil }
+
+    /// Where to put a missed item back, or nil when it has had its turns.
+    mutating func slot(for id: UUID, after index: Int, count: Int) -> Int? {
+        let taken = counts[id, default: 0]
+        guard taken < Self.limit else { return nil }
+        counts[id] = taken + 1
+        return min(index + 1 + Self.distance, count)
+    }
+
+    /// A quick answer minutes after the correction is not an easy memory.
+    func settled(_ grade: Grade, for id: UUID) -> Grade {
+        holds(id) && grade == .easy ? .good : grade
     }
 }
 

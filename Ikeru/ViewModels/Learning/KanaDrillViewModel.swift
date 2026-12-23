@@ -2,6 +2,16 @@ import Foundation
 import IkeruCore
 import SwiftUI
 
+// MARK: - DrillResult
+
+/// One answered card, kept for the end of a drill.
+public struct DrillResult: Sendable, Equatable, Identifiable {
+    public let id: UUID
+    public let front: String
+    public let back: String
+    public let isCorrect: Bool
+}
+
 // MARK: - KanaDrillViewModel
 
 /// Shared view model that drives both the flashcard and the 4-choice quiz
@@ -40,6 +50,7 @@ public final class KanaDrillViewModel {
 
     public private(set) var correctCount: Int = 0
     public private(set) var wrongCount: Int = 0
+    public private(set) var results: [DrillResult] = []
     public private(set) var startedAt: Date = Date()
     public private(set) var cardStartedAt: Date = Date()
     public private(set) var sessionEnded: Bool = false
@@ -54,6 +65,9 @@ public final class KanaDrillViewModel {
 
     // MARK: Dependencies
 
+    /// The cards as given, before any comeback.
+    private let deck: [CardDTO]
+    private var comebacks = DrillComebacks()
     private let cardRepository: CardRepository
     private let vocabularyRepository: VocabularyRepository?
     private let now: @Sendable () -> Date
@@ -80,6 +94,7 @@ public final class KanaDrillViewModel {
         now: @Sendable @escaping () -> Date = { Date() }
     ) {
         self.mode = mode
+        self.deck = queue
         self.queue = queue.shuffled()
         self.cardRepository = cardRepository
         self.vocabularyRepository = vocabularyRepository
@@ -155,6 +170,8 @@ public final class KanaDrillViewModel {
     public func grade(_ grade: Grade) async {
         guard let card = currentCard else { return }
         let elapsed = Int(now().timeIntervalSince(cardStartedAt) * 1000)
+        let isFirstAnswer = !comebacks.holds(card.id)
+        let comesBack = grade == .again && bringBack(card)
         // Flashcard grading is self-evaluated — the learner grades their own
         // recall, there is no "chosen value" to log (answeredValue stays nil).
         await cardRepository.gradeCard(
@@ -165,11 +182,8 @@ public final class KanaDrillViewModel {
             exerciseType: Self.flashcardExerciseType,
             surface: Self.surface
         )
-        if grade == .again {
-            wrongCount += 1
-        } else {
-            correctCount += 1
-        }
+        if comesBack { await refreshComeback(of: card) }
+        if isFirstAnswer { score(card, back: card.back, isCorrect: grade != .again) }
         await logKanaEncounter(card)
         advance()
     }
@@ -187,11 +201,13 @@ public final class KanaDrillViewModel {
         let elapsedMs = Int(now().timeIntervalSince(cardStartedAt) * 1000)
         let isCorrect = selected == correctOption
         let isFirstEncounter = card.fsrsState.reps == 0
-        let grade = mapQuizResultToGrade(
+        let grade = comebacks.settled(mapQuizResultToGrade(
             correct: isCorrect,
             responseTimeMs: elapsedMs,
             isFirstEncounter: isFirstEncounter
-        )
+        ), for: card.id)
+        let isFirstAnswer = !comebacks.holds(card.id)
+        let comesBack = !isCorrect && bringBack(card)
         // La rétention du profil AVANT la prédiction : avec le défaut 0.9,
         // l'intervalle annoncé contredirait celui que `gradeCard` applique.
         if cachedDesiredRetention == nil {
@@ -206,7 +222,8 @@ public final class KanaDrillViewModel {
             grade: grade,
             responseTimeMs: max(0, elapsedMs),
             isFirstEncounter: isFirstEncounter,
-            nextInterval: intervals[grade] ?? "—"
+            nextInterval: intervals[grade] ?? "—",
+            comesBackHere: comesBack
         )
 
         // Track which kana corresponds to the selected (potentially wrong) romaji
@@ -227,11 +244,30 @@ public final class KanaDrillViewModel {
             exerciseType: Self.quizExerciseType,
             surface: Self.surface
         )
-        if isCorrect {
-            correctCount += 1
-        } else {
-            wrongCount += 1
-        }
+        if comesBack { await refreshComeback(of: card) }
+        if isFirstAnswer { score(card, back: correctOption, isCorrect: isCorrect) }
+    }
+
+    /// First answers only: what the learner knew before being told.
+    private func score(_ card: CardDTO, back: String, isCorrect: Bool) {
+        if isCorrect { correctCount += 1 } else { wrongCount += 1 }
+        results.append(DrillResult(id: card.id, front: card.front, back: back, isCorrect: isCorrect))
+    }
+
+    // MARK: - Misses
+
+    /// Asks the item again a few questions later. False when it has had its turns.
+    private func bringBack(_ card: CardDTO) -> Bool {
+        guard let slot = comebacks.slot(for: card.id, after: currentIndex, count: queue.count) else { return false }
+        queue.insert(card, at: slot)
+        return true
+    }
+
+    /// The copy waiting in the queue dates from before the miss was written.
+    private func refreshComeback(of card: CardDTO) async {
+        guard let fresh = await cardRepository.card(by: card.id),
+              let slot = queue.lastIndex(where: { $0.id == fresh.id }), slot > currentIndex else { return }
+        queue[slot] = fresh
     }
 
     // MARK: - Navigation
@@ -262,10 +298,12 @@ public final class KanaDrillViewModel {
     }
 
     public func restart() {
-        queue = queue.shuffled()
+        queue = deck.shuffled()
+        comebacks = DrillComebacks()
         currentIndex = 0
         correctCount = 0
         wrongCount = 0
+        results = []
         isRevealed = false
         isAnswered = false
         selectedOption = nil

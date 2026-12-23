@@ -7,7 +7,7 @@ import os
 /// Routes AI requests to the appropriate provider tier with automatic fallback.
 ///
 /// Tier selection (per `PromptComplexity`):
-/// - Offline: always FoundationModels
+/// - Offline: always the on-device provider, when there is one
 /// - `.simple` (low latency wins): onDevice -> Cerebras -> Groq -> onDevice
 /// - `.medium` (balance): Cerebras -> Groq -> OpenRouter -> Gemini -> onDevice
 /// - `.complex` (quality wins): OpenRouter -> Gemini -> Cerebras -> Groq -> onDevice
@@ -29,6 +29,13 @@ public final class AIRouterService {
     private let providers: [AITier: any AIProvider]
     @ObservationIgnored
     private let networkChecker: any NetworkChecker
+    /// Whether third-party services may be called at all (see `CloudAIConsent`).
+    @ObservationIgnored
+    private let isCloudAllowed: @Sendable () -> Bool
+
+    /// Third-party services that are ready to answer but wait for the
+    /// learner's permission. Updated by `refreshTierStatuses()`.
+    public private(set) var tiersAwaitingConsent: [AITier] = []
 
     /// Current status of each tier. Updated after each generation attempt.
     public private(set) var tierStatuses: [AITier: ProviderStatus]
@@ -63,10 +70,12 @@ public final class AIRouterService {
     /// Use this for tests with mocked providers.
     public init(
         providers: [AITier: any AIProvider],
-        networkChecker: any NetworkChecker = NWPathNetworkChecker()
+        networkChecker: any NetworkChecker = NWPathNetworkChecker(),
+        isCloudAllowed: @escaping @Sendable () -> Bool = { true }
     ) {
         self.providers = providers
         self.networkChecker = networkChecker
+        self.isCloudAllowed = isCloudAllowed
         // All tiers start as .unavailable; refreshTierStatuses() performs the real
         // async availability check and updates each entry. The previous code
         // hard-coded .onDevice = .available here, which caused the Settings
@@ -77,13 +86,16 @@ public final class AIRouterService {
         })
     }
 
-    /// Convenience initializer that wires up all default providers (FoundationModels +
-    /// Gemini + Cerebras + Groq + OpenRouter + GitHub Models + Claude + LocalGPU).
+    /// Convenience initializer that wires up all default providers (Gemini + Cerebras + Groq + OpenRouter + GitHub Models + Claude + LocalGPU).
     /// Each provider self-checks key availability via Keychain at request time.
+    ///
+    /// The model of the phone is left out on purpose. Asked to be Sakura with
+    /// the real instructions, it « corrected » right Japanese into wrong in most
+    /// of its answers (ねこがすきです → ねこにすきです, 昨日 read きょう). Nothing is a
+    /// better teacher than that; what it does well is in `InterestReader`.
     public convenience init(networkChecker: any NetworkChecker = NWPathNetworkChecker()) {
         self.init(
             providers: [
-                .onDevice: FoundationModelsProvider(),
                 .gemini: GeminiProvider(),
                 .cerebras: CerebrasProvider(),
                 .groq: GroqProvider(),
@@ -92,7 +104,8 @@ public final class AIRouterService {
                 .claude: ClaudeProvider(),
                 .localGPU: LocalGPUProvider(),
             ],
-            networkChecker: networkChecker
+            networkChecker: networkChecker,
+            isCloudAllowed: { CloudAIConsent.isGranted }
         )
     }
 
@@ -271,7 +284,15 @@ public final class AIRouterService {
     /// the cooldown window (a real desync on an A16, where the cooled-down tier
     /// is the only usable cloud provider).
     public func refreshTierStatuses() async {
+        let isCloudAllowed = isCloudAllowed()
+        var waiting: [AITier] = []
+        defer { tiersAwaitingConsent = waiting }
         for tier in AITier.allCases {
+            if tier.isThirdParty, !isCloudAllowed {
+                if let provider = providers[tier], await provider.isAvailable { waiting.append(tier) }
+                updateTierStatus(tier, status: .unavailable)
+                continue
+            }
             guard let provider = providers[tier] else {
                 updateTierStatus(tier, status: .unavailable)
                 continue
@@ -299,7 +320,8 @@ public final class AIRouterService {
     /// Resolve a tier order to concrete providers, dropping any that aren't installed.
     /// On-device is always appended last as the final fallback.
     private func resolve(_ order: [AITier]) -> [any AIProvider] {
-        var resolved = order.compactMap { providers[$0] }
+        let isCloudAllowed = isCloudAllowed()
+        var resolved = order.filter { isCloudAllowed || !$0.isThirdParty }.compactMap { providers[$0] }
         if !order.contains(.onDevice), let onDevice = providers[.onDevice] {
             resolved.append(onDevice)
         }

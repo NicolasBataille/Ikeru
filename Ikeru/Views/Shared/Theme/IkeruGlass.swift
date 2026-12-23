@@ -30,40 +30,10 @@ public struct IkeruGlassSurface: View {
     }
 
     public var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                .fill(.ultraThinMaterial)
-
-            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                .fill(tint.opacity(tintOpacity))
-
-            // Top edge sheen
-            LinearGradient(
-                colors: [
-                    Color.white.opacity(highlight),
-                    Color.white.opacity(0.0)
-                ],
-                startPoint: .top,
-                endPoint: .center
-            )
-            .blendMode(.plusLighter)
-            .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-            .allowsHitTesting(false)
-
-            // Border
-            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                .strokeBorder(
-                    LinearGradient(
-                        colors: [
-                            Color.white.opacity(strokeOpacity),
-                            Color.white.opacity(strokeOpacity * 0.25)
-                        ],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    ),
-                    lineWidth: strokeWidth
-                )
-        }
+        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        shape.fill(Color.ikeruSurface)
+            .overlay(shape.fill(tint.opacity(tintOpacity)))
+            .overlay(shape.strokeBorder(Color.ikeruHairline, lineWidth: 1))
     }
 }
 
@@ -168,46 +138,45 @@ public struct IkeruDivider: View {
     public init() {}
     public var body: some View {
         Rectangle()
-            .fill(
-                LinearGradient(
-                    colors: [
-                        Color.white.opacity(0.0),
-                        Color.white.opacity(0.10),
-                        Color.white.opacity(0.0)
-                    ],
-                    startPoint: .leading,
-                    endPoint: .trailing
-                )
-            )
+            .fill(Color.ikeruHairline)
             .frame(height: 1)
     }
 }
 
-// MARK: - Premium Background
+// MARK: - Page
 
-/// Use as the root background of any screen. Renders the Tatami marble
-/// texture beneath the ink base. The `variant` parameter picks one of the
-/// 5 baked marble PNGs deterministically per screen — see `MarbleVariant`
-/// for the screen → variant mapping. Default is `.auxiliary` (Study /
-/// Companion / Settings / Tab-bar overlay).
+/// Root background of every screen: washi by day, ink by night. It never
+/// moves — an animated page behind every screen cost battery for nothing.
 public struct IkeruScreenBackground: View {
-    let variant: MarbleVariant
+    public init() {}
 
-    public init(variant: MarbleVariant = .auxiliary) {
-        self.variant = variant
-    }
+    public var body: some View { WashiGround() }
+}
 
-    public var body: some View {
-        ZStack {
-            Color.ikeruBackground
-            MarbleBackground(variant: variant)
-        }
+// MARK: - Sheet
+
+/// The one surface of the app: a sheet of paper laid on the page.
+struct SheetSurface: ViewModifier {
+    var raised = false
+    var outline: Color = .ikeruHairline
+    var radius: CGFloat = 16
+
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        content
+            .background(Color.ikeruSurface, in: shape)
+            .overlay(shape.strokeBorder(outline, lineWidth: 1))
+            .shadow(color: .black.opacity(raised ? 0.10 : 0), radius: raised ? 14 : 0, y: raised ? 6 : 0)
     }
 }
 
 // MARK: - View extensions
 
 extension View {
+    func sheetSurface(raised: Bool = false, outline: Color = .ikeruHairline, radius: CGFloat = 16) -> some View {
+        modifier(SheetSurface(raised: raised, outline: outline, radius: radius))
+    }
+
     /// Apply a premium glass surface as the background of any view.
     public func ikeruGlass(
         cornerRadius: CGFloat = IkeruTheme.Radius.lg,

@@ -24,7 +24,6 @@ struct AttributionView: View {
         }
         .navigationTitle("Attribution")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbarColorScheme(.dark, for: .navigationBar)
     }
 
     // MARK: - Header
@@ -70,7 +69,7 @@ struct AttributionView: View {
             HStack {
                 Text(verbatim: item.name)
                     .font(.ikeruHeading3)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.ikeruTextPrimary)
 
                 Spacer()
 
@@ -80,8 +79,7 @@ struct AttributionView: View {
                     .padding(.horizontal, IkeruTheme.Spacing.sm)
                     .padding(.vertical, 2)
                     .background(Color.ikeruPrimaryAccent.opacity(0.10))
-                    .overlay(Rectangle().strokeBorder(TatamiTokens.goldDim, lineWidth: 0.8))
-                    .sumiCorners(color: TatamiTokens.goldDim, size: 4, weight: 0.9)
+                    .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim, lineWidth: 0.8))
             }
 
             Text(verbatim: item.author)

@@ -62,7 +62,7 @@ struct StrokeOrderView: View {
                     StrokePath(points: activeStroke.points, scale: scale)
                         .trim(from: 0, to: trimEnd)
                         .stroke(
-                            Color(hex: IkeruTheme.Colors.primaryAccent),
+                            Color.ikeruPrimaryAccent,
                             style: StrokeStyle(lineWidth: 4 * scale, lineCap: .round, lineJoin: .round)
                         )
                 }
@@ -90,13 +90,13 @@ struct StrokeOrderView: View {
     private func guideColor(for index: Int) -> Color {
         if index < currentStrokeIndex {
             // Already drawn - warm white (kanji text)
-            return Color(hex: IkeruTheme.Colors.kanjiText)
+            return Color.ikeruKanjiText
         } else if index == currentStrokeIndex {
             // Active - shown via animation overlay, guide is faint
-            return Color(hex: IkeruTheme.Colors.kanjiText, opacity: 0.1)
+            return Color.ikeruKanjiText.opacity(0.1)
         } else {
             // Upcoming - faint guide
-            return Color(hex: IkeruTheme.Colors.kanjiText, opacity: 0.1)
+            return Color.ikeruKanjiText.opacity(0.1)
         }
     }
 

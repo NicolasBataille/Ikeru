@@ -1,3 +1,4 @@
+import AppIntents
 import SwiftUI
 import SwiftData
 import IkeruCore
@@ -79,20 +80,16 @@ struct IkeruApp: App {
     @State private var toastManager = ToastManager()
     @State private var profileViewModel: ProfileViewModel?
     @State private var showOnboarding = false
-    /// Set by `NameEntryView` right before it dismisses itself on the
-    /// "I already have an account" restore path — read (and reset) by the
-    /// `onChange(of: showOnboarding)` below so a RETURNING learner does not
-    /// get the brand-new-user feature tour, which that handler otherwise
-    /// fires unconditionally on every onboarding dismissal.
-    @State private var onboardingFinishedViaRestore = false
     @State private var hasCheckedProfile = false
+    /// A widget tap that arrived before the tabs did.
+    @State private var pendingDeepLink: URL?
     @State private var hasFinishedLaunch: Bool = IkeruApp.hasPlayedLaunchAnimation
-    /// Set by `LaunchAnimationView.onReadyForContent` so the real UI is built
-    /// and settled underneath before the launch layer's exit fade runs.
+    /// The app is built underneath before the launch layer goes.
     @State private var isMainContentMounted: Bool = IkeruApp.hasPlayedLaunchAnimation
     @State private var aiRouterService = AIRouterService()
     @State private var assetCache: AssetCache?
     @State private var showStoreRecoveryNotice = false
+    @AppStorage(AppAppearance.storageKey) private var appearance: AppAppearance = .automatic
     @Environment(\.scenePhase) private var scenePhase
 
     let modelContainer: ModelContainer
@@ -161,6 +158,10 @@ struct IkeruApp: App {
         // adopt and pay one predicate fetch per table.
         Self.adoptUnownedRows(in: modelContainer)
 
+        // Siri and Shortcuts read the same store as the app.
+        let container = modelContainer
+        AppDependencyManager.shared.add(dependency: container)
+
         // Initialise the AssetCache synchronously so the first body evaluation
         // already sees a non-nil environment value. AssetCache init is pure
         // Foundation + SwiftData — no async required.
@@ -179,24 +180,14 @@ struct IkeruApp: App {
     var body: some Scene {
         WindowGroup {
             ZStack {
-                // `mainContent` is mounted UNDER the launch layer as soon as
-                // the animation signals `onReadyForContent` (breathe phase,
-                // ~0.45s before its exit fade), so that fade — the master
-                // clock's final 0.30s phase — cross-fades onto the real UI.
-                // That is the single fade for the launch → main transition,
-                // per launch-animation-rebuild-spec.md bug #5.
-                //
-                // It used to mount only at `onFinished`, so the exit fade
-                // revealed an empty (black) window and the first screen then
-                // ran a second fade-in of its own: a ~0.6s hard black hold
-                // between the bloom and the first screen (measured on device
-                // 2026-08-05) — exactly the double fade bug #5 targeted.
-                // Mounting it at t=0 instead is NOT the fix: building the
-                // view hierarchy blocks the first frames and, since the
-                // launch clock is honest wall-clock time, that silently ate
-                // the animation's whole intro.
+                // The app is built under the launch layer, when that layer
+                // asks for it: building takes long enough to stop any
+                // movement, and the layer knows when nothing moves.
                 if hasFinishedLaunch || isMainContentMounted {
                     mainContent
+                        // Nothing is read out from behind a layer that
+                        // still covers it, and still takes the touches.
+                        .accessibilityHidden(!hasFinishedLaunch)
                 }
 
                 if !hasFinishedLaunch {
@@ -209,7 +200,7 @@ struct IkeruApp: App {
                     )
                 }
             }
-            .preferredColorScheme(.dark)
+            .preferredColorScheme(appearance.colorScheme)
             .environment(\.toastManager, toastManager)
             .environment(\.profileViewModel, profileViewModel)
             .environment(\.aiRouterService, aiRouterService)
@@ -221,6 +212,7 @@ struct IkeruApp: App {
                     // see `isRunningUnderXCTest`'s doc comment.
                     guard !Self.isRunningUnderXCTest else { return }
                     initializeProfileViewModel()
+                    LiveActivityManager.endLeftovers()
                     NotificationManager.shared.registerAsDelegate()
                     WatchConnectivityManager.shared.activate(modelContainer: modelContainer)
                     await scheduleNotificationsFromSettings()
@@ -256,6 +248,11 @@ struct IkeruApp: App {
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .background {
                 schedulePreWarmTask()
+                // A drill, a dictionary word, a change of profile: whatever
+                // was done, the widget must agree with what was just closed.
+                Task { @MainActor in
+                    await WidgetSnapshotRefresher.refresh(modelContainer: modelContainer, force: true)
+                }
             } else if newPhase == .active {
                 Task { @MainActor in
                     await WidgetSnapshotRefresher.refresh(modelContainer: modelContainer)
@@ -315,18 +312,32 @@ struct IkeruApp: App {
 
     // MARK: - Deep Links
 
-    /// Handles `ikeru://…` URLs — currently only the home-screen widget's
-    /// `.widgetURL`, which routes into a review session via the same
-    /// notification the "Review Japanese" Siri Shortcut already posts
-    /// (see `ShortcutsManager.swift`).
+    /// Handles `ikeru://…` URLs, which the widgets and the watch set (see
+    /// `WidgetDeepLink`). A session is asked for the same way a shortcut does.
     private func handleDeepLink(_ url: URL) {
         guard url.scheme == "ikeru" else { return }
+        // Launched by the tap: nobody is there to listen yet. Kept until the
+        // tabs are on screen.
+        guard hasCheckedProfile, isMainContentMounted || hasFinishedLaunch else {
+            pendingDeepLink = url
+            return
+        }
         switch url.host {
         case "review":
-            NotificationCenter.default.post(name: .startReviewFromShortcut, object: nil)
+            ShortcutRequest.ask(.session)
+        case "garden":
+            NotificationCenter.default.post(name: .openGarden, object: nil)
         default:
             Logger.ui.info("Unhandled deep link host: \(url.host ?? "nil", privacy: .public)")
         }
+    }
+
+    private func openPendingDeepLink() async {
+        guard let url = pendingDeepLink else { return }
+        // One turn for the tabs to subscribe.
+        try? await Task.sleep(for: .milliseconds(150))
+        pendingDeepLink = nil
+        handleDeepLink(url)
     }
 
     // MARK: - Main Content
@@ -334,39 +345,15 @@ struct IkeruApp: App {
     @ViewBuilder
     private var mainContent: some View {
         if hasCheckedProfile {
-            MainTabView(isNewUserOnboarding: showOnboarding)
+            MainTabView()
+                .task { await openPendingDeepLink() }
                 .fullScreenCover(isPresented: $showOnboarding) {
-                    NameEntryView(finishedViaRestore: $onboardingFinishedViaRestore)
+                    NameEntryView()
                         .environment(\.profileViewModel, profileViewModel)
                         .onDisappear {
                             // Reload profile after onboarding dismisses
                             profileViewModel?.loadProfile()
                         }
-                }
-                .onChange(of: showOnboarding) { wasShowing, isShowing in
-                    guard wasShowing && !isShowing else { return }
-                    if onboardingFinishedViaRestore {
-                        // Restored an existing profile. This handler only
-                        // stops itself from ALSO posting `.requestFeatureTour`
-                        // — it does NOT, by itself, stop the tour from
-                        // running: `MainTabView.onAppear` calls its own
-                        // `tourController.startIfNeeded(profileID:)`
-                        // independently of this flag, and would still fire
-                        // for a returning learner if that `onAppear` re-runs
-                        // on this cover's dismissal. What actually prevents
-                        // that is `NameEntryView.performRestoreSync()`
-                        // explicitly calling
-                        // `FeatureTourController.markSeen(profileID:)`
-                        // before setting this flag — `startIfNeeded` then
-                        // finds `hasSeenTour` already true and no-ops on its
-                        // own. Consume the flag here regardless, purely to
-                        // avoid the redundant `.requestFeatureTour` post.
-                        onboardingFinishedViaRestore = false
-                    } else {
-                        // Sign-up onboarding just finished — kick off the
-                        // in-app feature tour for this brand-new profile.
-                        NotificationCenter.default.post(name: .requestFeatureTour, object: nil)
-                    }
                 }
         } else {
             // Brief loading state while checking profile

@@ -1,5 +1,5 @@
 import Foundation
-#if canImport(Vision)
+#if canImport(Vision) && !os(watchOS)
 import Vision
 import CoreGraphics
 import os

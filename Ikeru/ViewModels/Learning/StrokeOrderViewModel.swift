@@ -15,6 +15,12 @@ enum StrokeLoadError: LocalizedError {
     }
 }
 
+/// The two modes of the stroke order exercise.
+public enum StrokeExerciseMode: Sendable, Equatable {
+    case watch
+    case practice
+}
+
 // MARK: - StrokeOrderViewModel
 
 @MainActor

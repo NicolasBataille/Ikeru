@@ -37,6 +37,7 @@ extension SessionViewModel {
         correctCount = 0
         gradedAttemptCount = 0
         missedCardIDs = []
+        gradedCards = []
         sessionMode = .normal
         retryCounts = [:]
         newItemCountedIDs = []
@@ -49,6 +50,7 @@ extension SessionViewModel {
         sessionStartTime = Date()
         cardStartTime = Date()
         isActive = true
+        wasCutShort = false
         currentExerciseIndex = 0
         showAbandonConfirmation = false
         timerCoordinator.reset()
@@ -72,12 +74,13 @@ extension SessionViewModel {
     @discardableResult
     public func startSession() async -> Bool {
         guard let composed = await sessionComposer.composeHomeRecommendation(
-            durationMinutes: defaultDurationMinutes
+            durationMinutes: SessionLength.minutes()
         ) else {
             Logger.ui.info("startSession: composed plan is empty — not starting")
             return false
         }
 
+        let clozes = await ordered(composed.grammarClozes)
         sessionQueue = composed.sessionQueue
         resetSessionState()
         estimatedCardCount = composed.sessionExercises.count
@@ -85,7 +88,7 @@ extension SessionViewModel {
         endPolicy = composed.endPolicy
         sessionJLPTLevel = composed.jlptLevel
         vocabularyPool = composed.vocabularyPool
-        grammarClozes = composed.grammarClozes
+        grammarClozes = clozes
         cardsNeedingPresentation = composed.cardsNeedingPresentation
         planEstimatedDurationMinutes = composed.estimatedDurationMinutes
 
@@ -114,7 +117,7 @@ extension SessionViewModel {
     ) async -> Bool {
         guard let composed = await sessionComposer.composeCaughtUp(
             offer: offer,
-            durationMinutes: defaultDurationMinutes
+            durationMinutes: SessionLength.minutes()
         ) else {
             Logger.ui.info(
                 "startCaughtUpSession(\(offer.rawValue, privacy: .public)): nothing to compose — not starting"
@@ -122,6 +125,7 @@ extension SessionViewModel {
             return false
         }
 
+        let clozes = await ordered(composed.grammarClozes)
         sessionQueue = composed.sessionQueue
         resetSessionState()
         estimatedCardCount = composed.sessionExercises.count
@@ -129,7 +133,7 @@ extension SessionViewModel {
         endPolicy = composed.endPolicy
         sessionJLPTLevel = composed.jlptLevel
         vocabularyPool = composed.vocabularyPool
-        grammarClozes = composed.grammarClozes
+        grammarClozes = clozes
         cardsNeedingPresentation = composed.cardsNeedingPresentation
         planEstimatedDurationMinutes = composed.estimatedDurationMinutes
 
@@ -171,6 +175,7 @@ extension SessionViewModel {
             return false
         }
 
+        let clozes = await ordered(composed.grammarClozes)
         sessionQueue = composed.sessionQueue
         resetSessionState()
         estimatedCardCount = composed.sessionExercises.count
@@ -178,7 +183,7 @@ extension SessionViewModel {
         endPolicy = composed.endPolicy
         sessionJLPTLevel = composed.jlptLevel
         vocabularyPool = composed.vocabularyPool
-        grammarClozes = composed.grammarClozes
+        grammarClozes = clozes
         cardsNeedingPresentation = composed.cardsNeedingPresentation
         planEstimatedDurationMinutes = composed.estimatedDurationMinutes
 
@@ -209,7 +214,7 @@ extension SessionViewModel {
         planEstimatedDurationMinutes = composed.estimatedDurationMinutes
 
         endPolicy = SessionEndPolicy(
-            durationBudgetMinutes: defaultDurationMinutes,
+            durationBudgetMinutes: SessionLength.minutes(),
             queueLength: composed.sessionExercises.count
         )
         // Review-mistakes carries forward whatever level the prior session

@@ -34,10 +34,8 @@ import os
 /// La suite UI l'a attrape (`testTappingAnOfferStartsASession` : « No caught-up
 /// offer was available to tap »).
 ///
-/// Le bon declencheur reste a concevoir : une carte creee **quand l'apprenant
-/// repond a l'exercice de ce point**, incrementale, jamais en bloc. L'exercice
-/// lui-meme n'en depend pas — il lit `grammarClozes` depuis le bundle — donc il
-/// fonctionne sans, ce qui manque est la planification.
+/// Ce qui crée les cartes aujourd'hui : `GrammarMemory`, une par une, quand
+/// l'apprenant répond à la question de ce point.
 ///
 /// ## Idempotent on `front`
 ///

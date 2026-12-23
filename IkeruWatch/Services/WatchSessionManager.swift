@@ -1,184 +1,130 @@
 import Foundation
-import WatchConnectivity
-import WatchKit
 import IkeruCore
 import os
+import WatchConnectivity
 
-// MARK: - WatchSessionManager
+/// The line to the phone: hands what it says to `WatchGarden`, sends back what
+/// was answered on the wrist.
+@MainActor
+final class WatchSessionManager: NSObject {
+    static let shared = WatchSessionManager()
 
-/// Manages WatchConnectivity on the Watch side.
-/// Receives state from iPhone and sends session results back.
-final class WatchSessionManager: NSObject, ObservableObject {
-
-    /// `nonisolated(unsafe)` is the documented Swift 6 escape hatch for
-    /// legacy ObjC singletons that bridge into Foundation delegate
-    /// callbacks (`WCSessionDelegate`). The class's internal state is
-    /// guarded by the @Published / @MainActor convention enforced at
-    /// call sites; the singleton itself is constructed once at app
-    /// launch and never mutated.
-    nonisolated(unsafe) static let shared = WatchSessionManager()
-
-    /// Latest synced RPG state from iPhone.
-    @Published private(set) var syncedXP: Int = 0
-    @Published private(set) var syncedLevel: Int = 1
-    @Published private(set) var syncedDueCards: Int = 0
-
-    /// Kana characters the Watch quiz is allowed to draw from: the
-    /// learner's chosen groups intersected with kana already graded at
-    /// least once, synced from the iPhone — see `WatchEligibleKanaPayload`.
-    /// Starts empty (not "everything"), matching the honest-empty-state
-    /// requirement: a Watch that hasn't yet received applicationContext at
-    /// all (brand-new pairing, or launched before the iPhone ever synced)
-    /// must show "nothing to review" rather than quiz on unchosen/unseen
-    /// kana.
-    @Published private(set) var eligibleKanaCharacters: [String] = []
-
-    /// The learner profile active on the iPhone as of the last received
-    /// applicationContext — stamped onto every outgoing
-    /// `WatchQuizReviewBatch` so the iPhone can tell which profile answered
-    /// (see `WatchQuizReviewBatch.profileId`). `nil` until the first context
-    /// arrives, or when the paired iPhone runs a build that predates the
-    /// stamp; a batch sent with `nil` is graded by the iPhone only when
-    /// mis-attribution is impossible there (a single profile on the device).
-    @Published private(set) var activeProfileId: UUID?
-
-    /// Pending session results to send when connectivity is restored.
-    private var pendingResults: [WatchSessionResult] = []
-
-    /// Pending kana-quiz review batches to send when connectivity is
-    /// restored — same queued-while-offline treatment as `pendingResults`.
-    private var pendingReviewBatches: [WatchQuizReviewBatch] = []
-
-    override private init() {
-        super.init()
+    /// Answers waiting for the session to activate. On disk: the app can be
+    /// gone before it does, and these are real reviews.
+    private var outbox: [WatchQuizReviewBatch] {
+        get {
+            UserDefaults.standard.data(forKey: Self.outboxKey)
+                .flatMap { try? JSONDecoder().decode([WatchQuizReviewBatch].self, from: $0) } ?? []
+        }
+        set { UserDefaults.standard.set(try? JSONEncoder().encode(newValue), forKey: Self.outboxKey) }
     }
+    private static let outboxKey = "watch.outbox"
 
-    // MARK: - Setup
+    override private init() { super.init() }
 
     func activate() {
         guard WCSession.isSupported() else { return }
-        let session = WCSession.default
-        session.delegate = self
-        session.activate()
-        Logger.sync.info("Watch WCSession activated")
+        WCSession.default.delegate = self
+        WCSession.default.activate()
     }
 
-    // MARK: - Send Results to iPhone
-
-    /// Sends a completed nano-session result to iPhone.
-    /// Uses transferUserInfo for guaranteed delivery (queued if offline).
-    func sendSessionResult(_ result: WatchSessionResult) {
-        guard WCSession.default.activationState == .activated else {
-            pendingResults.append(result)
-            Logger.sync.info("Queued session result (offline): \(result.drillType.rawValue)")
-            return
+    /// Woken in the background by the phone: stays until it has been heard,
+    /// which is what brings the complications up to date.
+    func listen() async {
+        for _ in 0..<40 {
+            guard WCSession.default.activationState != .activated || WCSession.default.hasContentPending else { break }
+            try? await Task.sleep(for: .milliseconds(250))
         }
-
-        WCSession.default.transferUserInfo(result.toDictionary())
-        Logger.sync.info("Sent session result: \(result.drillType.rawValue), +\(result.xpEarned) XP")
     }
 
-    /// Sends a batch of individually-graded kana quiz answers to the iPhone,
-    /// so each answer is graded through `CardRepository.gradeCard` there —
-    /// see `WatchQuizReviewBatch`. Uses `transferUserInfo` for the same
-    /// guaranteed-delivery-while-offline reason as `sendSessionResult`.
-    func sendQuizReviewBatch(_ batch: WatchQuizReviewBatch) {
+    // MARK: - To the phone
+
+    /// `transferUserInfo` is queued by the system and survives the phone being
+    /// out of reach; the phone drops a batch it has already graded.
+    func send(_ batch: WatchQuizReviewBatch) {
         guard WCSession.default.activationState == .activated else {
-            pendingReviewBatches.append(batch)
-            Logger.sync.info("Queued quiz review batch (offline): \(batch.events.count) answers")
+            outbox.append(batch)
+            Logger.sync.info("Kept a batch of \(batch.events.count) answers for later")
             return
         }
-
         WCSession.default.transferUserInfo(batch.toDictionary())
-        Logger.sync.info("Sent quiz review batch: \(batch.events.count) answers, +\(batch.xpEarned) XP")
+        Logger.sync.info("Sent a batch of \(batch.events.count) answers")
     }
 
-    /// Flushes any pending results when connectivity is restored.
-    private func flushPendingResults() {
-        if !pendingResults.isEmpty {
-            Logger.sync.info("Flushing \(self.pendingResults.count) pending results")
-            for result in pendingResults {
-                WCSession.default.transferUserInfo(result.toDictionary())
-            }
-            pendingResults.removeAll()
-        }
+    func send(_ result: WatchSessionResult) {
+        guard WCSession.default.activationState == .activated else { return }
+        WCSession.default.transferUserInfo(result.toDictionary())
+    }
 
-        if !pendingReviewBatches.isEmpty {
-            Logger.sync.info("Flushing \(self.pendingReviewBatches.count) pending review batches")
-            for batch in pendingReviewBatches {
-                WCSession.default.transferUserInfo(batch.toDictionary())
-            }
-            pendingReviewBatches.removeAll()
+    private func flush() {
+        let waiting = outbox
+        guard !waiting.isEmpty, WCSession.default.activationState == .activated else { return }
+        outbox = []
+        waiting.forEach(send)
+    }
+
+    // MARK: - From the phone
+
+    /// Everything read out of the dictionary before changing actor: it is not
+    /// `Sendable`.
+    private struct Received: Sendable {
+        let garden: GardenSnapshot?
+        let eligible: [String]
+        let profileID: UUID?
+        let due: Int
+        let sentAt: Date
+
+        init?(_ context: [String: Any]) {
+            guard let state = WatchSyncPayload.fromDictionary(context) else { return nil }
+            garden = WatchGardenPayload.fromContext(context)
+            // A missing key means nothing is eligible, never everything.
+            eligible = WatchEligibleKanaPayload.fromContext(context)?.characters ?? []
+            profileID = WatchQuizReviewBatch.activeProfileId(fromContext: context)
+            due = state.dueCardCount
+            sentAt = state.timestamp
         }
     }
 
-    /// Apply state synced from the iPhone. Called only on the main actor —
-    /// the delegate callback hops here via `Task { @MainActor }`.
-    @MainActor
-    func applySyncedState(xp: Int, level: Int, due: Int, eligibleKana: [String], activeProfileId: UUID?) {
-        self.syncedXP = xp
-        self.syncedLevel = level
-        self.syncedDueCards = due
-        self.eligibleKanaCharacters = eligibleKana
-        self.activeProfileId = activeProfileId
+    /// The same state comes by two roads; the slower one must not undo what
+    /// the faster has already said.
+    private var lastHeard = Date.distantPast
+
+    private func apply(_ received: Received) {
+        guard received.sentAt >= lastHeard else { return }
+        lastHeard = received.sentAt
+        WatchGarden.shared.receive(
+            garden: received.garden, eligible: received.eligible, profileID: received.profileID, due: received.due
+        )
     }
 }
 
-// MARK: - WCSessionDelegate
-
 extension WatchSessionManager: WCSessionDelegate {
-
-    func session(
-        _ session: WCSession,
-        activationDidCompleteWith activationState: WCSessionActivationState,
-        error: Error?
+    nonisolated func session(
+        _ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?
     ) {
         if let error {
-            Logger.sync.error("Watch WCSession failed: \(error.localizedDescription)")
-        } else {
-            Logger.sync.info("Watch WCSession activated: \(activationState.rawValue)")
-            flushPendingResults()
+            Logger.sync.error("Watch session failed: \(error.localizedDescription)")
+            return
+        }
+        // The last context may have arrived while the app was not running: it
+        // is not delivered again, it has to be asked for.
+        let received = Received(session.receivedApplicationContext)
+        Task { @MainActor in
+            if let received { self.apply(received) }
+            self.flush()
         }
     }
 
-    /// Receives application context from iPhone (latest RPG state).
-    func session(
-        _ session: WCSession,
-        didReceiveApplicationContext applicationContext: [String: Any]
-    ) {
-        guard let payload = WatchSyncPayload.fromDictionary(applicationContext) else {
-            Logger.sync.warning("Watch received unrecognized applicationContext")
+    /// The same dictionary, sent the fast way for the watch face.
+    nonisolated func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any] = [:]) {
+        self.session(session, didReceiveApplicationContext: userInfo)
+    }
+
+    nonisolated func session(_ session: WCSession, didReceiveApplicationContext context: [String: Any]) {
+        guard let received = Received(context) else {
+            Logger.sync.warning("Watch received an unrecognised context")
             return
         }
-
-        // Swift 6: capture Sendable scalars before the actor hop so
-        // `self` doesn't have to cross isolation boundaries. The
-        // delegate method is nonisolated (called from WatchConnectivity's
-        // private queue); MainActor work happens via this closure.
-        let xp = payload.xp
-        let level = payload.level
-        let due = payload.dueCardCount
-        // Merged into the SAME dictionary as `WatchSyncPayload` on the
-        // sending side — see `WatchEligibleKanaPayload`'s doc. Missing key
-        // (older iPhone build, or context genuinely never included it) is
-        // treated as "nothing eligible", never as "everything eligible".
-        let eligibleKana = WatchEligibleKanaPayload.fromContext(applicationContext)?.characters ?? []
-        // Same merged dictionary again — the iPhone's active profile id, so
-        // the batches this Watch sends back carry the provenance the iPhone
-        // needs to avoid grading them onto another profile's cards (GAP-17).
-        let profileId = WatchQuizReviewBatch.activeProfileId(fromContext: applicationContext)
-        Task { @MainActor in
-            WatchSessionManager.shared.applySyncedState(
-                xp: xp,
-                level: level,
-                due: due,
-                eligibleKana: eligibleKana,
-                activeProfileId: profileId
-            )
-        }
-
-        Logger.sync.info(
-            "Watch received state: level=\(payload.level), xp=\(payload.xp), eligibleKana=\(eligibleKana.count)"
-        )
+        Task { @MainActor in self.apply(received) }
     }
 }

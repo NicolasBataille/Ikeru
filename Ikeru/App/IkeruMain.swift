@@ -31,9 +31,15 @@ struct IkeruMain {
     static func main() {
         if IkeruApp.isRunningUnderXCTest {
             TestHostApp.main()
-        } else {
-            IkeruApp.main()
+            return
         }
+        #if DEBUG
+        if AppEnvironment.stringArg("companionGallery") != nil {
+            CompanionGalleryApp.main()
+            return
+        }
+        #endif
+        IkeruApp.main()
     }
 }
 
@@ -55,3 +61,15 @@ private struct TestHostApp: App {
         }
     }
 }
+
+#if DEBUG
+/// The widgets on a page, without the app around them (see `CompanionGallery`).
+private struct CompanionGalleryApp: App {
+    var body: some Scene {
+        WindowGroup {
+            CompanionGallery(page: AppEnvironment.stringArg("companionGallery") ?? "home")
+                .environment(\.locale, AppLocale().currentLocale)
+        }
+    }
+}
+#endif

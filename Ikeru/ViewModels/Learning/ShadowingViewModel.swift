@@ -61,6 +61,12 @@ public final class ShadowingViewModel {
     /// The current playback rate.
     public private(set) var playbackRate: PlaybackRate = .normal
 
+    /// What was heard, in kana. Empty when the recogniser caught nothing.
+    public private(set) var heardKana: String = ""
+
+    /// Whether the last attempt to record could not start.
+    public private(set) var recordingFailed = false
+
     // MARK: - Dependencies
 
     private let audioService: AudioService
@@ -167,11 +173,14 @@ public final class ShadowingViewModel {
             return
         }
 
+        audioService.stop()
+        recordingFailed = false
         exercisePhase = .record
         do {
             try await speechService.startRecording()
         } catch {
             Logger.audio.error("Failed to start recording: \(error.localizedDescription)")
+            recordingFailed = true
             exercisePhase = .listen
         }
     }
@@ -179,22 +188,29 @@ public final class ShadowingViewModel {
     /// Stops recording and scores the pronunciation.
     public func stopRecording() async {
         guard isRecording else { return }
+        score(heard: speechService.stopRecording().text)
+    }
+
+    /// The recogniser gave up by itself (silence, error): keeps what it had.
+    func recordingEndedByItself() {
+        guard exercisePhase == .record, !isRecording, shadowingResult == nil else { return }
+        score(heard: recognizedText)
+    }
+
+    /// Compares by sound first. Comparing with `targetText` alone marked a
+    /// perfect « neko » at 0 % whenever the recogniser wrote ねこ where the
+    /// word is written 猫, or the reverse.
+    func score(heard text: String) {
         guard let exercise = currentExercise else { return }
+        heardKana = SpokenKana.reading(of: text)
+        let bySound = PronunciationScorer.score(recognized: heardKana, expected: exercise.reading)
+        let asWritten = PronunciationScorer.score(recognized: text, expected: exercise.targetText)
+        let best = asWritten.accuracy > bySound.accuracy ? asWritten : bySound
 
-        let result = speechService.stopRecording()
-
-        // Score the pronunciation
-        let scoringResult = PronunciationScorer.score(
-            recognized: result.text,
-            expected: exercise.targetText
-        )
-
-        shadowingResult = scoringResult
+        shadowingResult = best
         exercisePhase = .feedback
 
-        Logger.audio.info(
-            "Shadowing scored: accuracy=\(String(format: "%.0f%%", scoringResult.accuracy * 100))"
-        )
+        Logger.audio.info("Shadowing scored: accuracy=\(String(format: "%.0f%%", best.accuracy * 100))")
     }
 
     // MARK: - Retry
@@ -206,6 +222,8 @@ public final class ShadowingViewModel {
             _ = speechService.stopRecording()
         }
         shadowingResult = nil
+        heardKana = ""
+        recordingFailed = false
         exercisePhase = .listen
     }
 

@@ -3,7 +3,7 @@ import SwiftUI
 // MARK: - Feature Tour Overlay
 //
 // The visible layer of the tour: a dimming scrim with a punched-out spotlight
-// around the current target plus a floating callout in Sakura's voice. Placed
+// around the current target plus a floating callout. Placed
 // via `.overlayPreferenceValue(TourAnchorKey.self)` so it can resolve the live
 // frames of tagged elements through the supplied GeometryProxy.
 
@@ -30,16 +30,18 @@ struct FeatureTourOverlay: View {
 
                 if let rect = spotlight {
                     RoundedRectangle(cornerRadius: Layout.spotlightRadius, style: .continuous)
-                        .stroke(Color.ikeruPrimaryAccent.opacity(0.85), lineWidth: 1.5)
+                        .stroke(Color.ikeruPrimaryAccent, lineWidth: 2)
                         .frame(width: rect.width, height: rect.height)
                         .position(x: rect.midX, y: rect.midY)
-                        .shadow(color: Color.ikeruPrimaryAccent.opacity(0.45), radius: 12)
                         .allowsHitTesting(false)
                 }
 
                 bubbleContainer(step: step, spotlight: spotlight)
             }
             .ignoresSafeArea()
+            // VoiceOver stays with the tour instead of reading the app behind it.
+            .accessibilityElement(children: .contain)
+            .accessibilityAddTraits(.isModal)
             .animation(.spring(response: 0.45, dampingFraction: 0.86), value: controller.index)
             .transition(.opacity)
         }
@@ -50,7 +52,7 @@ struct FeatureTourOverlay: View {
     @ViewBuilder
     private func dimLayer(spotlight: CGRect?) -> some View {
         ZStack {
-            Rectangle().fill(Color.black.opacity(0.82))
+            Rectangle().fill(Color.black.opacity(0.55))
 
             if let rect = spotlight {
                 RoundedRectangle(cornerRadius: Layout.spotlightRadius, style: .continuous)
@@ -98,40 +100,27 @@ struct FeatureTourOverlay: View {
 
     @ViewBuilder
     private func bubble(step: TourStep) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
-            // Sakura is the voice of the tour — her mark + name head every step.
+        VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .center, spacing: 10) {
-                SakuraMark(size: 30)
-                Text(verbatim: "Sakura")
-                    .ikeruScaledFont(12, weight: .bold, relativeTo: .caption2)
-                    .tracking(1.5)
-                    .foregroundStyle(Color.ikeruPrimaryAccent)
+                BlossomMark(size: 26)
                 Spacer()
                 Button { controller.skip() } label: {
                     Text("Tour.Button.Skip")
-                        .ikeruScaledFont(13, weight: .medium, relativeTo: .caption)
-                        .foregroundStyle(Color.ikeruTextTertiary)
+                        .font(.ikeruBody)
+                        .foregroundStyle(Color.ikeruTextSecondary)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }
-
-            HStack(alignment: .firstTextBaseline) {
-                Text(step.title)
-                    .ikeruScaledFont(20, weight: .semibold, relativeTo: .title3)
-                    .foregroundStyle(Color.ikeruTextPrimary)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 8)
-                if let kanji = step.kanji {
-                    Text(kanji)
-                        .font(.system(size: 22, weight: .regular, design: .serif))
-                        .foregroundStyle(LinearGradient.ikeruGold)
-                }
-            }
-
+            Text(step.title)
+                .font(.ikeruHeading2)
+                .foregroundStyle(Color.ikeruTextPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
             Text(step.message)
-                .ikeruScaledFont(15, relativeTo: .body)
+                .font(.ikeruBodyLarge)
                 .foregroundStyle(Color.ikeruTextSecondary)
-                .lineSpacing(3)
                 .fixedSize(horizontal: false, vertical: true)
 
             progressDots
@@ -155,15 +144,7 @@ struct FeatureTourOverlay: View {
             }
         }
         .padding(20)
-        .background(
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .fill(.ultraThinMaterial)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .strokeBorder(Color.ikeruPrimaryAccent.opacity(0.35), lineWidth: 1)
-        )
-        .shadow(color: .black.opacity(0.45), radius: 24, y: 8)
+        .sheetSurface(radius: 22)
     }
 
     private var progressDots: some View {
@@ -172,8 +153,8 @@ struct FeatureTourOverlay: View {
                 Capsule()
                     .fill(
                         i == controller.index
-                            ? AnyShapeStyle(LinearGradient.ikeruGold)
-                            : AnyShapeStyle(Color.white.opacity(0.2))
+                            ? AnyShapeStyle(Color.ikeruPrimaryAccent)
+                            : AnyShapeStyle(Color.ikeruTextPrimary.opacity(0.2))
                     )
                     .frame(width: i == controller.index ? 18 : 6, height: 5)
             }

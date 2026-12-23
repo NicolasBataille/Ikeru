@@ -54,8 +54,8 @@ public final class SentenceConstructionViewModel {
 
     // MARK: - Init
 
-    public init(validator: any SentenceValidator = SentenceValidationService()) {
-        self.validator = validator
+    public init(validator: (any SentenceValidator)? = nil) {
+        self.validator = validator ?? SentenceBank()
     }
 
     // MARK: - Loading

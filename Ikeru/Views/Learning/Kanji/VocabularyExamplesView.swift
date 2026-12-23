@@ -67,26 +67,26 @@ struct VocabularyExamplesView: View {
             HStack(spacing: IkeruTheme.Spacing.sm) {
                 Text(vocab.word)
                     .ikeruScaledFont(IkeruTheme.Typography.Size.body, weight: .bold, relativeTo: .body)
-                    .foregroundStyle(Color(hex: IkeruTheme.Colors.textPrimary))
+                    .foregroundStyle(Color.ikeruTextPrimary)
 
                 Text("(\(vocab.reading))")
                     .ikeruScaledFont(IkeruTheme.Typography.Size.body, relativeTo: .body)
                     .foregroundStyle(
-                        Color(hex: IkeruTheme.Colors.textPrimary)
+                        Color.ikeruTextPrimary
                             .opacity(IkeruTheme.Colors.textSecondaryOpacity)
                     )
             }
 
             Text(vocab.meaning)
                 .ikeruScaledFont(IkeruTheme.Typography.Size.caption, relativeTo: .caption2)
-                .foregroundStyle(Color(hex: IkeruTheme.Colors.primaryAccent))
+                .foregroundStyle(Color.ikeruPrimaryAccent)
 
             if !vocab.exampleSentences.isEmpty {
                 ForEach(vocab.exampleSentences.prefix(Self.examplesPerWord), id: \.self) { sentence in
                     Text(sentence)
                         .ikeruScaledFont(IkeruTheme.Typography.Size.caption, relativeTo: .caption2)
                         .foregroundStyle(
-                            Color(hex: IkeruTheme.Colors.textPrimary)
+                            Color.ikeruTextPrimary
                                 .opacity(IkeruTheme.Colors.textSecondaryOpacity)
                         )
                         .padding(.leading, IkeruTheme.Spacing.sm)
@@ -104,7 +104,7 @@ struct VocabularyExamplesView: View {
         } label: {
             Text("Show more (\(vocabulary.count - Self.initialDisplayLimit) remaining)")
                 .ikeruScaledFont(IkeruTheme.Typography.Size.caption, weight: .medium, relativeTo: .caption2)
-                .foregroundStyle(Color(hex: IkeruTheme.Colors.primaryAccent))
+                .foregroundStyle(Color.ikeruPrimaryAccent)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, IkeruTheme.Spacing.sm)
         }
@@ -114,7 +114,7 @@ struct VocabularyExamplesView: View {
         Text("No vocabulary found")
             .ikeruScaledFont(IkeruTheme.Typography.Size.body, relativeTo: .body)
             .foregroundStyle(
-                Color(hex: IkeruTheme.Colors.textPrimary)
+                Color.ikeruTextPrimary
                     .opacity(IkeruTheme.Colors.textSecondaryOpacity)
             )
             .frame(maxWidth: .infinity, alignment: .leading)

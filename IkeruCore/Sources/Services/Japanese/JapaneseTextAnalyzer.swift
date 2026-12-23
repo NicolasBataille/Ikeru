@@ -51,8 +51,15 @@ public struct AnalyzedToken: Sendable, Equatable, Identifiable {
     /// A word a learner could be asked to learn: found in the dictionary, and
     /// not grammatical glue.
     public var isLearnable: Bool {
-        entry?.isContentWord ?? false
+        (entry?.isContentWord ?? false) && !Self.glue.contains(surface)
     }
+
+    /// Written in kana these hold a sentence together, or are a sigh. The
+    /// dictionary also knows か the mosquito and も the seaweed.
+    private static let glue: Set<String> = [
+        "か", "も", "な", "ね", "よ", "わ", "の", "と", "へ", "や", "ん", "お", "ご", "し", "て", "あ", "え", "ああ", "あっ", "ねえ", "えー", "うーん",
+        "じゃ", "では", "でしょう", "ない", "ございます", "ございました", "さん", "ちゃん", "さま"
+    ]
 }
 
 // MARK: - AnalyzedText

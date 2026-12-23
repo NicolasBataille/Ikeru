@@ -1,110 +1,82 @@
 import WidgetKit
 import SwiftUI
+import IkeruCore
 
 @main
 struct IkeruWidgetBundle: WidgetBundle {
     var body: some Widget {
-        IkeruWidget()
-        SessionLiveActivity()
+        GardenWidget()
         StandByFlashcardWidget()
+        SessionLiveActivity()
     }
 }
 
-struct IkeruWidget: Widget {
-    let kind: String = "IkeruWidget"
+struct GardenWidget: Widget {
+    /// Kept from the first widget: one already placed becomes this one.
+    let kind = "IkeruWidget"
 
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: IkeruTimelineProvider()) { entry in
-            IkeruWidgetEntryView(entry: entry)
-                .containerBackground(.fill.tertiary, for: .widget)
+        StaticConfiguration(kind: kind, provider: GardenTimelineProvider()) { entry in
+            GardenWidgetRoot(entry: entry)
+                .companionLanguage(entry.garden?.language)
         }
-        .configurationDisplayName("Ikeru")
-        .description("Track your Japanese learning progress.")
-        .supportedFamilies([.systemSmall, .systemMedium])
+        .configurationDisplayName("Widget.Garden.Name")
+        .description("Widget.Garden.Description")
+        .supportedFamilies([
+            .systemSmall, .systemMedium, .systemLarge,
+            .accessoryCircular, .accessoryRectangular, .accessoryInline
+        ])
+        .contentMarginsDisabled()
     }
 }
 
-// MARK: - Timeline Provider
+struct GardenTimelineProvider: TimelineProvider {
+    /// A garden of our own, for the gallery and the first instant.
+    private var sample: GardenEntry { GardenEntry(date: .now, garden: .sample()) }
 
-struct IkeruTimelineProvider: TimelineProvider {
-    func placeholder(in context: Context) -> IkeruWidgetEntry {
-        .placeholder
+    func placeholder(in context: Context) -> GardenEntry { sample }
+
+    func getSnapshot(in context: Context, completion: @escaping @Sendable (GardenEntry) -> Void) {
+        let entry = Self.entry(at: .now, from: WidgetSnapshotStore.read())
+        completion(context.isPreview && entry.state == .unplanted ? sample : entry)
     }
 
-    func getSnapshot(in context: Context, completion: @escaping @Sendable (IkeruWidgetEntry) -> Void) {
-        completion(IkeruWidgetEntry.current())
+    /// Every two hours, the light of that hour and what will have faded by
+    /// then. The app reloads the timeline as soon as something is reviewed.
+    func getTimeline(in context: Context, completion: @escaping @Sendable (Timeline<GardenEntry>) -> Void) {
+        let snapshot = WidgetSnapshotStore.read()
+        let entries = GardenSnapshot.moments(from: .now).map { Self.entry(at: $0, from: snapshot) }
+        completion(Timeline(entries: entries, policy: .atEnd))
     }
 
-    func getTimeline(in context: Context, completion: @escaping @Sendable (Timeline<IkeruWidgetEntry>) -> Void) {
-        let entry = IkeruWidgetEntry.current()
-        let timeline = Timeline(entries: [entry], policy: .after(Date().addingTimeInterval(3600)))
-        completion(timeline)
-    }
-}
-
-// MARK: - Entry
-
-struct IkeruWidgetEntry: TimelineEntry {
-    let date: Date
-    let dueCount: Int
-    let level: Int
-
-    /// Shown before the app has ever written a snapshot (fresh install, or
-    /// the app-group container isn't reachable). Note: shows "Lv. 1" — the
-    /// pre-channel widget had no level line at all, so this is a neutral
-    /// default rather than a byte-identical recreation of the old look.
-    static let placeholder = IkeruWidgetEntry(date: Date(), dueCount: 0, level: 1)
-
-    /// Reads the app-group snapshot written by `WidgetSnapshotRefresher`,
-    /// falling back to `placeholder` when nothing has been written yet.
-    static func current() -> IkeruWidgetEntry {
-        guard let snapshot = WidgetSnapshotStore.read() else { return .placeholder }
-        return IkeruWidgetEntry(date: Date(), dueCount: snapshot.dueCount, level: snapshot.level)
+    private static func entry(at date: Date, from snapshot: WidgetSnapshot?) -> GardenEntry {
+        GardenEntry(date: date, garden: snapshot?.garden, fallbackDue: snapshot?.dueCount ?? 0)
     }
 }
 
-// MARK: - Widget View
+private struct GardenWidgetRoot: View {
+    let entry: GardenEntry
 
-struct IkeruWidgetEntryView: View {
-    let entry: IkeruWidgetEntry
+    @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetRenderingMode) private var renderingMode
+    @Environment(\.widgetContentMargins) private var margins
+    @Environment(\.colorScheme) private var scheme
 
-    /// The "%lld due" / "All caught up" / "Lv. %lld" text below resolve
-    /// against Localizable.xcstrings exactly like the rest of the app.
-    ///
-    /// This comment used to say the IkeruWidget target had NO Resources
-    /// build phase, so the catalog wasn't embedded and the widget stayed
-    /// English-only. **That is no longer true** (checked 2026-08-27: the
-    /// target's Resources phase does carry Localizable.xcstrings), and the
-    /// black-box reviewer read this widget in French — which is how the
-    /// staleness surfaced. The target that still has an EMPTY Resources
-    /// phase is IkeruShare, not this one.
-    ///
-    /// The rest branch says "All caught up", not "Study time!" (OBS2-040):
-    /// the zero-due state is the one surface that should carry calm, and it
-    /// was the only part of the app visible without opening it. Telling a
-    /// learner who is up to date what you'd tell someone who never started
-    /// is the exact inversion of what this product claims to be.
     var body: some View {
-        VStack {
-            Image(systemName: "book.fill")
-                .font(.title)
-            // `verbatim:` — « Ikeru » est un nom propre. Sans ça, le
-            // linter i18n le réclame au catalogue, et une entrée dont
-            // les deux traductions sont identiques n'apprend rien à
-            // personne.
-            Text(verbatim: "Ikeru")
-                .font(.headline)
-            if entry.dueCount > 0 {
-                Text("\(entry.dueCount) due")
-                    .font(.caption)
-            } else {
-                Text("All caught up")
-                    .font(.caption)
-            }
-            Text("Lv. \(entry.level)")
-                .font(.caption2)
-                .foregroundStyle(.secondary)
+        content
+            .containerBackground(CompanionInk(scheme).ground, for: .widget)
+            .widgetURL(WidgetDeepLink.destination(for: entry.state))
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        switch family {
+        case .systemSmall, .systemMedium, .systemLarge:
+            GardenWidgetView(
+                entry: entry, family: family, margins: margins, isOneInk: renderingMode != .fullColor
+            )
+        default:
+            GardenAccessoryView(entry: entry, family: family)
         }
-        .widgetURL(WidgetDeepLink.review)
     }
 }

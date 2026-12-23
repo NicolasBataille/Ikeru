@@ -82,6 +82,7 @@ public final class ProfileViewModel {
             try modelContext.save()
             currentProfile = profile
             allProfiles.append(profile)
+            StudySetStore.begin(profile.id)
             ActiveProfileResolver.setActiveProfileID(profile.id)
             // New active profile: the cached display mode in MainTabView
             // must be re-read from the (now-different) active profile's
@@ -175,12 +176,21 @@ public final class ProfileViewModel {
         // (swipe tutorial, first-session daily-term prompt) — they're keyed by
         // profile id and would otherwise linger forever.
         OnboardingFlags.clearAll(profileID: deletedID)
+        GrammarReadLog.clear(profileID: deletedID)
+        GuideMemoryStore().clear(deletedID)
+        StudySetStore.clear(profileID: deletedID)
 
         // Same reasoning again for the competency-booklet weekly-delta
         // baseline (chantier #45h): also UserDefaults-backed and keyed by
         // profile id (see `MasteryBookSnapshotStore`), so it doesn't cascade
         // with the SwiftData delete below and would otherwise linger forever.
         MasteryBookSnapshotStore.clear(profileID: deletedID)
+
+        // And for the encounters with Sakura: which are done, and the ones
+        // written for this learner, which are files.
+        GuidedTalkJournal.clear(profileID: deletedID)
+        OwnTalks.clear(profileID: deletedID)
+        SharedFolder.clear(profileID: deletedID)
 
         do {
             try modelContext.save()

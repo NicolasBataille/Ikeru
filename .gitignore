@@ -58,7 +58,9 @@ tatami-*.png
 # Local tool configs
 .playwright-mcp/
 .cursor/
-.claude/
+
+# App Store pictures, 60 MB: remade at will by scripts/StoreShots
+fastlane/screenshots/
 
 # QA screenshots (working artifacts, not source)
 docs/design-specs/qa-shots/
@@ -108,7 +110,6 @@ docs/RESTE-A-FAIRE.md
 JOURNAL.md
 TODO.md
 CREW.md
-CLAUDE.md
 docs/device-pass-*.md
 
 # État local du CLI Supabase (`supabase link`, `supabase db push`).
@@ -117,3 +118,7 @@ docs/device-pass-*.md
 # base avec son mot de passe, et le dépôt est public. Le reste n'est que du
 # cache de versions, propre à la machine.
 supabase/.temp/
+
+# Claude Code: local settings and session worktrees stay on this machine.
+.claude/settings.local.json
+.claude/worktrees/

@@ -27,11 +27,16 @@ the source of truth this list is matched against) + every N5 vocabulary
 reading + every example sentence from Ikeru/Resources/ContentBundles/
 n5-content.sqlite, PLUS every "term of the day" reading parsed straight from
 IkeruCore's DailyTermCatalog.swift (so the set stays in lock-step with the
-catalog) (~560 clips, ~10 MB).
-"""
-import hashlib, json, os, re, sqlite3, subprocess, tempfile, urllib.parse, urllib.request
+catalog) + every example of the grammar points + every line of the
+encounters with Sakura.
 
-IP = open("/tmp/voicevox_ip.txt").read().strip()
+`--missing` lists the texts that still have no clip, without a voice engine.
+"""
+import hashlib, json, os, re, sqlite3, subprocess, sys, tempfile, urllib.parse, urllib.request
+
+# `--missing` only lists what has no clip yet: no voice engine needed.
+ONLY_MISSING = "--missing" in sys.argv[1:]
+IP = "" if ONLY_MISSING else open("/tmp/voicevox_ip.txt").read().strip()
 BASE = f"http://{IP}:50021"
 SPEAKER = 2  # 四国めたん ノーマル — clear, neutral
 OUT = "Ikeru/Resources/Audio"
@@ -121,6 +126,32 @@ def collect_daily_term_readings():
         return []
     return [m.strip() for m in re.findall(r'reading:\s*"([^"]+)"', src) if m.strip()]
 
+def collect_grammar_examples():
+    """Every example of a grammar point has a speaker button, not only the
+    first one, which the exercise is drawn from."""
+    con = sqlite3.connect("Ikeru/Resources/ContentBundles/n5-content.sqlite")
+    rows = con.execute("SELECT examples FROM grammar_points WHERE TRIM(COALESCE(examples,'')) != ''").fetchall()
+    con.close()
+    return [ex.split(" \u2014 ")[0].strip() for (row,) in rows for ex in json.loads(row)]
+
+def collect_encounter_lines():
+    """What is said in the encounters with Sakura, by her, by the others and by
+    the learner: GuidedTalkView speaks the `ja` of a line, word for word."""
+    found = []
+    def walk(node):
+        if isinstance(node, dict):
+            if isinstance(node.get("ja"), str):
+                found.append(node["ja"].strip())
+            for value in node.values():
+                walk(value)
+        elif isinstance(node, list):
+            for value in node:
+                walk(value)
+    for talk in json.load(open("Ikeru/Resources/ContentBundles/talks.json", encoding="utf-8")):
+        walk(talk["turns"])
+        walk(talk.get("closing"))
+    return found
+
 def collect_texts():
     texts = []
     for ch in HIRAGANA + KATAKANA + HIRAGANA_DAKUTEN + KATAKANA_DAKUTEN:
@@ -165,7 +196,10 @@ def collect_texts():
             if completed:
                 texts.append(completed)
     con.close()
+    # Added at the end, so an interrupted run has done the lessons first.
     texts.extend(collect_daily_term_readings())
+    texts.extend(collect_grammar_examples())
+    texts.extend(collect_encounter_lines())
     # de-dup, preserve order
     seen, uniq = set(), []
     for t in texts:
@@ -186,6 +220,11 @@ def synth(text):
 def main():
     verify_kana_against_catalog()
     texts = collect_texts()
+    if ONLY_MISSING:
+        missing = [t for t in texts if not os.path.exists(os.path.join(OUT, f"{key_for(t)}.m4a"))]
+        print("\n".join(missing))
+        print(f"{len(missing)} without a clip, of {len(texts)}", file=sys.stderr)
+        return
     print(f"to generate: {len(texts)} unique texts (speaker={SPEAKER})", flush=True)
     done = skipped = failed = 0
     for i, t in enumerate(texts):

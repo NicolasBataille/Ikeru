@@ -49,6 +49,14 @@ public struct RecognizedText: Sendable, Equatable {
 
     /// Mean confidence over the fragments that produced this text.
     public let confidence: Double
+    /// How many fragments the engine read and `subject(of:)` set aside — the
+    /// interface of the app the photo was taken through, thumbnails, captions.
+    ///
+    /// Carried so the capture screen can SAY that something was left out. A
+    /// filter the learner cannot see is a filter they cannot correct: they
+    /// would re-photograph the same sign, get the same two lines, and never
+    /// learn that the caption underneath was dropped on purpose.
+    public var discardedFragmentCount: Int = 0
 
     public init(lines: [String], text: String, confidence: Double) {
         self.lines = lines
@@ -193,7 +201,7 @@ public protocol TextRecognitionProvider: Sendable {
     ) async throws -> [RecognizedTextFragment]
 }
 
-#if canImport(Vision)
+#if canImport(Vision) && !os(watchOS)
 import Vision
 
 // MARK: - Vision Text Recognition Provider
@@ -291,7 +299,7 @@ public struct TextRecognitionService: Sendable {
         self.provider = provider
     }
 
-    #if canImport(Vision)
+    #if canImport(Vision) && !os(watchOS)
     public init() {
         self.provider = VisionTextRecognitionProvider()
     }
@@ -317,14 +325,167 @@ public struct TextRecognitionService: Sendable {
         let usable = fragments.filter {
             !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         }
-        guard !usable.isEmpty else {
+        let kept = Self.subject(of: usable)
+        guard !kept.isEmpty else {
             Logger.content.info("Text recognition returned nothing usable (likely vertical text)")
             throw TextRecognitionError.noHorizontalTextFound
         }
 
-        let recognized = RecognizedText.assemble(from: usable)
-        Logger.content.info("Text recognition read \(recognized.lines.count) line(s)")
+        var recognized = RecognizedText.assemble(from: kept)
+        recognized.discardedFragmentCount = usable.count - kept.count
+        let discarded = recognized.discardedFragmentCount
+        Logger.content.info(
+            "Text recognition read \(recognized.lines.count) line(s), \(discarded) set aside")
         return recognized
+    }
+
+    // MARK: - What the learner actually pointed the camera at
+
+    /// Narrows what the engine read down to the text that is plausibly the
+    /// **subject** of the photo.
+    ///
+    /// Vision reads a picture, not an intention. Photograph a street sign on a
+    /// screen and it returns the sign *and* the browser chrome, the article
+    /// title, the share buttons, the thumbnail captions — measured on a real
+    /// capture (2026-08-20): 12 lines, of which the 2 the learner wanted.
+    /// Faithful, and useless: they then delete eleven lines by hand, on a
+    /// phone.
+    ///
+    /// ## Layout, not script
+    ///
+    /// The first version of this filtered on *character class* — keep what
+    /// carries kana or kanji — and it worked on that capture **by accident**:
+    /// the interface around the sign happened to be in French and English.
+    /// Photograph a Japanese website, or a phone set to Japanese, and it filters
+    /// nothing at all.
+    ///
+    /// So the work is done by **layout analysis** instead. Fragments are
+    /// grouped into blocks by geometry — adjacency, alignment, comparable text
+    /// size — and the dominant block wins. A sign is one block; the chrome is
+    /// another; each thumbnail caption is its own. That reasoning does not care
+    /// what alphabet anything is in, which is exactly why it survives a
+    /// Japanese interface.
+    ///
+    /// The script test survives as a **secondary** guard, applied to blocks
+    /// rather than to fragments: a block with no Japanese in it is not what a
+    /// learner of Japanese pointed a camera at. It can no longer split a
+    /// sentence, because it now judges whole blocks.
+    static func subject(of fragments: [RecognizedTextFragment]) -> [RecognizedTextFragment] {
+        let blocks = textBlocks(of: fragments)
+        let japanese = blocks.filter { isJapaneseBlock($0) }
+        let candidates = japanese.isEmpty ? [] : japanese
+        guard let dominant = candidates.max(by: { weight(of: $0) < weight(of: $1) }) else {
+            return []
+        }
+        // Un bloc voisin de poids comparable fait partie du même sujet : une
+        // affiche a un titre et un corps, un panneau deux lignes séparées par
+        // un trait. On ne garde pas QUE le maximum, on garde ce qui joue dans
+        // la même catégorie.
+        let threshold = weight(of: dominant) * siblingRatio
+        return candidates.filter { weight(of: $0) >= threshold }.flatMap { $0 }
+    }
+
+    /// How much of the frame a block occupies — the sum of its fragments'
+    /// areas, not its bounding box.
+    ///
+    /// The bounding box would reward a block whose pieces are scattered across
+    /// the screen, which is precisely what a row of interface buttons is. Ink
+    /// rewards the one that actually fills the frame.
+    static func weight(of block: [RecognizedTextFragment]) -> Double {
+        block.reduce(0) { $0 + Double($1.boundingBox.width * $1.boundingBox.height) }
+    }
+
+    /// How light a block may be, relative to the heaviest, and still count as
+    /// part of the same subject.
+    static let siblingRatio: Double = 0.35
+
+    /// Groups fragments into visual blocks.
+    ///
+    /// Two fragments belong together when they read as one piece of text: their
+    /// text is of comparable size, they overlap horizontally (so they sit in
+    /// the same column), and the vertical gap between them is no more than a
+    /// couple of lines. Transitive — a block is a chain, so a five-line
+    /// paragraph is one block, not four pairs.
+    static func textBlocks(of fragments: [RecognizedTextFragment]) -> [[RecognizedTextFragment]] {
+        var remaining = fragments
+        var blocks: [[RecognizedTextFragment]] = []
+
+        while let seed = remaining.first {
+            remaining.removeFirst()
+            var block = [seed]
+            var grew = true
+            while grew {
+                grew = false
+                for (index, candidate) in remaining.enumerated().reversed()
+                where block.contains(where: { belongTogether($0, candidate) }) {
+                    block.append(candidate)
+                    remaining.remove(at: index)
+                    grew = true
+                }
+            }
+            blocks.append(block)
+        }
+        return blocks
+    }
+
+    /// Whether two fragments read as part of the same block.
+    static func belongTogether(_ left: RecognizedTextFragment,
+                               _ right: RecognizedTextFragment) -> Bool {
+        let leftBox = left.boundingBox, b = right.boundingBox
+        guard leftBox.height > 0, b.height > 0 else { return false }
+
+        // Taille comparable : un titre et une légende ne sont pas le même bloc.
+        let sizeRatio = max(leftBox.height, b.height) / min(leftBox.height, b.height)
+        guard sizeRatio <= 2.0 else { return false }
+
+        // Même colonne : les boîtes doivent se recouvrir horizontalement.
+        let overlap = min(leftBox.maxX, b.maxX) - max(leftBox.minX, b.minX)
+        guard overlap > 0 else { return false }
+
+        // Et se suivre : au plus deux interlignes d'écart vertical.
+        let gap = max(leftBox.minY, b.minY) - min(leftBox.maxY, b.maxY)
+        return gap <= max(leftBox.height, b.height) * 2.0
+    }
+
+    /// Whether a block is Japanese text, as opposed to a block of interface
+    /// with a stray glyph in it.
+    ///
+    /// ⚠️ This asks for a **proportion**, not a presence, and the difference is
+    /// the whole point. Measured on a real capture (2026-08-20): Vision misread
+    /// a share icon as 「山」, and that single character vouched for an entire
+    /// English block — « Learn Japanese Kanji — Everyday Kanji (Traffic Signs
+    /// pt. 1) - JapanesePod101.com Blog 山 Partager » sailed through a
+    /// presence test at 1 % Japanese.
+    ///
+    /// One fifth is low on purpose. It has to let through the things the
+    /// feature exists to read: a bilingual sign (« Bicycle / 自転車 » is 30 %),
+    /// a tweet carrying a URL and a handle. It only has to catch a block that
+    /// is Japanese by accident.
+    static func isJapaneseBlock(_ block: [RecognizedTextFragment]) -> Bool {
+        let scalars = block.flatMap { $0.text.unicodeScalars }
+            .filter { !CharacterSet.whitespacesAndNewlines.contains($0) }
+        guard !scalars.isEmpty else { return false }
+        let japanese = scalars.filter { isJapaneseScalar($0) }.count
+        return Double(japanese) / Double(scalars.count) >= japaneseShareThreshold
+    }
+
+    /// How much of a block must be Japanese for it to count as Japanese text.
+    static let japaneseShareThreshold: Double = 0.2
+
+    /// Whether a fragment carries actual Japanese — kana or a CJK ideograph.
+    ///
+    /// Punctuation does not count. Vision happily returns 「：」 or a box glyph
+    /// as its own fragment, and those would otherwise vouch for a block that is
+    /// pure interface.
+    static func carriesJapanese(_ text: String) -> Bool {
+        text.unicodeScalars.contains(where: isJapaneseScalar)
+    }
+
+    static func isJapaneseScalar(_ scalar: Unicode.Scalar) -> Bool {
+        (0x3040...0x309F).contains(scalar.value)          // hiragana
+            || (0x30A0...0x30FF).contains(scalar.value)   // katakana
+            || (0x4E00...0x9FFF).contains(scalar.value)   // CJK unifié
+            || (0x3400...0x4DBF).contains(scalar.value)   // extension A
     }
 
     /// Recognise the text of an encoded picture — what a camera or a photo

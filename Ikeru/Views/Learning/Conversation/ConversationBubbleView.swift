@@ -7,12 +7,11 @@ import IkeruCore
 // ConversationMessage with corrections/hints/timestamp) and ChatBubbleView
 // (plain content string with rich ChatContentParser blocks).
 //
-// Tatami DA: Rectangle + .sumiCorners; no RoundedRectangle/Capsule.
-// companion = encre fill + goldDim corners; user = warm gold fill + primaryAccent corners.
+// Sakura's words sit on a sunken sheet, the learner's on a white one.
 
 enum MessageBubbleVariant {
-    case companion  // left-aligned, encre fill, goldDim sumi marks
-    case user       // right-aligned, warm gold fill, primaryAccent sumi marks
+    case companion
+    case user
 }
 
 /// Provides the shared background fill and sumi-corner chrome for chat bubbles.
@@ -45,20 +44,17 @@ struct MessageBubbleChrome<Content: View>: View {
         content()
             .padding(padding)
             .background { backgroundFill }
-            .sumiCorners(color: cornerColor, size: 7, weight: 1.1, inset: sumiInset)
     }
 
     @ViewBuilder
     private var backgroundFill: some View {
         switch variant {
         case .companion:
-            // Quiet ink fill — matches TatamiRoom .standard
-            Rectangle()
-                .fill(Color(red: 0.102, green: 0.102, blue: 0.133).opacity(0.78))
+            RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.ikeruSunken)
         case .user:
-            // Warmer gold-tinted ink so the sender reads at a glance
-            Rectangle()
-                .fill(Color(red: 0.122, green: 0.102, blue: 0.071).opacity(0.82))
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(Color.ikeruSurface)
+                .strokeBorder(Color.ikeruHairline, lineWidth: 1)
         }
     }
 
@@ -111,7 +107,6 @@ struct ConversationBubbleView: View {
                     messageContent
                     correctionsSection
                     vocabularySection
-                    timestampLabel
                 }
             }
             .sheet(item: $selectedHint) { hint in
@@ -198,7 +193,7 @@ struct ConversationBubbleView: View {
             Text(showTranslation ? "Hide translation" : "Show translation")
                 .font(.ikeruCaption)
         }
-        .foregroundStyle(.white.opacity(showTranslation ? 0.35 : 0.5))
+        .foregroundStyle(Color.ikeruTextPrimary.opacity(showTranslation ? 0.35 : 0.5))
     }
 
     // MARK: - Corrections
@@ -229,14 +224,6 @@ struct ConversationBubbleView: View {
         }
     }
 
-    // MARK: - Timestamp
-
-    private var timestampLabel: some View {
-        Text(message.timestamp, style: .time)
-            .font(.ikeruCaption)
-            .foregroundStyle(.white.opacity(0.4))
-    }
-
     // MARK: - Styling
 
     private var bubbleAlignment: HorizontalAlignment {
@@ -246,9 +233,9 @@ struct ConversationBubbleView: View {
     private var textColor: Color {
         switch message.role {
         case .user:
-            return .white
+            return .ikeruTextPrimary
         case .assistant:
-            return Color(hex: IkeruTheme.Colors.kanjiText)
+            return Color.ikeruKanjiText
         case .system:
             return .ikeruTextSecondary
         }
@@ -267,11 +254,11 @@ private struct CorrectionItemView: View {
     /// sentenceView() gives the message body, otherwise learners see the raw
     /// parentheses on the app's flagship correction feature.
     private var originalColor: Color {
-        Color(hex: IkeruTheme.Colors.secondaryAccent).opacity(0.8)
+        Color.ikeruSecondaryAccent.opacity(0.8)
     }
 
     private var correctedColor: Color {
-        Color(hex: IkeruTheme.Colors.success)
+        Color.ikeruSuccess
     }
 
     var body: some View {
@@ -299,6 +286,7 @@ private struct CorrectionItemView: View {
                 }
 
                 Image(systemName: "arrow.right")
+                    .accessibilityHidden(true)
                     .font(.caption2)
                     .foregroundStyle(.ikeruTextSecondary)
                     .padding(.top, 2)
@@ -319,8 +307,7 @@ private struct CorrectionItemView: View {
             }
         }
         .padding(IkeruTheme.Spacing.sm)
-        .background(Color.black.opacity(0.2))
-        .clipShape(RoundedRectangle(cornerRadius: IkeruTheme.Radius.sm))
+        .background(Color.ikeruSurface, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 }
 
@@ -343,18 +330,18 @@ private struct VocabularyChipView: View {
                 Text(hint.word)
                     .font(.ikeruCaption)
                     .fontWeight(.medium)
-                    .foregroundStyle(Color(hex: IkeruTheme.Colors.primaryAccent))
+                    .foregroundStyle(Color.ikeruPrimaryAccent)
             }
             .padding(.horizontal, IkeruTheme.Spacing.sm)
             .padding(.vertical, IkeruTheme.Spacing.xs)
             .background(
-                Color(hex: IkeruTheme.Colors.primaryAccent).opacity(0.12)
+                Color.ikeruPrimaryAccent.opacity(0.12)
             )
             .clipShape(Capsule())
             .overlay(
                 Capsule()
                     .strokeBorder(
-                        Color(hex: IkeruTheme.Colors.primaryAccent).opacity(0.3),
+                        Color.ikeruPrimaryAccent.opacity(0.3),
                         lineWidth: 0.5
                     )
             )
@@ -396,5 +383,4 @@ private struct VocabularyChipView: View {
         .padding(IkeruTheme.Spacing.md)
     }
     .background(Color.ikeruBackground)
-    .preferredColorScheme(.dark)
 }

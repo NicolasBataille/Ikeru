@@ -45,13 +45,13 @@ struct KanjiDisplayView: View {
                     IkeruTheme.Typography.FontFamily.kanjiSerif,
                     size: IkeruTheme.Typography.Size.kanjiHero
                 ))
-                .foregroundStyle(Color(hex: IkeruTheme.Colors.kanjiText))
+                .foregroundStyle(Color.ikeruKanjiText)
 
             if !kanji.meanings.isEmpty {
                 Text(kanji.meanings.joined(separator: ", "))
                     .ikeruScaledFont(IkeruTheme.Typography.Size.caption, relativeTo: .caption2)
                     .foregroundStyle(
-                        Color(hex: IkeruTheme.Colors.textPrimary)
+                        Color.ikeruTextPrimary
                             .opacity(IkeruTheme.Colors.textSecondaryOpacity)
                     )
             }
@@ -76,13 +76,13 @@ struct KanjiDisplayView: View {
                 Text("Tap to dismiss")
                     .ikeruScaledFont(IkeruTheme.Typography.Size.caption, relativeTo: .caption2)
                     .foregroundStyle(
-                        Color(hex: IkeruTheme.Colors.textPrimary)
+                        Color.ikeruTextPrimary
                             .opacity(IkeruTheme.Colors.textSecondaryOpacity)
                     )
             }
         } else {
             ProgressView()
-                .tint(Color(hex: IkeruTheme.Colors.primaryAccent))
+                .tint(Color.ikeruPrimaryAccent)
         }
     }
 

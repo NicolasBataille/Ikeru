@@ -11,6 +11,9 @@ Input is JSON on stdin: `{"key": {"en": "...", "fr": "..."}, ...}`.
 A key already present is skipped, never overwritten: the catalogue is the
 translator's file, not the generator's.
 
+A translation can be a plural: give `{"one": "...", "other": "..."}` instead of
+a string (first `%lld` of the key decides which one is used).
+
 Usage:
     echo '{"Paste":{"en":"Paste","fr":"Coller"}}' | python3 scripts/i18n-add-strings.py
 """
@@ -24,13 +27,16 @@ from pathlib import Path
 CATALOGUE = Path(__file__).resolve().parent.parent / "Ikeru" / "Localization" / "Localizable.xcstrings"
 
 
-def block(key: str, translations: dict[str, str]) -> str:
+def block(key: str, translations: dict[str, str | dict[str, str]]) -> str:
     """One entry, formatted exactly the way Xcode writes it."""
     encoded_key = json.dumps(key, ensure_ascii=False)
     lines = [f"    {encoded_key} : {{", '      "localizations" : {']
     for index, language in enumerate(sorted(translations)):
-        value = json.dumps(translations[language], ensure_ascii=False)
         comma = "," if index < len(translations) - 1 else ""
+        if isinstance(translations[language], dict):
+            lines += plural_lines(language, translations[language], comma)
+            continue
+        value = json.dumps(translations[language], ensure_ascii=False)
         lines += [
             f'        "{language}" : {{',
             '          "stringUnit" : {',
@@ -41,6 +47,22 @@ def block(key: str, translations: dict[str, str]) -> str:
         ]
     lines += ["      }", "    }"]
     return "\n".join(lines)
+
+
+def plural_lines(language: str, forms: dict[str, str], comma: str) -> list[str]:
+    """The `variations.plural` form of one language."""
+    lines = [f'        "{language}" : {{', '          "variations" : {', '            "plural" : {']
+    for index, form in enumerate(sorted(forms)):
+        value = json.dumps(forms[form], ensure_ascii=False)
+        lines += [
+            f'              "{form}" : {{',
+            '                "stringUnit" : {',
+            '                  "state" : "translated",',
+            f"                  \"value\" : {value}",
+            "                }",
+            f"              }}{',' if index < len(forms) - 1 else ''}",
+        ]
+    return lines + ["            }", "          }", f"        }}{comma}"]
 
 
 def existing_keys(text: str) -> list[tuple[str, int]]:

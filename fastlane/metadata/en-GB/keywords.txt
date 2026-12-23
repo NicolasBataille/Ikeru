@@ -1,0 +1,1 @@
+katakana,kana,write,stroke,order,vocabulary,grammar,beginner,flashcards,srs,speak,offline,nihongo

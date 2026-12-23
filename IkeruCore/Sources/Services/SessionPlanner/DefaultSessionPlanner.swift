@@ -253,6 +253,7 @@ public struct DefaultSessionPlanner: SessionPlanner {
 
     private func composeHome(inputs: SessionPlannerInputs) -> SessionPlan {
         let totalSec = inputs.durationMinutes * 60
+        if inputs.isGuided { return composeGuided(inputs: inputs, totalSec: totalSec) }
 
         // Foundation mode (owner decision, 2026-07-19 device pass): while the
         // learner's chosen study set still contains kana they have never
@@ -275,6 +276,48 @@ public struct DefaultSessionPlanner: SessionPlanner {
         }
 
         return composeConstruction(inputs: inputs, totalSec: totalSec)
+    }
+
+    /// Most new things met in one guided session. A batch of the learning path
+    /// never holds more; the cap is for cards that were already waiting.
+    public static let guidedNewCap = 10
+
+    /// The session of a learner the app leads. What is due comes first, but it
+    /// never pushes out the few new things prepared for today: the path only
+    /// prepares them on a day light enough to take them.
+    private func composeGuided(inputs: SessionPlannerInputs, totalSec: Int) -> SessionPlan {
+        let unseen = inputs.availableCards.enumerated()
+            .filter { $0.element.fsrsState.reps == 0 }
+            .sorted { Self.guidedRank($0) < Self.guidedRank($1) }
+            .prefix(Self.guidedNewCap)
+            .map { ExerciseItem.srsReview($0.element) }
+        let reviews = pickReviews(
+            from: inputs.availableCards, secondsBudget: unseen.isEmpty ? totalSec : totalSec * 7 / 10
+        )
+        let spent = (reviews + unseen).reduce(0) { $0 + Self.effectiveDurationSeconds(for: $1) }
+
+        // What is left goes to exercises about things already known.
+        let known = inputs.availableCards.filter { $0.fsrsState.reps > 0 }
+        let pool = VarietyPoolResolver
+            .effectivePool(for: inputs.profile.jlptLevel, unlockedTypes: inputs.unlockedTypes)
+            .subtracting(Self.untaughtContentTypes)
+            // The course brings each point of grammar with its own card: a
+            // question about one nobody has shown is not variety.
+            .subtracting([.grammarExercise])
+        let variety = known.isEmpty || reviews.isEmpty ? [] : fillRotating(
+            inPool: pool, secondsBudget: min(totalSec / 4, max(0, totalSec - spent)), day: dayOfYear(),
+            availableCards: known
+        )
+        return finalize(exercises: interleave(streams: [
+            (items: reviews, weight: 0.5), (items: unseen, weight: 0.35), (items: variety, weight: 0.15)
+        ]))
+    }
+
+    /// Signs, then the kanji, the words that use them, and grammar last.
+    private static func guidedRank(_ card: (offset: Int, element: CardDTO)) -> (Int, Int) {
+        if let place = kanaCurriculumIndex[card.element.front] { return (0, place) }
+        if card.element.isKana { return (1, card.offset) }
+        return (card.element.type == .kanji ? 2 : card.element.type == .grammar ? 4 : 3, card.offset)
     }
 
     /// "Construction" profile: the 40/30/20/10 segment skeleton, but due

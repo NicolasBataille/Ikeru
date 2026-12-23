@@ -315,7 +315,7 @@ final class DataExportManager {
         cards: [CardDTO],
         reviews: [ReviewLogDTO]
     ) -> [ConfusionExportRow] {
-        let frontByCardId = Dictionary(uniqueKeysWithValues: cards.map { ($0.id, $0.front) })
+        let frontByCardId = Dictionary(cards.map { ($0.id, $0.front) }, uniquingKeysWith: { first, _ in first })
 
         var counts: [ConfusionPairKey: Int] = [:]
         for review in reviews {

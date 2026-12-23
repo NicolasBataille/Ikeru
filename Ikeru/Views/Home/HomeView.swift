@@ -26,12 +26,31 @@ private enum DailyTermSheet: Identifiable {
     }
 }
 
+/// A page of the guide over Home, one at a time.
+private enum GuideMoment: Identifiable {
+    case arrival(InterfacePlace)
+    case lesson(BasicsLesson)
+    case plan, settings
+    case twins(LearnerPortrait.Twins)
+    /// A card met again as if for the first time.
+    case again(CardDTO)
+
+    var id: String {
+        switch self {
+        case .arrival(let place): "arrival.\(place.rawValue)"
+        case .lesson(let lesson): "lesson.\(lesson.rawValue)"
+        case .plan: "plan"
+        case .settings: "settings"
+        case .twins(let pair): "twins.\(pair.first)\(pair.second)"
+        case .again(let card): "again.\(card.id)"
+        }
+    }
+}
+
 // MARK: - HomeView
 //
-// Wabi-sabi refined home. The hero card is proverb-centric (七転八起 promoted
-// to the focal element), rank sits as chrome (EnsoRank brush glyph + 第N段),
-// progression reads as carved segments not a gradient smear, and the stats
-// row weights "Due Now" as the action card over the two quieter metrics.
+// One picture (what the learner knows), one sentence (why today), one button.
+// Everything else is below, for who wants it.
 
 struct HomeView: View {
 
@@ -44,7 +63,7 @@ struct HomeView: View {
     @State private var sessionViewModel: SessionViewModel?
     @State private var dailyTermViewModel: DailyTermViewModel?
     @State private var showSession = false
-    @State private var heroAppeared = false
+    @State private var showPrintLegend = false
     @State private var dailyTermSheet: DailyTermSheet?
     @State private var showStudySetChooser = false
     @AppStorage(DailyTermSettings.enabledKey) private var dailyTermEnabled: Bool = false
@@ -55,27 +74,34 @@ struct HomeView: View {
     /// one-time daily-term prompt fires exactly once, right after it.
     @State private var reviewsBeforeSession = 0
     @State private var showFirstSessionDailyTermPrompt = false
-    @State private var showCaughtUpExplainer = false
+    @State private var isSeeingSakura = false
+
+    // The guide: what is there today, and the moments it is allowed to speak.
+    @Environment(GuideModel.self) private var guide: GuideModel?
+    @State private var moment: GuideMoment?
+    /// What to do once the page of `moment` has left the screen: UIKit drops a
+    /// cover presented while another one is leaving.
+    @State private var afterMoment: (() -> Void)?
+    @State private var showsEverything = false
+    @State private var lastLook: Date?
+    /// An encounter written for this learner, not played yet.
+    @State private var ownTalk: GuidedTalk?
 
     var body: some View {
         ZStack {
-            IkeruScreenBackground(variant: .home)
+            IkeruScreenBackground()
 
             if let vm = viewModel {
                 homeContent(vm)
             }
-
-            // Sakura's one-time "all caught up — what now?" explainer. The
-            // first time Home lands on the quiet state (every chosen kana
-            // begun, nothing due), a fresh learner is otherwise staring at a
-            // silent dead-end (owner request, device pass 2026-07-19).
-            if showCaughtUpExplainer {
-                caughtUpExplainerOverlay
-                    .zIndex(10)
-                    .transition(.opacity)
-            }
         }
         .toolbar(.hidden, for: .navigationBar)
+        .sakuraCover(isPresented: $isSeeingSakura)
+        .fullScreenCover(item: $moment, onDismiss: {
+            let next = afterMoment
+            afterMoment = nil
+            next?()
+        }) { moment in page(moment) }
         .fullScreenCover(isPresented: $showSession) {
             if let svm = sessionViewModel {
                 ActiveSessionView(viewModel: svm)
@@ -83,9 +109,10 @@ struct HomeView: View {
                         if !isActive {
                             showSession = false
                             Task {
-                                await viewModel?.refreshAfterSession()
+                                await refresh()
                                 evaluateFirstSessionDailyTermPrompt()
-                                evaluateCaughtUpExplainer()
+                                try? await Task.sleep(for: .milliseconds(700))
+                                showArrival()
                             }
                         }
                     }
@@ -116,7 +143,7 @@ struct HomeView: View {
                     // session cover presents — presenting mid-dismissal gets
                     // silently dropped by UIKit.
                     Task {
-                        await viewModel?.loadData()
+                        await refresh()
                         try? await Task.sleep(for: .milliseconds(500))
                         startSession()
                     }
@@ -126,40 +153,37 @@ struct HomeView: View {
         }
         .task {
             initializeViewModels()
-            await viewModel?.loadData()
+            await refresh()
             await dailyTermViewModel?.load()
             await viewModel?.refreshRestDay()
-            withAnimation(.spring(response: 0.55, dampingFraction: 0.86).delay(0.05)) {
-                heroAppeared = true
-            }
-            // Also covers opening the app already caught-up (the state can be
-            // reached without a session ending this launch).
-            evaluateCaughtUpExplainer()
             if AppEnvironment.hasFlag("autoStartSession") {
                 startSession()
+            } else if !answerShortcut() {
+                showArrival()
             }
         }
         .onAppear {
             if viewModel != nil {
-                Task { await viewModel?.loadData() }
+                Task { await refresh() }
                 Task { await dailyTermViewModel?.reloadIfDayChanged() }
             }
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 Task { await dailyTermViewModel?.reloadIfDayChanged() }
+                // Never during a session. A new day has its own share; the same
+                // day may only have something left in the shared folder.
+                guard !showSession, moment == nil else { return }
+                if let lastLook, !Calendar.current.isDateInToday(lastLook) { Task { await refresh() } } else { exchange() }
             }
         }
         .onChange(of: dailyTermEnabled) { _, _ in
             Task { await dailyTermViewModel?.load() }
         }
-        .onReceive(NotificationCenter.default.publisher(for: .startQuizFromShortcut)) { _ in
+        .onReceive(NotificationCenter.default.publisher(for: .askedByShortcut)) { _ in
             initializeViewModels()
-            startSession()
-        }
-        .onReceive(NotificationCenter.default.publisher(for: .startReviewFromShortcut)) { _ in
-            initializeViewModels()
-            startSession()
+            // A page of the guide may be in front of Home: it leaves first.
+            if moment == nil { answerShortcut() } else { close { answerShortcut() } }
         }
         .onReceive(NotificationCenter.default.publisher(for: .openDailyTerm)) { _ in
             Task {
@@ -170,9 +194,7 @@ struct HomeView: View {
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: .ikeruActiveProfileDidChange)) { _ in
-            Task {
-                await viewModel?.loadData()
-            }
+            Task { await refresh() }
         }
         #if canImport(UIKit)
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
@@ -188,8 +210,8 @@ struct HomeView: View {
         switch sheet {
         case .reveal(let snapshot):
             if let dvm = dailyTermViewModel {
-                DailyTermRevealHostView(
-                    initialTerm: snapshot,
+                DailyTermRevealView(
+                    term: snapshot,
                     viewModel: dvm,
                     onDismiss: { dailyTermSheet = nil },
                     onShowHistory: { dailyTermSheet = .history }
@@ -212,579 +234,395 @@ struct HomeView: View {
         }
     }
 
-    // MARK: - Suggestion Card Controller
-
-    // MARK: - Home Content
+    // MARK: - Content
 
     @ViewBuilder
     private func homeContent(_ vm: HomeViewModel) -> some View {
-        ScrollView(showsIndicators: false) {
+        GeometryReader { screen in ScrollView(showsIndicators: false) {
             VStack(spacing: IkeruTheme.Spacing.lg) {
-                topBar(vm)
-                proverbHero(vm)
-                dailyTermSection
-                competencyBookSection(vm)
-                nextStepSection(vm)
+                HomeLandscape(garden: vm.garden, topInset: screen.safeAreaInsets.top) { showPrintLegend = true }
+                    .containerRelativeFrame(.vertical) { height, _ in
+                        // On a small iPhone the one button stays above the bar.
+                        min(440, max(216, height * (height < 700 ? 0.33 : 0.42)))
+                    }
+                    .overlay(alignment: .topTrailing) { corner.padding(.top, screen.safeAreaInsets.top) }
+
+                // Built once the facts are in, not hidden and filled in later:
+                // what appears is then new to VoiceOver as well.
+                if vm.hasLoaded {
+                    VStack(alignment: .leading, spacing: IkeruTheme.Spacing.lg) {
+                        HomeReason(
+                            name: vm.displayName, reason: vm.reason, isRestDay: vm.restDayActive,
+                            isAboutCharacters: vm.todayCharacters.allSatisfy { $0.isNew || $0.isCharacter },
+                            isQuiet: guide?.view.isQuiet ?? false
+                        )
+                        if !vm.todayCharacters.isEmpty {
+                            TodayCharacters(characters: vm.todayCharacters)
+                        }
+                        action(vm)
+                        rest(vm)
+                    }
+                    .padding(.horizontal, IkeruTheme.Spacing.lg)
+                    .transition(.opacity)
+                }
             }
-            .padding(.horizontal, IkeruTheme.Spacing.lg)
-            .padding(.top, IkeruTheme.Spacing.md)
-            .padding(.bottom, 140) // Space for floating tab bar
-            .opacity(heroAppeared ? 1 : 0)
-            .offset(y: heroAppeared ? 0 : 16)
+            .padding(.bottom, 120)
+            .containerRelativeFrame(.horizontal)
+        }
+        .ignoresSafeArea(edges: .top) }
+        .animation(.easeOut(duration: 0.25), value: vm.hasLoaded)
+        .sheet(isPresented: $showPrintLegend) { PrintLegend(garden: vm.garden) }
+    }
+
+    // MARK: - The rest of the page
+
+    /// Everything under the one action: only what is open, and nothing at all
+    /// the day the learner comes back from a long absence.
+    @ViewBuilder
+    private func rest(_ vm: HomeViewModel) -> some View {
+        let view = guide?.view ?? .all
+        if view.isQuiet, !showsEverything {
+            Button("Home.ShowAll") {
+                withAnimation(.easeOut(duration: 0.3)) { showsEverything = true }
+            }
+            .ikeruButtonStyle(.ghost)
+            .frame(maxWidth: .infinity)
+        } else {
+            if let offer = view.offer {
+                if offer == .interest {
+                    InterestCard { interest in
+                        Task { await guide?.grant(.interest(interest), in: modelContext.container) }
+                    }
+                } else {
+                    GuideOfferCard(offer: offer, onAccept: { accept(offer) }, onDecline: {
+                        withAnimation(.easeOut(duration: 0.3)) { guide?.decline(offer) }
+                    })
+                }
+            }
+            if let guide, let sentence = guide.memory.sentence {
+                SentenceCard(sentence: sentence, kanji: Set(guide.learner.kanji.keys)).id(sentence.japanese)
+            }
+            if !view.pins.isEmpty { shortcuts(view.pins) }
+            if view.open.contains(.garden) { gardenStrip(vm) }
+            if view.open.contains(.sakura), !view.hushed.contains(.sakura) { sakuraInvitation(vm) }
+            dailyTermSection
+            // Who lets the app lead has nothing to look up here.
+            if !(guide?.memory.leads ?? false) { nextStepSection(vm) }
         }
     }
 
-    // MARK: - Quiet state (when no cards due)
-
-    /// What a learner sees when nothing is due.
-    ///
-    /// Until 2026-08-16 this was a dead end: a "All caught up — enjoy the
-    /// calm" badge, no CTA, and every other way into a session silently did
-    /// nothing. The owner's decision was that the app must never leave the
-    /// learner in front of emptiness, but that the filling must be **explicit
-    /// and presented** — a session that fills itself without saying so stays
-    /// the defect.
-    ///
-    /// So the badge keeps its place (finishing your reviews IS worth
-    /// acknowledging) and two offers appear under it. Each is shown only when
-    /// its pool can actually produce a session, so no button is ever inert.
-    /// When neither can, the badge stands alone exactly as before — that is
-    /// the one case where "caught up" is genuinely a full stop.
-    private func quietState(_ vm: HomeViewModel) -> some View {
-        VStack(alignment: .leading, spacing: IkeruTheme.Spacing.sm) {
-            HStack(spacing: 10) {
-                Image(systemName: "checkmark.seal")
-                    .font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(Color.ikeruSuccess)
-                Text("All caught up — enjoy the calm")
-                    .font(.ikeruCaption)
-                    .foregroundStyle(Color.ikeruTextTertiary)
-            }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 10)
-            .background {
-                Rectangle().fill(.ultraThinMaterial)
-                    .overlay(Rectangle().strokeBorder(TatamiTokens.goldDim.opacity(0.5), lineWidth: 0.6))
-            }
-            .sumiCorners(color: TatamiTokens.goldDim, size: 5, weight: 0.9)
-
-            if !vm.caughtUpOffers.isEmpty {
-                Text("Want to keep going? Nothing is due, so this is extra.")
-                    .font(.ikeruCaption)
-                    .foregroundStyle(Color.ikeruTextTertiary)
-                    .padding(.top, 2)
-
-                if vm.caughtUpOffers.contains(.deepen) {
-                    caughtUpOfferButton(
-                        offer: .deepen,
-                        symbol: "arrow.down.heart",
-                        title: "Go deeper",
-                        subtitle: "Practise what you already know, weakest first"
-                    )
+    private func shortcuts(_ places: [InterfacePlace]) -> some View {
+        let layout = places.count > 1
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 16))
+        return HStack(spacing: 12) {
+            ForEach(places) { place in
+                Button { go(to: place) } label: {
+                    layout {
+                        PlacePrint(place: place).frame(height: 48).frame(maxWidth: places.count > 1 ? .infinity : 130)
+                        shortcutName(place)
+                            .font(.ikeruBody.weight(.semibold))
+                            .foregroundStyle(Color.ikeruTextPrimary)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .tatamiRoom(padding: 14)
                 }
-                if vm.caughtUpOffers.contains(.discover) {
-                    caughtUpOfferButton(
-                        offer: .discover,
-                        symbol: "sparkles",
-                        title: "Discover something new",
-                        subtitle: "Meet content you haven't seen yet"
-                    )
-                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("home.pin.\(place.rawValue)")
             }
         }
-        // `.contain`, and load-bearing: an identifier on a bare VStack is not
-        // exposed as an element at all, so `otherElements["home.caughtUpProposal"]`
-        // never resolved and the UI test died on its first assertion while the
-        // proposal was plainly on screen (measured 2026-08-16, screenshot in
-        // the PR). `.contain` publishes the container while leaving the two
-        // offer buttons individually addressable — `.combine` would have
-        // merged them into one element and broken the taps.
+    }
+
+    @ViewBuilder
+    private func shortcutName(_ place: InterfacePlace) -> some View {
+        if let word = place.word { LivingLabel(word, place.name, alignment: .leading) } else { Text(place.name) }
+    }
+
+    /// The map, where the app is changed, and the settings as long as no tab
+    /// leads to them.
+    @ViewBuilder
+    private var corner: some View {
+        if let guide {
+            HStack(spacing: 8) {
+                CornerButton(symbol: "map", label: "Plan.Title", hasNews: guide.hasNews && guide.readCount >= 0) { moment = .plan }
+                    .accessibilityIdentifier("home.plan")
+                if !guide.tabs.contains(.settings) {
+                    CornerButton(symbol: "gearshape", label: "Tab.Settings") { moment = .settings }
+                        .accessibilityIdentifier("home.settings")
+                }
+            }
+            .padding(.trailing, IkeruTheme.Spacing.md)
+            .padding(.top, 4)
+        }
+    }
+
+}
+
+// MARK: - Moments of the guide
+
+private extension HomeView {
+
+    @ViewBuilder
+    private func page(_ moment: GuideMoment) -> some View {
+        switch moment {
+        case .arrival(let place):
+            ArrivalView(
+                place: place,
+                onGo: { close { arrive(at: place) } },
+                onLater: { close() }
+            )
+            .onAppear { guide?.present(place) }
+        case .lesson(let lesson):
+            BasicsView(lesson: lesson) {
+                guide?.learn(lesson)
+                close { startSession() }
+            }
+        case .plan:
+            ClosablePage(onClose: { close() }) { PlanView { request in close { follow(request) } } }
+        case .settings:
+            ClosablePage(onClose: { close { Task { await refresh() } } }) { NavigationStack { SettingsView() } }
+        case .twins(let pair):
+            TwinsView(pair: pair) { close() }
+        case .again(let card):
+            ZStack {
+                IkeruScreenBackground()
+                MeetCardView(card: card) { close() }
+            }
+        }
+    }
+
+    private func close(then next: (() -> Void)? = nil) {
+        afterMoment = next
+        moment = nil
+    }
+
+    private func showArrival() {
+        guard !showSession, moment == nil, !isSeeingSakura, dailyTermSheet == nil, !showStudySetChooser, !showPrintLegend,
+              !showFirstSessionDailyTermPrompt, let place = guide?.view.arrival else { return }
+        moment = .arrival(place)
+    }
+
+    /// First visit of a place that has just opened.
+    private func arrive(at place: InterfacePlace) {
+        if place == .daily { enableDailyTermFromPrompt() } else { go(to: place) }
+    }
+
+    /// A request that leads to another screen.
+    private func follow(_ request: GuideRequest) {
+        switch request {
+        case .go(.kana), .go(.kanji):
+            NotificationCenter.default.post(name: .openStudy, object: nil)
+        case .go(let door):
+            guard let place = door.place else { return }
+            guide?.open(place)
+            go(to: place)
+        case .study(let minutes):
+            SessionLength.once = minutes
+            Task {
+                await viewModel?.loadData()
+                if viewModel?.todayKind == .empty { SessionLength.once = nil } else { startSession() }
+            }
+        default: break
+        }
+    }
+
+    private func go(to place: InterfacePlace) {
+        switch place {
+        case .garden, .time: NotificationCenter.default.post(name: .openGarden, object: nil)
+        case .sakura:
+            guide?.visit(.sakura)
+            isSeeingSakura = true
+        case .daily:
+            if !dailyTermEnabled {
+                enableDailyTermFromPrompt()
+            } else if let term = dailyTermViewModel?.today {
+                dailyTermSheet = .reveal(term)
+            }
+        case .study, .words, .grammar, .texts, .compose:
+            StudyDoor.asked = StudyShelf(place)
+            NotificationCenter.default.post(name: .openStudy, object: nil)
+        }
+    }
+
+    private func accept(_ offer: GuideOffer) {
+        switch offer {
+        case .twins(let pair):
+            guide?.decline(offer)
+            moment = .twins(pair)
+        case .stubborn(let front):
+            guide?.decline(offer)
+            Task {
+                let cards = await CardRepository(modelContainer: modelContext.container).allCards()
+                if let card = cards.first(where: { $0.front == front }) { moment = .again(card) }
+            }
+        case .taste(let place): go(to: place)
+        case .lead:
+            Task {
+                await guide?.setLeads(true, in: modelContext.container)
+                await viewModel?.loadData()
+            }
+        case .speak: Task { await guide?.setSpeaksJapanese(true, in: modelContext.container) }
+        case .interest: break
+        }
+    }
+
+    /// The guide first: it may prepare what Home is about to announce.
+    private func refresh() async {
+        lastLook = Date()
+        await guide?.refresh(in: modelContext.container)
+        await viewModel?.loadData()
+        findOwnTalk()
+        exchange()
+    }
+
+    /// The shared folder may be in iCloud and take its time: Home does not wait
+    /// for it, and only looks again if something had been left there.
+    private func exchange() {
+        Task {
+            guard await SharedFolder.shared.sync(in: modelContext.container), !showSession, moment == nil else { return }
+            await guide?.refresh(in: modelContext.container)
+            await viewModel?.loadData()
+            findOwnTalk()
+        }
+    }
+
+    private func findOwnTalk() {
+        let done = GuidedTalkJournal.done
+        ownTalk = OwnTalks.all().first { !done.contains($0.id) }
+    }
+
+    // MARK: - The one action
+
+    @ViewBuilder
+    private func action(_ vm: HomeViewModel) -> some View {
+        if vm.restDayActive {
+            EmptyView()
+        } else if vm.needsStudySetChoice {
+            // The tour spotlights whichever of the two is on screen.
+            Button { showStudySetChooser = true } label: {
+                Text("Home.Action.ChooseKana").frame(maxWidth: .infinity)
+            }
+            .ikeruButtonStyle(.primary)
+            .tourAnchor(.sessionCTA)
+        } else if vm.todayKind == .empty {
+            caughtUp(vm)
+        } else {
+            Button { startSession() } label: {
+                HStack(spacing: 10) {
+                    LivingLabel(.begin, vm.todayKind == .allNew ? "Home.Action.Plant" : "Home.Action.Revive")
+                    Text(verbatim: "·").opacity(0.6)
+                    Text("Home.Action.Minutes \(Int(max(1, vm.sessionPreviewMinutes)))")
+                        .fontWeight(.regular)
+                }
+                .frame(maxWidth: .infinity)
+            }
+            .ikeruButtonStyle(.primary)
+            .tourAnchor(.sessionCTA)
+            .accessibilityIdentifier("home.beginPracticeButton")
+        }
+    }
+
+    /// Nothing is due. The learner is never left in front of a closed door:
+    /// each offer that can really produce a session is shown, clearly as an
+    /// extra — a session that fills itself without saying so would be a lie.
+    private func caughtUp(_ vm: HomeViewModel) -> some View {
+        VStack(spacing: IkeruTheme.Spacing.sm) {
+            if vm.caughtUpOffers.contains(.discover) || (guide?.memory.leads == true && guide?.hasMore == true) {
+                caughtUpOffer(.discover, symbol: "leaf", title: "Discover something new",
+                              subtitle: "Meet content you haven't seen yet")
+            }
+            if vm.caughtUpOffers.contains(.deepen) {
+                caughtUpOffer(.deepen, symbol: "drop", title: "Go deeper",
+                              subtitle: "Practise what you already know, weakest first")
+            }
+        }
+        // `.contain` publishes the container while leaving the two offers
+        // individually addressable; an identifier on a bare stack is not
+        // exposed at all.
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("home.caughtUpProposal")
     }
 
-    /// One caught-up offer. Both offers share this so they read as a pair of
-    /// equals — neither is the "real" button with the other as a consolation.
-    private func caughtUpOfferButton(
-        offer: SessionPlannerInputs.CaughtUpOffer,
-        symbol: String,
-        title: LocalizedStringKey,
-        subtitle: LocalizedStringKey
+    private func caughtUpOffer(
+        _ offer: SessionPlannerInputs.CaughtUpOffer, symbol: String,
+        title: LocalizedStringKey, subtitle: LocalizedStringKey
     ) -> some View {
-        Button {
-            startCaughtUpSession(offer)
-        } label: {
-            HStack(spacing: 10) {
+        Button { startCaughtUpSession(offer) } label: {
+            HStack(spacing: 14) {
                 Image(systemName: symbol)
-                    .font(.system(size: 15, weight: .medium))
+                    .font(.system(size: 18, weight: .medium))
                     .foregroundStyle(Color.ikeruPrimaryAccent)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(title)
-                        .font(.ikeruBody)
-                        .foregroundStyle(.white)
-                    Text(subtitle)
-                        .font(.ikeruCaption)
-                        .foregroundStyle(Color.ikeruTextTertiary)
+                    .frame(width: 26)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(.ikeruBodyLarge.weight(.semibold)).foregroundStyle(Color.ikeruTextPrimary)
+                    Text(subtitle).font(.ikeruBody).foregroundStyle(Color.ikeruTextSecondary)
                 }
-                Spacer()
+                Spacer(minLength: 0)
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 11, weight: .semibold))
+                    .accessibilityHidden(true)
+                    .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(Color.ikeruTextTertiary)
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 12)
-            .background {
-                Rectangle().fill(.ultraThinMaterial)
-                    .overlay(Rectangle().strokeBorder(TatamiTokens.goldDim.opacity(0.5), lineWidth: 0.6))
-            }
-            .sumiCorners(color: TatamiTokens.goldDim, size: 5, weight: 0.9)
+            .multilineTextAlignment(.leading)
+            .tatamiRoom(padding: 16)
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("home.caughtUp.\(offer.rawValue)")
     }
 
-    // MARK: - Choose-your-kana CTA (soft study-set gate)
+    // MARK: - Garden
 
-    /// Shown when the learner hasn't yet chosen a study set. A calm invitation
-    /// to pick their kana first — no urgency, no locked wall — so Practice
-    /// always matches what they actually started learning.
-    private var chooseKanaCTA: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("Home.ChooseKana.Hint")
-                .ikeruScaledFont(12, relativeTo: .caption)
-                .italic()
-                .foregroundStyle(Color.ikeruTextSecondary)
-
-            Button {
-                showStudySetChooser = true
-            } label: {
-                HStack {
-                    Spacer()
-                    Text("\u{4EEE}\u{540D}\u{3092}\u{9078}\u{3076} \u{00B7} ") // 仮名を選ぶ
-                        .ikeruScaledFont(15, weight: .regular, design: .serif, relativeTo: .body)
-                    Text("CHOOSE YOUR KANA", comment: "Home CTA: pick a kana study set first")
-                        .ikeruScaledFont(15, weight: .bold, relativeTo: .body)
-                        .tracking(1.4)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                    Spacer()
-                }
-            }
-            .ikeruButtonStyle(.primary)
-            // Share the feature-tour anchor with BEGIN PRACTICE: exactly one of
-            // the two CTAs renders at a time, so the tour's session step always
-            // spotlights whichever is on screen. A brand-new profile sees this
-            // "choose your kana" gate (no cards yet), not BEGIN PRACTICE — the
-            // tour fires the instant onboarding finishes, so without this the
-            // step would point at a button that isn't there.
-            .tourAnchor(.sessionCTA)
+    private func gardenStrip(_ vm: HomeViewModel) -> some View {
+        Button { NotificationCenter.default.post(name: .openGarden, object: nil) } label: {
+            GardenStrip(
+                kana: vm.kanaProgress.total + vm.kanaProgress.learningTotal,
+                kanji: vm.garden.known(.kanji), words: vm.garden.known(.word),
+                hidesNothing: guide?.memory.start != .fromZero
+            )
         }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .contain)
     }
 
-    // MARK: - Top Bar
+    // MARK: - Sakura
 
+    /// The next encounter, once enough kana are known to read what she says.
     @ViewBuilder
-    private func topBar(_ vm: HomeViewModel) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            // Serif kanji date row — sits where the SF status time bar lives
-            HStack {
-                Spacer()
-                Text(serifJapaneseDate())
-                    .ikeruScaledFont(11, weight: .regular, design: .serif, relativeTo: .caption2)
-                    .foregroundStyle(TatamiTokens.paperGhost)
-                    .tracking(1)
-            }
-
-            HStack(alignment: .bottom) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(timeOfDayGreetingJP())
-                        .ikeruScaledFont(11, weight: .semibold, relativeTo: .caption2)
-                        .tracking(2.4)
-                        .textCase(.uppercase)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                        .foregroundStyle(Color.ikeruPrimaryAccent)
-
-                    HStack(spacing: 0) {
-                        Text(vm.displayName.isEmpty
-                             ? String(localized: "Welcome")
-                             : vm.displayName)
-                            .ikeruScaledFont(22, weight: .semibold, relativeTo: .title2)
-                            .foregroundStyle(Color.ikeruTextPrimary)
-                        Text("。")
-                            .ikeruScaledFont(22, weight: .semibold, design: .serif, relativeTo: .title2)
-                            .foregroundStyle(TatamiTokens.paperGhost)
-                    }
-                }
-                Spacer()
-            }
+    private func sakuraInvitation(_ vm: HomeViewModel) -> some View {
+        if vm.kanaProgress.total + vm.kanaProgress.learningTotal >= 20 || guide?.memory.start == .fromZero,
+           let talk = ownTalk ?? GuidedTalk.library.first(where: { !GuidedTalkJournal.done.contains($0.id) }) {
+            Button { go(to: .sakura) } label: { SakuraInvitation(talk: talk) }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("home.sakura")
         }
-        .padding(.top, IkeruTheme.Spacing.xs)
-    }
-
-    /// Returns "四月二十九日 · 火" (Japanese serif kanji date).
-    private func serifJapaneseDate() -> String {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "ja_JP")
-        formatter.dateFormat = "M月d日 · E"
-        return formatter.string(from: Date())
     }
 
     // MARK: - Daily Term
 
     @ViewBuilder
     private var dailyTermSection: some View {
-        if dailyTermEnabled, let dvm = dailyTermViewModel, let term = dvm.today {
-            if dvm.todayNeedsReveal {
-                DailyTermBanner(
-                    term: term,
-                    yesterday: dvm.yesterday,
-                    onTap: { dailyTermSheet = .reveal(term) }
-                )
-                .transition(.move(edge: .top).combined(with: .opacity))
-            } else {
-                DailyTermRevealedPill(
-                    term: term,
-                    yesterday: dvm.yesterday,
-                    onTap: { dailyTermSheet = .reveal(term) }
-                )
-                .transition(.opacity)
-            }
+        if dailyTermEnabled, guide?.view.open.contains(.daily) ?? true, let dvm = dailyTermViewModel, let term = dvm.today {
+            DailyTermStrip(term: term, isWaiting: dvm.todayNeedsReveal) { dailyTermSheet = .reveal(term) }
         }
     }
 
-    /// Returns "こんばんは" / "おはよう" / "こんにちは" depending on the hour.
-    private func timeOfDayGreetingJP() -> String {
-        let h = Calendar.current.component(.hour, from: Date())
-        switch h {
-        case 5..<11: return "おはよう"
-        case 11..<17: return "こんにちは"
-        default: return "こんばんは"
-        }
-    }
+    // MARK: - Next step
 
-    // MARK: - Rest Day Block
-
-    private var restDayBlock: some View {
-        VStack(spacing: 6) {
-            Text("\u{4ECA}\u{65E5}\u{306F}\u{4F11}") // 今日は休
-                .font(.system(size: 26, design: .serif))
-                .foregroundStyle(Color.ikeruPrimaryAccent)
-            Text("Home.RestDay.Title", comment: "Rest day chrome label")
-                .ikeruScaledFont(11, weight: .semibold, relativeTo: .caption2)
-                .tracking(1.6)
-                .foregroundStyle(Color.ikeruTextSecondary)
-            Text("Home.RestDay.Body", comment: "Rest day body copy")
-                .ikeruScaledFont(11, relativeTo: .caption2)
-                .italic()
-                .foregroundStyle(Color.ikeruTextSecondary)
-                .multilineTextAlignment(.center)
-                .padding(.top, 4)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 20)
-        .padding(.horizontal, 12)
-    }
-
-    // MARK: - Proverb Hero
-
-    @ViewBuilder
-    private func proverbHero(_ vm: HomeViewModel) -> some View {
-        // Rotate the proverb by day of year (was keyed to RPG level, now removed).
-        let dayIndex = Calendar.current.ordinality(of: .day, in: .year, for: Date()) ?? 1
-        let proverb = HomeProverb.dailyProverb(level: dayIndex)
-
-        VStack(alignment: .leading, spacing: 14) {
-            // Proverb header — calm by design, no urgency stamp.
-            VStack(alignment: .leading, spacing: 8) {
-                BilingualLabel(japanese: "本日", chrome: "Today", mon: nil)
-                Text(proverb.kanji)
-                    .ikeruScaledFont(19, weight: .regular, design: .serif, relativeTo: .title3)
-                    .foregroundStyle(Color.ikeruTextPrimary)
-                    .lineLimit(1)
-                    .tracking(2)
-                Text(proverb.translation)
-                    .ikeruScaledFont(11, relativeTo: .caption2)
-                    .italic()
-                    .foregroundStyle(Color.ikeruTextSecondary)
-            }
-
-            // Today's count — the *composed-session* size with an honest label
-            // that always matches the new/review breakdown below it.
-            if vm.todayKind != .empty {
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    SerifNumeral(vm.todayCount, size: 56, color: .ikeruTextPrimary)
-                    Text(heroCountLabel(for: vm.todayKind))
-                        .ikeruScaledFont(12, weight: .semibold, relativeTo: .caption2)
-                        .tracking(1.4)
-                        .textCase(.uppercase)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                        .foregroundStyle(Color.ikeruTextSecondary)
-                }
-            }
-
-            // CTA / rest-day / all-caught-up — the CTA only exists when there is
-            // actually something composable, so it can never launch an empty session.
-            if vm.restDayActive {
-                restDayBlock
-            } else if vm.needsStudySetChoice {
-                // Soft gate: invite the learner to pick their kana before any
-                // practice, so the session always matches what they chose.
-                chooseKanaCTA
-            } else if vm.todayKind == .empty {
-                quietState(vm)
-            } else {
-                // Hero CTA — speaks the shared .primary ink-block language
-                // (owner feedback: every gold action should look like ONE
-                // family). Inner texts keep their own fonts; the style
-                // supplies the block, brackets, glow and press feel.
-                Button {
-                    startSession()
-                } label: {
-                    HStack {
-                        Spacer()
-                        Text("稽古を始める · ")
-                            .ikeruScaledFont(15, weight: .regular, design: .serif, relativeTo: .body)
-                        Text("BEGIN PRACTICE", comment: "Hero CTA on Home")
-                            .ikeruScaledFont(15, weight: .bold, relativeTo: .body)
-                            .tracking(1.6)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                        Spacer()
-                    }
-                }
-                .ikeruButtonStyle(.primary)
-                .tourAnchor(.sessionCTA)
-                .accessibilityIdentifier("home.beginPracticeButton")
-            }
-
-            // Beginner's compass — kana mastery, always visible (the honest
-            // progress number that replaces XP/streak chrome). Identifier is
-            // on the count `Text` leaf inside, not this call site — see
-            // `kanaProgressLine`'s body.
-            sessionShapeLine(vm)
-            kanaProgressLine(vm)
-        }
-        .tatamiRoom(.glass, padding: 20)
-    }
-
-    /// Honest hero label keyed to the composed session's mix.
-    private func heroCountLabel(for kind: HomeViewModel.TodayKind) -> LocalizedStringKey {
-        switch kind {
-        case .allNew:    return "Home.Hero.ToLearn"
-        case .allReview: return "Home.Hero.ToReview"
-        case .mixed:     return "Home.Hero.Today"
-        case .empty:     return ""
-        }
-    }
-
-    /// "かな X/92 learned" — the calm progress signal for beginners.
-    ///
-    /// Also carries the "in progress" count (`learningTotal`) whenever it's
-    /// nonzero. Without it, a beginner's first-ever session ends with this
-    /// line stuck at "0/92" — mathematically correct (mastery requires
-    /// `reps >= 2`, see `MasteryLevel`) but silent, exactly the "anti-burnout
-    /// without a mirror" gap the 2026-08-10 review names. The in-progress
-    /// count is the trace that makes session one visible.
-    /// La forme de la prochaine seance, en une ligne discrete sous le CTA.
-    ///
-    /// Remplace la bande « NOUVEAUX / RÉVISION / APPROX. » qui occupait une
-    /// carte entiere entre l'accueil et le terme du jour. Signale sur device le
-    /// 2026-08-19 : trois chiffres, trois icones et un cadre pour dire ce que
-    /// le gros chiffre juste au-dessus dit deja en partie — l'ecran se lisait
-    /// charge. Ici l'information reste, dans le meme registre typographique que
-    /// la ligne kana, et sans son propre cadre.
-    ///
-    /// La duree n'est PAS reprise : « ~1 min » sur une seance d'une carte
-    /// n'apprend rien, et c'est la valeur la moins actionnable des trois.
-    @ViewBuilder
-    private func sessionShapeLine(_ vm: HomeViewModel) -> some View {
-        if vm.sessionPreviewCardCount > 0 {
-            HStack(spacing: 8) {
-                if vm.sessionPreviewNewCount > 0 {
-                    Text(verbatim: "\(vm.sessionPreviewNewCount)")
-                        .ikeruScaledFont(12, design: .serif, relativeTo: .caption)
-                        .monospacedDigit()
-                        .foregroundStyle(Color.ikeruTextSecondary)
-                    Text("New")
-                        .ikeruScaledFont(10, relativeTo: .caption2)
-                        .textCase(.uppercase)
-                        .tracking(1.0)
-                        .foregroundStyle(Color.ikeruTextTertiary)
-                }
-                if vm.sessionPreviewNewCount > 0 && vm.sessionPreviewReviewCount > 0 {
-                    Text("\u{00B7}")
-                        .foregroundStyle(Color.ikeruTextTertiary)
-                }
-                if vm.sessionPreviewReviewCount > 0 {
-                    Text(verbatim: "\(vm.sessionPreviewReviewCount)")
-                        .ikeruScaledFont(12, design: .serif, relativeTo: .caption)
-                        .monospacedDigit()
-                        .foregroundStyle(Color.ikeruTextSecondary)
-                    Text("Review")
-                        .ikeruScaledFont(10, relativeTo: .caption2)
-                        .textCase(.uppercase)
-                        .tracking(1.0)
-                        .foregroundStyle(Color.ikeruTextTertiary)
-                }
-                Spacer()
-            }
-            .padding(.top, 2)
-            .accessibilityElement(children: .combine)
-            .accessibilityIdentifier("home.sessionShape")
-        }
-    }
-
-    private func kanaProgressLine(_ vm: HomeViewModel) -> some View {
-        HStack(spacing: 8) {
-            Text("\u{304B}\u{306A}") // かな
-                .ikeruScaledFont(12, design: .serif, relativeTo: .caption)
-                .foregroundStyle(Color.ikeruPrimaryAccent)
-            Text("\(vm.kanaProgress.total)/\(KanaProgress.grandTotal)")
-                .ikeruScaledFont(12, design: .serif, relativeTo: .caption)
-                .monospacedDigit()
-                .foregroundStyle(Color.ikeruTextSecondary)
-                // Applied to this leaf `Text`, not the parent `HStack`: a
-                // SwiftUI container isn't itself an accessibility element
-                // unless explicitly combined (`.accessibilityElement(children:
-                // .combine)`), so an identifier on the HStack would not be
-                // queryable from XCUITest — see `IkeruUITests/Pages/HomePage.swift`.
-                .accessibilityIdentifier("home.kanaProgressCount")
-            Text("Home.KanaLearned")
-                .ikeruScaledFont(10, relativeTo: .caption2)
-                .textCase(.uppercase)
-                .tracking(1.0)
-                .foregroundStyle(Color.ikeruTextTertiary)
-
-            if vm.kanaProgress.learningTotal > 0 {
-                Text("\u{00B7}")
-                    .foregroundStyle(Color.ikeruTextTertiary)
-                // `verbatim:` — un nombre nu ne se traduit pas, et le
-                // chercher au catalogue fabrique une clé « %lld » vide de
-                // sens.
-                Text(verbatim: "\(vm.kanaProgress.learningTotal)")
-                    .ikeruScaledFont(12, design: .serif, relativeTo: .caption)
-                    .monospacedDigit()
-                    .foregroundStyle(Color.ikeruTextSecondary)
-                Text("Home.KanaInProgress")
-                    .ikeruScaledFont(10, relativeTo: .caption2)
-                    .textCase(.uppercase)
-                    .tracking(1.0)
-                    .foregroundStyle(Color.ikeruTextTertiary)
-            }
-            Spacer()
-        }
-        .padding(.top, 2)
-    }
-
-    // MARK: - Session breakdown
-    //
-    // Quiet preview of what the next session contains: split between brand-new
-    // exposures and reviews. Sits under the CTA so the user knows what they're
-    // walking into without having to start the session first.
-
-    @ViewBuilder
-    private func sessionBreakdown(_ vm: HomeViewModel) -> some View {
-        if vm.sessionPreviewCardCount > 0 {
-            HStack(spacing: 0) {
-                breakdownCell(
-                    icon: "sparkles",
-                    label: Text("New", comment: "Session preview: number of brand-new cards"),
-                    count: vm.sessionPreviewNewCount,
-                    tint: .ikeruSecondaryAccent
-                )
-                Divider()
-                    .frame(width: 0.6, height: 28)
-                    .overlay(Color.white.opacity(0.10))
-                breakdownCell(
-                    icon: "arrow.triangle.2.circlepath",
-                    label: Text("Review", comment: "Session preview: number of review cards"),
-                    count: vm.sessionPreviewReviewCount,
-                    tint: .ikeruPrimaryAccent
-                )
-                Divider()
-                    .frame(width: 0.6, height: 28)
-                    .overlay(Color.white.opacity(0.10))
-                breakdownCell(
-                    icon: "timer",
-                    label: Text("Approx", comment: "Session preview: approximate duration"),
-                    valueText: "\(max(1, vm.sessionPreviewMinutes))m",
-                    tint: .ikeruTertiaryAccent
-                )
-            }
-            .tatamiRoom(.standard, padding: 14)
-        }
-    }
-
-    @ViewBuilder
-    private func breakdownCell(
-        icon: String,
-        label: Text,
-        count: Int? = nil,
-        valueText: String? = nil,
-        tint: Color
-    ) -> some View {
-        HStack(spacing: 8) {
-            Image(systemName: icon)
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(tint)
-            VStack(alignment: .leading, spacing: 1) {
-                label
-                    .ikeruScaledFont(10, weight: .heavy, relativeTo: .caption2)
-                    .tracking(1.2)
-                    .textCase(.uppercase)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .foregroundStyle(Color.ikeruTextTertiary)
-                Text(valueText ?? "\(count ?? 0)")
-                    .font(.system(size: 14, weight: .medium, design: .monospaced))
-                    .minimumScaleFactor(0.6)
-                    .foregroundStyle(Color.ikeruTextPrimary)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 10)
-    }
-
-    // MARK: - Competency booklet (the "miroir" — see CompetencyBookCard)
-    //
-    // Only renders once there is something to mirror (at least one card or
-    // dictionary entry has been touched) — an untouched profile still gets
-    // the choose-your-kana gate or the hero CTA, never an empty booklet.
-
-    @ViewBuilder
-    private func competencyBookSection(_ vm: HomeViewModel) -> some View {
-        if vm.masteryBook.totalCount > 0 {
-            CompetencyBookCard(
-                masteryBook: vm.masteryBook,
-                weeklyDelta: vm.masteryBookWeeklyDelta
-            )
-        }
-    }
-
-    // MARK: - Next-step suggestion (calm progression nudge)
-    //
-    // One gentle "do this next" card derived from the learner's progress (the
-    // first unmet rung of the ladder). Shown only once the learner has started
-    // (not while the choose-your-kana gate is up). The ladder's terminal rung
-    // is `.converseWithSakura` — once a learner clears every earlier rung the
-    // card keeps recommending Sakura rather than disappearing, since
-    // `NextStepRecommender` has no "already caught up" state to fall back to
-    // (see its doc comment: there is no "has conversed with Sakura" signal to
-    // retire the rung with). Kana rungs are tappable (open the chooser to add
-    // the next groups); later rungs are calm, informational — never dead taps.
-
+    /// The next rung of the ladder, once the learner is on it. A kana rung
+    /// opens the chooser; the others lead to the study shelf — never a card
+    /// that looks like a door and is not one.
     @ViewBuilder
     private func nextStepSection(_ vm: HomeViewModel) -> some View {
-        if !vm.needsStudySetChoice,
-           let step = vm.nextStep {
-            if isKanaStage(step.stage) {
-                Button { showStudySetChooser = true } label: { nextStepCard(step) }
-                    .buttonStyle(.plain)
-            } else {
+        if !vm.needsStudySetChoice, let step = vm.nextStep {
+            Button {
+                if isKanaStage(step.stage) {
+                    showStudySetChooser = true
+                } else {
+                    NotificationCenter.default.post(name: .openStudy, object: nil)
+                }
+            } label: {
                 nextStepCard(step)
             }
+            .buttonStyle(.plain)
         }
     }
 
@@ -792,33 +630,33 @@ struct HomeView: View {
         stage == .learnHiragana || stage == .learnKatakana
     }
 
-    @ViewBuilder
     private func nextStepCard(_ step: NextStep) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline) {
                 Text("Home.NextStep.Eyebrow")
-                    .ikeruScaledFont(10, weight: .semibold, relativeTo: .caption2)
-                    .tracking(1.6)
-                    .textCase(.uppercase)
-                    .foregroundStyle(Color.ikeruPrimaryAccent)
+                    .font(.ikeruCaption)
+                    .foregroundStyle(Color.ikeruTextSecondary)
                 Spacer()
                 if step.required > 0 {
-                    Text("\(step.current)/\(step.required)")
-                        .ikeruScaledFont(11, design: .serif, relativeTo: .caption)
-                        .monospacedDigit()
-                        .foregroundStyle(Color.ikeruTextTertiary)
+                    Text(verbatim: "\(step.current) / \(step.required)")
+                        .font(.ikeruStats)
+                        .foregroundStyle(Color.ikeruTextSecondary)
                 }
             }
             Text(nextStepTitle(step.stage))
-                .ikeruScaledFont(15, weight: .regular, design: .serif, relativeTo: .body)
+                .font(.ikeruHeading3)
                 .foregroundStyle(Color.ikeruTextPrimary)
             Text(nextStepBody(step.stage))
-                .ikeruScaledFont(11, relativeTo: .caption2)
+                .font(.ikeruBody)
                 .foregroundStyle(Color.ikeruTextSecondary)
                 .fixedSize(horizontal: false, vertical: true)
+            if step.required > 0 {
+                GrainProgressBar(value: Double(step.current) / Double(step.required))
+                    .padding(.top, 4)
+            }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .tatamiRoom(.standard, padding: 14)
+        .multilineTextAlignment(.leading)
+        .tatamiRoom(padding: 16)
     }
 
     private func nextStepTitle(_ stage: NextStep.Stage) -> LocalizedStringKey {
@@ -876,8 +714,26 @@ struct HomeView: View {
         BundledContent.makeRepository()
     }
 
+    /// Siri or a shortcut asked for something, perhaps before this screen
+    /// existed. Returns whether one did.
+    @discardableResult
+    private func answerShortcut() -> Bool {
+        switch ShortcutRequest.take() {
+        case .session: startSession()
+        case .sakura: isSeeingSakura = true
+        case nil: return false
+        }
+        return true
+    }
+
     private func startSession() {
         guard let svm = sessionViewModel else { return }
+        // What has to be known first is shown first, once.
+        if let guide, moment == nil,
+           let lesson = BasicsLesson.due(for: viewModel?.newCards ?? [], learner: guide.learner, memory: guide.memory) {
+            moment = .lesson(lesson)
+            return
+        }
         reviewsBeforeSession = viewModel?.totalReviewsCompleted ?? 0
         Task {
             // Beginner content is seeded in HomeViewModel.loadData() before the
@@ -885,6 +741,7 @@ struct HomeView: View {
             // is reachable. Only present the session if one actually started —
             // an empty plan must never show a hollow "0 cards / 0% recall" summary.
             let started = await svm.startSession()
+            SessionLength.once = nil
             showSession = started
             if !started {
                 // Nothing composable. Rather than the old silent no-op, land
@@ -908,6 +765,13 @@ struct HomeView: View {
         guard let svm = sessionViewModel else { return }
         reviewsBeforeSession = viewModel?.totalReviewsCompleted ?? 0
         Task {
+            // The course hands over its next few things, then a session like
+            // any other meets them.
+            if offer == .discover, let guide, guide.memory.leads {
+                await guide.plantMore(in: modelContext.container)
+                await viewModel?.loadData()
+                if viewModel?.newCards.isEmpty == false { return startSession() }
+            }
             let started = await svm.startCaughtUpSession(offer: offer)
             showSession = started
             if !started {
@@ -927,101 +791,9 @@ struct HomeView: View {
     /// (`OnboardingFlags`), while the daily-term toggle itself is app-level
     /// (`@AppStorage`) — the daily term is a device-level habit shared across
     /// profiles, so enabling it once answers the question for everyone.
-    // MARK: - Caught-up explainer (Sakura, one-time)
-
-    /// Shows Sakura's explainer the FIRST time Home lands on the quiet
-    /// "all caught up" state: every chosen kana begun, nothing due right now.
-    /// Without it, a fresh learner who just powered through their study set
-    /// faces a silent dead-end — no hint that spaced repetition will bring
-    /// the kana back, or that more rows await in Explore → Kana.
-    private func evaluateCaughtUpExplainer() {
-        guard let vm = viewModel,
-              vm.todayKind == .empty,
-              !vm.restDayActive,
-              !vm.needsStudySetChoice,
-              // A THRESHOLD ("has this learner ever reviewed anything"), so it
-              // reads the `ReviewLog`-derived count, not `RPGState`. GAP-13's
-              // residual: on the RPG counter this was wrong for exactly the
-              // learner this explainer exists for — kana-drill-only work
-              // journals ReviewLog rows without ever touching RPGState, so
-              // they stayed at 0 forever and never saw it.
-              // `evaluateFirstSessionDailyTermPrompt` below deliberately does
-              // NOT switch: it keys on a 0 → >0 TRANSITION, where the derived
-              // count would already be >0 and the prompt would never fire.
-              vm.derivedReviewCount > 0,
-              !showFirstSessionDailyTermPrompt,   // never stack on the daily-term alert
-              let profileID = ActiveProfileResolver.activeProfileID(),
-              !OnboardingFlags.hasSeenCaughtUpExplainer(profileID: profileID)
-        else { return }
-
-        withAnimation(.easeInOut(duration: 0.3)) {
-            showCaughtUpExplainer = true
-        }
-    }
-
-    private func dismissCaughtUpExplainer() {
-        if let profileID = ActiveProfileResolver.activeProfileID() {
-            OnboardingFlags.markCaughtUpExplainerSeen(profileID: profileID)
-        }
-        withAnimation(.easeInOut(duration: 0.25)) {
-            showCaughtUpExplainer = false
-        }
-    }
-
-    /// Dim scrim + Sakura callout card — same visual language as the feature
-    /// tour's bubble (SakuraMark header, material card, gold hairline).
-    private var caughtUpExplainerOverlay: some View {
-        ZStack {
-            Color.black.opacity(0.72)
-                .ignoresSafeArea()
-                .contentShape(Rectangle())
-                .onTapGesture { dismissCaughtUpExplainer() }
-
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(alignment: .center, spacing: 10) {
-                    SakuraMark(size: 30)
-                    Text(verbatim: "Sakura")
-                        .ikeruScaledFont(12, weight: .bold, relativeTo: .caption2)
-                        .tracking(1.5)
-                        .foregroundStyle(Color.ikeruPrimaryAccent)
-                    Spacer()
-                }
-
-                Text("Sakura.CaughtUp.Title")
-                    .ikeruScaledFont(20, weight: .semibold, relativeTo: .title3)
-                    .foregroundStyle(Color.ikeruTextPrimary)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                Text("Sakura.CaughtUp.Message")
-                    .ikeruScaledFont(15, relativeTo: .body)
-                    .foregroundStyle(Color.ikeruTextSecondary)
-                    .lineSpacing(3)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                Button {
-                    dismissCaughtUpExplainer()
-                } label: {
-                    Text("Sakura.CaughtUp.Dismiss")
-                        .frame(maxWidth: .infinity)
-                }
-                .ikeruButtonStyle(.primary)
-            }
-            .padding(20)
-            .background(
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .fill(.ultraThinMaterial)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .strokeBorder(Color.ikeruPrimaryAccent.opacity(0.35), lineWidth: 1)
-            )
-            .shadow(color: .black.opacity(0.45), radius: 24, y: 8)
-            .padding(.horizontal, 28)
-        }
-    }
-
     private func evaluateFirstSessionDailyTermPrompt() {
-        guard reviewsBeforeSession == 0,
+        // Someone who starts from nothing gets it later, with its own page.
+        guard guide?.memory.start != .fromZero, reviewsBeforeSession == 0,
               let vm = viewModel,
               vm.totalReviewsCompleted > 0,
               !dailyTermEnabled,
@@ -1051,64 +823,6 @@ struct HomeView: View {
             )
             dailyTermEnabled = true
         }
-    }
-}
-
-// MARK: - Proverb pool
-//
-// Curated 四字熟語 (yojijukugo) only — four-kanji idioms. Restricting the pool
-// to four-character entries keeps the hero typography stable: longer
-// proverbs (千里の道も一歩から, 塵も積もれば山となる) wrap and break the layout
-// because the kanji line is sized for four glyphs at 40pt with tracking 4.
-
-struct HomeProverb {
-    let kanji: String
-    let romaji: String
-    /// Localizable: each English meaning is also a catalogue key, so the line
-    /// renders in FR via `Localizable.xcstrings` (the proverb itself stays JP).
-    let translation: LocalizedStringKey
-
-    // Computed (not a stored static) so it isn't a non-Sendable shared global —
-    // LocalizedStringKey isn't Sendable, which a `static let` array would flag.
-    static var pool: [HomeProverb] { [
-        HomeProverb(
-            kanji: "七転八起",
-            romaji: "nana korobi ya oki",
-            translation: "Fall seven times, rise eight."
-        ),
-        HomeProverb(
-            kanji: "一期一会",
-            romaji: "ichi go ichi e",
-            translation: "One time, one meeting — treasure every encounter."
-        ),
-        HomeProverb(
-            kanji: "\u{6E29}\u{6545}\u{77E5}\u{65B0}", // 温故知新
-            romaji: "onko chishin",
-            translation: "Learn the new by warming the old."
-        ),
-        HomeProverb(
-            kanji: "\u{4E00}\u{5FC3}\u{4E0D}\u{4E71}", // 一心不乱
-            romaji: "isshin furan",
-            translation: "One mind, no scattering — wholehearted focus."
-        ),
-        HomeProverb(
-            kanji: "\u{521D}\u{5FD7}\u{8CAB}\u{5FB9}", // 初志貫徹
-            romaji: "shoshi kantetsu",
-            translation: "Carry your first intention through to the end."
-        ),
-        HomeProverb(
-            kanji: "\u{6709}\u{8A00}\u{5B9F}\u{884C}", // 有言実行
-            romaji: "yūgen jikkō",
-            translation: "Words become deeds."
-        )
-    ] }
-
-    static func dailyProverb(level: Int) -> HomeProverb {
-        // Seed by day + level so it changes daily but stays stable across
-        // re-renders of the same screen.
-        let day = Calendar.current.ordinality(of: .day, in: .year, for: Date()) ?? 0
-        let idx = abs(day + level) % pool.count
-        return pool[idx]
     }
 }
 

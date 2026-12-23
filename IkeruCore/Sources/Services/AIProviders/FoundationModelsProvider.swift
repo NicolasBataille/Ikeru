@@ -22,7 +22,7 @@ public final class FoundationModelsProvider: AIProvider, @unchecked Sendable {
             // consistent (matching an unsupported real device).
             return false
             #else
-            #if canImport(FoundationModels)
+            #if canImport(FoundationModels) && !os(watchOS)
             if #available(iOS 26, macOS 26, *) {
                 return OnDeviceModelSession.isSupported
             }
@@ -40,7 +40,7 @@ public final class FoundationModelsProvider: AIProvider, @unchecked Sendable {
             throw AIError.providerUnavailable(.onDevice)
         }
 
-        #if canImport(FoundationModels)
+        #if canImport(FoundationModels) && !os(watchOS)
         if #available(iOS 26, macOS 26, *) {
             return try await generateWithFoundationModels(prompt: prompt, start: start)
         }
@@ -49,7 +49,7 @@ public final class FoundationModelsProvider: AIProvider, @unchecked Sendable {
         throw AIError.providerUnavailable(.onDevice)
     }
 
-    #if canImport(FoundationModels)
+    #if canImport(FoundationModels) && !os(watchOS)
     @available(iOS 26, macOS 26, *)
     private func generateWithFoundationModels(
         prompt: AIPrompt,
@@ -82,7 +82,7 @@ public final class FoundationModelsProvider: AIProvider, @unchecked Sendable {
 // MARK: - FoundationModels Session Wrapper
 
 /// Thin wrapper around Apple FoundationModels for conditional compilation.
-#if canImport(FoundationModels)
+#if canImport(FoundationModels) && !os(watchOS)
 import FoundationModels
 
 @available(iOS 26, macOS 26, *)
