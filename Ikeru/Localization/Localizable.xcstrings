@@ -23339,7 +23339,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La suite : %@"
+            "value" : "La suite : %@"
           }
         }
       }
@@ -23467,7 +23467,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un caractère, quatre lectures : trouve la bonne"
+            "value" : "Un caractère, quatre lectures : trouve la bonne"
           }
         }
       }
@@ -23623,7 +23623,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Commence petit : une ligne suffit. Tu en ajouteras quand tu voudras."
+            "value" : "Commence petit : une ligne suffit. Tu en ajouteras quand tu voudras."
           }
         }
       }
@@ -23831,7 +23831,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "C’était « %@ »"
+            "value" : "C’était « %@ »"
           }
         }
       }
@@ -23847,7 +23847,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "C’était « %1$@ ». « %2$@ » s’écrit %3$@."
+            "value" : "C’était « %1$@ ». « %2$@ » s’écrit %3$@."
           }
         }
       }
@@ -23895,7 +23895,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un petit ゃ, ゅ ou ょ se fond dans le son d’avant : き ki et ゃ donnent きゃ kya."
+            "value" : "Un petit ゃ, ゅ ou ょ se fond dans le son d’avant : き ki et ゃ donnent きゃ kya."
           }
         }
       }
@@ -23911,7 +23911,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un petit ャ, ュ ou ョ se fond dans le son d’avant : キ ki et ャ donnent キャ kya."
+            "value" : "Un petit ャ, ュ ou ョ se fond dans le son d’avant : キ ki et ャ donnent キャ kya."
           }
         }
       }
@@ -23943,7 +23943,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deux traits ou un petit rond changent le son : か ka devient が ga, は ha devient ぱ pa."
+            "value" : "Deux traits ou un petit rond changent le son : か ka devient が ga, は ha devient ぱ pa."
           }
         }
       }
@@ -23959,7 +23959,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deux traits ou un petit rond changent le son : カ ka devient ガ ga, ハ ha devient パ pa."
+            "value" : "Deux traits ou un petit rond changent le son : カ ka devient ガ ga, ハ ha devient パ pa."
           }
         }
       }
@@ -24183,7 +24183,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La suite : %@"
+            "value" : "La suite : %@"
           }
         }
       }
@@ -24487,7 +24487,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un mot, quatre sens : trouve le bon"
+            "value" : "Un mot, quatre sens : trouve le bon"
           }
         }
       }
@@ -26348,6 +26348,750 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bien ancrés"
+          }
+        }
+      }
+    },
+    "Live.Count %lld %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld sur %2$lld"
+          }
+        }
+      }
+    },
+    "Live.Kind.Grammar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grammar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grammaire"
+          }
+        }
+      }
+    },
+    "Live.Kind.Kanji" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kanji"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kanji"
+          }
+        }
+      }
+    },
+    "Live.Kind.Listening" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listening"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écoute"
+          }
+        }
+      }
+    },
+    "Live.Kind.Review" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Révision"
+          }
+        }
+      }
+    },
+    "Live.Kind.Sentence" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sentence"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phrase"
+          }
+        }
+      }
+    },
+    "Live.Kind.Speaking" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speaking"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expression orale"
+          }
+        }
+      }
+    },
+    "Live.Kind.Vocabulary" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vocabulary"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vocabulaire"
+          }
+        }
+      }
+    },
+    "Live.Kind.Writing" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Writing"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écriture"
+          }
+        }
+      }
+    },
+    "Live.Title.Over" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session finished"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séance terminée"
+          }
+        }
+      }
+    },
+    "Live.Title.Running" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session under way"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séance en cours"
+          }
+        }
+      }
+    },
+    "Watch.Action.Discover" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meet them"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les découvrir"
+          }
+        }
+      }
+    },
+    "Watch.Action.Practise" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Practise · 30 s"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S’exercer · 30 s"
+          }
+        }
+      }
+    },
+    "Watch.Action.Revive" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revive · 30 s"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raviver · 30 s"
+          }
+        }
+      }
+    },
+    "Watch.Lesson.Next" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suivant"
+          }
+        }
+      }
+    },
+    "Watch.Lesson.YourTurn" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your turn"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À toi"
+          }
+        }
+      }
+    },
+    "Watch.Phone.FewKana" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A few more kana learned on your iPhone, and you can revive them here."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encore quelques kana appris sur ton iPhone, et tu pourras les raviver ici."
+          }
+        }
+      }
+    },
+    "Watch.Phone.Invite" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start on your iPhone: your garden will grow here too."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commence sur ton iPhone : ton jardin poussera ici aussi."
+          }
+        }
+      }
+    },
+    "Watch.Phone.Practice" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Just practice: your reviews are on your iPhone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un simple exercice : tes révisions sont sur ton iPhone."
+          }
+        }
+      }
+    },
+    "Watch.Pitch.Done %lld" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld word felt on your wrist."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld words felt on your wrist."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld mot senti au poignet."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld mots sentis au poignet."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Watch.Pitch.Flat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rises, then stays up"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monte, puis reste en haut"
+          }
+        }
+      }
+    },
+    "Watch.Pitch.HeadHigh" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starts high, then falls"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commence haut, puis descend"
+          }
+        }
+      }
+    },
+    "Watch.Pitch.Intro" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Firm on the wrist: high voice. Soft: low voice."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ferme au poignet : voix haute. Doux : voix basse."
+          }
+        }
+      }
+    },
+    "Watch.Pitch.Middle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rises, then falls within the word"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monte, puis descend dans le mot"
+          }
+        }
+      }
+    },
+    "Watch.Pitch.Replay" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feel it again"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sentir encore"
+          }
+        }
+      }
+    },
+    "Watch.Pitch.Start" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feel 8 words"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sentir 8 mots"
+          }
+        }
+      }
+    },
+    "Watch.Pitch.Tail" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rises, then falls just after the word"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monte, puis descend juste après le mot"
+          }
+        }
+      }
+    },
+    "Watch.Pitch.Title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The melody of words"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La mélodie des mots"
+          }
+        }
+      }
+    },
+    "Watch.Quiz.Prompt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How is this character read?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment se lit ce caractère ?"
+          }
+        }
+      }
+    },
+    "Watch.Quiz.Reads %@ %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ is read “%2$@”"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ se lit « %2$@ »"
+          }
+        }
+      }
+    },
+    "Watch.Result.Done" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garden"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Au jardin"
+          }
+        }
+      }
+    },
+    "Watch.Result.None" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They will come back soon."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ils reviendront bientôt."
+          }
+        }
+      }
+    },
+    "Watch.Result.NoneRead" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try them again whenever you like."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reprends-les quand tu veux."
+          }
+        }
+      }
+    },
+    "Watch.Result.Read %lld" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You read %lld character."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You read %lld characters."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tu as lu %lld caractère."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tu as lu %lld caractères."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Watch.Result.Revived %lld" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld character revived."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld characters revived."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld caractère ravivé."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld caractères ravivés."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Widget.Card.Description" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A character you know, the palest first. Made for StandBy."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un caractère que tu connais, le plus pâle d’abord. Fait pour le mode En veille."
+          }
+        }
+      }
+    },
+    "Widget.Card.Fades" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fading"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il pâlit"
+          }
+        }
+      }
+    },
+    "Widget.Card.Holds" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Holding"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tient"
+          }
+        }
+      }
+    },
+    "Widget.Card.Name" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One character"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un caractère"
+          }
+        }
+      }
+    },
+    "Widget.Garden.Description" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your garden at this hour, and what is fading in it."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton jardin à cette heure, et ce qui y pâlit."
+          }
+        }
+      }
+    },
+    "Widget.Garden.Name" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garden"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jardin"
+          }
+        }
+      }
+    },
+    "Widget.Next %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next review %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prochaine révision %@"
           }
         }
       }

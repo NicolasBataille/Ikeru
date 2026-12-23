@@ -69,15 +69,51 @@ targets:
     sources:
       - path: IkeruWatch
       - path: Shared
+        excludes: [GardenWidgetView.swift, MemoryCardView.swift, SessionActivityViews.swift]
+      - path: Ikeru/Views/Shared/Grain
+        includes: [GrainTint.swift, GrainGlyphView.swift, GrainBokashi.swift]
+      - path: Ikeru/Resources/ContentBundles/n5-content.sqlite
+        buildPhase: resources
+      - path: Ikeru/Localization/Localizable.xcstrings
+        buildPhase: resources
     dependencies:
       - package: IkeruCore
+      - target: IkeruWatchWidget
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.ikeru.app.watch
+        CODE_SIGN_ENTITLEMENTS: IkeruWatch/IkeruWatch.entitlements
         GENERATE_INFOPLIST_FILE: true
         WATCHOS_DEPLOYMENT_TARGET: "10.0"
         SDKROOT: watchos
         INFOPLIST_KEY_WKCompanionAppBundleIdentifier: com.ikeru.app
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+
+  # Complications: they only exist in an extension embedded in the watch app.
+  IkeruWatchWidget:
+    type: app-extension
+    platform: watchOS
+    sources:
+      - path: IkeruWatchWidget
+      - path: Shared
+        excludes: [GardenWidgetView.swift, MemoryCardView.swift, SessionActivityViews.swift]
+      - path: Ikeru/Views/Shared/Grain
+        includes: [GrainTint.swift, GrainGlyphView.swift, GrainBokashi.swift]
+      - path: Ikeru/Resources/ContentBundles/n5-content.sqlite
+        buildPhase: resources
+      - path: Ikeru/Localization/Localizable.xcstrings
+        buildPhase: resources
+    dependencies:
+      - package: IkeruCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ikeru.app.watch.widget
+        CODE_SIGN_ENTITLEMENTS: IkeruWatchWidget/IkeruWatchWidget.entitlements
+        GENERATE_INFOPLIST_FILE: false
+        INFOPLIST_FILE: IkeruWatchWidget/Info.plist
+        WATCHOS_DEPLOYMENT_TARGET: "10.0"
+        SDKROOT: watchos
         MARKETING_VERSION: "1.0.0"
         CURRENT_PROJECT_VERSION: "1"
 
@@ -87,6 +123,12 @@ targets:
     sources:
       - path: IkeruWidget
       - path: Shared
+      - path: Ikeru/Views/Shared/Grain
+        includes: [GrainTint.swift, GrainGlyphView.swift, GrainBokashi.swift]
+      - path: Ikeru/Resources/ContentBundles/n5-content.sqlite
+        buildPhase: resources
+      - path: Ikeru/Localization/Localizable.xcstrings
+        buildPhase: resources
     dependencies:
       - package: IkeruCore
     settings:

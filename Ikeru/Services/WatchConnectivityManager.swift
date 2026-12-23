@@ -148,12 +148,21 @@ final class WatchConnectivityManager: NSObject, ObservableObject {
             let eligibleCharacters = await eligibleKanaFronts(cardRepository: cardRepo)
             var contextDict = payload.toDictionary()
             contextDict[WatchEligibleKanaPayload.contextKey] = Array(eligibleCharacters)
+            if let garden = await WidgetSnapshotRefresher.snapshot(modelContainer: container).json {
+                contextDict[WatchGardenPayload.contextKey] = garden
+            }
             if let activeProfileId {
                 contextDict[WatchQuizReviewBatch.activeProfileContextKey] = activeProfileId.uuidString
             }
 
             do {
                 try session.updateApplicationContext(contextDict)
+                // The context waits for the watch app to be opened. A garden
+                // shown on the watch face has to be right before that: this
+                // one wakes the app, within a budget the system gives per day.
+                if session.isComplicationEnabled, session.remainingComplicationUserInfoTransfers > 0 {
+                    session.transferCurrentComplicationUserInfo(contextDict)
+                }
                 Logger.sync.info(
                     "Sent state to Watch: level=\(state.level), xp=\(state.xp), eligibleKana=\(eligibleCharacters.count)"
                 )
@@ -218,7 +227,9 @@ final class WatchConnectivityManager: NSObject, ObservableObject {
             "Processed Watch session: +\(result.xpEarned) XP, drill=\(result.drillType.rawValue)"
         )
 
-        // Send updated state back to Watch
+        // What was answered on the wrist changes the garden everywhere: the
+        // widgets, and the watch itself, which the refresh writes back to.
+        Task { await WidgetSnapshotRefresher.refresh(modelContainer: container, force: true) }
         sendStateToWatch()
     }
 
@@ -242,8 +253,8 @@ final class WatchConnectivityManager: NSObject, ObservableObject {
     /// refused here (see `WatchQuizBatchInbox.admit`).
     ///
     /// Call path this exercises, for a reviewer to re-trace without a build:
-    /// `WatchQuizViewModel.selectAnswer` → `WatchSessionManager
-    /// .sendQuizReviewBatch` → `transferUserInfo` → `WatchConnectivityManager
+    /// `PracticeModel.handOver` → `WatchSessionManager
+    /// .send` → `transferUserInfo` → `WatchConnectivityManager
     /// .session(_:didReceiveUserInfo:)` → `receiveWatchQuizBatch` (durable
     /// queue) → `scheduleWatchQuizDrain` → `gradePendingBatch` →
     /// `KanaCardRepository.allKanaCards()` (character → `CardDTO` lookup) →

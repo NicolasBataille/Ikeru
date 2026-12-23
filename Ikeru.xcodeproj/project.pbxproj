@@ -117,7 +117,6 @@
 		699CDC8CCD6C70501B8AF94A /* n5-content.sqlite in Resources */ = {isa = PBXBuildFile; fileRef = D5D9BA9F4FDA871221354B88 /* n5-content.sqlite */; };
 		A1B2C3D40000000000000002 /* jmdict.sqlite in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000001 /* jmdict.sqlite */; };
 		69B4E8F5F4A60063E5212BF0 /* IkeruCore in Frameworks */ = {isa = PBXBuildFile; productRef = D6284BC7E5C7136958E6185E /* IkeruCore */; };
-		6B447B08EC87253CC183BF68 /* WatchQuizViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE61F033B42BC3AD5742F25A /* WatchQuizViewModel.swift */; };
 		6D12C66C7BF2FEF680E3D41E /* IkeruTabBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CA34FB1B1DB4560EB47114B /* IkeruTabBar.swift */; };
 		6DA42A5338F4B35DF64928BF /* HomeViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1DF2E350075F0F6C4CFE5D5 /* HomeViewModel.swift */; };
 		6EA6827DBFDB13AB36CC70E3 /* AppLocaleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 531B47B6B7F7F130B40693F7 /* AppLocaleTests.swift */; };
@@ -139,7 +138,6 @@
 		83FB41C31894E425E395AAE8 /* KanaPoolViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A62F54ADD5EEB679762E17C /* KanaPoolViewModel.swift */; };
 		8416A09ACC39E1CDD672E983 /* StrokeOrderIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 912009585675D42B2F7ED4D3 /* StrokeOrderIntegrationTests.swift */; };
 		85204B34AEE5C56B01857C3C /* StandByFlashcardWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = F75C1AD94292B42125242E1C /* StandByFlashcardWidget.swift */; };
-		88D106140718312AFFC69671 /* KanaQuizView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DABC761CD00B88F2CB2B98DF /* KanaQuizView.swift */; };
 		89472D6F07C417CF74A6F34D /* FontExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4EB5EA8CFACFEDD72045EB3 /* FontExtensions.swift */; };
 		8EFA25811F530A1ED76EB8B2 /* PreWarmNotifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4E3A9795F94E20D35EBA364 /* PreWarmNotifier.swift */; };
 		8FE42D1296D1C55BB83BC1BB /* HankoStamp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25B2C6EAEDBB0C07B73E2710 /* HankoStamp.swift */; };
@@ -224,7 +222,6 @@
 		E893C6AD00A594F2326530A8 /* RigJobsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37FFFD4E2CCB71F726EE7A52 /* RigJobsView.swift */; };
 		E954C4AFA27E9820C570C3BF /* DataExportManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA8ABC5B44D456C6BD980427 /* DataExportManager.swift */; };
 		EBB22606F9278C7CBC1604BF /* ConversationViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D73A69C4AD84199B467D6CC9 /* ConversationViewModelTests.swift */; };
-		EE902487BE754E4D763DA2E9 /* ProgressComplication.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD7E0BEDFFAF72A3409B8B08 /* ProgressComplication.swift */; };
 		EEC2FC135D0B9B16BB75E3CA /* RigJobsViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6554CA8A229ACD1B1EAF84B9 /* RigJobsViewModelTests.swift */; };
 		EEF51136B82F1AB2A23851C1 /* OnboardingFlags.swift in Sources */ = {isa = PBXBuildFile; fileRef = C35F712DF50CE51F1C7EBF58 /* OnboardingFlags.swift */; };
 		EFA3DDE7B5BBFA82A09873CB /* SentenceConstructionViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 929D91F5E4CA898816722EFF /* SentenceConstructionViewModel.swift */; };
@@ -321,6 +318,65 @@
 		FD20FC84C80A87309692CFB1 /* DrillModePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F57B9C572434357F8E6163B /* DrillModePicker.swift */; };
 		DE6EEC4B12B88863DF11F617 /* DrillPieces.swift in Sources */ = {isa = PBXBuildFile; fileRef = E18C7844356B9C3867911FB5 /* DrillPieces.swift */; };
 		E2C7B3074A4FA13B8B894636 /* DrillSummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78AB6C5577AF92DDA6CBE4CA /* DrillSummary.swift */; };
+		E5D2B3A48DEF51ED1767793A /* CompanionGallery.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBC47A3B4F358E41B541DFC7 /* CompanionGallery.swift */; };
+		0502FB0A09A6492056EB2C96 /* CompanionSnapshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B5A10CF1919C84CDA98C53D /* CompanionSnapshotTests.swift */; };
+		7BCEA9E2692CB399561F3229 /* WatchDemo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1267FD91134102C140E9F93D /* WatchDemo.swift */; };
+		E7D4E6BD5BEE9943BB0F262E /* WatchGarden.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A25A7025B6E3E814AC89201 /* WatchGarden.swift */; };
+		8A7D9A25099907CC6925B22B /* ComplicationGallery.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3272CD498ABFC845254E3D2 /* ComplicationGallery.swift */; };
+		BFB6112A3288480D7CC335BF /* GardenPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E125B6A9FFA014A300A5221 /* GardenPage.swift */; };
+		C759B8F33E3EA6A8A33FC8CC /* PracticeModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A42DFFC0A0236E81A6474C07 /* PracticeModel.swift */; };
+		621261EED310246B9C6501D0 /* PracticeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49C13C268C8003ECF629514E /* PracticeView.swift */; };
+		D074D453A8D4EC8665357FB8 /* WatchPieces.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C32C30286127867A267A22E /* WatchPieces.swift */; };
+		11B05029B7E775BCC54DFBA0 /* IkeruCore in Frameworks */ = {isa = PBXBuildFile; productRef = DD9E0D080E4B07C10968B7BE /* IkeruCore */; };
+		C060E02BDBA690A154C18AFE /* IkeruWatchWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 416F942366562D26E864FCF3 /* IkeruWatchWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		0E6E47CFEB05903D2897E0FE /* IkeruPlatformTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5E4550783515A4C00B4F420 /* IkeruPlatformTheme.swift */; };
+		37DA3897197DB0376EF4C7E0 /* IkeruPlatformTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5E4550783515A4C00B4F420 /* IkeruPlatformTheme.swift */; };
+		53616974EBBC2DA9429D99C4 /* CompanionText.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5690BA30B2E2B857814286D /* CompanionText.swift */; };
+		00B1001A5995AE6C6A35AAD3 /* CompanionText.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5690BA30B2E2B857814286D /* CompanionText.swift */; };
+		FB45F9E12F0A2DF4992C98AC /* CompanionText.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5690BA30B2E2B857814286D /* CompanionText.swift */; };
+		C6523BAF5D8F7975A09F7A2D /* CompanionText.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5690BA30B2E2B857814286D /* CompanionText.swift */; };
+		73341B080EAC37730E66C8C6 /* EstampeStill.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D9E6953CC644C939ED15827 /* EstampeStill.swift */; };
+		7681EA590CD937BBFADB2F61 /* EstampeStill.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D9E6953CC644C939ED15827 /* EstampeStill.swift */; };
+		21615E5A5DFFC1D20D341D0D /* EstampeStill.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D9E6953CC644C939ED15827 /* EstampeStill.swift */; };
+		800C4B051A6C36287A3C8B07 /* EstampeStill.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D9E6953CC644C939ED15827 /* EstampeStill.swift */; };
+		F2B6BA83AA42185DF77CE211 /* GardenSample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FA16F153B1E1F120208B31F /* GardenSample.swift */; };
+		1DF0091195DDA1A305C65055 /* GardenSample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FA16F153B1E1F120208B31F /* GardenSample.swift */; };
+		E56166759507EE22A879260A /* GardenSample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FA16F153B1E1F120208B31F /* GardenSample.swift */; };
+		9E6685F3656258124A50DF4E /* GardenSample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FA16F153B1E1F120208B31F /* GardenSample.swift */; };
+		B3938B6FF79FB0D6F8716A4B /* WidgetSnapshotStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25A7130171295376EED78A07 /* WidgetSnapshotStore.swift */; };
+		333879CE8EA53F4254918F61 /* WidgetSnapshotStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25A7130171295376EED78A07 /* WidgetSnapshotStore.swift */; };
+		91AEC7C74F086B355146EA74 /* WidgetDeepLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2324815C58F87A181CE08E7 /* WidgetDeepLink.swift */; };
+		974011791BB5E0C878C18852 /* WidgetDeepLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2324815C58F87A181CE08E7 /* WidgetDeepLink.swift */; };
+		4FDB0BA9837A553CC2948A62 /* GardenEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9DBD00A96E43E18695B7DBD /* GardenEntry.swift */; };
+		424F40EB812650B89843392C /* GardenEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9DBD00A96E43E18695B7DBD /* GardenEntry.swift */; };
+		5205A0C29EB0B9E26E7FE33A /* GardenEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9DBD00A96E43E18695B7DBD /* GardenEntry.swift */; };
+		2B9A153E733CD9476A3F36AA /* GardenEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9DBD00A96E43E18695B7DBD /* GardenEntry.swift */; };
+		C317E3C394802D53D791571F /* GardenAccessoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAA10C322E17E0F5DD143325 /* GardenAccessoryView.swift */; };
+		44E2E027073BA41E1FE4855D /* GardenAccessoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAA10C322E17E0F5DD143325 /* GardenAccessoryView.swift */; };
+		051E461F5B43F4B94717FDEB /* GardenAccessoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAA10C322E17E0F5DD143325 /* GardenAccessoryView.swift */; };
+		1FC128EC2B73EB3B589F9786 /* GardenAccessoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAA10C322E17E0F5DD143325 /* GardenAccessoryView.swift */; };
+		5BE9B61A1057CD423CFB8D63 /* GardenWidgetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E52C70FE1BD587FE3C78C8ED /* GardenWidgetView.swift */; };
+		60CF60C2B1814D7AF37E3EC6 /* GardenWidgetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E52C70FE1BD587FE3C78C8ED /* GardenWidgetView.swift */; };
+		08EE038C4D4973FE7248E719 /* MemoryCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C9893B85757EB2A337D5F63 /* MemoryCardView.swift */; };
+		63F5EAF984A04E8C182A4C3D /* MemoryCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C9893B85757EB2A337D5F63 /* MemoryCardView.swift */; };
+		BC5780E21776676CFA13E093 /* SessionActivityViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34BD9771FC4AB3E0B5DE82A9 /* SessionActivityViews.swift */; };
+		AE2E77EFDF304AB92EF7DF0E /* SessionActivityViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34BD9771FC4AB3E0B5DE82A9 /* SessionActivityViews.swift */; };
+		46769F38A21BEB80A4F80426 /* WatchGardenPayload.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBC05A6C1D5AE10604090DE1 /* WatchGardenPayload.swift */; };
+		EA9830056EDD9DC4183B90FA /* WatchGardenPayload.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBC05A6C1D5AE10604090DE1 /* WatchGardenPayload.swift */; };
+		26F970B244A31543AF5AAB52 /* GrainTint.swift in Sources */ = {isa = PBXBuildFile; fileRef = 937A8BF67F5052565A4AFD5F /* GrainTint.swift */; };
+		1D4D905A57C44C9F2674BC75 /* GrainTint.swift in Sources */ = {isa = PBXBuildFile; fileRef = 937A8BF67F5052565A4AFD5F /* GrainTint.swift */; };
+		409FE5FD6E39FD47B3C78234 /* GrainTint.swift in Sources */ = {isa = PBXBuildFile; fileRef = 937A8BF67F5052565A4AFD5F /* GrainTint.swift */; };
+		87C468775F574D78A2FC19B0 /* GrainGlyphView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE887F147FB61B40D851107A /* GrainGlyphView.swift */; };
+		1C0B9D691BAA8B7BA74CEC41 /* GrainGlyphView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE887F147FB61B40D851107A /* GrainGlyphView.swift */; };
+		EC06E04874AE3765861EB021 /* GrainGlyphView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE887F147FB61B40D851107A /* GrainGlyphView.swift */; };
+		D304B42DA94DCA156845071D /* GrainBokashi.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3AA6413AEF3F604AA5DCB30 /* GrainBokashi.swift */; };
+		CE951776D6BE3EF9ACE60B96 /* GrainBokashi.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3AA6413AEF3F604AA5DCB30 /* GrainBokashi.swift */; };
+		3A3F91F879AAACB5B1195AF0 /* GrainBokashi.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3AA6413AEF3F604AA5DCB30 /* GrainBokashi.swift */; };
+		DE9EFB1473EAEEFB32D3C606 /* IkeruWatchWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23145784A179B0E16AAC5D86 /* IkeruWatchWidgetBundle.swift */; };
+		90C9E38E12C6179BCFFFF4AF /* n5-content.sqlite in Resources */ = {isa = PBXBuildFile; fileRef = D5D9BA9F4FDA871221354B88 /* n5-content.sqlite */; };
+		10BFA985EC69CC035F94B189 /* n5-content.sqlite in Resources */ = {isa = PBXBuildFile; fileRef = D5D9BA9F4FDA871221354B88 /* n5-content.sqlite */; };
+		603F40EF6C45EB2F606BD0E8 /* n5-content.sqlite in Resources */ = {isa = PBXBuildFile; fileRef = D5D9BA9F4FDA871221354B88 /* n5-content.sqlite */; };
+		E5DB513E1228DF9AD75A5B70 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = E2EB369AB07C4479E312335A /* Localizable.xcstrings */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -359,6 +415,13 @@
 			remoteGlobalIDString = 5A17E0000000000000000001;
 			remoteInfo = IkeruShare;
 		};
+		EC865A22127560017B0D82B8 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 44FF3435A5B11DC2E0D31918 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = BADC37FCCFE45485F45D2589;
+			remoteInfo = IkeruWatchWidget;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -383,6 +446,17 @@
 				A0D20F1CE0000000000B0001 /* IkeruWatch.app in Embed Watch Content */,
 			);
 			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1F67835DB2E76FEC7360AE72 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				C060E02BDBA690A154C18AFE /* IkeruWatchWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXCopyFilesBuildPhase section */
@@ -571,10 +645,8 @@
 		D5D9BA9F4FDA871221354B88 /* n5-content.sqlite */ = {isa = PBXFileReference; lastKnownFileType = file; path = "n5-content.sqlite"; sourceTree = "<group>"; };
 		A1B2C3D40000000000000001 /* jmdict.sqlite */ = {isa = PBXFileReference; lastKnownFileType = file; path = "jmdict.sqlite"; sourceTree = "<group>"; };
 		D73A69C4AD84199B467D6CC9 /* ConversationViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationViewModelTests.swift; sourceTree = "<group>"; };
-		DABC761CD00B88F2CB2B98DF /* KanaQuizView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KanaQuizView.swift; sourceTree = "<group>"; };
 		DB8329720757C93EEDE0EF41 /* SessionIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionIntegrationTests.swift; sourceTree = "<group>"; };
 		DBDEA4C637B31C8705BEE907 /* PitchContourView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PitchContourView.swift; sourceTree = "<group>"; };
-		DE61F033B42BC3AD5742F25A /* WatchQuizViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchQuizViewModel.swift; sourceTree = "<group>"; };
 		DF141412A4CE1AAA9CA80398 /* ColorExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorExtensions.swift; sourceTree = "<group>"; };
 		DF592A46DD722401D4C46FC4 /* DisplayModeEnvironment.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DisplayModeEnvironment.swift; sourceTree = "<group>"; };
 		E027F7024C00861EDEA8A363 /* AISettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AISettingsView.swift; sourceTree = "<group>"; };
@@ -612,7 +684,6 @@
 		FB829461A5F93CE3ED20FEE4 /* FeatureTourController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FeatureTourController.swift; sourceTree = "<group>"; };
 		FBD4393D7B109F5CCFAA3DEE /* KanaQuizView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KanaQuizView.swift; sourceTree = "<group>"; };
 		FD4E32975E0ECE57675459EB /* IkeruWidgetBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IkeruWidgetBundle.swift; sourceTree = "<group>"; };
-		FD7E0BEDFFAF72A3409B8B08 /* ProgressComplication.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressComplication.swift; sourceTree = "<group>"; };
 		FDB2946DC6619B99A4BBD591 /* DrillUtilities.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrillUtilities.swift; sourceTree = "<group>"; };
 		FEE55E655DAC68F122F04B9D /* KanaDrillModeSelector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KanaDrillModeSelector.swift; sourceTree = "<group>"; };
 		9E2346F3FADE504EFFA9CBF7 /* IkeruUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = IkeruUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -700,6 +771,26 @@
 		3F57B9C572434357F8E6163B /* DrillModePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrillModePicker.swift; sourceTree = "<group>"; };
 		E18C7844356B9C3867911FB5 /* DrillPieces.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrillPieces.swift; sourceTree = "<group>"; };
 		78AB6C5577AF92DDA6CBE4CA /* DrillSummary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrillSummary.swift; sourceTree = "<group>"; };
+		BBC47A3B4F358E41B541DFC7 /* CompanionGallery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionGallery.swift; sourceTree = "<group>"; };
+		2B5A10CF1919C84CDA98C53D /* CompanionSnapshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionSnapshotTests.swift; sourceTree = "<group>"; };
+		1267FD91134102C140E9F93D /* WatchDemo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchDemo.swift; sourceTree = "<group>"; };
+		9A25A7025B6E3E814AC89201 /* WatchGarden.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchGarden.swift; sourceTree = "<group>"; };
+		A3272CD498ABFC845254E3D2 /* ComplicationGallery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComplicationGallery.swift; sourceTree = "<group>"; };
+		6E125B6A9FFA014A300A5221 /* GardenPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GardenPage.swift; sourceTree = "<group>"; };
+		A42DFFC0A0236E81A6474C07 /* PracticeModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeModel.swift; sourceTree = "<group>"; };
+		49C13C268C8003ECF629514E /* PracticeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeView.swift; sourceTree = "<group>"; };
+		6C32C30286127867A267A22E /* WatchPieces.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchPieces.swift; sourceTree = "<group>"; };
+		416F942366562D26E864FCF3 /* IkeruWatchWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = IkeruWatchWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		F5690BA30B2E2B857814286D /* CompanionText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionText.swift; sourceTree = "<group>"; };
+		7D9E6953CC644C939ED15827 /* EstampeStill.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EstampeStill.swift; sourceTree = "<group>"; };
+		3FA16F153B1E1F120208B31F /* GardenSample.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GardenSample.swift; sourceTree = "<group>"; };
+		B9DBD00A96E43E18695B7DBD /* GardenEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GardenEntry.swift; sourceTree = "<group>"; };
+		BAA10C322E17E0F5DD143325 /* GardenAccessoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GardenAccessoryView.swift; sourceTree = "<group>"; };
+		E52C70FE1BD587FE3C78C8ED /* GardenWidgetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GardenWidgetView.swift; sourceTree = "<group>"; };
+		3C9893B85757EB2A337D5F63 /* MemoryCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryCardView.swift; sourceTree = "<group>"; };
+		34BD9771FC4AB3E0B5DE82A9 /* SessionActivityViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionActivityViews.swift; sourceTree = "<group>"; };
+		FBC05A6C1D5AE10604090DE1 /* WatchGardenPayload.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchGardenPayload.swift; sourceTree = "<group>"; };
+		23145784A179B0E16AAC5D86 /* IkeruWatchWidgetBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IkeruWatchWidgetBundle.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -735,6 +826,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		2C03FF4FFCC98434B8B8EFC4 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				11B05029B7E775BCC54DFBA0 /* IkeruCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -750,7 +849,6 @@
 		1E47396E1F5DF4E474444039 /* Complications */ = {
 			isa = PBXGroup;
 			children = (
-				FD7E0BEDFFAF72A3409B8B08 /* ProgressComplication.swift */,
 			);
 			path = Complications;
 			sourceTree = "<group>";
@@ -770,6 +868,7 @@
 		240629691BF18D68DCDF71E3 /* Support */ = {
 			isa = PBXGroup;
 			children = (
+				BBC47A3B4F358E41B541DFC7 /* CompanionGallery.swift */,
 				D66A342E8809031B1A44BBF9 /* AppAppearance.swift */,
 				6955326534B6460E2F1B9C66 /* AppEnvironment.swift */,
 				70B43AD7CEB0284E4BD17459 /* DisplayGlosses.swift */,
@@ -830,10 +929,13 @@
 		2EC73927B26307316E243F0B /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				6C32C30286127867A267A22E /* WatchPieces.swift */,
+				49C13C268C8003ECF629514E /* PracticeView.swift */,
+				A42DFFC0A0236E81A6474C07 /* PracticeModel.swift */,
+				6E125B6A9FFA014A300A5221 /* GardenPage.swift */,
+				A3272CD498ABFC845254E3D2 /* ComplicationGallery.swift */,
 				5835C532A5799C48001C02D1 /* HapticPitchDrillView.swift */,
-				DABC761CD00B88F2CB2B98DF /* KanaQuizView.swift */,
 				25A2EBFE2B6872980172B207 /* WatchHomeView.swift */,
-				DE61F033B42BC3AD5742F25A /* WatchQuizViewModel.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -975,6 +1077,7 @@
 		70A9DC9F6ECBB150C593E25D /* Products */ = {
 			isa = PBXGroup;
 			children = (
+				416F942366562D26E864FCF3 /* IkeruWatchWidget.appex */,
 				5A17E0000000000000000005 /* IkeruShare.appex */,
 				8225047CD3C41A1364CD67FA /* Ikeru.app */,
 				71F17C0E3B326F9F0C5D3E94 /* IkeruTests.xctest */,
@@ -988,6 +1091,7 @@
 		7344ECA701F647E161A3F97A /* IkeruTests */ = {
 			isa = PBXGroup;
 			children = (
+				2B5A10CF1919C84CDA98C53D /* CompanionSnapshotTests.swift */,
 				01FB42B54811E510627F4D52 /* StudyShelvesTests.swift */,
 				281DE504AAD1871FA8AAFD69 /* DrillContentTests.swift */,
 				15E0DF1B80E3633514950924 /* TextImportViewModelTests.swift */,
@@ -1209,6 +1313,8 @@
 		BA2CF2FEED3A72F53EA93A02 /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				9A25A7025B6E3E814AC89201 /* WatchGarden.swift */,
+				1267FD91134102C140E9F93D /* WatchDemo.swift */,
 				66B13C680FC67DBFC91A70F7 /* WatchSessionManager.swift */,
 			);
 			path = Services;
@@ -1354,6 +1460,7 @@
 		EF88C2B2433715E2D2E8D0DA = {
 			isa = PBXGroup;
 			children = (
+				F123E17B420881C24B6D2BAA /* IkeruWatchWidget */,
 				5A17E0000000000000000006 /* IkeruShare */,
 				F07F60B10BED6A68A1D6B10F /* Ikeru */,
 				7344ECA701F647E161A3F97A /* IkeruTests */,
@@ -1369,6 +1476,15 @@
 		EFEE841E8CCC68D101865FB8 /* Shared */ = {
 			isa = PBXGroup;
 			children = (
+				FBC05A6C1D5AE10604090DE1 /* WatchGardenPayload.swift */,
+				34BD9771FC4AB3E0B5DE82A9 /* SessionActivityViews.swift */,
+				3C9893B85757EB2A337D5F63 /* MemoryCardView.swift */,
+				E52C70FE1BD587FE3C78C8ED /* GardenWidgetView.swift */,
+				BAA10C322E17E0F5DD143325 /* GardenAccessoryView.swift */,
+				B9DBD00A96E43E18695B7DBD /* GardenEntry.swift */,
+				3FA16F153B1E1F120208B31F /* GardenSample.swift */,
+				7D9E6953CC644C939ED15827 /* EstampeStill.swift */,
+				F5690BA30B2E2B857814286D /* CompanionText.swift */,
 				F5E4550783515A4C00B4F420 /* IkeruPlatformTheme.swift */,
 				25A7130171295376EED78A07 /* WidgetSnapshotStore.swift */,
 				A2324815C58F87A181CE08E7 /* WidgetDeepLink.swift */,
@@ -1513,6 +1629,14 @@
 			path = Drill;
 			sourceTree = "<group>";
 		};
+		F123E17B420881C24B6D2BAA /* IkeruWatchWidget */ = {
+			isa = PBXGroup;
+			children = (
+				23145784A179B0E16AAC5D86 /* IkeruWatchWidgetBundle.swift */,
+			);
+			path = IkeruWatchWidget;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -1543,10 +1667,12 @@
 				54342E9728AE8A29CCF86C92 /* Sources */,
 				22069A737D28651902763C82 /* Frameworks */,
 				A0D10F1CE0000000000B0003 /* Resources */,
+				1F67835DB2E76FEC7360AE72 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				9BC614B7884E63E494F539E9 /* PBXTargetDependency */,
 			);
 			name = IkeruWatch;
 			packageProductDependencies = (
@@ -1633,6 +1759,26 @@
 			productReference = 5A17E0000000000000000005 /* IkeruShare.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		BADC37FCCFE45485F45D2589 /* IkeruWatchWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A3A0AE523FCDFFB0E91F3458 /* Build configuration list for PBXNativeTarget "IkeruWatchWidget" */;
+			buildPhases = (
+				0D2D652F48CB03CE77341751 /* Sources */,
+				2C03FF4FFCC98434B8B8EFC4 /* Frameworks */,
+				C50DDE9F11837CD11DF76996 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = IkeruWatchWidget;
+			packageProductDependencies = (
+				DD9E0D080E4B07C10968B7BE /* IkeruCore */,
+			);
+			productName = IkeruWatchWidget;
+			productReference = 416F942366562D26E864FCF3 /* IkeruWatchWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -1682,6 +1828,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
+				BADC37FCCFE45485F45D2589 /* IkeruWatchWidget */,
 				5A17E0000000000000000001 /* IkeruShare */,
 				EDDB8F3812DC1BC18F32017C /* Ikeru */,
 				C7A466B4903F67E7A7B2D0E2 /* IkeruTests */,
@@ -1716,6 +1863,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				90C9E38E12C6179BCFFFF4AF /* n5-content.sqlite in Resources */,
 				A0D10F1CE0000000000B0001 /* Assets.xcassets in Resources */,
 				3BB64B50AF09A44225B1AB78 /* Localizable.xcstrings in Resources */,
 			);
@@ -1725,6 +1873,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				10BFA985EC69CC035F94B189 /* n5-content.sqlite in Resources */,
 				F1459C29539AC8013D0E6140 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1737,6 +1886,15 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C50DDE9F11837CD11DF76996 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E5DB513E1228DF9AD75A5B70 /* Localizable.xcstrings in Resources */,
+				603F40EF6C45EB2F606BD0E8 /* n5-content.sqlite in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -1744,6 +1902,17 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				CE951776D6BE3EF9ACE60B96 /* GrainBokashi.swift in Sources */,
+				1C0B9D691BAA8B7BA74CEC41 /* GrainGlyphView.swift in Sources */,
+				1D4D905A57C44C9F2674BC75 /* GrainTint.swift in Sources */,
+				AE2E77EFDF304AB92EF7DF0E /* SessionActivityViews.swift in Sources */,
+				63F5EAF984A04E8C182A4C3D /* MemoryCardView.swift in Sources */,
+				60CF60C2B1814D7AF37E3EC6 /* GardenWidgetView.swift in Sources */,
+				051E461F5B43F4B94717FDEB /* GardenAccessoryView.swift in Sources */,
+				5205A0C29EB0B9E26E7FE33A /* GardenEntry.swift in Sources */,
+				E56166759507EE22A879260A /* GardenSample.swift in Sources */,
+				21615E5A5DFFC1D20D341D0D /* EstampeStill.swift in Sources */,
+				FB45F9E12F0A2DF4992C98AC /* CompanionText.swift in Sources */,
 				D620F952CB6ED990AB51DB36 /* IkeruWidgetBundle.swift in Sources */,
 				484D405C4211881A67889AB9 /* SessionLiveActivity.swift in Sources */,
 				85204B34AEE5C56B01857C3C /* StandByFlashcardWidget.swift in Sources */,
@@ -1757,6 +1926,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				0502FB0A09A6492056EB2C96 /* CompanionSnapshotTests.swift in Sources */,
 				3D7E7FCB6464D52160C80E74 /* StudyShelvesTests.swift in Sources */,
 				4359083B065773EE41754699 /* DrillContentTests.swift in Sources */,
 				3D661293E556B31D48A06AB3 /* TextImportViewModelTests.swift in Sources */,
@@ -1811,12 +1981,27 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D304B42DA94DCA156845071D /* GrainBokashi.swift in Sources */,
+				87C468775F574D78A2FC19B0 /* GrainGlyphView.swift in Sources */,
+				26F970B244A31543AF5AAB52 /* GrainTint.swift in Sources */,
+				EA9830056EDD9DC4183B90FA /* WatchGardenPayload.swift in Sources */,
+				44E2E027073BA41E1FE4855D /* GardenAccessoryView.swift in Sources */,
+				424F40EB812650B89843392C /* GardenEntry.swift in Sources */,
+				91AEC7C74F086B355146EA74 /* WidgetDeepLink.swift in Sources */,
+				B3938B6FF79FB0D6F8716A4B /* WidgetSnapshotStore.swift in Sources */,
+				1DF0091195DDA1A305C65055 /* GardenSample.swift in Sources */,
+				7681EA590CD937BBFADB2F61 /* EstampeStill.swift in Sources */,
+				00B1001A5995AE6C6A35AAD3 /* CompanionText.swift in Sources */,
+				D074D453A8D4EC8665357FB8 /* WatchPieces.swift in Sources */,
+				621261EED310246B9C6501D0 /* PracticeView.swift in Sources */,
+				C759B8F33E3EA6A8A33FC8CC /* PracticeModel.swift in Sources */,
+				BFB6112A3288480D7CC335BF /* GardenPage.swift in Sources */,
+				8A7D9A25099907CC6925B22B /* ComplicationGallery.swift in Sources */,
+				E7D4E6BD5BEE9943BB0F262E /* WatchGarden.swift in Sources */,
+				7BCEA9E2692CB399561F3229 /* WatchDemo.swift in Sources */,
 				BE51F2E828552A87D898A01B /* HapticPitchDrillView.swift in Sources */,
 				0CF08BFEB33FB6FDA26D67BE /* IkeruWatchApp.swift in Sources */,
-				88D106140718312AFFC69671 /* KanaQuizView.swift in Sources */,
-				EE902487BE754E4D763DA2E9 /* ProgressComplication.swift in Sources */,
 				4FC23EE5CBF8C86A98A855F6 /* WatchHomeView.swift in Sources */,
-				6B447B08EC87253CC183BF68 /* WatchQuizViewModel.swift in Sources */,
 				115FC8D3C754A17975CF5886 /* WatchSessionManager.swift in Sources */,
 				A95406495EFFFCC424EB90C6 /* IkeruPlatformTheme.swift in Sources */,
 				215B6B0C00D7158E959EEAEC /* WatchQuizReviewBatch.swift in Sources */,
@@ -1828,6 +2013,17 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				46769F38A21BEB80A4F80426 /* WatchGardenPayload.swift in Sources */,
+				BC5780E21776676CFA13E093 /* SessionActivityViews.swift in Sources */,
+				08EE038C4D4973FE7248E719 /* MemoryCardView.swift in Sources */,
+				5BE9B61A1057CD423CFB8D63 /* GardenWidgetView.swift in Sources */,
+				C317E3C394802D53D791571F /* GardenAccessoryView.swift in Sources */,
+				4FDB0BA9837A553CC2948A62 /* GardenEntry.swift in Sources */,
+				F2B6BA83AA42185DF77CE211 /* GardenSample.swift in Sources */,
+				73341B080EAC37730E66C8C6 /* EstampeStill.swift in Sources */,
+				53616974EBBC2DA9429D99C4 /* CompanionText.swift in Sources */,
+				0E6E47CFEB05903D2897E0FE /* IkeruPlatformTheme.swift in Sources */,
+				E5D2B3A48DEF51ED1767793A /* CompanionGallery.swift in Sources */,
 				E2C7B3074A4FA13B8B894636 /* DrillSummary.swift in Sources */,
 				DE6EEC4B12B88863DF11F617 /* DrillPieces.swift in Sources */,
 				FD20FC84C80A87309692CFB1 /* DrillModePicker.swift in Sources */,
@@ -2073,6 +2269,25 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		0D2D652F48CB03CE77341751 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DE9EFB1473EAEEFB32D3C606 /* IkeruWatchWidgetBundle.swift in Sources */,
+				3A3F91F879AAACB5B1195AF0 /* GrainBokashi.swift in Sources */,
+				EC06E04874AE3765861EB021 /* GrainGlyphView.swift in Sources */,
+				409FE5FD6E39FD47B3C78234 /* GrainTint.swift in Sources */,
+				1FC128EC2B73EB3B589F9786 /* GardenAccessoryView.swift in Sources */,
+				2B9A153E733CD9476A3F36AA /* GardenEntry.swift in Sources */,
+				974011791BB5E0C878C18852 /* WidgetDeepLink.swift in Sources */,
+				333879CE8EA53F4254918F61 /* WidgetSnapshotStore.swift in Sources */,
+				9E6685F3656258124A50DF4E /* GardenSample.swift in Sources */,
+				800C4B051A6C36287A3C8B07 /* EstampeStill.swift in Sources */,
+				C6523BAF5D8F7975A09F7A2D /* CompanionText.swift in Sources */,
+				37DA3897197DB0376EF4C7E0 /* IkeruPlatformTheme.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -2101,6 +2316,11 @@
 			target = 5A17E0000000000000000001 /* IkeruShare */;
 			targetProxy = 5A17E0000000000000000012 /* PBXContainerItemProxy */;
 		};
+		9BC614B7884E63E494F539E9 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = BADC37FCCFE45485F45D2589 /* IkeruWatchWidget */;
+			targetProxy = EC865A22127560017B0D82B8 /* PBXContainerItemProxy */;
+		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
@@ -2124,6 +2344,7 @@
 		24756A11F3B03604763E175D /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = IkeruWatch/IkeruWatch.entitlements;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -2182,6 +2403,7 @@
 		7431E212CC57E62FB4CBA582 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = IkeruWatch/IkeruWatch.entitlements;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -2455,6 +2677,50 @@
 			};
 			name = Release;
 		};
+		5B8F4A391A311B2B96CEE2CF /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = IkeruWatchWidget/IkeruWatchWidget.entitlements;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = IkeruWatchWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ikeru.app.watch.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
+		3FCBD28B9FF5DABB9A2E9F7B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = IkeruWatchWidget/IkeruWatchWidget.entitlements;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = IkeruWatchWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ikeru.app.watch.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -2521,6 +2787,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
+		A3A0AE523FCDFFB0E91F3458 /* Build configuration list for PBXNativeTarget "IkeruWatchWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5B8F4A391A311B2B96CEE2CF /* Debug */,
+				3FCBD28B9FF5DABB9A2E9F7B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -2544,6 +2819,10 @@
 			productName = IkeruCore;
 		};
 		5A17E000000000000000000E /* IkeruCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = IkeruCore;
+		};
+		DD9E0D080E4B07C10968B7BE /* IkeruCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = IkeruCore;
 		};

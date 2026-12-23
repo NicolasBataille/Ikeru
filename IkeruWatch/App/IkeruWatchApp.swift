@@ -2,8 +2,7 @@ import SwiftUI
 
 @main
 struct IkeruWatchApp: App {
-
-    @StateObject private var sessionManager = WatchSessionManager.shared
+    @State private var garden = WatchGarden.shared
 
     init() {
         WatchSessionManager.shared.activate()
@@ -11,8 +10,16 @@ struct IkeruWatchApp: App {
 
     var body: some Scene {
         WindowGroup {
-            WatchHomeView()
-                .environmentObject(sessionManager)
+            #if DEBUG
+            if WatchDemo.screen == "faces" { ComplicationGallery() } else { home }
+            #else
+            home
+            #endif
         }
+        .backgroundTask(.watchConnectivity) { await WatchSessionManager.shared.listen() }
+    }
+
+    private var home: some View {
+        WatchHomeView().environment(garden)
     }
 }

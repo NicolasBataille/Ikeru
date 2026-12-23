@@ -81,6 +81,8 @@ struct IkeruApp: App {
     @State private var profileViewModel: ProfileViewModel?
     @State private var showOnboarding = false
     @State private var hasCheckedProfile = false
+    /// A widget tap that arrived before the tabs did.
+    @State private var pendingDeepLink: URL?
     @State private var hasFinishedLaunch: Bool = IkeruApp.hasPlayedLaunchAnimation
     /// The app is built underneath before the launch layer goes.
     @State private var isMainContentMounted: Bool = IkeruApp.hasPlayedLaunchAnimation
@@ -242,6 +244,11 @@ struct IkeruApp: App {
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .background {
                 schedulePreWarmTask()
+                // A drill, a dictionary word, a change of profile: whatever
+                // was done, the widget must agree with what was just closed.
+                Task { @MainActor in
+                    await WidgetSnapshotRefresher.refresh(modelContainer: modelContainer, force: true)
+                }
             } else if newPhase == .active {
                 Task { @MainActor in
                     await WidgetSnapshotRefresher.refresh(modelContainer: modelContainer)
@@ -301,18 +308,32 @@ struct IkeruApp: App {
 
     // MARK: - Deep Links
 
-    /// Handles `ikeru://…` URLs — currently only the home-screen widget's
-    /// `.widgetURL`, which routes into a review session via the same
-    /// notification the "Review Japanese" Siri Shortcut already posts
-    /// (see `ShortcutsManager.swift`).
+    /// Handles `ikeru://…` URLs, which the widgets and the watch set (see
+    /// `WidgetDeepLink`). A session is asked for the same way a shortcut does.
     private func handleDeepLink(_ url: URL) {
         guard url.scheme == "ikeru" else { return }
+        // Launched by the tap: nobody is there to listen yet. Kept until the
+        // tabs are on screen.
+        guard hasCheckedProfile, isMainContentMounted || hasFinishedLaunch else {
+            pendingDeepLink = url
+            return
+        }
         switch url.host {
         case "review":
             ShortcutRequest.ask(.session)
+        case "garden":
+            NotificationCenter.default.post(name: .openGarden, object: nil)
         default:
             Logger.ui.info("Unhandled deep link host: \(url.host ?? "nil", privacy: .public)")
         }
+    }
+
+    private func openPendingDeepLink() async {
+        guard let url = pendingDeepLink else { return }
+        // One turn for the tabs to subscribe.
+        try? await Task.sleep(for: .milliseconds(150))
+        pendingDeepLink = nil
+        handleDeepLink(url)
     }
 
     // MARK: - Main Content
@@ -321,6 +342,7 @@ struct IkeruApp: App {
     private var mainContent: some View {
         if hasCheckedProfile {
             MainTabView()
+                .task { await openPendingDeepLink() }
                 .fullScreenCover(isPresented: $showOnboarding) {
                     NameEntryView()
                         .environment(\.profileViewModel, profileViewModel)

@@ -66,7 +66,9 @@ what would close it. It is kept deliberately unflattering.
 Ikeru/          iOS app target — SwiftUI views, view models
 IkeruCore/      Swift package — models, services, repositories, theme
 IkeruWatch/     watchOS companion, embedded in the iPhone app
-IkeruWidget/    home-screen widget extension
+IkeruWatchWidget/  complications, embedded in the watch app
+IkeruWidget/    home-screen, lock-screen and Live Activity extension
+Shared/         views and payloads compiled into several of these targets
 IkeruTests/     app-target tests
 ```
 
