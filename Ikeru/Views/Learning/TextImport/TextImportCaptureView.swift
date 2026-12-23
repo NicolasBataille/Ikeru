@@ -141,8 +141,8 @@ struct TextImportCaptureView: View {
                 .scrollContentBackground(.hidden)
                 // A ceiling as well as a floor: the field grows with its
                 // content, and three thousand characters would push the way
-                // forward far below the screen.
-                .frame(minHeight: 118, maxHeight: 300)
+                // forward far below the screen, or under the keyboard.
+                .frame(minHeight: 118, maxHeight: isEditing ? 118 : 300)
                 .padding(12)
                 .focused($isEditing)
                 .autocorrectionDisabled()

@@ -93,6 +93,9 @@ struct MainTabView: View {
                 .ignoresSafeArea(.keyboard)
                 .ignoresSafeArea(.container, edges: .bottom)
         }
+        // On the stack too: a stack that shrinks for the keyboard carries the
+        // bar up with it, over whatever button sits under the field.
+        .ignoresSafeArea(.keyboard)
         .overlayPreferenceValue(TourAnchorKey.self) { anchors in
             GeometryReader { proxy in
                 if tourController.isActive {
