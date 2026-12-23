@@ -284,6 +284,7 @@
 		F08974375D7E7D73103EC9AB /* GrainTint.swift in Sources */ = {isa = PBXBuildFile; fileRef = 937A8BF67F5052565A4AFD5F /* GrainTint.swift */; };
 		54A60362DAA45DC91408BAD0 /* KanaMemoCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BB45C24AFC9CE27759D04C4 /* KanaMemoCard.swift */; };
 		56F6B95052FF8F8A2844E32C /* kana-memo.json in Resources */ = {isa = PBXBuildFile; fileRef = 88E6E1AD6C8284D493555450 /* kana-memo.json */; };
+		15FD18F418FFAFC750E06E28 /* talks.json in Resources */ = {isa = PBXBuildFile; fileRef = 66E2AE1069BFB0614574AC8F /* talks.json */; };
 		0251123A3765F7DB03E9B046 /* FirstLessonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F99D797E0F34C2E4F26B411 /* FirstLessonView.swift */; };
 		1300DD5CD3DF2CFF29011A82 /* OnboardingPlanter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAFF440A0A33AF864D6BE63F /* OnboardingPlanter.swift */; };
 		3DEC8AB69D93C4E53D5B4F5F /* PlacementStep.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D92F4AB346BAF9F6A9DE64C /* PlacementStep.swift */; };
@@ -300,6 +301,11 @@
 		7BDC1447CD632CDA2D876565 /* SettingsHelpView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8F3EC93A62CBDE1F3E50566 /* SettingsHelpView.swift */; };
 		FCBD8029918943B5DF97DEBE /* SettingsLearningView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31CC9089A19E545A7D714B3A /* SettingsLearningView.swift */; };
 		26ACB450A4DB3D16AA9FBEDA /* SettingsProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA05E3CCA3DD20B82B2EF23F /* SettingsProfileView.swift */; };
+		AB7625DF80401B7CC6209065 /* AIConsentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA6AB7425C5D517B9D6F51FB /* AIConsentView.swift */; };
+		1987CAD03E0CF67046ED222C /* EncounterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26277E8FD3F63739AF8CC465 /* EncounterView.swift */; };
+		9E34578FBCEFBCA3AA7AEE12 /* GuidedTalkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5773726B4E77AF40299408C4 /* GuidedTalkView.swift */; };
+		DF292F62E712AA52A6354306 /* RubyLine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8CE322968A427038E9232E2D /* RubyLine.swift */; };
+		9DB6221CC2A9CD26B8FA81A6 /* SakuraView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9CBDE87AC4426D29F82FACB /* SakuraView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -642,6 +648,7 @@
 		937A8BF67F5052565A4AFD5F /* GrainTint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrainTint.swift; sourceTree = "<group>"; };
 		3BB45C24AFC9CE27759D04C4 /* KanaMemoCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KanaMemoCard.swift; sourceTree = "<group>"; };
 		88E6E1AD6C8284D493555450 /* kana-memo.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "kana-memo.json"; sourceTree = "<group>"; };
+		66E2AE1069BFB0614574AC8F /* talks.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "talks.json"; sourceTree = "<group>"; };
 		7F99D797E0F34C2E4F26B411 /* FirstLessonView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirstLessonView.swift; sourceTree = "<group>"; };
 		AAFF440A0A33AF864D6BE63F /* OnboardingPlanter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingPlanter.swift; sourceTree = "<group>"; };
 		3D92F4AB346BAF9F6A9DE64C /* PlacementStep.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlacementStep.swift; sourceTree = "<group>"; };
@@ -658,6 +665,11 @@
 		F8F3EC93A62CBDE1F3E50566 /* SettingsHelpView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsHelpView.swift; sourceTree = "<group>"; };
 		31CC9089A19E545A7D714B3A /* SettingsLearningView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsLearningView.swift; sourceTree = "<group>"; };
 		EA05E3CCA3DD20B82B2EF23F /* SettingsProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsProfileView.swift; sourceTree = "<group>"; };
+		DA6AB7425C5D517B9D6F51FB /* AIConsentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIConsentView.swift; sourceTree = "<group>"; };
+		26277E8FD3F63739AF8CC465 /* EncounterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EncounterView.swift; sourceTree = "<group>"; };
+		5773726B4E77AF40299408C4 /* GuidedTalkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuidedTalkView.swift; sourceTree = "<group>"; };
+		8CE322968A427038E9232E2D /* RubyLine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RubyLine.swift; sourceTree = "<group>"; };
+		B9CBDE87AC4426D29F82FACB /* SakuraView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SakuraView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -768,6 +780,7 @@
 			isa = PBXGroup;
 			children = (
 				88E6E1AD6C8284D493555450 /* kana-memo.json */,
+				66E2AE1069BFB0614574AC8F /* talks.json */,
 				D5D9BA9F4FDA871221354B88 /* n5-content.sqlite */,
 				A1B2C3D40000000000000001 /* jmdict.sqlite */,
 			);
@@ -859,6 +872,7 @@
 		58EFC03C1940A4C5948A11CA /* Learning */ = {
 			isa = PBXGroup;
 			children = (
+				9FA79CA248DBCE95BDEBADBC /* Sakura */,
 				75ADD0EF97D0271040A894B5 /* TextImport */,
 				15CB0667583EC6D52A9954F3 /* CardReview */,
 				6BD85ED735A9A13C87CB65D6 /* Conversation */,
@@ -1426,6 +1440,18 @@
 			path = FirstLesson;
 			sourceTree = "<group>";
 		};
+		9FA79CA248DBCE95BDEBADBC /* Sakura */ = {
+			isa = PBXGroup;
+			children = (
+				B9CBDE87AC4426D29F82FACB /* SakuraView.swift */,
+				8CE322968A427038E9232E2D /* RubyLine.swift */,
+				5773726B4E77AF40299408C4 /* GuidedTalkView.swift */,
+				26277E8FD3F63739AF8CC465 /* EncounterView.swift */,
+				DA6AB7425C5D517B9D6F51FB /* AIConsentView.swift */,
+			);
+			path = Sakura;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -1611,6 +1637,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				56F6B95052FF8F8A2844E32C /* kana-memo.json in Resources */,
+				15FD18F418FFAFC750E06E28 /* talks.json in Resources */,
 				2599E15EC556738138D16158 /* Assets.xcassets in Resources */,
 				EFFC7E378C0AE8C64CD48AEB /* PrivacyInfo.xcprivacy in Resources */,
 				699CDC8CCD6C70501B8AF94A /* n5-content.sqlite in Resources */,
@@ -1737,6 +1764,11 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				9DB6221CC2A9CD26B8FA81A6 /* SakuraView.swift in Sources */,
+				DF292F62E712AA52A6354306 /* RubyLine.swift in Sources */,
+				9E34578FBCEFBCA3AA7AEE12 /* GuidedTalkView.swift in Sources */,
+				1987CAD03E0CF67046ED222C /* EncounterView.swift in Sources */,
+				AB7625DF80401B7CC6209065 /* AIConsentView.swift in Sources */,
 				26ACB450A4DB3D16AA9FBEDA /* SettingsProfileView.swift in Sources */,
 				FCBD8029918943B5DF97DEBE /* SettingsLearningView.swift in Sources */,
 				7BDC1447CD632CDA2D876565 /* SettingsHelpView.swift in Sources */,

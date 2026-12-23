@@ -1,31 +1,22 @@
-import SwiftUI
 import IkeruCore
 import os
+import SwiftUI
 
-// MARK: - AISettingsView
-//
-// Single screen for managing every AI provider Ikeru can talk to.
-//
-// Five free providers (FoundationModels + Gemini + OpenRouter + Groq + Cerebras + GitHub Models)
-// share the same paste-API-key UX. Claude is shown last and labelled as paid because Anthropic
-// closed third-party subscription auth on 2026-04-04.
-//
-// All keys live in the Keychain via `KeychainHelper`. The view never holds the key value
-// after a save — the SecureField clears immediately and the source of truth is the Keychain.
-
+/// Who answers when the learner talks freely with Sakura: the phone itself
+/// when it can, or a service the learner has a key for.
+///
+/// Keys live in the Keychain through `KeychainHelper`. This screen never keeps
+/// one after it is saved: the field empties, and only "a key is in place" is
+/// shown afterwards.
 struct AISettingsView: View {
 
     @Environment(\.aiRouterService) private var aiRouterService
+    @AppStorage(CloudAIConsent.defaultsKey) private var isCloudAllowed = false
 
-    @State private var inputs: [String: String] = [:]
     @State private var configured: Set<String> = []
-    @State private var foundationModelsAvailable = false
-    @State private var localGPUStatus: LocalGPUDiscoveryStatus = .notFound
-    @State private var showingSaveConfirmation = false
-    @State private var saveMessage = ""
-    @State private var rigViewModel: RigSettingsViewModel?
-
-    @Environment(\.assetCache) private var assetCache
+    @State private var isOnDeviceReady = false
+    @State private var areOthersShown = false
+    @State private var hasFailed = false
 
     private let keychainStore: any KeychainStore
 
@@ -33,442 +24,212 @@ struct AISettingsView: View {
         self.keychainStore = keychainStore
     }
 
-    // MARK: - Provider catalogue (single source of truth)
+    var body: some View {
+        SettingsPage(title: "Settings.AI.Title") {
+            Text("Settings.AI.Intro")
+                .font(.ikeruBodyLarge)
+                .foregroundStyle(Color.ikeruTextPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 4)
 
-    private static let recommendedProviders: [CloudProviderEntry] = [
-        CloudProviderEntry(
-            id: "gemini",
-            title: "Gemini",
-            subtitle: "Google AI Studio · Free tier",
-            keychainKey: KeychainKeys.geminiAPIKey,
-            signupURL: URL(string: "https://aistudio.google.com/apikey")!
-        ),
-    ]
+            SettingsGroup(title: "Settings.AI.Key", footer: "Settings.AI.Key.Footer") {
+                keyRows(.gemini)
+            }
 
-    private static let advancedProviders: [CloudProviderEntry] = [
-        CloudProviderEntry(
-            id: "openrouter",
-            title: "OpenRouter",
-            subtitle: "Multi-model gateway · Free Llama/DeepSeek/Qwen",
-            keychainKey: KeychainKeys.openRouterAPIKey,
-            signupURL: URL(string: "https://openrouter.ai/keys")!
-        ),
-        CloudProviderEntry(
-            id: "groq",
-            title: "Groq",
-            subtitle: "Llama 3.3 70B · Sub-second latency · Free tier",
-            keychainKey: KeychainKeys.groqAPIKey,
-            signupURL: URL(string: "https://console.groq.com/keys")!
-        ),
-        CloudProviderEntry(
-            id: "cerebras",
-            title: "Cerebras",
-            subtitle: "Llama 3.3 70B · Wafer-scale silicon · Free tier",
-            keychainKey: KeychainKeys.cerebrasAPIKey,
-            signupURL: URL(string: "https://cloud.cerebras.ai")!
-        ),
-        CloudProviderEntry(
-            id: "github",
-            title: "GitHub Models",
-            subtitle: "Llama / Phi / Mistral via your GitHub PAT",
-            keychainKey: KeychainKeys.githubModelsAPIKey,
-            signupURL: URL(string: "https://github.com/settings/personal-access-tokens")!
-        ),
-    ]
+            if !configured.isEmpty {
+                SettingsGroup(footer: "Settings.AI.Consent.Footer") {
+                    SettingsToggleRow(
+                        title: "Settings.AI.Consent", isOn: $isCloudAllowed, accessibilityID: "settings.ai.consent"
+                    )
+                }
+            }
 
-    private static let allCloudProviders: [CloudProviderEntry] = recommendedProviders + advancedProviders
+            SettingsGroup(title: "On-Device AI", footer: "Settings.AI.OnDevice.Footer") {
+                SettingsActionRow(
+                    title: "Apple Intelligence",
+                    value: String(localized: isOnDeviceReady ? "Settings.AI.Ready" : "Settings.AI.NotHere", bundle: bundle)
+                )
+            }
 
-    private static let claudeProvider = CloudProviderEntry(
-        id: "claude",
-        title: "Claude (Paid · optional)",
-        subtitle: "Anthropic API key — billed pay-as-you-go, NOT covered by your Pro/Max sub",
-        keychainKey: KeychainKeys.claudeAPIKey,
-        signupURL: URL(string: "https://console.anthropic.com/settings/keys")!
-    )
+            VStack(alignment: .leading, spacing: 20) {
+                Button { withAnimation(.easeOut(duration: 0.2)) { areOthersShown.toggle() } } label: {
+                    HStack {
+                        Text("Settings.AI.Others").font(.ikeruHeading3)
+                        Spacer()
+                        Image(systemName: "chevron.down")
+                            .font(.system(size: 13, weight: .semibold))
+                            .rotationEffect(.degrees(areOthersShown ? 180 : 0))
+                    }
+                    .foregroundStyle(Color.ikeruTextPrimary)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .padding(.horizontal, 4)
+                if areOthersShown {
+                    ForEach(CloudService.others) { service in
+                        SettingsGroup(title: service.title, footer: service.note) { keyRows(service) }
+                    }
+                }
+            }
+        }
+        .alert("Settings.AI.Failed", isPresented: $hasFailed) { Button("OK", role: .cancel) {} }
+        .task {
+            configured = Set(CloudService.allCases.filter(isConfigured).map(\.id))
+            await aiRouterService?.refreshTierStatuses()
+            isOnDeviceReady = aiRouterService?.tierStatuses[.onDevice] == .available
+        }
+    }
+
+    @Environment(\.locale) private var locale
+    private var bundle: Bundle { AppLocale.bundle(for: locale) }
+
+    @ViewBuilder
+    private func keyRows(_ service: CloudService) -> some View {
+        if configured.contains(service.id) {
+            SettingsActionRow(title: "Settings.AI.InPlace", value: service.name)
+            SettingsActionRow(title: "Settings.AI.Remove", tone: .danger) { remove(service) }
+        } else {
+            KeyEntry(service: service) { save($0, for: service) }
+        }
+    }
+
+    // MARK: Keychain
+
+    private func isConfigured(_ service: CloudService) -> Bool {
+        do {
+            return try keychainStore.load(key: service.keychainKey)?.isEmpty == false
+        } catch {
+            Logger.ai.error("Failed to read the key of \(service.name): \(error.localizedDescription)")
+            return false
+        }
+    }
+
+    private func save(_ key: String, for service: CloudService) -> Bool {
+        do {
+            try keychainStore.save(key: service.keychainKey, value: key)
+            withAnimation { _ = configured.insert(service.id) }
+            Logger.ai.info("Key saved for \(service.name)")
+            return true
+        } catch {
+            Logger.ai.error("Failed to save the key of \(service.name): \(error.localizedDescription)")
+            hasFailed = true
+            return false
+        }
+    }
+
+    private func remove(_ service: CloudService) {
+        do {
+            try keychainStore.delete(key: service.keychainKey)
+            withAnimation { _ = configured.remove(service.id) }
+        } catch {
+            Logger.ai.error("Failed to delete the key of \(service.name): \(error.localizedDescription)")
+            hasFailed = true
+        }
+    }
+}
+
+/// Two steps: get a key, paste it.
+private struct KeyEntry: View {
+    let service: CloudService
+    let onSave: (String) -> Bool
+
+    @State private var input = ""
+    private var key: String { input.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     var body: some View {
-        ZStack {
-            IkeruScreenBackground()
-                .ignoresSafeArea()
-
-            ScrollView {
-                VStack(alignment: .leading, spacing: IkeruTheme.Spacing.lg) {
-                    foundationModelsSection
-
-                    sectionHeader("Recommended")
-
-                    ForEach(Self.recommendedProviders) { entry in
-                        cloudProviderSection(entry)
-                    }
-
-                    DisclosureGroup {
-                        VStack(spacing: IkeruTheme.Spacing.lg) {
-                            ForEach(Self.advancedProviders) { entry in
-                                cloudProviderSection(entry)
-                            }
-
-                            cloudProviderSection(Self.claudeProvider)
-                        }
-                        .padding(.top, IkeruTheme.Spacing.sm)
-                    } label: {
-                        Text("Advanced")
-                            .font(.ikeruHeading3)
-                            .foregroundStyle(.ikeruTextSecondary)
-                    }
-                    .tint(.ikeruTextSecondary)
-
-                    // The VOICEVOX "Local Rig" setup is retired from the UI:
-                    // pronunciation audio now ships as pre-generated bundled
-                    // clips (BundledAudioLocator) with on-device synthesis as a
-                    // fallback, so there is nothing for the user to set up. The
-                    // `localRigSection` + rig machinery stay in the codebase
-                    // (dormant) in case a self-hosted heavy-model bridge returns.
-                    // localRigSection
-                }
-                .padding(IkeruTheme.Spacing.md)
-            }
-        }
-        .navigationTitle("Settings.AI.Title")
-        .navigationBarTitleDisplayMode(.inline)
-        .task {
-            loadExistingConfiguration()
-            localGPUStatus = .searching
-            aiRouterService?.startLocalGPUDiscovery()
-            await checkProviderStatuses()
-            if rigViewModel == nil, let cache = assetCache {
-                rigViewModel = RigSettingsViewModel(cache: cache)
-            }
-        }
-        .overlay {
-            if showingSaveConfirmation {
-                saveConfirmationToast
-            }
-        }
-    }
-
-    // MARK: - FoundationModels Section
-
-    private var foundationModelsSection: some View {
-        VStack(alignment: .leading, spacing: IkeruTheme.Spacing.md) {
-            sectionHeader("On-Device AI")
-
+        Link(destination: service.signupURL) {
             HStack {
-                VStack(alignment: .leading, spacing: IkeruTheme.Spacing.xs) {
-                    Text("Apple FoundationModels")
-                        .font(.ikeruBody)
-                        .foregroundStyle(Color.ikeruTextPrimary)
-
-                    Text("Runs on-device. No key, no network, no quota.")
-                        .font(.ikeruCaption)
-                        .foregroundStyle(.ikeruTextSecondary)
-                }
-
-                Spacer()
-
-                statusDot(available: foundationModelsAvailable)
+                Text("Settings.AI.GetKey \(service.name)").font(.ikeruBody).multilineTextAlignment(.leading)
+                Spacer(minLength: 8)
+                Image(systemName: "arrow.up.right").font(.system(size: 13, weight: .semibold))
             }
+            .foregroundStyle(Color.ikeruPrimaryAccent)
+            .padding(.horizontal, 16)
+            .frame(minHeight: 50)
+            .contentShape(Rectangle())
+            .overlay(alignment: .top) { IkeruDivider().padding(.leading, 16) }
         }
-        .tatamiRoom(.standard)
-    }
-
-    // MARK: - Generic Cloud Provider Section
-
-    @ViewBuilder
-    private func cloudProviderSection(_ entry: CloudProviderEntry) -> some View {
-        VStack(alignment: .leading, spacing: IkeruTheme.Spacing.md) {
-            HStack(alignment: .firstTextBaseline) {
-                VStack(alignment: .leading, spacing: IkeruTheme.Spacing.xs) {
-                    Text(entry.title)
-                        .font(.ikeruHeading3)
-                        .foregroundStyle(.ikeruTextSecondary)
-                    Text(LocalizedStringKey(entry.subtitle))
-                        .font(.ikeruCaption)
-                        .foregroundStyle(.ikeruTextSecondary.opacity(0.7))
-                }
-
-                Spacer()
-
-                statusDot(available: configured.contains(entry.id))
-            }
-
-            SecureField("Paste API key", text: bindingForInput(entry.id))
+        HStack(spacing: 10) {
+            SecureField("Paste API key", text: $input)
                 .font(.ikeruBody)
                 .foregroundStyle(Color.ikeruTextPrimary)
-                .padding(IkeruTheme.Spacing.sm)
-                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.ikeruSurface))
-                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.5), lineWidth: 1))
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
-
-            HStack(spacing: IkeruTheme.Spacing.sm) {
-                Button {
-                    saveKey(for: entry)
-                } label: {
-                    Text("Save")
-                        .font(.ikeruCaption)
-                        .foregroundStyle(Color.ikeruTextPrimary)
-                        .padding(.horizontal, IkeruTheme.Spacing.md)
-                        .padding(.vertical, IkeruTheme.Spacing.sm)
-                        .background(Color.ikeruPrimaryAccent)
+            if !key.isEmpty {
+                Button { if onSave(key) { input = "" } } label: {
+                    Text("Save").font(.ikeruBody.weight(.semibold)).foregroundStyle(Color.ikeruPrimaryAccent).frame(minHeight: 44)
                 }
-                .disabled(currentInput(entry.id).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-
-                if configured.contains(entry.id) {
-                    Button {
-                        deleteKey(for: entry)
-                    } label: {
-                        Text("Remove")
-                            .font(.ikeruCaption)
-                            .foregroundStyle(.ikeruSecondaryAccent)
-                            .padding(.horizontal, IkeruTheme.Spacing.md)
-                            .padding(.vertical, IkeruTheme.Spacing.sm)
-                    }
-                }
-
-                Spacer()
-
-                Link(destination: entry.signupURL) {
-                    HStack(spacing: 4) {
-                        Text("Get free key")
-                        Image(systemName: "arrow.up.right")
-                    }
-                    .font(.ikeruCaption)
-                    .foregroundStyle(.ikeruPrimaryAccent)
-                }
+                .buttonStyle(.plain)
             }
         }
-        .tatamiRoom(.standard)
-    }
-
-    // MARK: - Local Rig Section
-
-    @ViewBuilder
-    private var localRigSection: some View {
-        if let vm = rigViewModel {
-            VStack(alignment: .leading, spacing: IkeruTheme.Spacing.md) {
-                HStack(alignment: .firstTextBaseline) {
-                    VStack(alignment: .leading, spacing: IkeruTheme.Spacing.xs) {
-                        Text("Local Rig")
-                            .font(.ikeruHeading3)
-                            .foregroundStyle(.ikeruTextSecondary)
-                        Text("PC bridge for VOICEVOX TTS and future heavy models")
-                            .font(.ikeruCaption)
-                            .foregroundStyle(.ikeruTextSecondary.opacity(0.7))
-                    }
-
-                    Spacer()
-
-                    if vm.isProbing {
-                        ProgressView().scaleEffect(0.7)
-                    } else {
-                        statusDot(available: vm.probedHealth?.status == "ok")
-                    }
-                }
-
-                TextField("http://192.168.x.x:8787", text: bindingForRigURL(vm))
-                    .font(.ikeruBody)
-                    .foregroundStyle(Color.ikeruTextPrimary)
-                    .padding(IkeruTheme.Spacing.sm)
-                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.ikeruSurface))
-                    .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.5), lineWidth: 1))
-                    .textInputAutocapitalization(.never)
-                    .keyboardType(.URL)
-                    .autocorrectionDisabled()
-
-                SecureField("Shared token", text: bindingForRigToken(vm))
-                    .font(.ikeruBody)
-                    .foregroundStyle(Color.ikeruTextPrimary)
-                    .padding(IkeruTheme.Spacing.sm)
-                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.ikeruSurface))
-                    .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.5), lineWidth: 1))
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-
-                HStack(spacing: IkeruTheme.Spacing.sm) {
-                    Button {
-                        do {
-                            try vm.save()
-                            showSaveConfirmation(String(localized: "Rig settings saved"))
-                        } catch {
-                            showSaveConfirmation(String(localized: "Save failed — check URL and token"))
-                        }
-                    } label: {
-                        Text("Save")
-                            .font(.ikeruCaption)
-                            .foregroundStyle(Color.ikeruTextPrimary)
-                            .padding(.horizontal, IkeruTheme.Spacing.md)
-                            .padding(.vertical, IkeruTheme.Spacing.sm)
-                            .background(Color.ikeruPrimaryAccent)
-                    }
-
-                    Button {
-                        Task { await vm.probe() }
-                    } label: {
-                        Text("Test connection")
-                            .font(.ikeruCaption)
-                            .foregroundStyle(.ikeruPrimaryAccent)
-                            .padding(.horizontal, IkeruTheme.Spacing.md)
-                            .padding(.vertical, IkeruTheme.Spacing.sm)
-                    }
-                    .disabled(vm.urlInput.isEmpty)
-
-                    Spacer()
-                }
-
-                if let health = vm.probedHealth {
-                    Text("Connected · voicevox=\(health.voicevox) · gpu=\(health.gpu) · v\(health.version)")
-                        .font(.ikeruCaption)
-                        .foregroundStyle(.ikeruSuccess)
-                } else if let error = vm.probeError {
-                    Text(error)
-                        .font(.ikeruCaption)
-                        .foregroundStyle(.ikeruSecondaryAccent)
-                }
-            }
-            .tatamiRoom(.standard)
-        }
-    }
-
-    private func bindingForRigURL(_ vm: RigSettingsViewModel) -> Binding<String> {
-        Binding(
-            get: { vm.urlInput },
-            set: { vm.urlInput = $0 }
-        )
-    }
-
-    private func bindingForRigToken(_ vm: RigSettingsViewModel) -> Binding<String> {
-        Binding(
-            get: { vm.tokenInput },
-            set: { vm.tokenInput = $0 }
-        )
-    }
-
-    // MARK: - Shared Components
-
-    private func sectionHeader(_ title: LocalizedStringKey) -> some View {
-        Text(title)
-            .font(.ikeruHeading3)
-            .foregroundStyle(Color.ikeruTextPrimary)
-            .padding(.leading, IkeruTheme.Spacing.xs)
-    }
-
-    private func statusDot(available: Bool) -> some View {
-        Circle()
-            .fill(available ? Color.ikeruSuccess : Color.ikeruTextTertiary)
-            .frame(width: 8, height: 8)
-    }
-
-    private var saveConfirmationToast: some View {
-        VStack {
-            Spacer()
-            Text(saveMessage)
-                .font(.ikeruCaption)
-                .foregroundStyle(Color.ikeruTextPrimary)
-                .padding(IkeruTheme.Spacing.md)
-                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.ikeruSurface))
-                .padding(.bottom, IkeruTheme.Spacing.xl)
-        }
-        .transition(.move(edge: .bottom).combined(with: .opacity))
-        .animation(.easeInOut(duration: IkeruTheme.Animation.quickDuration), value: showingSaveConfirmation)
-    }
-
-    // MARK: - Bindings
-
-    private func bindingForInput(_ id: String) -> Binding<String> {
-        Binding(
-            get: { inputs[id] ?? "" },
-            set: { inputs[id] = $0 }
-        )
-    }
-
-    private func currentInput(_ id: String) -> String {
-        inputs[id] ?? ""
-    }
-
-    // MARK: - Actions
-
-    private func loadExistingConfiguration() {
-        var found: Set<String> = []
-        for entry in Self.allCloudProviders + [Self.claudeProvider] {
-            do {
-                if let value = try keychainStore.load(key: entry.keychainKey), !value.isEmpty {
-                    found.insert(entry.id)
-                }
-            } catch {
-                Logger.ai.error("Failed to read Keychain for \(entry.title): \(error.localizedDescription)")
-            }
-        }
-        configured = found
-    }
-
-    private func checkProviderStatuses() async {
-        await aiRouterService?.refreshTierStatuses()
-
-        if let statuses = aiRouterService?.tierStatuses {
-            foundationModelsAvailable = statuses[.onDevice] == .available
-            if statuses[.localGPU] == .available {
-                localGPUStatus = .found
-            } else {
-                localGPUStatus = .notFound
-            }
-        }
-    }
-
-    private func saveKey(for entry: CloudProviderEntry) {
-        let trimmed = currentInput(entry.id).trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return }
-
-        do {
-            try keychainStore.save(key: entry.keychainKey, value: trimmed)
-            configured.insert(entry.id)
-            inputs[entry.id] = ""
-            showSaveConfirmation(String(localized: "\(entry.title) key saved"))
-            Logger.ai.info("\(entry.title) API key saved to Keychain")
-        } catch {
-            Logger.ai.error("Failed to save \(entry.title) API key: \(error.localizedDescription)")
-            showSaveConfirmation(String(localized: "Failed to save \(entry.title) key"))
-        }
-    }
-
-    private func deleteKey(for entry: CloudProviderEntry) {
-        do {
-            try keychainStore.delete(key: entry.keychainKey)
-            configured.remove(entry.id)
-            showSaveConfirmation(String(localized: "\(entry.title) key removed"))
-            Logger.ai.info("\(entry.title) API key removed from Keychain")
-        } catch {
-            Logger.ai.error("Failed to delete \(entry.title) API key: \(error.localizedDescription)")
-        }
-    }
-
-    private func showSaveConfirmation(_ message: String) {
-        saveMessage = message
-        showingSaveConfirmation = true
-        Task {
-            try? await Task.sleep(for: .seconds(2))
-            showingSaveConfirmation = false
-        }
+        .padding(.horizontal, 16)
+        .frame(minHeight: 50)
+        .overlay(alignment: .top) { IkeruDivider().padding(.leading, 16) }
     }
 }
 
-// MARK: - Cloud Provider Entry
+/// The services the app can talk to, in the order they are offered.
+private enum CloudService: String, CaseIterable, Identifiable {
+    case gemini, openRouter, groq, cerebras, github, claude
 
-private struct CloudProviderEntry: Identifiable, Sendable {
-    let id: String
-    let title: String
-    /// Catalogue KEY, rendered through `Text(LocalizedStringKey(_:))`: the
-    /// struct is `Sendable`, `LocalizedStringKey` is not.
-    let subtitle: String
-    let keychainKey: String
-    let signupURL: URL
-}
+    static var others: [CloudService] { allCases.filter { $0 != .gemini } }
 
-// MARK: - LocalGPU Discovery Status
+    var id: String { rawValue }
 
-private enum LocalGPUDiscoveryStatus {
-    case found
-    case searching
-    case notFound
+    var name: String {
+        switch self {
+        case .gemini: "Google Gemini"
+        case .openRouter: "OpenRouter"
+        case .groq: "Groq"
+        case .cerebras: "Cerebras"
+        case .github: "GitHub Models"
+        case .claude: "Claude"
+        }
+    }
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .gemini: "Google Gemini"
+        case .openRouter: "OpenRouter"
+        case .groq: "Groq"
+        case .cerebras: "Cerebras"
+        case .github: "GitHub Models"
+        case .claude: "Claude"
+        }
+    }
+
+    var note: LocalizedStringKey {
+        switch self {
+        case .gemini, .openRouter, .groq, .cerebras: "Settings.AI.FreeTier"
+        case .github: "Settings.AI.GitHub"
+        case .claude: "Settings.AI.Paid"
+        }
+    }
+
+    var keychainKey: String {
+        switch self {
+        case .gemini: KeychainKeys.geminiAPIKey
+        case .openRouter: KeychainKeys.openRouterAPIKey
+        case .groq: KeychainKeys.groqAPIKey
+        case .cerebras: KeychainKeys.cerebrasAPIKey
+        case .github: KeychainKeys.githubModelsAPIKey
+        case .claude: KeychainKeys.claudeAPIKey
+        }
+    }
+
+    var signupURL: URL {
+        let address = switch self {
+        case .gemini: "https://aistudio.google.com/apikey"
+        case .openRouter: "https://openrouter.ai/keys"
+        case .groq: "https://console.groq.com/keys"
+        case .cerebras: "https://cloud.cerebras.ai"
+        case .github: "https://github.com/settings/personal-access-tokens"
+        case .claude: "https://console.anthropic.com/settings/keys"
+        }
+        // Literal addresses, checked by hand: they cannot fail to parse.
+        return URL(string: address)!
+    }
 }
 
 // MARK: - Environment Key for AIRouterService

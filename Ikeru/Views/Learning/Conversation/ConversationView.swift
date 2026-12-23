@@ -23,244 +23,127 @@ struct ConversationView: View {
     }
 
     var body: some View {
-        ZStack {
-            IkeruScreenBackground()
-                .ignoresSafeArea()
-
-            VStack(spacing: 0) {
-                if isInitializing {
-                    loadingSection
-                } else if !viewModel.isAIAvailable {
-                    aiUnavailableSection
-                } else if viewModel.showWelcome {
-                    welcomeSection
-                } else {
-                    messageList
-                        // Tap (not drag) anywhere on the message list dismisses
-                        // the keyboard so the user can scroll/read without it.
-                        .onTapGesture {
-                            UIApplication.shared.sendAction(
-                                #selector(UIResponder.resignFirstResponder),
-                                to: nil, from: nil, for: nil
-                            )
-                        }
+        VStack(spacing: 0) {
+            if isInitializing {
+                ProgressView().tint(Color.ikeruPrimaryAccent).frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if !viewModel.companiesAwaitingConsent.isEmpty {
+                AIConsentView(companies: viewModel.companiesAwaitingConsent) {
+                    CloudAIConsent.set(true)
+                    Task { await viewModel.onAppear() }
                 }
-
-                if !isInitializing && viewModel.isAIAvailable {
-                    inputBar
-                }
+            } else if !viewModel.isAIAvailable {
+                unavailable
+            } else {
+                if viewModel.showWelcome { welcome } else { messageList }
+                inputBar
             }
         }
-        .navigationTitle("Conversation")
+        .background { IkeruScreenBackground().ignoresSafeArea() }
+        .navigationTitle("Sakura.Free")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbarColorScheme(.dark, for: .navigationBar)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                levelBadge
+            if viewModel.isAIAvailable {
+                ToolbarItem(placement: .topBarTrailing) { levelMenu }
             }
         }
         .task {
-            // Mirror the in-app language into the view model BEFORE onAppear —
-            // onAppear can immediately send a seeded opening message, and that
-            // first send must already carry the right interfaceLocale.
+            // The language goes in BEFORE onAppear: a seeded opening message
+            // may leave at once, and must already carry it.
             viewModel.interfaceLocale = locale
             await viewModel.onAppear()
             isInitializing = false
         }
-        .onChange(of: locale) { _, newLocale in
-            viewModel.interfaceLocale = newLocale
+        .onChange(of: locale) { _, newLocale in viewModel.interfaceLocale = newLocale }
+        // Coming back from the key settings, look again.
+        .onAppear {
+            guard !isInitializing, !viewModel.isAIAvailable else { return }
+            Task { await viewModel.onAppear() }
         }
     }
 
-    // MARK: - Loading Section
+    // MARK: - Nobody to answer
 
-    private var loadingSection: some View {
-        VStack(spacing: IkeruTheme.Spacing.md) {
-            Spacer()
-            ProgressView()
-                .tint(Color.ikeruPrimaryAccent)
-            Spacer()
-        }
-        .frame(maxWidth: .infinity)
-    }
-
-    // MARK: - AI Unavailable Section
-
-    private var aiUnavailableSection: some View {
-        VStack(spacing: IkeruTheme.Spacing.lg) {
-            Spacer()
-
-            Text("\u{6843}") // 桜
-                .font(.system(size: 64, weight: .light, design: .serif))
-                .foregroundStyle(Color.ikeruPrimaryAccent.opacity(0.45))
-
-            // Offline and "no key configured" are different situations: nudging
-            // an offline learner to go set up an AI key is a dark pattern (there
-            // is nothing they can do about it right now), so the two get
-            // distinct, honest copy.
-            if viewModel.isOffline {
-                offlineNotice
-            } else {
-                keySetupCTA
-            }
-
-            Spacer()
-        }
-        .padding(.horizontal, IkeruTheme.Spacing.lg)
-    }
-
-    /// Shown when the device has no network. No setup button — there is
-    /// nothing actionable to offer while offline.
-    private var offlineNotice: some View {
-        VStack(spacing: IkeruTheme.Spacing.sm) {
-            Text("Sakura.NoAI.Title")
-                .ikeruScaledFont(22, weight: .light, design: .serif, relativeTo: .title3)
-                .foregroundStyle(Color.ikeruTextPrimary)
-                .multilineTextAlignment(.center)
-
-            Text("Sakura.NoAI.Offline")
-                .ikeruScaledFont(14, relativeTo: .body)
-                .foregroundStyle(Color.ikeruTextSecondary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, IkeruTheme.Spacing.lg)
-        }
-    }
-
-    /// Compact "bring your own key" CTA — shown only when the device is
-    /// online and simply has no working AI provider configured, so setting
-    /// one up in Settings → AI is an action the learner can take right now.
-    private var keySetupCTA: some View {
-        VStack(spacing: IkeruTheme.Spacing.md) {
-            Text("Sakura.NoAI.KeySetup")
-                .ikeruScaledFont(14, relativeTo: .body)
-                .foregroundStyle(Color.ikeruTextSecondary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, IkeruTheme.Spacing.lg)
-
-            NavigationLink {
-                AISettingsView()
-            } label: {
-                HStack(spacing: 10) {
-                    Image(systemName: "gearshape.fill")
-                        .font(.system(size: 13, weight: .semibold))
-                    Text("Sakura.NoAI.Setup")
-                        .ikeruScaledFont(13, weight: .bold, relativeTo: .caption)
-                        .tracking(1.4)
-                }
-                .foregroundStyle(Color.ikeruBackground)
-                .padding(.horizontal, 18)
-                .padding(.vertical, 12)
-                .background(Color.ikeruPrimaryAccent)
-            }
-            .buttonStyle(.plain)
-        }
-    }
-
-    // MARK: - Welcome Section
-
-    private var welcomeSection: some View {
-        ScrollView {
-            VStack(spacing: IkeruTheme.Spacing.xl) {
-                Spacer(minLength: IkeruTheme.Spacing.xl)
-
-                // Canonical Sakura avatar — square sumi frame with 桜 serif
-                ZStack {
-                    Rectangle()
-                        .fill(
-                            LinearGradient(
-                                colors: [
-                                    Color(red: 0.165, green: 0.133, blue: 0.102),
-                                    Color(red: 0.078, green: 0.067, blue: 0.051)
-                                ],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-                        .overlay(
-                            Rectangle()
-                                .strokeBorder(TatamiTokens.goldDim, lineWidth: 1)
-                        )
-                        .frame(width: 80, height: 80)
-
-                    Text("\u{685C}") // 桜
-                        .font(.system(size: 44, weight: .light, design: .serif))
-                        .foregroundStyle(Color.ikeruPrimaryAccent)
-                }
-
-                // Title + descriptor
-                VStack(spacing: IkeruTheme.Spacing.xs) {
-                    Text("Meet Sakura")
-                        .ikeruScaledFont(26, weight: .light, design: .serif, relativeTo: .title2)
-                        .foregroundStyle(Color.ikeruTextPrimary)
-
-                    Text("Your Japanese conversation partner")
-                        .ikeruScaledFont(14, weight: .regular, relativeTo: .body)
-                        .foregroundStyle(Color.ikeruTextSecondary)
-
-                    // JLPT level badge — encre rectangle, no capsule
-                    Text(viewModel.jlptLevel.displayName)
-                        .ikeruScaledFont(11, weight: .semibold, relativeTo: .caption)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                        .foregroundStyle(Color.ikeruPrimaryAccent)
-                        .tracking(1.4)
-                        .padding(.horizontal, IkeruTheme.Spacing.sm)
-                        .padding(.vertical, IkeruTheme.Spacing.xs)
-                        .overlay(
-                            Rectangle()
-                                .strokeBorder(TatamiTokens.goldDim, lineWidth: 1)
-                        )
-                        .padding(.top, IkeruTheme.Spacing.xs)
-                }
-                .multilineTextAlignment(.center)
-
-                // Suggestion chips — rectangle + sumi corners, not Capsule.
-                // Level- and language-aware: a beginner (N5) gets simple openers
-                // in their own language; from N4 up, short Japanese openers.
-                VStack(spacing: IkeruTheme.Spacing.sm) {
-                    ForEach(starters(for: viewModel.jlptLevel, locale: locale)) { starter in
-                        suggestionButton(starter)
+    /// No network and no key are two different things: only one of them can
+    /// be fixed from here.
+    private var unavailable: some View {
+        GeometryReader { space in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    portrait(height: space.size.height * 0.36, mood: .puzzled)
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text(viewModel.isOffline ? "Sakura.NoAI.Title" : "Sakura.NoKey.Title")
+                            .font(.ikeruHeading2)
+                            .foregroundStyle(Color.ikeruTextPrimary)
+                            .accessibilityAddTraits(.isHeader)
+                        Text(viewModel.isOffline ? "Sakura.NoAI.Offline" : "Sakura.NoAI.KeySetup")
+                            .font(.ikeruBodyLarge)
+                            .foregroundStyle(Color.ikeruTextSecondary)
+                        if !viewModel.isOffline {
+                            NavigationLink { AISettingsView() } label: {
+                                Text("Sakura.NoAI.Setup").frame(maxWidth: .infinity)
+                            }
+                            .ikeruButtonStyle(.primary)
+                            .padding(.top, 10)
+                        }
                     }
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 24)
                 }
-
-                Spacer(minLength: IkeruTheme.Spacing.xl)
+                .containerRelativeFrame(.horizontal)
             }
-            .padding(.horizontal, IkeruTheme.Spacing.lg)
-            .frame(maxWidth: .infinity)
+            .scrollBounceBehavior(.basedOnSize)
         }
     }
 
-    // MARK: - Suggestion Button
+    // MARK: - Welcome
 
-    /// Affiche le japonais, et sous lui sa glose quand il y en a une — c'est
-    /// le japonais qui part (OBS2-030). Un débutant peut donc envoyer une
-    /// vraie phrase japonaise sans la comprendre à l'aveugle.
-    private func suggestionButton(_ starter: ChatStarter) -> some View {
+    private func portrait(height: CGFloat, mood: EncounterPicture.Mood) -> some View {
+        let now = Calendar.current.dateComponents([.hour, .month], from: Date())
+        var picture = EncounterPicture(place: .home, hour: Double(now.hour ?? 14), month: now.month ?? 4, mood: mood)
+        picture.fade = 0.18
+        return EncounterView(picture: picture).frame(height: height)
+    }
+
+    private var welcome: some View {
+        GeometryReader { space in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    portrait(height: space.size.height * 0.42, mood: .calm)
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("Sakura.Welcome")
+                            .font(.ikeruHeading3)
+                            .foregroundStyle(Color.ikeruTextPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        ForEach(starters(for: viewModel.jlptLevel, locale: locale)) { starterRow($0) }
+                    }
+                    .padding(.horizontal, 24)
+                }
+                .containerRelativeFrame(.horizontal)
+                .padding(.bottom, 16)
+            }
+        }
+    }
+
+    /// Shows the Japanese, and its gloss when there is one: the Japanese is
+    /// what goes out, so a beginner never sends a sentence blindly (OBS2-030).
+    private func starterRow(_ starter: ChatStarter) -> some View {
         Button {
             Task { await viewModel.sendMessage(starter.sent) }
         } label: {
-            VStack(spacing: 2) {
-                Text(starter.sent)
-                    .font(.ikeruBody)
-                    .foregroundStyle(Color.ikeruPrimaryAccent)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(verbatim: starter.sent)
+                    .font(.custom(IkeruTheme.Typography.FontFamily.kanjiSerif, size: 18, relativeTo: .body))
+                    .foregroundStyle(Color.ikeruTextPrimary)
                 if let gloss = starter.gloss {
-                    Text(gloss)
-                        .font(.ikeruCaption)
-                        .foregroundStyle(Color.ikeruTextTertiary)
+                    Text(verbatim: gloss).font(.ikeruBody).foregroundStyle(Color.ikeruTextSecondary)
                 }
             }
-                .frame(maxWidth: .infinity)
-                .padding(.horizontal, IkeruTheme.Spacing.md)
-                .padding(.vertical, IkeruTheme.Spacing.sm)
-                .background(
-                    Color.ikeruPrimaryAccent.opacity(0.07)
-                )
-                .overlay(
-                    Rectangle()
-                        .strokeBorder(TatamiTokens.goldDim.opacity(0.5), lineWidth: 1)
-                )
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .sheetSurface(radius: 14)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressedSheetStyle())
     }
 
     // MARK: - Starter Chips
@@ -331,7 +214,7 @@ struct ConversationView: View {
                 .padding(.top, IkeruTheme.Spacing.md)
                 .padding(.bottom, IkeruTheme.Spacing.lg)
             }
-            .scrollClipDisabled()
+            .scrollDismissesKeyboard(.interactively)
             .onChange(of: viewModel.messages.count) { _, _ in
                 scrollToBottom(proxy: proxy)
             }
@@ -354,148 +237,87 @@ struct ConversationView: View {
             }
             .padding(.horizontal, IkeruTheme.Spacing.md)
             .padding(.vertical, IkeruTheme.Spacing.sm)
-            .background(
-                Rectangle()
-                    .fill(Color.ikeruSunken)
-            )
+            .background(Color.ikeruSunken, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
 
             Spacer()
         }
     }
 
-    // MARK: - Error Banner
+    // MARK: - Error
 
     private func errorBanner(_ message: String) -> some View {
-        HStack(spacing: IkeruTheme.Spacing.sm) {
-            // Encre warning mark — no pink/rose icon
-            Text("—")
-                .ikeruScaledFont(14, weight: .semibold, design: .serif, relativeTo: .body)
-                .foregroundStyle(Color.ikeruPrimaryAccent)
-
-            // message is a catalogue KEY (resolved via the injected \.locale so
-            // it honours the in-app language); unknown keys fall back to verbatim.
+        VStack(alignment: .leading, spacing: 8) {
+            // `message` is a catalogue key, resolved in the language of the app.
             Text(LocalizedStringKey(message))
-                .font(.ikeruCaption)
-                .foregroundStyle(.ikeruTextSecondary)
-
-            Spacer()
-
-            Button("Retry") {
-                Task { await viewModel.retryLastMessage() }
-            }
-            .font(.ikeruCaption)
-            .fontWeight(.semibold)
-            .foregroundStyle(Color.ikeruPrimaryAccent)
+                .font(.ikeruBody)
+                .foregroundStyle(Color.ikeruTextPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+            Button("Retry") { Task { await viewModel.retryLastMessage() } }
+                .font(.ikeruBody.weight(.semibold))
+                .foregroundStyle(Color.ikeruPrimaryAccent)
+                .frame(minHeight: 36)
         }
-        .padding(IkeruTheme.Spacing.sm)
-        .background(
-            Rectangle()
-                .fill(Color.ikeruSurface)
-        )
-        .overlay(alignment: .top) {
-            Rectangle().fill(TatamiTokens.goldDim.opacity(0.5)).frame(height: 1)
-        }
-        .overlay(alignment: .bottom) {
-            Rectangle().fill(TatamiTokens.goldDim.opacity(0.3)).frame(height: 1)
-        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .sheetSurface(outline: Color.ikeruWarning.opacity(0.5), radius: 14)
     }
 
-    // MARK: - Input Bar
+    // MARK: - Input
 
     private var inputBar: some View {
-        VStack(spacing: 0) {
-            IkeruDivider()
-
-            HStack(spacing: IkeruTheme.Spacing.sm) {
-                voiceButton
-
-                TextField("Type in Japanese...", text: $viewModel.inputText, axis: .vertical)
-                    .font(.ikeruBody)
-                    .foregroundStyle(Color.ikeruTextPrimary)
-                    .lineLimit(1...4)
-                    .textFieldStyle(.plain)
-                    .padding(.horizontal, IkeruTheme.Spacing.sm)
-                    .padding(.vertical, IkeruTheme.Spacing.sm)
-                    .background(
-                        Rectangle()
-                            .fill(Color.ikeruSunken)
-                    )
-                    .onSubmit {
-                        Task { await viewModel.sendMessage() }
-                    }
-
-                sendButton
-            }
-            .padding(.horizontal, IkeruTheme.Spacing.md)
-            .padding(.vertical, IkeruTheme.Spacing.sm)
-            .background(Color.ikeruBackground.opacity(0.95))
+        HStack(alignment: .bottom, spacing: 8) {
+            if viewModel.isVoiceAvailable { voiceButton }
+            TextField("Type in Japanese...", text: $viewModel.inputText, axis: .vertical)
+                .font(.ikeruBodyLarge)
+                .foregroundStyle(Color.ikeruTextPrimary)
+                .lineLimit(1...4)
+                .textFieldStyle(.plain)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 11)
+                .sheetSurface(radius: 22)
+                .onSubmit { Task { await viewModel.sendMessage() } }
+            sendButton
         }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .background(Color.ikeruBackground)
     }
-
-    // MARK: - Voice Button
 
     private var voiceButton: some View {
-        Button {
-            viewModel.toggleVoiceInput()
-        } label: {
+        Button { viewModel.toggleVoiceInput() } label: {
             Image(systemName: viewModel.isVoiceActive ? "mic.fill" : "mic")
-                .font(.system(size: 20))
-                .foregroundStyle(
-                    viewModel.isVoiceActive
-                        ? Color.ikeruPrimaryAccent
-                        : .ikeruTextSecondary
-                )
-                .frame(width: 36, height: 36)
-                .background(
-                    viewModel.isVoiceActive
-                        ? Color.ikeruPrimaryAccent.opacity(0.15)
-                        : Color.clear
-                )
-                .animation(.easeInOut(duration: 0.2), value: viewModel.isVoiceActive)
+                .font(.system(size: 18, weight: .medium))
+                .foregroundStyle(viewModel.isVoiceActive ? Color.ikeruPrimaryAccent : Color.ikeruTextSecondary)
+                .frame(width: 44, height: 44)
         }
+        .accessibilityLabel(Text("Sakura.Speak"))
     }
-
-    // MARK: - Send Button
 
     private var sendButton: some View {
-        Button {
-            Task { await viewModel.sendMessage() }
-        } label: {
-            Image(systemName: "arrow.up.circle.fill")
-                .font(.system(size: 32))
-                .foregroundStyle(
-                    viewModel.canSend
-                        ? Color.ikeruPrimaryAccent
-                        : .ikeruTextSecondary
-                )
-                .animation(.easeInOut(duration: 0.15), value: viewModel.canSend)
+        Button { Task { await viewModel.sendMessage() } } label: {
+            Image(systemName: "arrow.up")
+                .font(.system(size: 17, weight: .bold))
+                .foregroundStyle(viewModel.canSend ? Color.ikeruOnAccent : Color.ikeruTextTertiary)
+                .frame(width: 44, height: 44)
+                .background(viewModel.canSend ? Color.ikeruPrimaryAccent : Color.ikeruSunken, in: Circle())
         }
-        .disabled(!viewModel.canSend)
+        .buttonStyle(.plain)
+        .allowsHitTesting(viewModel.canSend)
+        .accessibilityLabel(Text("Sakura.Send"))
     }
 
-    // MARK: - Level Badge
+    // MARK: - Level
 
-    private var levelBadge: some View {
+    private var levelMenu: some View {
         Menu {
             Picker("Sakura.Level.Picker", selection: $viewModel.jlptLevel) {
-                ForEach(JLPTLevel.allCases) { level in
-                    Text(level.displayName).tag(level)
-                }
+                ForEach(JLPTLevel.allCases) { level in Text(level.displayName).tag(level) }
             }
         } label: {
-            Text(viewModel.jlptLevel.displayName)
-                .font(.ikeruCaption)
-                .fontWeight(.semibold)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .foregroundStyle(Color.ikeruPrimaryAccent)
-                .padding(.horizontal, IkeruTheme.Spacing.sm)
-                .padding(.vertical, IkeruTheme.Spacing.xs)
-                .overlay(
-                    Rectangle()
-                        .strokeBorder(TatamiTokens.goldDim, lineWidth: 1)
-                )
+            Text(viewModel.jlptLevel.displayName).font(.ikeruBody.weight(.semibold)).foregroundStyle(Color.ikeruPrimaryAccent)
         }
+        .accessibilityLabel(Text("Sakura.Level.Picker"))
     }
 
     // MARK: - Scroll Helpers
@@ -554,5 +376,4 @@ private struct TypingDot: View {
             )
         )
     }
-    .preferredColorScheme(.dark)
 }

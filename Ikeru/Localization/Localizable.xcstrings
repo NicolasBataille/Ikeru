@@ -11170,13 +11170,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Set up AI"
+            "value" : "Add a key"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Configurer l’IA"
+            "value" : "Ajouter une clé"
           }
         }
       }
@@ -15888,13 +15888,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sakura is unavailable right now. Tap retry."
+            "value" : "Sakura is unavailable right now. Try again."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sakura est momentanément indisponible. Touchez réessayer."
+            "value" : "Sakura est momentanément indisponible. Réessaie."
           }
         }
       }
@@ -15905,13 +15905,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Too many requests — wait a moment, then retry."
+            "value" : "Too many messages at once. Wait a moment, then try again."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trop de requêtes, patientez un instant puis réessayez."
+            "value" : "Trop de messages à la fois. Attends un instant, puis réessaie."
           }
         }
       }
@@ -15922,13 +15922,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "That took too long. Tap retry."
+            "value" : "That took too long. Try again."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cela a pris trop de temps. Touchez réessayer."
+            "value" : "C’était trop long. Réessaie."
           }
         }
       }
@@ -15956,13 +15956,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sakura sent something unexpected. Tap retry."
+            "value" : "The answer could not be read. Try again."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Réponse inattendue de Sakura. Touchez réessayer."
+            "value" : "La réponse était illisible. Réessaie."
           }
         }
       }
@@ -16041,13 +16041,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AI key missing. Add one in Settings."
+            "value" : "There is no AI key. Add one in Settings."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Clé IA manquante. Ajoutez-en une dans les Réglages."
+            "value" : "Il manque une clé IA. Ajoute-en une dans les Réglages."
           }
         }
       }
@@ -16109,13 +16109,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sakura couldn't reply. Tap retry."
+            "value" : "Sakura could not answer. Try again."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sakura n’a pas pu répondre. Touchez réessayer."
+            "value" : "Sakura n’a pas pu répondre. Réessaie."
           }
         }
       }
@@ -16126,13 +16126,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Something went wrong. Tap retry."
+            "value" : "Something went wrong. Try again."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une erreur est survenue. Touchez réessayer."
+            "value" : "Quelque chose a mal tourné. Réessaie."
           }
         }
       }
@@ -17166,13 +17166,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sakura runs on a free AI key — takes ~2 minutes."
+            "value" : "To answer whatever you write, Sakura needs an AI. A free key from Google is enough; it takes about two minutes."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sakura fonctionne avec une clé IA gratuite, environ 2 minutes."
+            "value" : "Pour répondre à tout ce que tu écris, Sakura a besoin d’une IA. Une clé gratuite de Google suffit ; compte deux minutes."
           }
         }
       }
@@ -17183,13 +17183,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You're offline — Sakura will be back once you're connected."
+            "value" : "A free conversation needs a connection. The ten encounters do not."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu es hors ligne : Sakura reviendra une fois connecté(e)."
+            "value" : "Une conversation libre a besoin d’une connexion. Les dix rencontres, non."
           }
         }
       }
@@ -19294,6 +19294,1060 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "iCloud"
+          }
+        }
+      }
+    },
+    "Talk.Leave" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave the conversation"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitter la conversation"
+          }
+        }
+      }
+    },
+    "Talk.Progress" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Progress of the conversation"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avancée de la conversation"
+          }
+        }
+      }
+    },
+    "Talk.Thread" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The conversation so far"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La conversation jusqu’ici"
+          }
+        }
+      }
+    },
+    "Talk.Translate" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Translate"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traduire"
+          }
+        }
+      }
+    },
+    "Talk.ShowAnswer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show the answer"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Montrer la réponse"
+          }
+        }
+      }
+    },
+    "Talk.Say" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Say it"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le dire"
+          }
+        }
+      }
+    },
+    "Talk.Next %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suite : %@"
+          }
+        }
+      }
+    },
+    "Talk.Close" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Head home"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rentrer"
+          }
+        }
+      }
+    },
+    "Talk.You" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toi"
+          }
+        }
+      }
+    },
+    "Talk.Verdict.Best" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Just right"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C’est exactement ça"
+          }
+        }
+      }
+    },
+    "Talk.Verdict.Ok" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You are understood"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On te comprend"
+          }
+        }
+      }
+    },
+    "Talk.Build.Empty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the words, in order"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touche les mots, dans l’ordre"
+          }
+        }
+      }
+    },
+    "Talk.Build.Miss %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not quite. %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas tout à fait. %@"
+          }
+        }
+      }
+    },
+    "Talk.End.Score %lld %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld answers right the first time."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld réponses sur %2$lld justes du premier coup."
+          }
+        }
+      }
+    },
+    "Talk.End.Words" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Words to keep"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des mots à garder"
+          }
+        }
+      }
+    },
+    "Talk.End.Words.Body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap one to put it in your dictionary."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touche un mot pour le mettre dans ton dictionnaire."
+          }
+        }
+      }
+    },
+    "Talk.End.Keep" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puts it in your dictionary"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le met dans ton dictionnaire"
+          }
+        }
+      }
+    },
+    "Talk.End.Kept" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In your dictionary"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans ton dictionnaire"
+          }
+        }
+      }
+    },
+    "Sakura.Start" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go and see her"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aller la voir"
+          }
+        }
+      }
+    },
+    "Sakura.Again" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See her again"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La revoir"
+          }
+        }
+      }
+    },
+    "Sakura.Done" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déjà vécue"
+          }
+        }
+      }
+    },
+    "Sakura.Encounters" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten encounters"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dix rencontres"
+          }
+        }
+      }
+    },
+    "Sakura.Encounters.Body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From a first good morning to a goodbye at the airport. They work without a connection, and nothing leaves your phone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D’un premier bonjour à un au revoir à l’aéroport. Elles marchent sans connexion, et rien ne quitte ton téléphone."
+          }
+        }
+      }
+    },
+    "Sakura.Free" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Talk freely"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parler librement"
+          }
+        }
+      }
+    },
+    "Sakura.Free.Body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write what you like, she answers in Japanese and corrects you. An AI speaks for her here: yours, with a free key."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écris ce que tu veux, elle répond en japonais et te corrige. Ici, c’est une IA qui parle pour elle : la tienne, avec une clé gratuite."
+          }
+        }
+      }
+    },
+    "Sakura.Free.Open" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start a free conversation"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir une conversation libre"
+          }
+        }
+      }
+    },
+    "Sakura.Welcome" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What do you want to tell her?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qu’est-ce que tu as envie de lui dire ?"
+          }
+        }
+      }
+    },
+    "Sakura.Speak" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dictate"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dicter"
+          }
+        }
+      }
+    },
+    "Sakura.Send" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envoyer"
+          }
+        }
+      }
+    },
+    "Sakura.NoKey.Title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "She has no voice of her own yet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elle n’a pas encore de voix à elle"
+          }
+        }
+      }
+    },
+    "Consent.Title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Before you talk freely"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avant de parler librement"
+          }
+        }
+      }
+    },
+    "Consent.Body %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Here, Sakura's answers come from an AI. What you write goes to %@, then the answer comes back to your phone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ici, les réponses de Sakura viennent d’une IA. Ce que tu écris part chez %@, puis la réponse revient sur ton téléphone."
+          }
+        }
+      }
+    },
+    "Consent.Sent.Messages" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your messages, and the text you talk about"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes messages, et le texte dont vous parlez"
+          }
+        }
+      }
+    },
+    "Consent.Sent.Name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your first name, so that she can use it"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton prénom, pour qu’elle puisse t’appeler"
+          }
+        }
+      }
+    },
+    "Consent.Sent.Words" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your level and up to 40 words from your dictionary"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton niveau et jusqu’à 40 mots de ton dictionnaire"
+          }
+        }
+      }
+    },
+    "Consent.Kept" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None of it goes through a server of Ikeru. What the AI does with it depends on its own terms. You can take this back in Settings, under Sakura and AI."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien ne passe par un serveur d’Ikeru. Ce que l’IA en fait dépend de ses propres conditions. Tu peux revenir là-dessus dans Réglages, Sakura et l’IA."
+          }
+        }
+      }
+    },
+    "Consent.Accept" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agree and start"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accepter et commencer"
+          }
+        }
+      }
+    },
+    "Consent.Decline" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not now"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas maintenant"
+          }
+        }
+      }
+    },
+    "Home.Sakura" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sakura is waiting for you"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sakura t’attend"
+          }
+        }
+      }
+    },
+    "Settings.AI.Intro" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The ten encounters with Sakura need nothing. To talk with her freely, somebody has to answer: an AI of your choice, with your own key."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les dix rencontres avec Sakura n’ont besoin de rien. Pour lui parler librement, il faut quelqu’un pour répondre : une IA de ton choix, avec ta propre clé."
+          }
+        }
+      }
+    },
+    "Settings.AI.Key" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With a free key"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec une clé gratuite"
+          }
+        }
+      }
+    },
+    "Settings.AI.Key.Footer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google gives one for free. It stays in the keychain of this phone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google en donne une gratuitement. Elle reste dans le trousseau de ce téléphone."
+          }
+        }
+      }
+    },
+    "Settings.AI.GetKey %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get a key from %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obtenir une clé chez %@"
+          }
+        }
+      }
+    },
+    "Settings.AI.InPlace" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Key in place"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clé en place"
+          }
+        }
+      }
+    },
+    "Settings.AI.Remove" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove the key"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer la clé"
+          }
+        }
+      }
+    },
+    "Settings.AI.Consent" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send my messages to this AI"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envoyer mes messages à cette IA"
+          }
+        }
+      }
+    },
+    "Settings.AI.Consent.Footer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your messages, your first name, your level and up to 40 words from your dictionary. When this is off, nothing is sent."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes messages, ton prénom, ton niveau et jusqu’à 40 mots de ton dictionnaire. Quand c’est coupé, rien ne part."
+          }
+        }
+      }
+    },
+    "Settings.AI.OnDevice.Footer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When the phone offers it, Sakura can use it: nothing leaves the phone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand le téléphone la propose, Sakura peut s’en servir : rien ne quitte le téléphone."
+          }
+        }
+      }
+    },
+    "Settings.AI.Ready" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ready"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prête"
+          }
+        }
+      }
+    },
+    "Settings.AI.NotHere" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not on this phone"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas sur ce téléphone"
+          }
+        }
+      }
+    },
+    "Settings.AI.Others" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other services"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D’autres services"
+          }
+        }
+      }
+    },
+    "Settings.AI.FreeTier" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has a free tier, with a daily limit."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Propose un usage gratuit, avec une limite par jour."
+          }
+        }
+      }
+    },
+    "Settings.AI.GitHub" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uses a personal access token from your GitHub account."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilise un jeton d’accès personnel de ton compte GitHub."
+          }
+        }
+      }
+    },
+    "Settings.AI.Paid" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Billed by use by Anthropic. A Claude subscription does not cover it."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Facturé à l’usage par Anthropic. Un abonnement Claude ne le couvre pas."
+          }
+        }
+      }
+    },
+    "Settings.AI.Failed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The keychain refused. Try again."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le trousseau a refusé. Réessaie."
+          }
+        }
+      }
+    },
+    "Talk.Role.Owner" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the owner"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "le patron"
+          }
+        }
+      }
+    },
+    "Talk.Role.Clerk" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "at the till"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "à la caisse"
+          }
+        }
+      }
+    },
+    "Talk.Role.Police" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the police officer"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "le policier"
+          }
+        }
+      }
+    },
+    "Talk.Role.Chef" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "behind the counter"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "derrière le comptoir"
+          }
+        }
+      }
+    },
+    "Talk.Role.Station" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "at the station office"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "au bureau de la gare"
+          }
+        }
+      }
+    },
+    "Talk.Role.Child" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a child"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "un enfant"
+          }
+        }
+      }
+    },
+    "Talk.Role.Neighbour" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "an old lady"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "une vieille dame"
           }
         }
       }

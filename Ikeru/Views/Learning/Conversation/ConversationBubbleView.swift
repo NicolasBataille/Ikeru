@@ -7,12 +7,11 @@ import IkeruCore
 // ConversationMessage with corrections/hints/timestamp) and ChatBubbleView
 // (plain content string with rich ChatContentParser blocks).
 //
-// Tatami DA: Rectangle + .sumiCorners; no RoundedRectangle/Capsule.
-// companion = encre fill + goldDim corners; user = warm gold fill + primaryAccent corners.
+// Sakura's words sit on a sunken sheet, the learner's on a white one.
 
 enum MessageBubbleVariant {
-    case companion  // left-aligned, encre fill, goldDim sumi marks
-    case user       // right-aligned, warm gold fill, primaryAccent sumi marks
+    case companion
+    case user
 }
 
 /// Provides the shared background fill and sumi-corner chrome for chat bubbles.
@@ -51,13 +50,11 @@ struct MessageBubbleChrome<Content: View>: View {
     private var backgroundFill: some View {
         switch variant {
         case .companion:
-            // Quiet ink fill — matches TatamiRoom .standard
-            Rectangle()
-                .fill(Color.ikeruSunken)
+            RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.ikeruSunken)
         case .user:
-            // Warmer gold-tinted ink so the sender reads at a glance
-            Rectangle()
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .fill(Color.ikeruSurface)
+                .strokeBorder(Color.ikeruHairline, lineWidth: 1)
         }
     }
 
@@ -110,7 +107,6 @@ struct ConversationBubbleView: View {
                     messageContent
                     correctionsSection
                     vocabularySection
-                    timestampLabel
                 }
             }
             .sheet(item: $selectedHint) { hint in
@@ -228,14 +224,6 @@ struct ConversationBubbleView: View {
         }
     }
 
-    // MARK: - Timestamp
-
-    private var timestampLabel: some View {
-        Text(message.timestamp, style: .time)
-            .font(.ikeruCaption)
-            .foregroundStyle(Color.ikeruTextPrimary.opacity(0.4))
-    }
-
     // MARK: - Styling
 
     private var bubbleAlignment: HorizontalAlignment {
@@ -318,8 +306,7 @@ private struct CorrectionItemView: View {
             }
         }
         .padding(IkeruTheme.Spacing.sm)
-        .background(Color.black.opacity(0.2))
-        .clipShape(RoundedRectangle(cornerRadius: IkeruTheme.Radius.sm))
+        .background(Color.ikeruSurface, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 }
 
@@ -395,5 +382,4 @@ private struct VocabularyChipView: View {
         .padding(IkeruTheme.Spacing.md)
     }
     .background(Color.ikeruBackground)
-    .preferredColorScheme(.dark)
 }

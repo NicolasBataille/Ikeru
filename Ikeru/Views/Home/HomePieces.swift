@@ -256,3 +256,31 @@ struct GardenStrip: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
+
+/// Sakura, waiting somewhere in town.
+struct SakuraInvitation: View {
+    let talk: GuidedTalk
+    @Environment(\.locale) private var locale
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let language = ContentLanguage(locale: locale)
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(spacing: 14))
+        layout {
+            EncounterView(picture: talk.picture(mood: .calm), grain: 1.34)
+                .frame(width: 118, height: 88)
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            VStack(alignment: .leading, spacing: 3) {
+                Text("Home.Sakura").font(.ikeruCaption).foregroundStyle(Color.ikeruTextSecondary)
+                Text(verbatim: talk.title.text(language)).font(.ikeruHeading3).foregroundStyle(Color.ikeruTextPrimary)
+                Text(verbatim: talk.goal.text(language)).font(.ikeruBody).foregroundStyle(Color.ikeruTextSecondary)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .multilineTextAlignment(.leading)
+        .tatamiRoom(padding: 12)
+        .accessibilityElement(children: .combine)
+    }
+}

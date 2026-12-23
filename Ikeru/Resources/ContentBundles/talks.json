@@ -1,0 +1,3943 @@
+[
+ {
+  "id": "first-hello",
+  "order": 1,
+  "place": "street",
+  "hour": 8,
+  "month": 4,
+  "level": 1,
+  "title": {
+   "fr": "Premier bonjour",
+   "en": "First hello"
+  },
+  "titleJa": "はじめまして",
+  "situation": {
+   "fr": "C’est ton premier matin au Japon. Devant chez toi, une jeune femme regarde un chat blanc.",
+   "en": "It's your first morning in Japan. Outside your door, a young woman is watching a white cat."
+  },
+  "goal": {
+   "fr": "Saluer une nouvelle voisine",
+   "en": "Greet a new neighbor"
+  },
+  "words": [
+   {
+    "ja": "おはようございます",
+    "kana": "おはようございます",
+    "fr": "bonjour (le matin)",
+    "en": "good morning"
+   },
+   {
+    "ja": "はじめまして",
+    "kana": "はじめまして",
+    "fr": "enchanté(e)",
+    "en": "nice to meet you"
+   },
+   {
+    "ja": "よろしくおねがいします",
+    "kana": "よろしく おねがいします",
+    "fr": "au plaisir (en fin de présentation)",
+    "en": "pleased to meet you (closes an introduction)"
+   },
+   {
+    "ja": "ねこ",
+    "kana": "ねこ",
+    "fr": "chat",
+    "en": "cat"
+   },
+   {
+    "ja": "かわいい",
+    "kana": "かわいい",
+    "fr": "mignon",
+    "en": "cute"
+   },
+   {
+    "ja": "こわい",
+    "kana": "こわい",
+    "fr": "effrayant, qui fait peur",
+    "en": "scary"
+   },
+   {
+    "ja": "じゃあ、また",
+    "kana": "じゃあ、また",
+    "fr": "à plus tard",
+    "en": "see you later"
+   }
+  ],
+  "turns": [
+   {
+    "speaker": "sakura",
+    "ja": "あ、おはようございます。",
+    "kana": "あ、おはようございます。",
+    "fr": "Oh, bonjour !",
+    "en": "Oh, good morning!"
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "Il est 8 h. Réponds à son bonjour.",
+     "en": "It's 8 a.m. Say good morning back."
+    },
+    "mode": "choice",
+    "choices": [
+     {
+      "ja": "おはようございます。",
+      "kana": "おはようございます。",
+      "fr": "Bonjour.",
+      "en": "Good morning.",
+      "verdict": "best",
+      "note": {
+       "fr": "おはようございます est le bonjour poli du matin, parfait avec quelqu’un que tu ne connais pas.",
+       "en": "おはようございます is the polite morning greeting, perfect with someone you don't know."
+      }
+     },
+     {
+      "ja": "おはよう。",
+      "kana": "おはよう。",
+      "fr": "Salut !",
+      "en": "Morning!",
+      "verdict": "ok",
+      "note": {
+       "fr": "C’est bien le mot du matin, mais おはよう tout court se garde pour la famille et les amis.",
+       "en": "It's the right word for the morning, but おはよう on its own is for family and friends."
+      }
+     },
+     {
+      "ja": "こんばんは。",
+      "kana": "こんばんは。",
+      "fr": "Bonsoir.",
+      "en": "Good evening.",
+      "verdict": "off",
+      "note": {
+       "fr": "こんばんは veut dire « bonsoir » : il est 8 heures du matin.",
+       "en": "こんばんは means \"good evening\", and it's 8 in the morning."
+      }
+     }
+    ],
+    "reactions": {
+     "ok": {
+      "ja": "ふふ、おはようございます。",
+      "kana": "ふふ、おはようございます。",
+      "fr": "Hi hi, bonjour.",
+      "en": "Hehe, good morning."
+     }
+    }
+   },
+   {
+    "speaker": "sakura",
+    "ja": "はじめまして。さくらです。",
+    "kana": "はじめまして。さくらです。",
+    "fr": "Enchantée. Je m’appelle Sakura.",
+    "en": "Nice to meet you. I'm Sakura."
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "Réponds à sa présentation, avec la formule d’une première rencontre.",
+     "en": "Answer her introduction with the usual first-meeting phrase."
+    },
+    "mode": "choice",
+    "choices": [
+     {
+      "ja": "どうも。",
+      "kana": "どうも。",
+      "fr": "'jour.",
+      "en": "Hey.",
+      "verdict": "ok",
+      "note": {
+       "fr": "どうも se comprend, mais c’est un peu sec pour une première rencontre.",
+       "en": "どうも gets across, but it's a bit curt for a first meeting."
+      }
+     },
+     {
+      "ja": "さようなら。",
+      "kana": "さようなら。",
+      "fr": "Au revoir.",
+      "en": "Goodbye.",
+      "verdict": "off",
+      "note": {
+       "fr": "さようなら est un au revoir : tu viens à peine d’arriver !",
+       "en": "さようなら is a goodbye, and you've only just arrived!"
+      }
+     },
+     {
+      "ja": "はじめまして。よろしくおねがいします。",
+      "kana": "はじめまして。よろしく おねがいします。",
+      "fr": "Enchanté(e). Au plaisir de faire connaissance.",
+      "en": "Nice to meet you. I look forward to getting to know you.",
+      "verdict": "best",
+      "note": {
+       "fr": "C’est la formule complète ; entre les deux, tu peux glisser ton prénom + です.",
+       "en": "That's the full formula; you can slip your name + です in between."
+      }
+     }
+    ],
+    "reactions": {
+     "ok": {
+      "ja": "あ、どうも。",
+      "kana": "あ、どうも。",
+      "fr": "Ah… 'jour.",
+      "en": "Oh… hey."
+     }
+    }
+   },
+   {
+    "speaker": "sakura",
+    "ja": "はい。よろしくおねがいします。",
+    "kana": "はい。よろしく おねがいします。",
+    "fr": "Moi aussi, au plaisir de te connaître.",
+    "en": "Same here, I look forward to getting to know you."
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "Le chat te regarde. Dis à Sakura qu’il est mignon.",
+     "en": "The cat is looking at you. Tell Sakura it's cute."
+    },
+    "mode": "choice",
+    "choices": [
+     {
+      "ja": "こわいねこですね。",
+      "kana": "こわい ねこですね。",
+      "fr": "Il fait peur, ce chat !",
+      "en": "What a scary cat!",
+      "verdict": "off",
+      "note": {
+       "fr": "Une syllabe change tout : こわい = qui fait peur, かわいい = mignon.",
+       "en": "One syllable changes everything: こわい = scary, かわいい = cute."
+      }
+     },
+     {
+      "ja": "かわいいねこですね。",
+      "kana": "かわいい ねこですね。",
+      "fr": "Il est mignon, ce chat !",
+      "en": "What a cute cat!",
+      "verdict": "best",
+      "note": {
+       "fr": "Le ね final cherche l’accord de l’autre, comme « hein ? » ou « tu ne trouves pas ? ».",
+       "en": "The final ね invites agreement, like \"isn't it?\"."
+      }
+     },
+     {
+      "ja": "ねこです。",
+      "kana": "ねこです。",
+      "fr": "C’est un chat.",
+      "en": "It's a cat.",
+      "verdict": "ok",
+      "note": {
+       "fr": "C’est vrai, mais tu constates seulement « c’est un chat » : ajoute かわいい pour dire ce que tu en penses.",
+       "en": "True, but you're only stating \"it's a cat\": add かわいい to say what you think of it."
+      }
+     }
+    ],
+    "reactions": {
+     "ok": {
+      "ja": "ふふ、ねこですね。",
+      "kana": "ふふ、ねこですね。",
+      "fr": "Hi hi, oui, c’est un chat.",
+      "en": "Hehe, yes, it's a cat."
+     }
+    }
+   },
+   {
+    "speaker": "sakura",
+    "ja": "ええ。でも、わたしのねこじゃありません。",
+    "kana": "ええ。でも、わたしの ねこじゃ ありません。",
+    "fr": "Oui ! Mais ce n’est pas mon chat.",
+    "en": "Yes! But it's not my cat."
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "Demande comment s’appelle le chat.",
+     "en": "Ask what the cat's name is."
+    },
+    "mode": "build",
+    "tiles": [
+     "なまえ",
+     "は",
+     "なんですか"
+    ],
+    "extraTiles": [
+     "を",
+     "どこですか"
+    ],
+    "alternatives": [
+     [
+      "なまえ",
+      "は"
+     ]
+    ],
+    "answer": {
+     "ja": "なまえはなんですか。",
+     "kana": "なまえは なんですか。",
+     "fr": "Il s’appelle comment ?",
+     "en": "What's its name?"
+    },
+    "note": {
+     "fr": "Pour un chat, c’est parfait ; à une personne, on demande plutôt おなまえは？, plus doux.",
+     "en": "Perfect for a cat; with a person, おなまえは？ sounds gentler."
+    }
+   },
+   {
+    "speaker": "sakura",
+    "ja": "さあ…わかりません。",
+    "kana": "さあ… わかりません。",
+    "fr": "Alors ça… aucune idée.",
+    "en": "Hmm… I have no idea."
+   },
+   {
+    "speaker": "sakura",
+    "ja": "でも、まいあさ、ここにきますよ。",
+    "kana": "でも、まいあさ、ここに きますよ。",
+    "fr": "Mais il vient ici tous les matins.",
+    "en": "But it comes here every morning."
+   },
+   {
+    "speaker": "sakura",
+    "ja": "あ、バス！じゃあ、また。",
+    "kana": "あ、バス！ じゃあ、また。",
+    "fr": "Oh, mon bus ! Allez, à plus tard.",
+    "en": "Oh, my bus! See you later."
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "Sakura court vers son bus. Dis-lui à bientôt.",
+     "en": "Sakura is running for her bus. Tell her you'll see her around."
+    },
+    "mode": "choice",
+    "choices": [
+     {
+      "ja": "じゃあ、また。",
+      "kana": "じゃあ、また。",
+      "fr": "À plus tard !",
+      "en": "See you!",
+      "verdict": "best",
+      "note": {
+       "fr": "« Bon, à la prochaine » : naturel avec quelqu’un que tu reverras bientôt.",
+       "en": "\"Well, until next time\": natural with someone you'll see again soon."
+      }
+     },
+     {
+      "ja": "いただきます。",
+      "kana": "いただきます。",
+      "fr": "Bon appétit !",
+      "en": "Thank you for this meal.",
+      "verdict": "off",
+      "note": {
+       "fr": "いただきます se dit juste avant de manger, pas quand quelqu’un s’en va.",
+       "en": "いただきます is said right before eating, not when someone leaves."
+      }
+     },
+     {
+      "ja": "さようなら。",
+      "kana": "さようなら。",
+      "fr": "Au revoir.",
+      "en": "Goodbye.",
+      "verdict": "ok",
+      "note": {
+       "fr": "Correct, mais さようなら sonne comme une vraie séparation ; pour une voisine, じゃあ、また est plus léger.",
+       "en": "Correct, but さようなら sounds like a real parting; for a neighbor, じゃあ、また is lighter."
+      }
+     }
+    ],
+    "reactions": {
+     "ok": {
+      "ja": "ふふ、またあした！",
+      "kana": "ふふ、また あした！",
+      "fr": "Hi hi, à demain !",
+      "en": "Hehe, see you tomorrow!"
+     }
+    }
+   }
+  ],
+  "culture": {
+   "fr": "Au Japon, on salue volontiers ses voisins le matin, même sans les connaître. おはようございます et un petit signe de tête suffisent.",
+   "en": "In Japan, people readily greet their neighbors in the morning, even without knowing them. おはようございます and a small nod are enough."
+  },
+  "closing": {
+   "ja": "あ、あした、いっしょにコーヒーをのみませんか。",
+   "kana": "あ、あした、いっしょに コーヒーを のみませんか。",
+   "fr": "Oh, et demain, on prend un café ensemble ?",
+   "en": "Oh, how about a coffee together tomorrow?"
+  }
+ },
+ {
+  "id": "cafe-intro",
+  "order": 2,
+  "place": "cafe",
+  "hour": 15,
+  "month": 4,
+  "level": 1,
+  "title": {
+   "fr": "Un café avec Sakura",
+   "en": "Coffee with Sakura"
+  },
+  "titleJa": "カフェ",
+  "situation": {
+   "fr": "Le lendemain, tu retrouves Sakura dans un petit café. Elle a plein de questions, et le patron n’est pas loin.",
+   "en": "The next day, you meet Sakura in a small café. She's full of questions, and the owner is never far away."
+  },
+  "goal": {
+   "fr": "Commander un café et parler de toi",
+   "en": "Order coffee and talk about yourself"
+  },
+  "words": [
+   {
+    "ja": "カフェ",
+    "kana": "カフェ",
+    "fr": "café (le lieu)",
+    "en": "café (the place)"
+   },
+   {
+    "ja": "はじめて",
+    "kana": "はじめて",
+    "fr": "la première fois",
+    "en": "the first time"
+   },
+   {
+    "ja": "まだまだ",
+    "kana": "まだまだ",
+    "fr": "pas encore (réponse modeste)",
+    "en": "not quite there yet (modest reply)"
+   },
+   {
+    "ja": "〜からきました",
+    "kana": "〜から きました",
+    "fr": "je viens de ~ (フランスからきました : je viens de France)",
+    "en": "I'm from ~ (カナダからきました: I'm from Canada)"
+   },
+   {
+    "ja": "ほっかいどう",
+    "kana": "ほっかいどう",
+    "fr": "Hokkaidō, la grande île du Nord",
+    "en": "Hokkaido, the big northern island"
+   },
+   {
+    "ja": "ミルク",
+    "kana": "ミルク",
+    "fr": "lait (pour le café)",
+    "en": "milk (for coffee)"
+   },
+   {
+    "ja": "コンビニ",
+    "kana": "コンビニ",
+    "fr": "konbini, supérette ouverte jour et nuit",
+    "en": "convenience store, open day and night"
+   }
+  ],
+  "turns": [
+   {
+    "speaker": "other",
+    "name": "マスター",
+    "ja": "いらっしゃいませ。なににしますか。",
+    "kana": "いらっしゃいませ。なにに しますか。",
+    "fr": "Bienvenue. Qu’est-ce que je vous sers ?",
+    "en": "Welcome. What will you have?"
+   },
+   {
+    "speaker": "sakura",
+    "ja": "わたしは、こうちゃをおねがいします。",
+    "kana": "わたしは、こうちゃを おねがいします。",
+    "fr": "Pour moi, un thé, s’il vous plaît.",
+    "en": "A black tea for me, please."
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "À toi. Commande un café.",
+     "en": "Your turn. Order a coffee."
+    },
+    "mode": "choice",
+    "choices": [
+     {
+      "ja": "コーヒー。",
+      "kana": "コーヒー。",
+      "fr": "Café.",
+      "en": "Coffee.",
+      "verdict": "ok",
+      "note": {
+       "fr": "On te comprend, mais un mot tout seul sonne brusque : おねがいします arrange tout.",
+       "en": "You'll be understood, but a single word sounds abrupt: おねがいします fixes that."
+      }
+     },
+     {
+      "ja": "コーヒーをおねがいします。",
+      "kana": "コーヒーを おねがいします。",
+      "fr": "Un café, s’il vous plaît.",
+      "en": "A coffee, please.",
+      "verdict": "best",
+      "note": {
+       "fr": "Nom + をおねがいします : la formule polie pour commander, partout.",
+       "en": "Noun + をおねがいします: the polite way to order, anywhere."
+      }
+     },
+     {
+      "ja": "コーヒーがすきです。",
+      "kana": "コーヒーが すきです。",
+      "fr": "J’aime le café.",
+      "en": "I like coffee.",
+      "verdict": "off",
+      "note": {
+       "fr": "Tu dis que tu aimes le café, pas que tu en veux un : le patron attend toujours.",
+       "en": "You're saying you like coffee, not that you want one: the owner is still waiting."
+      }
+     }
+    ],
+    "reactions": {
+     "ok": {
+      "ja": "コーヒーですね。",
+      "kana": "コーヒーですね。",
+      "fr": "Un café, donc.",
+      "en": "A coffee, then."
+     }
+    }
+   },
+   {
+    "speaker": "other",
+    "name": "マスター",
+    "ja": "はい、ちょっとまってくださいね。",
+    "kana": "はい、ちょっと まって くださいね。",
+    "fr": "Très bien, un petit instant.",
+    "en": "Coming up, just a moment."
+   },
+   {
+    "speaker": "sakura",
+    "ja": "にほんは、はじめてですか。",
+    "kana": "にほんは、はじめてですか。",
+    "fr": "C’est ta première fois au Japon ?",
+    "en": "Is this your first time in Japan?"
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "Dis que oui, c’est la première fois.",
+     "en": "Say yes, it's your first time."
+    },
+    "mode": "choice",
+    "choices": [
+     {
+      "ja": "はい、はじめてです。",
+      "kana": "はい、はじめてです。",
+      "fr": "Oui, c’est la première fois.",
+      "en": "Yes, it's my first time.",
+      "verdict": "best",
+      "note": {
+       "fr": "On reprend はじめて + です ; inutile de répéter « le Japon », c’est clair.",
+       "en": "Reuse はじめて + です; no need to repeat \"Japan\", it's already clear."
+      }
+     },
+     {
+      "ja": "はい。",
+      "kana": "はい。",
+      "fr": "Oui.",
+      "en": "Yes.",
+      "verdict": "ok",
+      "note": {
+       "fr": "Juste, mais la conversation s’arrête là : reprendre はじめて montre que tu as suivi.",
+       "en": "Right, but it ends the conversation: reusing はじめて shows you followed."
+      }
+     },
+     {
+      "ja": "はい、はじめまして。",
+      "kana": "はい、はじめまして。",
+      "fr": "Oui, enchanté(e).",
+      "en": "Yes, nice to meet you.",
+      "verdict": "off",
+      "note": {
+       "fr": "Presque jumeaux : はじめて = la première fois, はじめまして = enchanté(e).",
+       "en": "Near twins: はじめて = the first time, はじめまして = nice to meet you."
+      }
+     }
+    ],
+    "reactions": {
+     "ok": {
+      "ja": "そうですか！",
+      "kana": "そうですか！",
+      "fr": "Ah oui !",
+      "en": "Oh, I see!"
+     }
+    }
+   },
+   {
+    "speaker": "sakura",
+    "ja": "にほんごがじょうずですね！",
+    "kana": "にほんごが じょうずですね！",
+    "fr": "Tu parles bien japonais !",
+    "en": "Your Japanese is good!"
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "Remercie-la, avec modestie.",
+     "en": "Thank her, modestly."
+    },
+    "mode": "choice",
+    "choices": [
+     {
+      "ja": "いいえ、さくらさんはへたです。",
+      "kana": "いいえ、さくらさんは へたです。",
+      "fr": "Non, c’est toi qui es nulle.",
+      "en": "No, you're bad at it.",
+      "verdict": "off",
+      "note": {
+       "fr": "Aïe : へた veut dire « pas doué », et là, tu parles de Sakura !",
+       "en": "Ouch: へた means \"bad at something\", and you just said it about Sakura!"
+      }
+     },
+     {
+      "ja": "はい、じょうずです。",
+      "kana": "はい、じょうずです。",
+      "fr": "Oui, je parle bien.",
+      "en": "Yes, I'm good.",
+      "verdict": "ok",
+      "note": {
+       "fr": "Phrase juste, mais se dire soi-même じょうず passe pour de la vantardise.",
+       "en": "Correct grammar, but calling yourself じょうず comes across as bragging."
+      }
+     },
+     {
+      "ja": "ありがとうございます。でも、まだまだです。",
+      "kana": "ありがとう ございます。でも、まだまだです。",
+      "fr": "Merci ! Mais j’ai encore du chemin à faire.",
+      "en": "Thank you! But I still have a long way to go.",
+      "verdict": "best",
+      "note": {
+       "fr": "まだまだです, « je n’y suis pas encore » : la réponse classique à un compliment.",
+       "en": "まだまだです, \"I'm not there yet\": the classic reply to a compliment."
+      }
+     }
+    ],
+    "reactions": {
+     "ok": {
+      "ja": "ふふ、そうですね！",
+      "kana": "ふふ、そうですね！",
+      "fr": "Hi hi, c’est vrai !",
+      "en": "Hehe, that's true!"
+     }
+    }
+   },
+   {
+    "speaker": "sakura",
+    "ja": "わたしも、せんげつ、このまちにきました。ほっかいどうからです。",
+    "kana": "わたしも、せんげつ、この まちに きました。ほっかいどうからです。",
+    "fr": "Moi aussi, je viens d’arriver ici : le mois dernier, de Hokkaidō.",
+    "en": "I'm new here too. I came last month, from Hokkaido."
+   },
+   {
+    "speaker": "sakura",
+    "ja": "にほんで、なにをしますか。",
+    "kana": "にほんで、なにを しますか。",
+    "fr": "Qu’est-ce que tu vas faire au Japon ?",
+    "en": "What are you going to do in Japan?"
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "Dis que tu vas étudier le japonais.",
+     "en": "Say you're going to study Japanese."
+    },
+    "mode": "build",
+    "tiles": [
+     "にほんご",
+     "を",
+     "べんきょうします"
+    ],
+    "extraTiles": [
+     "が",
+     "に"
+    ],
+    "answer": {
+     "ja": "にほんごをべんきょうします。",
+     "kana": "にほんごを べんきょうします。",
+     "fr": "Je vais étudier le japonais.",
+     "en": "I'm going to study Japanese."
+    },
+    "note": {
+     "fr": "を marque ce qu’on étudie, et la forme en ます sert aussi pour le futur.",
+     "en": "を marks what you study, and the ます form also covers the future."
+    }
+   },
+   {
+    "speaker": "other",
+    "name": "マスター",
+    "ja": "はい、コーヒーとこうちゃです。…あ、ミルク！",
+    "kana": "はい、コーヒーと こうちゃです。… あ、ミルク！",
+    "fr": "Voilà, un café et un thé. Oh, Milk !",
+    "en": "Here you go, a coffee and a tea. Oh, Milk!"
+   },
+   {
+    "speaker": "other",
+    "name": "マスター",
+    "ja": "あのしろいねこは「ミルク」です。まいにちきますよ。",
+    "kana": "あの しろい ねこは「ミルク」です。まいにち きますよ。",
+    "fr": "Ce chat blanc, là-bas, c’est Milk. Il vient tous les jours.",
+    "en": "That white cat over there is Milk. It comes every day."
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "Tu connais ce chat ! Dis que c’est celui d’hier.",
+     "en": "You know that cat! Say it's the one from yesterday."
+    },
+    "mode": "choice",
+    "choices": [
+     {
+      "ja": "あ、きのうのねこです！",
+      "kana": "あ、きのうの ねこです！",
+      "fr": "Oh, c’est le chat d’hier !",
+      "en": "Oh, it's the cat from yesterday!",
+      "verdict": "best",
+      "note": {
+       "fr": "の relie les deux noms : きのうのねこ, « le chat d’hier ».",
+       "en": "の links the two nouns: きのうのねこ, \"yesterday's cat\"."
+      }
+     },
+     {
+      "ja": "あ、あしたのねこです！",
+      "kana": "あ、あしたの ねこです！",
+      "fr": "Oh, c’est le chat de demain !",
+      "en": "Oh, it's tomorrow's cat!",
+      "verdict": "off",
+      "note": {
+       "fr": "あした, c’est demain ; hier se dit きのう.",
+       "en": "あした is tomorrow; yesterday is きのう."
+      }
+     },
+     {
+      "ja": "あ、あのねこです！",
+      "kana": "あ、あの ねこです！",
+      "fr": "Oh, c’est ce chat-là !",
+      "en": "Oh, it's that cat!",
+      "verdict": "ok",
+      "note": {
+       "fr": "On te suit, mais きのうの précise que tu l’as déjà rencontré hier.",
+       "en": "People can follow you, but きのうの makes clear you met it yesterday."
+      }
+     }
+    ],
+    "reactions": {
+     "ok": {
+      "ja": "ええ、あのねこです。",
+      "kana": "ええ、あの ねこです。",
+      "fr": "Oui, ce chat-là.",
+      "en": "Yes, that cat."
+     }
+    }
+   }
+  ],
+  "culture": {
+   "fr": "Beaucoup d’étrangers entendent « にほんごがじょうずですね » après deux mots de japonais : c’est un encouragement, pas une note. La réponse attendue est modeste.",
+   "en": "Many visitors hear \"にほんごがじょうずですね\" after two words of Japanese: it's encouragement, not a grade. A modest reply is expected."
+  },
+  "closing": {
+   "ja": "ミルクですか。ふふ。…あ、にほんのコンビニは、もういきましたか。とてもおもしろいですよ。",
+   "kana": "ミルクですか。ふふ。… あ、にほんの コンビニは、もう いきましたか。とても おもしろいですよ。",
+   "fr": "Milk, hein ? Hi hi. Au fait, tu connais déjà les konbini japonais ? Tu vas voir, c’est tout un monde.",
+   "en": "Milk, huh? Hehe. By the way, have you been to a Japanese konbini yet? They're really fun."
+  }
+ },
+ {
+  "id": "konbini",
+  "order": 3,
+  "place": "konbini",
+  "hour": 20,
+  "month": 5,
+  "level": 1,
+  "title": {
+   "fr": "Bento de 20 heures",
+   "en": "Eight o'clock bento"
+  },
+  "titleJa": "コンビニ",
+  "situation": {
+   "fr": "Il est tard et tu as faim. Au konbini, tu as trouvé ton bento ; Sakura t’attend dehors avec le chat.",
+   "en": "It's late and you're hungry. At the konbini, you've found your bento; Sakura is waiting outside with the cat."
+  },
+  "goal": {
+   "fr": "Acheter un repas au konbini",
+   "en": "Buy a meal at a konbini"
+  },
+  "words": [
+   {
+    "ja": "お弁当",
+    "kana": "おべんとう",
+    "fr": "bento, repas en boîte",
+    "en": "bento, boxed meal"
+   },
+   {
+    "ja": "温める",
+    "kana": "あたためる",
+    "fr": "réchauffer",
+    "en": "to warm up"
+   },
+   {
+    "ja": "おはし",
+    "kana": "おはし",
+    "fr": "baguettes",
+    "en": "chopsticks"
+   },
+   {
+    "ja": "全部で",
+    "kana": "ぜんぶで",
+    "fr": "en tout",
+    "en": "in total"
+   },
+   {
+    "ja": "傘",
+    "kana": "かさ",
+    "fr": "parapluie",
+    "en": "umbrella"
+   },
+   {
+    "ja": "おにぎり",
+    "kana": "おにぎり",
+    "fr": "boulette de riz garnie",
+    "en": "rice ball"
+   },
+   {
+    "ja": "コンビニ",
+    "kana": "コンビニ",
+    "fr": "konbini, supérette ouverte jour et nuit",
+    "en": "convenience store, open day and night"
+   }
+  ],
+  "turns": [
+   {
+    "speaker": "other",
+    "name": "店員さん",
+    "ja": "いらっしゃいませ。",
+    "kana": "いらっしゃいませ。",
+    "fr": "Bonjour, bienvenue !",
+    "en": "Hello, welcome!"
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "Il te manque à boire. Demande où est le thé.",
+     "en": "You still need a drink. Ask where the tea is."
+    },
+    "mode": "build",
+    "tiles": [
+     "お茶",
+     "は",
+     "どこ",
+     "ですか"
+    ],
+    "extraTiles": [
+     "を",
+     "だれ"
+    ],
+    "answer": {
+     "ja": "お茶はどこですか。",
+     "kana": "おちゃは どこですか。",
+     "fr": "Où est le thé ?",
+     "en": "Where is the tea?"
+    },
+    "note": {
+     "fr": "〜はどこですか : change le premier mot, et tu peux tout trouver.",
+     "en": "〜はどこですか: swap the first word and you can find anything."
+    }
+   },
+   {
+    "speaker": "other",
+    "name": "店員さん",
+    "ja": "あちらです。パンの隣です。",
+    "kana": "あちらです。パンの となりです。",
+    "fr": "Par là, à côté du pain.",
+    "en": "Over there, next to the bread."
+   },
+   {
+    "speaker": "other",
+    "name": "店員さん",
+    "ja": "お弁当、温めますか。",
+    "kana": "おべんとう、あたためますか。",
+    "fr": "Je vous réchauffe le bento ?",
+    "en": "Shall I warm up your bento?"
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "Oui ! Fais réchauffer ton bento, poliment.",
+     "en": "Yes! Have your bento warmed up, politely."
+    },
+    "mode": "choice",
+    "choices": [
+     {
+      "ja": "はい、温めます。",
+      "kana": "はい、あたためます。",
+      "fr": "Oui, je le réchauffe.",
+      "en": "Yes, I'll warm it up.",
+      "verdict": "ok",
+      "note": {
+       "fr": "On te comprend, mais tu dis que c’est toi qui réchauffes : c’est lui qui a le micro-ondes.",
+       "en": "You'll be understood, but it says you're the one warming it: the clerk has the microwave."
+      }
+     },
+     {
+      "ja": "はい、お願いします。",
+      "kana": "はい、おねがいします。",
+      "fr": "Oui, s’il vous plaît.",
+      "en": "Yes, please.",
+      "verdict": "best",
+      "note": {
+       "fr": "C’est la réponse toute prête à presque toutes les questions d’un employé.",
+       "en": "It's the ready-made answer to almost every question a clerk asks."
+      }
+     },
+     {
+      "ja": "いいえ、冷たいです。",
+      "kana": "いいえ、つめたいです。",
+      "fr": "Non, il est froid.",
+      "en": "No, it's cold.",
+      "verdict": "off",
+      "note": {
+       "fr": "Avec いいえ, tu refuses : il te rendra le bento tout froid.",
+       "en": "With いいえ you're refusing: you'll get your bento back stone cold."
+      }
+     }
+    ],
+    "reactions": {
+     "ok": {
+      "ja": "はい、すぐに温めますね。",
+      "kana": "はい、すぐに あたためますね。",
+      "fr": "D’accord, je vous le réchauffe tout de suite.",
+      "en": "Sure, I'll warm it up right away."
+     }
+    }
+   },
+   {
+    "speaker": "other",
+    "name": "店員さん",
+    "ja": "おはしは要りますか。",
+    "kana": "おはしは いりますか。",
+    "fr": "Il vous faut des baguettes ?",
+    "en": "Do you need chopsticks?"
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "Sakura voudra goûter. Demande deux paires.",
+     "en": "Sakura will want a taste. Ask for two pairs."
+    },
+    "mode": "choice",
+    "choices": [
+     {
+      "ja": "はい、二人ください。",
+      "kana": "はい、ふたり ください。",
+      "fr": "Oui, deux personnes, s’il vous plaît.",
+      "en": "Yes, two people, please.",
+      "verdict": "off",
+      "note": {
+       "fr": "二人 compte des personnes : tu viens de commander deux êtres humains.",
+       "en": "二人 counts people: you just ordered two human beings."
+      }
+     },
+     {
+      "ja": "はい、二。",
+      "kana": "はい、に。",
+      "fr": "Oui, deux.",
+      "en": "Yes, two.",
+      "verdict": "ok",
+      "note": {
+       "fr": "Le chiffre seul se comprend, mais pour demander des objets on compte ひとつ, ふたつ, みっつ.",
+       "en": "The bare number gets across, but to ask for things you count ひとつ, ふたつ, みっつ."
+      }
+     },
+     {
+      "ja": "はい、二つください。",
+      "kana": "はい、ふたつ ください。",
+      "fr": "Oui, deux, s’il vous plaît.",
+      "en": "Yes, two, please.",
+      "verdict": "best",
+      "note": {
+       "fr": "二つ marche pour la plupart des petits objets quand tu ne connais pas le compteur exact.",
+       "en": "二つ works for most small objects when you don't know the exact counter."
+      }
+     }
+    ],
+    "reactions": {
+     "ok": {
+      "ja": "二つですね。",
+      "kana": "ふたつですね。",
+      "fr": "Deux, donc.",
+      "en": "Two, then."
+     }
+    }
+   },
+   {
+    "speaker": "other",
+    "name": "店員さん",
+    "ja": "外の白い猫、かわいいでしょう。名前は「おにぎり」です。",
+    "kana": "そとの しろい ねこ、かわいいでしょう。なまえは「おにぎり」です。",
+    "fr": "Il est mignon, le chat blanc dehors, hein ? Il s’appelle Onigiri.",
+    "en": "Cute, that white cat outside, isn't it? Its name is Onigiri."
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "Au café, il s’appelait Milk ! Étonne-toi.",
+     "en": "At the café it was called Milk! Sound surprised."
+    },
+    "mode": "choice",
+    "choices": [
+     {
+      "ja": "え、ミルクじゃないんですか。",
+      "kana": "え、ミルクじゃ ないんですか。",
+      "fr": "Hein, ce n’est pas Milk ?",
+      "en": "Huh, isn't it Milk?",
+      "verdict": "best",
+      "note": {
+       "fr": "〜じゃないんですか marque la surprise : « ah bon, ce n’est pas… ? ».",
+       "en": "〜じゃないんですか shows surprise: \"oh, so it isn't…?\""
+      }
+     },
+     {
+      "ja": "え、ミルクをください。",
+      "kana": "え、ミルクを ください。",
+      "fr": "Hein, du lait, s’il vous plaît.",
+      "en": "Huh, some milk, please.",
+      "verdict": "off",
+      "note": {
+       "fr": "ください sert à demander quelque chose : l’employé part te chercher du lait.",
+       "en": "ください asks for something: the clerk is off to fetch you some milk."
+      }
+     },
+     {
+      "ja": "え、ミルクです。",
+      "kana": "え、ミルクです。",
+      "fr": "Hein ? C’est Milk.",
+      "en": "Huh? It's Milk.",
+      "verdict": "ok",
+      "note": {
+       "fr": "Clair, mais tu corriges l’employé au lieu de t’étonner : une question passe mieux.",
+       "en": "Clear, but you're correcting the clerk rather than sounding surprised: a question goes down better."
+      }
+     }
+    ]
+   },
+   {
+    "speaker": "other",
+    "name": "店員さん",
+    "ja": "ミルク？いいえ、おにぎりですよ。",
+    "kana": "ミルク？ いいえ、おにぎりですよ。",
+    "fr": "Milk ? Ah non, c’est Onigiri.",
+    "en": "Milk? No, it's Onigiri."
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "Le prix est passé trop vite. Demande combien ça fait en tout.",
+     "en": "The price went by too fast. Ask how much it is in total."
+    },
+    "mode": "build",
+    "tiles": [
+     "全部",
+     "で",
+     "いくら",
+     "ですか"
+    ],
+    "extraTiles": [
+     "に",
+     "どれ"
+    ],
+    "alternatives": [
+     [
+      "いくら",
+      "ですか"
+     ],
+     [
+      "全部",
+      "いくら",
+      "ですか"
+     ]
+    ],
+    "answer": {
+     "ja": "全部でいくらですか。",
+     "kana": "ぜんぶで いくらですか。",
+     "fr": "Ça fait combien en tout ?",
+     "en": "How much is it in total?"
+    },
+    "note": {
+     "fr": "全部で = « en tout » ; pour un seul article, いくらですか suffit.",
+     "en": "全部で = \"in total\"; for a single item, いくらですか is enough."
+    }
+   },
+   {
+    "speaker": "other",
+    "name": "店員さん",
+    "ja": "はい、こちらです。…ありがとうございました。",
+    "kana": "はい、こちらです。… ありがとう ございました。",
+    "fr": "Voilà, c’est affiché ici. Merci, au revoir !",
+    "en": "Here, it's on the screen. Thank you very much!"
+   },
+   {
+    "speaker": "sakura",
+    "ja": "あ、雨ですね。傘はありますか。",
+    "kana": "あ、あめですね。かさは ありますか。",
+    "fr": "Oh, il pleut. Tu as un parapluie ?",
+    "en": "Oh, it's raining. Do you have an umbrella?"
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "Tu n’as pas de parapluie. Dis-le.",
+     "en": "You don't have an umbrella. Say so."
+    },
+    "mode": "choice",
+    "choices": [
+     {
+      "ja": "いいえ。",
+      "kana": "いいえ。",
+      "fr": "Non.",
+      "en": "No.",
+      "verdict": "ok",
+      "note": {
+       "fr": "Correct, mais un いいえ tout seul est un peu sec : le verbe l’adoucit.",
+       "en": "Correct, but いいえ on its own is a little curt: adding the verb softens it."
+      }
+     },
+     {
+      "ja": "いいえ、いません。",
+      "kana": "いいえ、いません。",
+      "fr": "Non, il n’est pas là.",
+      "en": "No, he's not here.",
+      "verdict": "off",
+      "note": {
+       "fr": "いません, c’est pour les êtres vivants ; un parapluie, c’est ありません.",
+       "en": "いません is for living beings; for an umbrella it's ありません."
+      }
+     },
+     {
+      "ja": "いいえ、ありません。",
+      "kana": "いいえ、ありません。",
+      "fr": "Non, je n’en ai pas.",
+      "en": "No, I don't.",
+      "verdict": "best",
+      "note": {
+       "fr": "« Avoir » un objet se dit avec あります, et son contraire est ありません.",
+       "en": "\"Having\" an object uses あります, and its opposite is ありません."
+      }
+     }
+    ],
+    "reactions": {
+     "ok": {
+      "ja": "ないんですか。",
+      "kana": "ないんですか。",
+      "fr": "Tu n’en as pas ?",
+      "en": "You don't have one?"
+     }
+    }
+   }
+  ],
+  "culture": {
+   "fr": "Au konbini, on te posera souvent les mêmes questions : réchauffer, baguettes, sac. Pour refuser en douceur, on dit 大丈夫です (だいじょうぶです), « c’est bon, merci ».",
+   "en": "At a konbini, you'll often get the same questions: warm it up, chopsticks, bag. To decline gently, people say 大丈夫です (だいじょうぶです), \"I'm fine, thanks\"."
+  },
+  "closing": {
+   "ja": "じゃあ、この傘をどうぞ。私の家はすぐそこです。来週、駅で返してくださいね。",
+   "kana": "じゃあ、この かさを どうぞ。わたしの いえは すぐ そこです。らいしゅう、えきで かえして くださいね。",
+   "fr": "Alors prends ce parapluie, j’habite juste là. Tu me le rendras la semaine prochaine, à la gare.",
+   "en": "Then take this umbrella, I live just over there. Give it back to me next week, at the station."
+  }
+ },
+ {
+  "id": "way-to-station",
+  "order": 4,
+  "place": "street",
+  "hour": 16,
+  "month": 6,
+  "level": 2,
+  "title": {
+   "fr": "Tourner au chat blanc",
+   "en": "Turn right at the white cat"
+  },
+  "titleJa": "駅はどこ？",
+  "situation": {
+   "fr": "Tu dois rendre son parapluie à Sakura, à la gare. Mais il pleut, et toutes les rues se ressemblent : heureusement, il y a un policier au coin.",
+   "en": "You're meeting Sakura at the station to return her umbrella. But it's raining and every street looks the same: luckily, there's a police officer on the corner."
+  },
+  "goal": {
+   "fr": "Demander ton chemin et le suivre",
+   "en": "Ask the way and follow it"
+  },
+  "words": [
+   {
+    "ja": "道",
+    "kana": "みち",
+    "fr": "chemin, rue",
+    "en": "road, way"
+   },
+   {
+    "ja": "まっすぐ",
+    "kana": "まっすぐ",
+    "fr": "tout droit",
+    "en": "straight ahead"
+   },
+   {
+    "ja": "角",
+    "kana": "かど",
+    "fr": "coin (de rue)",
+    "en": "corner"
+   },
+   {
+    "ja": "曲がる",
+    "kana": "まがる",
+    "fr": "tourner",
+    "en": "to turn"
+   },
+   {
+    "ja": "右",
+    "kana": "みぎ",
+    "fr": "droite",
+    "en": "right"
+   },
+   {
+    "ja": "左",
+    "kana": "ひだり",
+    "fr": "gauche",
+    "en": "left"
+   },
+   {
+    "ja": "交番",
+    "kana": "こうばん",
+    "fr": "petit poste de police de quartier",
+    "en": "neighborhood police box"
+   }
+  ],
+  "turns": [
+   {
+    "speaker": "other",
+    "name": "おまわりさん",
+    "ja": "こんにちは。",
+    "kana": "こんにちは。",
+    "fr": "Bonjour.",
+    "en": "Hello."
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "Attire poliment l’attention du policier.",
+     "en": "Politely get the officer's attention."
+    },
+    "mode": "choice",
+    "choices": [
+     {
+      "ja": "ごめんなさい。",
+      "kana": "ごめんなさい。",
+      "fr": "Pardon, toutes mes excuses.",
+      "en": "I'm sorry.",
+      "verdict": "off",
+      "note": {
+       "fr": "ごめんなさい est une vraie excuse : le policier va se demander ce que tu as fait.",
+       "en": "ごめんなさい is a real apology: the officer will wonder what you did."
+      }
+     },
+     {
+      "ja": "あのう、すみません。",
+      "kana": "あのう、すみません。",
+      "fr": "Euh, excusez-moi…",
+      "en": "Um, excuse me…",
+      "verdict": "best",
+      "note": {
+       "fr": "すみません sert aussi à aborder quelqu’un, et あのう adoucit l’entrée en matière.",
+       "en": "すみません is also how you approach someone, and あのう softens the opening."
+      }
+     },
+     {
+      "ja": "おまわりさん！",
+      "kana": "おまわりさん！",
+      "fr": "Monsieur l’agent !",
+      "en": "Officer!",
+      "verdict": "ok",
+      "note": {
+       "fr": "On l’appelle bien ainsi, mais lancé tout seul, on croirait à une urgence.",
+       "en": "That is what people call him, but shouted on its own it sounds like an emergency."
+      }
+     }
+    ],
+    "reactions": {
+     "ok": {
+      "ja": "えっ、大丈夫ですか。",
+      "kana": "えっ、だいじょうぶですか。",
+      "fr": "Oh ! Tout va bien ?",
+      "en": "Oh! Are you all right?"
+     }
+    }
+   },
+   {
+    "speaker": "other",
+    "name": "おまわりさん",
+    "ja": "はい、どうしましたか。",
+    "kana": "はい、どう しましたか。",
+    "fr": "Oui, que se passe-t-il ?",
+    "en": "Yes, what's the matter?"
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "Demande-lui le chemin de la gare.",
+     "en": "Ask him the way to the station."
+    },
+    "mode": "build",
+    "tiles": [
+     "駅まで",
+     "の",
+     "道",
+     "を",
+     "教えてください"
+    ],
+    "extraTiles": [
+     "が",
+     "に"
+    ],
+    "answer": {
+     "ja": "駅までの道を教えてください。",
+     "kana": "えきまでの みちを おしえて ください。",
+     "fr": "Pouvez-vous m’indiquer le chemin de la gare ?",
+     "en": "Could you tell me the way to the station?"
+    },
+    "note": {
+     "fr": "教えてください veut dire « expliquez-moi, dites-moi » ; 駅まで, « jusqu’à la gare », se colle à 道 avec の.",
+     "en": "教えてください means \"please tell me\"; 駅まで, \"as far as the station\", attaches to 道 with の."
+    },
+    "alternatives": [
+     [
+      "駅まで",
+      "の",
+      "道",
+      "教えてください"
+     ]
+    ]
+   },
+   {
+    "speaker": "other",
+    "name": "おまわりさん",
+    "ja": "この道をまっすぐ行ってください。",
+    "kana": "この みちを まっすぐ いって ください。",
+    "fr": "Suivez cette rue tout droit.",
+    "en": "Go straight along this street."
+   },
+   {
+    "speaker": "other",
+    "name": "おまわりさん",
+    "ja": "あの角に白い猫がいます。そこを右に曲がってください。",
+    "kana": "あの かどに しろい ねこが います。そこを みぎに まがって ください。",
+    "fr": "Au coin, là-bas, il y a un chat blanc. Tournez à droite à cet endroit.",
+    "en": "There's a white cat on that corner. Turn right there."
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "Vérifie que tu as bien compris.",
+     "en": "Check that you've understood."
+    },
+    "mode": "choice",
+    "choices": [
+     {
+      "ja": "あの角を右ですね。",
+      "kana": "あの かどを みぎですね。",
+      "fr": "À droite à ce coin, c’est ça ?",
+      "en": "Right at that corner, yes?",
+      "verdict": "best",
+      "note": {
+       "fr": "Répéter l’essentiel + ですね : la façon la plus sûre de vérifier un itinéraire.",
+       "en": "Repeating the key point + ですね is the safest way to check directions."
+      }
+     },
+     {
+      "ja": "はい、分かりました。",
+      "kana": "はい、わかりました。",
+      "fr": "D’accord, j’ai compris.",
+      "en": "Yes, I understand.",
+      "verdict": "ok",
+      "note": {
+       "fr": "Poli, mais si tu as mal compris, personne ne pourra te corriger.",
+       "en": "Polite, but if you got it wrong, nobody can correct you."
+      }
+     },
+     {
+      "ja": "あの角を左ですね。",
+      "kana": "あの かどを ひだりですね。",
+      "fr": "À gauche à ce coin, c’est ça ?",
+      "en": "Left at that corner, yes?",
+      "verdict": "off",
+      "note": {
+       "fr": "左 (ひだり), c’est la gauche ; il t’a dit 右 (みぎ), la droite.",
+       "en": "左 (ひだり) is left; he said 右 (みぎ), right."
+      }
+     }
+    ],
+    "reactions": {
+     "ok": {
+      "ja": "右ですよ、右。",
+      "kana": "みぎですよ、みぎ。",
+      "fr": "À droite, hein, à droite.",
+      "en": "Right, mind you. Right."
+     }
+    }
+   },
+   {
+    "speaker": "other",
+    "name": "おまわりさん",
+    "ja": "はい、そうです。…あれ？猫がいませんね。",
+    "kana": "はい、そうです。… あれ？ ねこが いませんね。",
+    "fr": "Oui, c’est ça. Tiens ? Le chat n’est plus là.",
+    "en": "Yes, that's it. Huh? The cat's gone."
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "Demande si la gare est loin d’ici.",
+     "en": "Ask whether the station is far from here."
+    },
+    "mode": "choice",
+    "choices": [
+     {
+      "ja": "遠い？",
+      "kana": "とおい？",
+      "fr": "C’est loin ?",
+      "en": "Far?",
+      "verdict": "ok",
+      "note": {
+       "fr": "Entre amis, ce serait parfait ; à un policier, dis 遠いですか.",
+       "en": "Perfect between friends; to a police officer, say 遠いですか."
+      }
+     },
+     {
+      "ja": "ここから多いですか。",
+      "kana": "ここから おおいですか。",
+      "fr": "Il y en a beaucoup depuis ici ?",
+      "en": "Are there many from here?",
+      "verdict": "off",
+      "note": {
+       "fr": "多い (おおい) = nombreux, 遠い (とおい) = loin : une seule syllabe d’écart.",
+       "en": "多い (おおい) = many, 遠い (とおい) = far: just one syllable apart."
+      }
+     },
+     {
+      "ja": "ここから遠いですか。",
+      "kana": "ここから とおいですか。",
+      "fr": "C’est loin d’ici ?",
+      "en": "Is it far from here?",
+      "verdict": "best",
+      "note": {
+       "fr": "ここから, « à partir d’ici », donne le point de départ ; le sujet, la gare, est évident.",
+       "en": "ここから, \"from here\", gives the starting point; the subject, the station, is obvious."
+      }
+     }
+    ]
+   },
+   {
+    "speaker": "other",
+    "name": "おまわりさん",
+    "ja": "いいえ、近いですよ。歩いて五分です。",
+    "kana": "いいえ、ちかいですよ。あるいて ごふんです。",
+    "fr": "Non, c’est tout près. Cinq minutes à pied.",
+    "en": "No, it's close. Five minutes on foot."
+   },
+   {
+    "speaker": "other",
+    "name": "おまわりさん",
+    "ja": "あ、タマ！…傘の下にいますね。",
+    "kana": "あ、タマ！… かさの したに いますね。",
+    "fr": "Ah, Tama ! Il est sous votre parapluie.",
+    "en": "Ah, Tama! It's under your umbrella."
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "Milk, Onigiri, et maintenant Tama. Fais remarquer que ce chat a beaucoup de noms.",
+     "en": "Milk, Onigiri, and now Tama. Point out that this cat has a lot of names."
+    },
+    "mode": "build",
+    "tiles": [
+     "この猫は",
+     "名前が",
+     "たくさん",
+     "ありますね"
+    ],
+    "extraTiles": [
+     "いますね",
+     "名前を"
+    ],
+    "alternatives": [
+     [
+      "この猫は",
+      "たくさん",
+      "名前が",
+      "ありますね"
+     ],
+     [
+      "名前が",
+      "たくさん",
+      "ありますね"
+     ],
+     [
+      "たくさん",
+      "名前が",
+      "ありますね"
+     ]
+    ],
+    "answer": {
+     "ja": "この猫は名前がたくさんありますね。",
+     "kana": "この ねこは なまえが たくさん ありますね。",
+     "fr": "Il a beaucoup de noms, ce chat !",
+     "en": "This cat has a lot of names!"
+    },
+    "note": {
+     "fr": "Un chat, c’est います ; mais ses noms sont des choses, donc あります.",
+     "en": "A cat takes います, but its names are things, so あります."
+    }
+   },
+   {
+    "speaker": "sakura",
+    "ja": "こんにちは！道は大丈夫でしたか。",
+    "kana": "こんにちは！ みちは だいじょうぶでしたか。",
+    "fr": "Bonjour ! Tu as trouvé facilement ?",
+    "en": "Hi! Did you find your way all right?"
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "La pluie s’est arrêtée. Rends le parapluie à Sakura et remercie-la.",
+     "en": "The rain has stopped. Give Sakura her umbrella back and thank her."
+    },
+    "mode": "choice",
+    "choices": [
+     {
+      "ja": "傘をください。",
+      "kana": "かさを ください。",
+      "fr": "Le parapluie, s’il te plaît.",
+      "en": "The umbrella, please.",
+      "verdict": "off",
+      "note": {
+       "fr": "ください sert à demander : tu réclames le parapluie que tu as déjà dans la main.",
+       "en": "ください is for asking: you're requesting the umbrella you're already holding."
+      }
+     },
+     {
+      "ja": "傘、ありがとうございました。",
+      "kana": "かさ、ありがとう ございました。",
+      "fr": "Merci pour le parapluie.",
+      "en": "Thank you for the umbrella.",
+      "verdict": "best",
+      "note": {
+       "fr": "Le service est terminé, donc on remercie au passé : ありがとうございました.",
+       "en": "The favor is over, so you thank in the past: ありがとうございました."
+      }
+     },
+     {
+      "ja": "はい、傘です。",
+      "kana": "はい、かさです。",
+      "fr": "Tiens, le parapluie.",
+      "en": "Here's the umbrella.",
+      "verdict": "ok",
+      "note": {
+       "fr": "Le geste y est, mais il manque le merci : elle te l’avait prêté sous la pluie.",
+       "en": "The gesture is there, but the thank-you is missing: she lent it to you in the rain."
+      }
+     }
+    ],
+    "reactions": {
+     "ok": {
+      "ja": "あ、はい。どうも。",
+      "kana": "あ、はい。どうも。",
+      "fr": "Ah, oui. Merci.",
+      "en": "Oh, right. Thanks."
+     }
+    }
+   }
+  ],
+  "culture": {
+   "fr": "Les kōban (交番), petits postes de police de quartier, servent aussi à renseigner les passants. Les agents y ont un plan du quartier et l’habitude des gens perdus.",
+   "en": "Kōban (交番), small neighborhood police boxes, also help people find their way. Officers keep a map of the area and are used to lost visitors."
+  },
+  "closing": {
+   "ja": "あ、また雨ですね。その傘、もう少し使ってください。…ラーメンは好きですか。",
+   "kana": "あ、また あめですね。その かさ、もう すこし つかって ください。… ラーメンは すきですか。",
+   "fr": "Oh, il pleut encore. Garde le parapluie un peu plus longtemps. Dis, tu aimes les ramen ?",
+   "en": "Oh, it's raining again. Keep that umbrella a little longer. Say, do you like ramen?"
+  }
+ },
+ {
+  "id": "ramen",
+  "order": 5,
+  "place": "ramen",
+  "hour": 19,
+  "month": 7,
+  "level": 2,
+  "title": {
+   "fr": "Deux places au comptoir",
+   "en": "Two seats at the counter"
+  },
+  "titleJa": "ラーメン",
+  "situation": {
+   "fr": "Sakura t’emmène dans un tout petit restaurant de ramen. Huit places au comptoir, de la vapeur partout, et c’est toi qui commandes.",
+   "en": "Sakura takes you to a tiny ramen shop. Eight seats at the counter, steam everywhere, and you're the one ordering."
+  },
+  "goal": {
+   "fr": "Commander un plat et remercier",
+   "en": "Order a meal and say thank you"
+  },
+  "words": [
+   {
+    "ja": "ラーメン",
+    "kana": "ラーメン",
+    "fr": "ramen, nouilles en bouillon",
+    "en": "ramen, noodles in broth"
+   },
+   {
+    "ja": "みそ",
+    "kana": "みそ",
+    "fr": "miso, pâte de soja fermenté",
+    "en": "miso, fermented soybean paste"
+   },
+   {
+    "ja": "塩",
+    "kana": "しお",
+    "fr": "sel",
+    "en": "salt"
+   },
+   {
+    "ja": "おすすめ",
+    "kana": "おすすめ",
+    "fr": "recommandation",
+    "en": "recommendation"
+   },
+   {
+    "ja": "いただきます",
+    "kana": "いただきます",
+    "fr": "formule avant de manger",
+    "en": "said before eating"
+   },
+   {
+    "ja": "ごちそうさまでした",
+    "kana": "ごちそうさまでした",
+    "fr": "formule après le repas",
+    "en": "said after eating"
+   },
+   {
+    "ja": "花火",
+    "kana": "はなび",
+    "fr": "feu d’artifice",
+    "en": "fireworks"
+   }
+  ],
+  "turns": [
+   {
+    "speaker": "other",
+    "name": "店長さん",
+    "ja": "いらっしゃいませ！何人ですか。",
+    "kana": "いらっしゃいませ！ なんにんですか。",
+    "fr": "Bienvenue ! Vous êtes combien ?",
+    "en": "Welcome! How many of you?"
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "Dis que vous êtes deux.",
+     "en": "Say there are two of you."
+    },
+    "mode": "choice",
+    "choices": [
+     {
+      "ja": "私と友達です。",
+      "kana": "わたしと ともだちです。",
+      "fr": "C’est moi et une amie.",
+      "en": "It's me and a friend.",
+      "verdict": "ok",
+      "note": {
+       "fr": "Ça se comprend, mais le patron attend un nombre pour trouver les places.",
+       "en": "It gets across, but he needs a number to find you seats."
+      }
+     },
+     {
+      "ja": "二つです。",
+      "kana": "ふたつです。",
+      "fr": "Il y en a deux.",
+      "en": "Two items.",
+      "verdict": "off",
+      "note": {
+       "fr": "二つ compte des objets, comme les baguettes du konbini ; vous, vous êtes 二人 (ふたり).",
+       "en": "二つ counts things, like the chopsticks at the konbini; you two are 二人 (ふたり)."
+      }
+     },
+     {
+      "ja": "二人です。",
+      "kana": "ふたりです。",
+      "fr": "Nous sommes deux.",
+      "en": "Two people.",
+      "verdict": "best",
+      "note": {
+       "fr": "Les personnes ont leur propre compteur : 一人 (ひとり), 二人 (ふたり), 三人 (さんにん).",
+       "en": "People have their own counter: 一人 (ひとり), 二人 (ふたり), 三人 (さんにん)."
+      }
+     }
+    ],
+    "reactions": {
+     "ok": {
+      "ja": "二人ですね。",
+      "kana": "ふたりですね。",
+      "fr": "Deux, donc.",
+      "en": "Two, then."
+     }
+    }
+   },
+   {
+    "speaker": "other",
+    "name": "店長さん",
+    "ja": "こちらへどうぞ。何にしますか。",
+    "kana": "こちらへ どうぞ。なにに しますか。",
+    "fr": "Par ici. Vous prenez quoi ?",
+    "en": "This way, please. What'll it be?"
+   },
+   {
+    "speaker": "sakura",
+    "ja": "私はみそにします。北海道は、みそラーメンが有名なんですよ。",
+    "kana": "わたしは みそに します。ほっかいどうは、みそラーメンが ゆうめいなんですよ。",
+    "fr": "Pour moi, au miso. Tu sais, Hokkaidō est connue pour ses ramen au miso.",
+    "en": "I'll have miso. Hokkaido is famous for miso ramen, you know."
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "Tu hésites. Demande au patron ce qu’il recommande.",
+     "en": "You can't decide. Ask the owner what he recommends."
+    },
+    "mode": "choice",
+    "choices": [
+     {
+      "ja": "おすすめは何ですか。",
+      "kana": "おすすめは なんですか。",
+      "fr": "Qu’est-ce que vous me conseillez ?",
+      "en": "What do you recommend?",
+      "verdict": "best",
+      "note": {
+       "fr": "おすすめ, la recommandation de la maison : un mot, et tu n’as plus besoin de lire toute la carte.",
+       "en": "おすすめ, the house recommendation: one word, and you no longer need to read the whole menu."
+      }
+     },
+     {
+      "ja": "おすすめはどこですか。",
+      "kana": "おすすめは どこですか。",
+      "fr": "Elle est où, la recommandation ?",
+      "en": "Where is the recommendation?",
+      "verdict": "off",
+      "note": {
+       "fr": "どこ demande un lieu ; pour un plat, il faut 何 (なん).",
+       "en": "どこ asks for a place; for a dish you need 何 (なん)."
+      }
+     },
+     {
+      "ja": "何がおいしいですか。",
+      "kana": "なにが おいしいですか。",
+      "fr": "Qu’est-ce qui est bon ?",
+      "en": "What's good?",
+      "verdict": "ok",
+      "note": {
+       "fr": "Ça passe, mais on peut entendre que tout n’est pas bon ici ; おすすめ évite le doute.",
+       "en": "It works, but it can hint that not everything here is good; おすすめ avoids that."
+      }
+     }
+    ],
+    "reactions": {
+     "ok": {
+      "ja": "全部おいしいですよ！",
+      "kana": "ぜんぶ おいしいですよ！",
+      "fr": "Tout est bon !",
+      "en": "It's all good!"
+     }
+    }
+   },
+   {
+    "speaker": "other",
+    "name": "店長さん",
+    "ja": "うちは塩がいちばんです！",
+    "kana": "うちは しおが いちばんです！",
+    "fr": "Chez nous, le meilleur, c’est celui au sel !",
+    "en": "Here, salt is number one!"
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "Vendu. Commande un ramen au sel.",
+     "en": "Sold. Order one salt ramen."
+    },
+    "mode": "build",
+    "tiles": [
+     "塩ラーメン",
+     "を",
+     "一つ",
+     "お願いします"
+    ],
+    "extraTiles": [
+     "一人",
+     "が"
+    ],
+    "alternatives": [
+     [
+      "塩ラーメン",
+      "一つ",
+      "お願いします"
+     ],
+     [
+      "塩ラーメン",
+      "を",
+      "お願いします"
+     ],
+     [
+      "塩ラーメン",
+      "お願いします"
+     ],
+     [
+      "一つ",
+      "お願いします"
+     ]
+    ],
+    "answer": {
+     "ja": "塩ラーメンを一つお願いします。",
+     "kana": "しおラーメンを ひとつ おねがいします。",
+     "fr": "Un ramen au sel, s’il vous plaît.",
+     "en": "One salt ramen, please."
+    },
+    "note": {
+     "fr": "La quantité se glisse après を, sans particule : 一つお願いします.",
+     "en": "The quantity slips in after を, with no particle: 一つお願いします."
+    }
+   },
+   {
+    "speaker": "other",
+    "name": "店長さん",
+    "ja": "はい！塩一つ、みそ一つ！…どうぞ。熱いですよ。",
+    "kana": "はい！ しお ひとつ、みそ ひとつ！… どうぞ。あついですよ。",
+    "fr": "C’est parti ! Un sel, un miso ! Voilà. Attention, c’est brûlant.",
+    "en": "Coming up! One salt, one miso! Here you go. It's hot."
+   },
+   {
+    "speaker": "sakura",
+    "ja": "わあ、きれいなラーメンですね。",
+    "kana": "わあ、きれいな ラーメンですね。",
+    "fr": "Oh, qu’il est beau, ce ramen !",
+    "en": "Wow, that's a beautiful bowl of ramen."
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "Les bols sont là. Dis la formule d’avant le repas.",
+     "en": "The bowls are here. Say the phrase that comes before eating."
+    },
+    "mode": "choice",
+    "choices": [
+     {
+      "ja": "ごちそうさまでした。",
+      "kana": "ごちそうさまでした。",
+      "fr": "Merci pour ce repas.",
+      "en": "Thank you, that was delicious.",
+      "verdict": "off",
+      "note": {
+       "fr": "Celle-là se dit à la fin : on va croire que tu as déjà terminé.",
+       "en": "That one comes at the end: people will think you've already finished."
+      }
+     },
+     {
+      "ja": "食べましょう。",
+      "kana": "たべましょう。",
+      "fr": "Mangeons !",
+      "en": "Let's eat!",
+      "verdict": "ok",
+      "note": {
+       "fr": "Juste, mais ce n’est qu’une proposition ; いただきます remercie aussi pour le repas.",
+       "en": "Correct, but it's only a suggestion; いただきます also gives thanks for the meal."
+      }
+     },
+     {
+      "ja": "いただきます。",
+      "kana": "いただきます。",
+      "fr": "Bon appétit !",
+      "en": "Let's dig in!",
+      "verdict": "best",
+      "note": {
+       "fr": "« Je reçois ce repas » : on le dit même quand on mange tout seul.",
+       "en": "\"I receive this meal\": people say it even when eating alone."
+      }
+     }
+    ],
+    "reactions": {
+     "ok": {
+      "ja": "はい、いただきます。",
+      "kana": "はい、いただきます。",
+      "fr": "Oui, bon appétit !",
+      "en": "Yes, let's dig in!"
+     }
+    }
+   },
+   {
+    "speaker": "other",
+    "name": "店長さん",
+    "ja": "しお！しお！",
+    "kana": "しお！ しお！",
+    "fr": "Shio ! Shio !",
+    "en": "Shio! Shio!"
+   },
+   {
+    "speaker": "sakura",
+    "ja": "えっ、塩ラーメン、もう一つですか。",
+    "kana": "えっ、しおラーメン、もう ひとつですか。",
+    "fr": "Quoi, encore un ramen au sel ?",
+    "en": "What, another salt ramen?"
+   },
+   {
+    "speaker": "other",
+    "name": "店長さん",
+    "ja": "いいえ、猫ですよ。白いから「しお」です。",
+    "kana": "いいえ、ねこですよ。しろいから「しお」です。",
+    "fr": "Mais non, c’est le chat ! Il est blanc, alors je l’appelle Shio, « Sel ».",
+    "en": "No, it's the cat! It's white, so I call it Shio, \"Salt\"."
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "Vous partez. Remercie pour le repas et dis que c’était très bon.",
+     "en": "You're leaving. Give thanks for the meal and say it was very good."
+    },
+    "mode": "build",
+    "tiles": [
+     "ごちそうさまでした",
+     "とても",
+     "おいしかったです"
+    ],
+    "extraTiles": [
+     "おいしい",
+     "でした"
+    ],
+    "alternatives": [
+     [
+      "ごちそうさまでした",
+      "おいしかったです"
+     ],
+     [
+      "とても",
+      "おいしかったです",
+      "ごちそうさまでした"
+     ],
+     [
+      "おいしかったです",
+      "ごちそうさまでした"
+     ]
+    ],
+    "answer": {
+     "ja": "ごちそうさまでした。とてもおいしかったです。",
+     "kana": "ごちそうさまでした。とても おいしかったです。",
+     "fr": "Merci pour ce repas. C’était délicieux.",
+     "en": "Thank you for the meal. It was delicious."
+    },
+    "note": {
+     "fr": "Les adjectifs en い portent eux-mêmes le passé : おいしい → おいしかった ; « おいしいでした » n’existe pas.",
+     "en": "い-adjectives carry the past themselves: おいしい → おいしかった; \"おいしいでした\" doesn't exist."
+    }
+   }
+  ],
+  "culture": {
+   "fr": "Dans beaucoup de restaurants de ramen, on paie avant de s’asseoir, à une machine à tickets près de l’entrée. On donne ensuite le ticket au comptoir.",
+   "en": "In many ramen shops, you pay before you sit down, at a ticket machine near the entrance. You then hand the ticket over at the counter."
+  },
+  "closing": {
+   "ja": "あ、傘を忘れないでくださいね。…来月、一緒に花火を見に行きませんか。",
+   "kana": "あ、かさを わすれないで くださいね。… らいげつ、いっしょに はなびを みに いきませんか。",
+   "fr": "Oh, n’oublie pas le parapluie ! Dis, le mois prochain, on va voir le feu d’artifice ensemble ?",
+   "en": "Oh, don't forget the umbrella! Say, shall we go and see the fireworks together next month?"
+  }
+ },
+ {
+  "id": "fireworks-date",
+  "order": 6,
+  "place": "station",
+  "hour": 18,
+  "month": 8,
+  "level": 2,
+  "title": {
+   "fr": "Rendez-vous à la gare",
+   "en": "Meeting at the station"
+  },
+  "titleJa": "花火の日",
+  "situation": {
+   "fr": "Ce soir, il y a un feu d’artifice au bord de la rivière. Tu attends Sakura à la gare quand ton téléphone sonne.",
+   "en": "Tonight there are fireworks by the river. You're waiting for Sakura at the station when your phone rings."
+  },
+  "goal": {
+   "fr": "Fixer une heure et un lieu de rendez-vous",
+   "en": "Set a time and place to meet"
+  },
+  "words": [
+   {
+    "ja": "花火",
+    "kana": "はなび",
+    "fr": "feu d’artifice",
+    "en": "fireworks"
+   },
+   {
+    "ja": "もしもし",
+    "kana": "もしもし",
+    "fr": "allô",
+    "en": "hello (on the phone)"
+   },
+   {
+    "ja": "着く",
+    "kana": "つく",
+    "fr": "arriver",
+    "en": "to arrive"
+   },
+   {
+    "ja": "出口",
+    "kana": "でぐち",
+    "fr": "sortie",
+    "en": "exit"
+   },
+   {
+    "ja": "東口",
+    "kana": "ひがしぐち",
+    "fr": "sortie est",
+    "en": "east exit"
+   },
+   {
+    "ja": "西口",
+    "kana": "にしぐち",
+    "fr": "sortie ouest",
+    "en": "west exit"
+   },
+   {
+    "ja": "駅長",
+    "kana": "えきちょう",
+    "fr": "chef de gare",
+    "en": "stationmaster"
+   }
+  ],
+  "turns": [
+   {
+    "speaker": "sakura",
+    "ja": "もしもし、さくらです。すみません、今から電車に乗ります。",
+    "kana": "もしもし、さくらです。すみません、いまから でんしゃに のります。",
+    "fr": "Allô, c’est Sakura. Désolée, je monte tout juste dans le train.",
+    "en": "Hello, it's Sakura. Sorry, I'm only just getting on the train."
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "Rassure-la : ce n’est pas grave.",
+     "en": "Put her at ease: it's no problem."
+    },
+    "mode": "choice",
+    "choices": [
+     {
+      "ja": "もう遅いですよ。帰ります。",
+      "kana": "もう おそいですよ。かえります。",
+      "fr": "C’est trop tard. Je rentre.",
+      "en": "It's too late. I'm going home.",
+      "verdict": "off",
+      "note": {
+       "fr": "帰ります : tu annonces que tu rentres chez toi. Adieu, le feu d’artifice !",
+       "en": "帰ります: you're announcing that you're going home. Goodbye, fireworks!"
+      }
+     },
+     {
+      "ja": "大丈夫ですよ。ゆっくり来てください。",
+      "kana": "だいじょうぶですよ。ゆっくり きて ください。",
+      "fr": "Pas de souci, prends ton temps.",
+      "en": "No problem, take your time.",
+      "verdict": "best",
+      "note": {
+       "fr": "ゆっくり来てください, « viens tranquillement » : la gentillesse qu’on attend à ce moment-là.",
+       "en": "ゆっくり来てください, \"come at your own pace\": just the kind thing to say here."
+      }
+     },
+     {
+      "ja": "はい、待ちます。",
+      "kana": "はい、まちます。",
+      "fr": "D’accord, j’attends.",
+      "en": "OK, I'll wait.",
+      "verdict": "ok",
+      "note": {
+       "fr": "Correct, mais un peu froid : Sakura pourrait croire que tu lui en veux.",
+       "en": "Correct, but a little cold: Sakura might think you're annoyed with her."
+      }
+     }
+    ],
+    "reactions": {
+     "ok": {
+      "ja": "すみません！",
+      "kana": "すみません！",
+      "fr": "Désolée !",
+      "en": "Sorry!"
+     }
+    }
+   },
+   {
+    "speaker": "sakura",
+    "ja": "ありがとうございます！花火は七時からです。",
+    "kana": "ありがとう ございます！ はなびは しちじからです。",
+    "fr": "Merci ! Le feu d’artifice commence à sept heures.",
+    "en": "Thank you! The fireworks start at seven."
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "Demande à quelle heure elle arrive.",
+     "en": "Ask what time she'll arrive."
+    },
+    "mode": "build",
+    "tiles": [
+     "何時",
+     "に",
+     "着きますか"
+    ],
+    "extraTiles": [
+     "を",
+     "で"
+    ],
+    "answer": {
+     "ja": "何時に着きますか。",
+     "kana": "なんじに つきますか。",
+     "fr": "Tu arrives à quelle heure ?",
+     "en": "What time will you get here?"
+    },
+    "note": {
+     "fr": "に marque l’heure précise : 何時に, 七時に, 六時半に.",
+     "en": "に marks an exact time: 何時に, 七時に, 六時半に."
+    }
+   },
+   {
+    "speaker": "sakura",
+    "ja": "六時半に着きます。電車の中では、電話ができません。",
+    "kana": "ろくじはんに つきます。でんしゃの なかでは、でんわが できません。",
+    "fr": "J’arrive à six heures et demie. Je ne pourrai pas téléphoner dans le train.",
+    "en": "I'll be there at half past six. I can't call from the train."
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "Alors, fixe vite un lieu : la sortie de la gare.",
+     "en": "So quickly pick a place: the station exit."
+    },
+    "mode": "choice",
+    "choices": [
+     {
+      "ja": "駅の出口、いいですか。",
+      "kana": "えきの でぐち、いいですか。",
+      "fr": "La sortie de la gare, ça va ?",
+      "en": "Station exit, OK?",
+      "verdict": "ok",
+      "note": {
+       "fr": "Sakura devine l’idée, mais il manque le verbe : on s’y retrouve ? on y mange ?",
+       "en": "Sakura can guess, but the verb is missing: meet there? eat there?"
+      }
+     },
+     {
+      "ja": "駅の出口で会いました。",
+      "kana": "えきの でぐちで あいました。",
+      "fr": "On s’est vus à la sortie de la gare.",
+      "en": "We met at the station exit.",
+      "verdict": "off",
+      "note": {
+       "fr": "会いました est au passé ; pour proposer, change ました en ましょう.",
+       "en": "会いました is past; to suggest something, change ました to ましょう."
+      }
+     },
+     {
+      "ja": "じゃあ、駅の出口で会いましょう。",
+      "kana": "じゃあ、えきの でぐちで あいましょう。",
+      "fr": "Alors retrouvons-nous à la sortie de la gare.",
+      "en": "Let's meet at the station exit, then.",
+      "verdict": "best",
+      "note": {
+       "fr": "ましょう propose de faire quelque chose ensemble, et で indique où ça se passe.",
+       "en": "ましょう suggests doing something together, and で says where it happens."
+      }
+     }
+    ],
+    "reactions": {
+     "ok": {
+      "ja": "出口で会いましょうか。",
+      "kana": "でぐちで あいましょうか。",
+      "fr": "On se retrouve à la sortie ?",
+      "en": "Shall we meet at the exit?"
+     }
+    }
+   },
+   {
+    "speaker": "sakura",
+    "ja": "はい、出口ですね。じゃあ、またあとで！",
+    "kana": "はい、でぐちですね。じゃあ、また あとで！",
+    "fr": "Oui, à la sortie. À tout à l’heure !",
+    "en": "Right, the exit. See you in a bit!"
+   },
+   {
+    "speaker": "sakura",
+    "ja": "もしもし、着きました！私は出口にいます。今、どこですか。",
+    "kana": "もしもし、つきました！ わたしは でぐちに います。いま、どこですか。",
+    "fr": "Allô, je suis arrivée ! Je suis à la sortie. Tu es où ?",
+    "en": "Hello, I'm here! I'm at the exit. Where are you?"
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "Lis le panneau : 西口. Dis où tu es.",
+     "en": "Read the sign: 西口. Say where you are."
+    },
+    "mode": "choice",
+    "choices": [
+     {
+      "ja": "今、西口にいます。",
+      "kana": "いま、にしぐちに います。",
+      "fr": "Je suis à la sortie ouest.",
+      "en": "I'm at the west exit.",
+      "verdict": "best",
+      "note": {
+       "fr": "に + います pour dire où se trouve une personne.",
+       "en": "に + います says where a person is."
+      }
+     },
+     {
+      "ja": "西です。",
+      "kana": "にしです。",
+      "fr": "À l’ouest.",
+      "en": "In the west.",
+      "verdict": "ok",
+      "note": {
+       "fr": "On devine, mais 西 est un point cardinal ; la sortie s’appelle 西口.",
+       "en": "People can guess, but 西 is a compass point; the exit is called 西口."
+      }
+     },
+     {
+      "ja": "西口があります。",
+      "kana": "にしぐちが あります。",
+      "fr": "Il y a une sortie ouest.",
+      "en": "There is a west exit.",
+      "verdict": "off",
+      "note": {
+       "fr": "Tu annonces que la sortie ouest existe, pas que tu y es.",
+       "en": "You're saying a west exit exists, not that you're there."
+      }
+     }
+    ],
+    "reactions": {
+     "ok": {
+      "ja": "西…？西口ですか。",
+      "kana": "にし…？ にしぐちですか。",
+      "fr": "L’ouest… ? La sortie ouest ?",
+      "en": "West…? The west exit?"
+     }
+    }
+   },
+   {
+    "speaker": "sakura",
+    "ja": "えっ、私は東口です！",
+    "kana": "えっ、わたしは ひがしぐちです！",
+    "fr": "Quoi ? Moi, je suis à la sortie est !",
+    "en": "What? I'm at the east exit!"
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "Dis que tu vas tout de suite à la sortie est.",
+     "en": "Say you're going to the east exit right now."
+    },
+    "mode": "build",
+    "tiles": [
+     "今から",
+     "東口",
+     "に",
+     "行きます"
+    ],
+    "extraTiles": [
+     "来ます",
+     "を"
+    ],
+    "alternatives": [
+     [
+      "東口",
+      "に",
+      "今から",
+      "行きます"
+     ],
+     [
+      "東口",
+      "に",
+      "行きます"
+     ],
+     [
+      "今から",
+      "行きます"
+     ]
+    ],
+    "answer": {
+     "ja": "今から東口に行きます。",
+     "kana": "いまから ひがしぐちに いきます。",
+     "fr": "J’arrive tout de suite à la sortie est.",
+     "en": "I'm coming to the east exit right now."
+    },
+    "note": {
+     "fr": "Le français dit « j’arrive », le japonais dit 行きます : tu t’éloignes de là où tu es.",
+     "en": "English says \"I'm coming\", Japanese says 行きます: you're moving away from where you are."
+    }
+   },
+   {
+    "speaker": "other",
+    "name": "駅員さん",
+    "ja": "あ、駅長！そこで寝ないでください。",
+    "kana": "あ、えきちょう！ そこで ねないで ください。",
+    "fr": "Ah, monsieur le chef de gare ! Ne dormez pas là, voyons.",
+    "en": "Ah, Stationmaster! Please don't sleep there."
+   },
+   {
+    "speaker": "sakura",
+    "ja": "えっ、あの白い猫が駅長ですか。",
+    "kana": "えっ、あの しろい ねこが えきちょうですか。",
+    "fr": "Quoi, le chef de gare, c’est ce chat blanc ?",
+    "en": "What, that white cat is the stationmaster?"
+   },
+   {
+    "speaker": "other",
+    "name": "駅員さん",
+    "ja": "はい。寝るのが仕事です。",
+    "kana": "はい。ねるのが しごとです。",
+    "fr": "Oui. Son travail, c’est de dormir.",
+    "en": "Yes. Sleeping is its job."
+   }
+  ],
+  "culture": {
+   "fr": "À la gare de Kishi, dans le département de Wakayama, une chatte nommée Tama a vraiment été nommée cheffe de gare en 2007. Et si Sakura appelle avant de monter, c’est qu’on évite de téléphoner dans le train.",
+   "en": "At Kishi Station in Wakayama Prefecture, a cat named Tama really was appointed stationmaster in 2007. And Sakura calls before boarding because people avoid phone calls on trains."
+  },
+  "closing": {
+   "ja": "あ、花火！きれいですね。秋は、公園もきれいですよ。一緒に行きましょう。",
+   "kana": "あ、はなび！ きれいですね。あきは、こうえんも きれいですよ。いっしょに いきましょう。",
+   "fr": "Oh, le feu d’artifice ! C’est beau ! En automne, le parc est magnifique aussi. On ira ensemble.",
+   "en": "Oh, the fireworks! Beautiful! In autumn, the park is lovely too. Let's go together."
+  }
+ },
+ {
+  "id": "weekend",
+  "order": 7,
+  "place": "park",
+  "hour": 15,
+  "month": 10,
+  "level": 3,
+  "title": {
+   "fr": "Raconte ton week-end",
+   "en": "Tell me about your weekend"
+  },
+  "titleJa": "週末",
+  "situation": {
+   "fr": "Un lundi d’octobre, sur un banc du parc, au soleil. Sakura veut tout savoir de ton week-end, et sa façon de te parler a changé.",
+   "en": "A Monday in October, on a sunny park bench. Sakura wants to hear all about your weekend, and the way she talks to you has changed."
+  },
+  "goal": {
+   "fr": "Raconter ton week-end à une amie",
+   "en": "Tell a friend about your weekend"
+  },
+  "words": [
+   {
+    "ja": "週末",
+    "kana": "しゅうまつ",
+    "fr": "week-end",
+    "en": "weekend"
+   },
+   {
+    "ja": "うん",
+    "kana": "うん",
+    "fr": "oui (familier)",
+    "en": "yeah (casual)"
+   },
+   {
+    "ja": "ううん",
+    "kana": "ううん",
+    "fr": "non (familier)",
+    "en": "nope (casual)"
+   },
+   {
+    "ja": "山",
+    "kana": "やま",
+    "fr": "montagne",
+    "en": "mountain"
+   },
+   {
+    "ja": "楽しい",
+    "kana": "たのしい",
+    "fr": "amusant, agréable",
+    "en": "fun, enjoyable"
+   },
+   {
+    "ja": "使う",
+    "kana": "つかう",
+    "fr": "utiliser",
+    "en": "to use"
+   },
+   {
+    "ja": "だいふく",
+    "kana": "だいふく",
+    "fr": "daifuku, gâteau de riz fourré, tout rond et tout blanc",
+    "en": "daifuku, a round white filled rice cake"
+   }
+  ],
+  "turns": [
+   {
+    "speaker": "sakura",
+    "ja": "ねえ、私たち、もう友達だよね。",
+    "kana": "ねえ、わたしたち、もう ともだちだよね。",
+    "fr": "Dis, on est amis maintenant, non ?",
+    "en": "Hey, we're friends now, right?"
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "Sakura te parle familièrement. Réponds oui, sur le même ton.",
+     "en": "Sakura is talking to you casually. Say yes in the same tone."
+    },
+    "mode": "choice",
+    "choices": [
+     {
+      "ja": "はい、友達です。",
+      "kana": "はい、ともだちです。",
+      "fr": "Oui, nous sommes amis.",
+      "en": "Yes, we are friends.",
+      "verdict": "ok",
+      "note": {
+       "fr": "Rien de faux, mais elle vient de lâcher です : le garder remet un peu de distance.",
+       "en": "Nothing wrong, but she has just dropped です: keeping it puts some distance back."
+      }
+     },
+     {
+      "ja": "うん、友達だよ。",
+      "kana": "うん、ともだちだよ。",
+      "fr": "Oui, on est amis !",
+      "en": "Yeah, we're friends!",
+      "verdict": "best",
+      "note": {
+       "fr": "うん est le « oui » détendu, et だよ remplace ですよ entre amis.",
+       "en": "うん is the relaxed \"yes\", and だよ replaces ですよ between friends."
+      }
+     },
+     {
+      "ja": "ううん、友達だよ。",
+      "kana": "ううん、ともだちだよ。",
+      "fr": "Non, on est amis.",
+      "en": "No, we're friends.",
+      "verdict": "off",
+      "note": {
+       "fr": "Petit piège : うん = oui, ううん = non. Un う de trop, et tu la vexes.",
+       "en": "A small trap: うん = yes, ううん = no. One う too many and you hurt her feelings."
+      }
+     }
+    ],
+    "reactions": {
+     "ok": {
+      "ja": "ふふ、「です」は要らないよ。",
+      "kana": "ふふ、「です」は いらないよ。",
+      "fr": "Hi hi, plus besoin de « desu ».",
+      "en": "Hehe, you don't need \"desu\" anymore."
+     }
+    }
+   },
+   {
+    "speaker": "sakura",
+    "ja": "よかった！週末は何をしたの？",
+    "kana": "よかった！ しゅうまつは なにを したの？",
+    "fr": "Super ! Alors, tu as fait quoi ce week-end ?",
+    "en": "Great! So what did you do this weekend?"
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "Raconte : direction la montagne, en train.",
+     "en": "Tell her: you went to the mountains by train."
+    },
+    "mode": "build",
+    "tiles": [
+     "電車",
+     "で",
+     "山",
+     "に",
+     "行ったよ"
+    ],
+    "extraTiles": [
+     "を",
+     "が"
+    ],
+    "alternatives": [
+     [
+      "山",
+      "に",
+      "電車",
+      "で",
+      "行ったよ"
+     ]
+    ],
+    "answer": {
+     "ja": "電車で山に行ったよ。",
+     "kana": "でんしゃで やまに いったよ。",
+     "fr": "J’ai pris le train pour aller à la montagne.",
+     "en": "I went to the mountains by train."
+    },
+    "note": {
+     "fr": "Entre amis, 行きました devient 行った ; で = le moyen de transport, に = la destination.",
+     "en": "Between friends, 行きました becomes 行った; で = the means of transport, に = the destination."
+    }
+   },
+   {
+    "speaker": "sakura",
+    "ja": "山？いいね！天気はどうだった？",
+    "kana": "やま？ いいね！ てんきは どうだった？",
+    "fr": "La montagne ? Génial ! Il a fait quel temps ?",
+    "en": "The mountains? Nice! How was the weather?"
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "Avoue : il a plu, mais c’était chouette.",
+     "en": "Confess: it rained, but it was fun."
+    },
+    "mode": "choice",
+    "choices": [
+     {
+      "ja": "雨だった。でも、楽しいだった。",
+      "kana": "あめだった。でも、たのしいだった。",
+      "fr": "Il a plu. Mais c’était chouette.",
+      "en": "It rained. But it was fun.",
+      "verdict": "off",
+      "note": {
+       "fr": "楽しい est un adjectif en い : son passé est 楽しかった, jamais « 楽しいだった ».",
+       "en": "楽しい is an い-adjective: its past is 楽しかった, never \"楽しいだった\"."
+      }
+     },
+     {
+      "ja": "雨だった。でも、楽しかったよ。",
+      "kana": "あめだった。でも、たのしかったよ。",
+      "fr": "Il a plu. Mais c’était chouette !",
+      "en": "It rained. But it was fun!",
+      "verdict": "best",
+      "note": {
+       "fr": "Passé familier : nom + だった (雨だった), adjectif en い → かった (楽しかった).",
+       "en": "Casual past: noun + だった (雨だった), い-adjective → かった (楽しかった)."
+      }
+     },
+     {
+      "ja": "天気は悪かったよ。",
+      "kana": "てんきは わるかったよ。",
+      "fr": "Il a fait mauvais.",
+      "en": "The weather was bad.",
+      "verdict": "ok",
+      "note": {
+       "fr": "C’est juste, mais tu ne dis ni la pluie, ni que ça t’a plu quand même.",
+       "en": "It's correct, but you mention neither the rain nor that you enjoyed it anyway."
+      }
+     }
+    ],
+    "reactions": {
+     "ok": {
+      "ja": "雨？雪？",
+      "kana": "あめ？ ゆき？",
+      "fr": "De la pluie ? De la neige ?",
+      "en": "Rain? Snow?"
+     }
+    }
+   },
+   {
+    "speaker": "sakura",
+    "ja": "えー、傘は？",
+    "kana": "えー、かさは？",
+    "fr": "Oh non ! Tu avais un parapluie ?",
+    "en": "Oh no! Did you have an umbrella?"
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "Dis que tu as utilisé le parapluie de Sakura.",
+     "en": "Say you used Sakura's umbrella."
+    },
+    "mode": "choice",
+    "choices": [
+     {
+      "ja": "さくらさんの傘を使ったよ。",
+      "kana": "さくらさんの かさを つかったよ。",
+      "fr": "J’ai pris ton parapluie !",
+      "en": "I used your umbrella!",
+      "verdict": "best",
+      "note": {
+       "fr": "À la personne en face, on dit volontiers son prénom + さん plutôt que « toi ».",
+       "en": "When talking to someone, you say their name + さん rather than \"you\"."
+      }
+     },
+     {
+      "ja": "傘はあったよ。",
+      "kana": "かさは あったよ。",
+      "fr": "J’avais un parapluie.",
+      "en": "I had an umbrella.",
+      "verdict": "ok",
+      "note": {
+       "fr": "Vrai, mais tu oublies le meilleur détail : c’était le sien.",
+       "en": "True, but you're leaving out the best part: it was hers."
+      }
+     },
+     {
+      "ja": "さくらさんの傘を買ったよ。",
+      "kana": "さくらさんの かさを かったよ。",
+      "fr": "J’ai acheté ton parapluie.",
+      "en": "I bought your umbrella.",
+      "verdict": "off",
+      "note": {
+       "fr": "買った (かった) = acheté, 使った (つかった) = utilisé : elle ne te l’a jamais vendu !",
+       "en": "買った (かった) = bought, 使った (つかった) = used: she never sold it to you!"
+      }
+     }
+    ],
+    "reactions": {
+     "ok": {
+      "ja": "だれの傘？",
+      "kana": "だれの かさ？",
+      "fr": "Le parapluie de qui ?",
+      "en": "Whose umbrella?"
+     }
+    }
+   },
+   {
+    "speaker": "sakura",
+    "ja": "あ、私の傘！ふふ、まだ使っているの？",
+    "kana": "あ、わたしの かさ！ ふふ、まだ つかって いるの？",
+    "fr": "Ah, mon parapluie ! Hi hi, tu t’en sers encore ?",
+    "en": "Ah, my umbrella! Hehe, you're still using it?"
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "À elle. Demande à Sakura ce qu’elle a fait.",
+     "en": "Her turn. Ask Sakura what she did."
+    },
+    "mode": "build",
+    "tiles": [
+     "さくらさんは",
+     "何",
+     "を",
+     "したの"
+    ],
+    "extraTiles": [
+     "が",
+     "どこ"
+    ],
+    "alternatives": [
+     [
+      "何",
+      "を",
+      "したの"
+     ],
+     [
+      "さくらさんは"
+     ]
+    ],
+    "answer": {
+     "ja": "さくらさんは何をしたの？",
+     "kana": "さくらさんは なにを したの？",
+     "fr": "Et toi, tu as fait quoi ?",
+     "en": "What about you, what did you do?"
+    },
+    "note": {
+     "fr": "の en fin de question remplace ですか entre amis, avec une vraie curiosité dans la voix.",
+     "en": "の at the end of a question replaces ですか between friends, with real curiosity in it."
+    }
+   },
+   {
+    "speaker": "sakura",
+    "ja": "私？私は掃除をしたり、寝たりしたよ。",
+    "kana": "わたし？ わたしは そうじを したり、ねたり したよ。",
+    "fr": "Moi ? J’ai fait le ménage, j’ai dormi, ce genre de choses.",
+    "en": "Me? I did some cleaning, slept, that kind of thing."
+   },
+   {
+    "speaker": "other",
+    "name": "子供",
+    "ja": "あ、だいふくだ！待って！",
+    "kana": "あ、だいふくだ！ まって！",
+    "fr": "Oh, c’est Daifuku ! Attends !",
+    "en": "Oh, it's Daifuku! Wait!"
+   },
+   {
+    "speaker": "sakura",
+    "ja": "えっ、だいふく？",
+    "kana": "えっ、だいふく？",
+    "fr": "Hein, Daifuku ?",
+    "en": "Huh, Daifuku?"
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "Un enfant court derrière le chat blanc. Fais remarquer que voilà encore un nouveau nom.",
+     "en": "A child is running after the white cat. Point out that it's yet another new name."
+    },
+    "mode": "choice",
+    "choices": [
+     {
+      "ja": "名前が多いね。",
+      "kana": "なまえが おおいね。",
+      "fr": "Il a beaucoup de noms, hein.",
+      "en": "It has a lot of names, huh.",
+      "verdict": "ok",
+      "note": {
+       "fr": "Vrai, mais tu ne dis pas qu’un nouveau vient de s’ajouter : また新しい.",
+       "en": "True, but you don't say that a new one has just been added: また新しい."
+      }
+     },
+     {
+      "ja": "まだ新しい名前だね。",
+      "kana": "まだ あたらしい なまえだね。",
+      "fr": "C’est un nom toujours neuf, hein.",
+      "en": "It's a still-new name, huh.",
+      "verdict": "off",
+      "note": {
+       "fr": "まだ = toujours, pas encore fini ; また = encore une fois. Deux petits points changent tout.",
+       "en": "まだ = still; また = once again. Two little dots change everything."
+      }
+     },
+     {
+      "ja": "また新しい名前だね。",
+      "kana": "また あたらしい なまえだね。",
+      "fr": "Encore un nouveau nom !",
+      "en": "Another new name!",
+      "verdict": "best",
+      "note": {
+       "fr": "また = « encore une fois », comme dans じゃあ、また.",
+       "en": "また = \"once again\", as in じゃあ、また."
+      }
+     }
+    ],
+    "reactions": {
+     "ok": {
+      "ja": "うん、多いね。",
+      "kana": "うん、おおいね。",
+      "fr": "Oui, plein !",
+      "en": "Yeah, so many!"
+     }
+    }
+   }
+  ],
+  "culture": {
+   "fr": "Passer de です・ます au ton familier est un vrai petit moment dans une amitié : mieux vaut laisser l’autre commencer. Avec un inconnu, un client ou un professeur, on garde です・ます.",
+   "en": "Moving from です・ます to casual speech is a real little milestone in a friendship: it's best to let the other person start. With strangers, customers or teachers, keep です・ます."
+  },
+  "closing": {
+   "ja": "ほんとうだね！…ねえ、来月、うちに来ない？カレーを作るよ。",
+   "kana": "ほんとうだね！… ねえ、らいげつ、うちに こない？ カレーを つくるよ。",
+   "fr": "C’est vrai ! Dis, le mois prochain, tu viens chez moi ? Je ferai un curry.",
+   "en": "It's true! Hey, want to come over next month? I'll make curry."
+  }
+ },
+ {
+  "id": "sakura-home",
+  "order": 8,
+  "place": "home",
+  "hour": 18,
+  "month": 11,
+  "level": 3,
+  "title": {
+   "fr": "Chez Sakura",
+   "en": "At Sakura's place"
+  },
+  "titleJa": "さくらさんのうち",
+  "situation": {
+   "fr": "Sakura t’a promis un curry. Tu arrives avec des gâteaux, le parapluie, et tes chaussures aux pieds.",
+   "en": "Sakura promised you a curry. You arrive with some sweets, the umbrella, and your shoes still on."
+  },
+  "goal": {
+   "fr": "Entrer chez quelqu’un avec les bons mots",
+   "en": "Visit someone's home with the right words"
+  },
+  "words": [
+   {
+    "ja": "お邪魔します",
+    "kana": "おじゃまします",
+    "fr": "formule en entrant chez quelqu’un",
+    "en": "said when entering someone's home"
+   },
+   {
+    "ja": "玄関",
+    "kana": "げんかん",
+    "fr": "entrée de la maison",
+    "en": "entrance hall"
+   },
+   {
+    "ja": "靴",
+    "kana": "くつ",
+    "fr": "chaussures",
+    "en": "shoes"
+   },
+   {
+    "ja": "脱ぐ",
+    "kana": "ぬぐ",
+    "fr": "enlever (un vêtement, des chaussures)",
+    "en": "to take off (clothes, shoes)"
+   },
+   {
+    "ja": "スリッパ",
+    "kana": "スリッパ",
+    "fr": "chaussons",
+    "en": "slippers"
+   },
+   {
+    "ja": "お菓子",
+    "kana": "おかし",
+    "fr": "gâteaux, friandises",
+    "en": "sweets"
+   },
+   {
+    "ja": "おなかがいっぱい",
+    "kana": "おなかが いっぱい",
+    "fr": "avoir le ventre plein",
+    "en": "to be full"
+   }
+  ],
+  "turns": [
+   {
+    "speaker": "sakura",
+    "ja": "いらっしゃい！どうぞ、入って。",
+    "kana": "いらっしゃい！ どうぞ、はいって。",
+    "fr": "Bienvenue ! Vas-y, entre.",
+    "en": "Welcome! Come on in."
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "Dis la formule qu’on dit en entrant chez quelqu’un.",
+     "en": "Say the phrase people use when entering someone's home."
+    },
+    "mode": "choice",
+    "choices": [
+     {
+      "ja": "ただいま。",
+      "kana": "ただいま。",
+      "fr": "Me revoilà à la maison !",
+      "en": "I'm home!",
+      "verdict": "off",
+      "note": {
+       "fr": "ただいま se dit en rentrant chez soi : Sakura va croire que tu emménages.",
+       "en": "ただいま is for coming back to your own home: Sakura will think you're moving in."
+      }
+     },
+     {
+      "ja": "お邪魔します。",
+      "kana": "おじゃまします。",
+      "fr": "Merci de me recevoir.",
+      "en": "Thank you for having me.",
+      "verdict": "best",
+      "note": {
+       "fr": "Mot à mot « je vais déranger » : on le dit en passant l’entrée, même chez une amie.",
+       "en": "Literally \"I'm going to intrude\": you say it as you step in, even at a friend's."
+      }
+     },
+     {
+      "ja": "こんばんは。",
+      "kana": "こんばんは。",
+      "fr": "Bonsoir.",
+      "en": "Good evening.",
+      "verdict": "ok",
+      "note": {
+       "fr": "Poli, mais en passant la porte on attend surtout お邪魔します.",
+       "en": "Polite, but as you step through the door, お邪魔します is what people expect."
+      }
+     }
+    ],
+    "reactions": {
+     "ok": {
+      "ja": "こんばんは！",
+      "kana": "こんばんは！",
+      "fr": "Bonsoir !",
+      "en": "Good evening!"
+     }
+    }
+   },
+   {
+    "speaker": "sakura",
+    "ja": "あ、待って！靴、靴！",
+    "kana": "あ、まって！ くつ、くつ！",
+    "fr": "Ah, attends ! Tes chaussures !",
+    "en": "Ah, wait! Your shoes!"
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "Oups. Excuse-toi et dis que tu enlèves tes chaussures.",
+     "en": "Oops. Apologize and say you're taking your shoes off."
+    },
+    "mode": "build",
+    "tiles": [
+     "ごめん",
+     "靴",
+     "を",
+     "脱ぐね"
+    ],
+    "extraTiles": [
+     "はくね",
+     "が"
+    ],
+    "alternatives": [
+     [
+      "靴",
+      "を",
+      "脱ぐね",
+      "ごめん"
+     ],
+     [
+      "ごめん",
+      "靴",
+      "脱ぐね"
+     ],
+     [
+      "ごめん",
+      "脱ぐね"
+     ]
+    ],
+    "answer": {
+     "ja": "ごめん、靴を脱ぐね。",
+     "kana": "ごめん、くつを ぬぐね。",
+     "fr": "Pardon, j’enlève mes chaussures !",
+     "en": "Sorry, I'll take my shoes off!"
+    },
+    "note": {
+     "fr": "脱ぐ = enlever, はく = enfiler ; et entre amis, ごめん remplace ごめんなさい.",
+     "en": "脱ぐ = take off, はく = put on; and between friends, ごめん replaces ごめんなさい."
+    }
+   },
+   {
+    "speaker": "sakura",
+    "ja": "ふふ、大丈夫。はい、スリッパ。",
+    "kana": "ふふ、だいじょうぶ。はい、スリッパ。",
+    "fr": "Hi hi, ce n’est rien. Tiens, des chaussons.",
+    "en": "Hehe, it's fine. Here, slippers."
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "Offre-lui les gâteaux que tu as apportés.",
+     "en": "Give her the sweets you brought."
+    },
+    "mode": "choice",
+    "choices": [
+     {
+      "ja": "これ、どうぞ。お菓子だよ。",
+      "kana": "これ、どうぞ。おかしだよ。",
+      "fr": "Tiens, c’est pour toi. Des gâteaux !",
+      "en": "Here, this is for you. Some sweets!",
+      "verdict": "best",
+      "note": {
+       "fr": "これ、どうぞ : simple et naturel pour tendre un cadeau.",
+       "en": "これ、どうぞ: a simple, natural way to hand over a gift."
+      }
+     },
+     {
+      "ja": "お菓子をあげるね。",
+      "kana": "おかしを あげるね。",
+      "fr": "Je te donne des gâteaux.",
+      "en": "I'll give you some sweets.",
+      "verdict": "ok",
+      "note": {
+       "fr": "Correct entre proches, mais あげる dit en face peut sonner « je te fais une faveur ».",
+       "en": "Fine between close friends, but あげる said to someone's face can sound like you're doing them a favor."
+      }
+     },
+     {
+      "ja": "お菓子をくれる？",
+      "kana": "おかしを くれる？",
+      "fr": "Tu me donnes des gâteaux ?",
+      "en": "Will you give me some sweets?",
+      "verdict": "off",
+      "note": {
+       "fr": "くれる, c’est l’autre qui te donne : tu réclames tes propres gâteaux !",
+       "en": "くれる means the other person gives to you: you're asking for your own sweets!"
+      }
+     }
+    ],
+    "reactions": {
+     "ok": {
+      "ja": "え、いいの？",
+      "kana": "え、いいの？",
+      "fr": "Oh, c’est vrai, je peux ?",
+      "en": "Oh, are you sure?"
+     }
+    }
+   },
+   {
+    "speaker": "sakura",
+    "ja": "わあ、ありがとう！傘はそこに置いてね。",
+    "kana": "わあ、ありがとう！ かさは そこに おいてね。",
+    "fr": "Oh, merci ! Pose le parapluie là.",
+    "en": "Oh, thank you! You can put the umbrella there."
+   },
+   {
+    "speaker": "sakura",
+    "ja": "さあ、座って。あ、そのいすは、猫のいすだよ。",
+    "kana": "さあ、すわって。あ、その いすは、ねこの いすだよ。",
+    "fr": "Allez, assieds-toi. Ah non, cette chaise-là, c’est celle du chat.",
+    "en": "Come, sit down. Oh, not that chair, that's the cat's chair."
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "Le chat blanc est assis à table ! Demande pourquoi il est là.",
+     "en": "The white cat is sitting at the table! Ask why it's here."
+    },
+    "mode": "build",
+    "tiles": [
+     "どうして",
+     "猫が",
+     "ここに",
+     "いるの"
+    ],
+    "extraTiles": [
+     "あるの",
+     "ここで"
+    ],
+    "alternatives": [
+     [
+      "どうして",
+      "ここに",
+      "猫が",
+      "いるの"
+     ],
+     [
+      "猫が",
+      "どうして",
+      "ここに",
+      "いるの"
+     ],
+     [
+      "ここに",
+      "どうして",
+      "猫が",
+      "いるの"
+     ],
+     [
+      "どうして",
+      "猫が",
+      "いるの"
+     ]
+    ],
+    "answer": {
+     "ja": "どうして猫がここにいるの？",
+     "kana": "どうして ねこが ここに いるの？",
+     "fr": "Pourquoi le chat est là ?",
+     "en": "Why is the cat here?"
+    },
+    "note": {
+     "fr": "どうして ouvre la question ; avec un être vivant, « être quelque part » se dit に + いる.",
+     "en": "どうして opens the question; for a living being, \"to be somewhere\" is に + いる."
+    }
+   },
+   {
+    "speaker": "sakura",
+    "ja": "外は寒いから、毎晩来るの。でも、私の猫じゃないよ！",
+    "kana": "そとは さむいから、まいばん くるの。でも、わたしの ねこじゃ ないよ！",
+    "fr": "Il fait froid dehors, alors il vient tous les soirs. Mais ce n’est pas mon chat, hein !",
+    "en": "It's cold outside, so it comes every night. But it's not my cat!"
+   },
+   {
+    "speaker": "sakura",
+    "ja": "カレー、おいしい？もう少しどう？",
+    "kana": "カレー、おいしい？ もう すこし どう？",
+    "fr": "Il est bon, le curry ? Tu en reprends un peu ?",
+    "en": "Is the curry good? How about a little more?"
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "Deux assiettes, c’est assez. Refuse gentiment.",
+     "en": "Two plates is plenty. Decline nicely."
+    },
+    "mode": "choice",
+    "choices": [
+     {
+      "ja": "要らない。",
+      "kana": "いらない。",
+      "fr": "J’en veux pas.",
+      "en": "I don't want any.",
+      "verdict": "ok",
+      "note": {
+       "fr": "Compréhensible, mais tout seul 要らない claque comme une porte : commence par ありがとう.",
+       "en": "Understandable, but on its own 要らない lands like a slammed door: start with ありがとう."
+      }
+     },
+     {
+      "ja": "うん、おなかがすいた。",
+      "kana": "うん、おなかが すいた。",
+      "fr": "Oui, j’ai faim.",
+      "en": "Yeah, I'm hungry.",
+      "verdict": "off",
+      "note": {
+       "fr": "おなかがすいた = « j’ai faim » : troisième assiette en route !",
+       "en": "おなかがすいた = \"I'm hungry\": a third plate is on its way!"
+      }
+     },
+     {
+      "ja": "ありがとう。でも、もうおなかがいっぱい。",
+      "kana": "ありがとう。でも、もう おなかが いっぱい。",
+      "fr": "Merci, mais je n’ai plus faim du tout.",
+      "en": "Thanks, but I'm really full.",
+      "verdict": "best",
+      "note": {
+       "fr": "Merci d’abord, la raison ensuite : on refuse sans jamais dire « non ».",
+       "en": "Thanks first, then the reason: you decline without ever saying \"no\"."
+      }
+     }
+    ],
+    "reactions": {
+     "ok": {
+      "ja": "え、まずい？",
+      "kana": "え、まずい？",
+      "fr": "Oh… ce n’est pas bon ?",
+      "en": "Oh… does it taste bad?"
+     }
+    }
+   },
+   {
+    "speaker": "sakura",
+    "ja": "ふふ、たくさん食べたね。…あ、もう九時だね。",
+    "kana": "ふふ、たくさん たべたね。… あ、もう くじだね。",
+    "fr": "Hi hi, tu as bien mangé. Oh, il est déjà neuf heures.",
+    "en": "Hehe, you ate a lot. Oh, it's nine already."
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "Il est temps de partir. Dis la formule qu’on dit en quittant la maison de quelqu’un.",
+     "en": "Time to go. Say the phrase for leaving someone's home."
+    },
+    "mode": "choice",
+    "choices": [
+     {
+      "ja": "お邪魔しました。",
+      "kana": "おじゃましました。",
+      "fr": "Merci pour l’accueil.",
+      "en": "Thank you for having me.",
+      "verdict": "best",
+      "note": {
+       "fr": "La formule de l’entrée, mise au passé : « j’ai dérangé ». La boucle est bouclée.",
+       "en": "The phrase you said on entering, now in the past: \"I have intruded\". Full circle."
+      }
+     },
+     {
+      "ja": "じゃあ、またね。",
+      "kana": "じゃあ、またね。",
+      "fr": "Allez, à bientôt.",
+      "en": "OK, see you.",
+      "verdict": "ok",
+      "note": {
+       "fr": "Parfait dans la rue ; en quittant une maison, on dit d’abord お邪魔しました.",
+       "en": "Perfect in the street; when leaving a home, you say お邪魔しました first."
+      }
+     },
+     {
+      "ja": "いってきます。",
+      "kana": "いってきます。",
+      "fr": "J’y vais, à tout à l’heure !",
+      "en": "I'm off, back later!",
+      "verdict": "off",
+      "note": {
+       "fr": "いってきます se dit quand on sort de chez soi et qu’on va y revenir.",
+       "en": "いってきます is for leaving your own home when you'll be coming back."
+      }
+     }
+    ],
+    "reactions": {
+     "ok": {
+      "ja": "うん、またね！",
+      "kana": "うん、またね！",
+      "fr": "Oui, à bientôt !",
+      "en": "Yeah, see you!"
+     }
+    }
+   }
+  ],
+  "culture": {
+   "fr": "Dans l’entrée (玄関), le sol est souvent un peu plus bas : c’est là qu’on laisse ses chaussures, pointes vers la porte. Et sur les tatamis, on enlève aussi les chaussons.",
+   "en": "In the entrance hall (玄関), the floor is often a little lower: that's where you leave your shoes, toes toward the door. And on tatami mats, slippers come off too."
+  },
+  "closing": {
+   "ja": "あ、雨！はい、傘。…ふふ、またこの傘だね。冬は、雪も降るよ。",
+   "kana": "あ、あめ！ はい、かさ。… ふふ、また この かさだね。ふゆは、ゆきも ふるよ。",
+   "fr": "Oh, il pleut ! Tiens, le parapluie. Hi hi, encore lui ! Et tu sais, en hiver, il neige aussi.",
+   "en": "Oh, rain! Here, the umbrella. Hehe, this one again! And in winter it snows too, you know."
+  }
+ },
+ {
+  "id": "snow-cat",
+  "order": 9,
+  "place": "street",
+  "hour": 10,
+  "month": 1,
+  "level": 3,
+  "title": {
+   "fr": "Le chat noir dans la neige",
+   "en": "The black cat in the snow"
+  },
+  "titleJa": "雪の日",
+  "situation": {
+   "fr": "Il a neigé toute la nuit et le quartier est tout blanc. Dans la rue, une vieille dame cherche son chat.",
+   "en": "It snowed all night and the neighborhood is all white. In the street, an elderly lady is looking for her cat."
+  },
+  "goal": {
+   "fr": "Parler du froid et décrire un animal",
+   "en": "Talk about the cold and describe an animal"
+  },
+  "words": [
+   {
+    "ja": "雪",
+    "kana": "ゆき",
+    "fr": "neige",
+    "en": "snow"
+   },
+   {
+    "ja": "寒い",
+    "kana": "さむい",
+    "fr": "froid (le temps)",
+    "en": "cold (weather)"
+   },
+   {
+    "ja": "暖かい",
+    "kana": "あたたかい",
+    "fr": "chaud, douillet",
+    "en": "warm, cozy"
+   },
+   {
+    "ja": "探す",
+    "kana": "さがす",
+    "fr": "chercher",
+    "en": "to look for"
+   },
+   {
+    "ja": "どんな",
+    "kana": "どんな",
+    "fr": "quel genre de",
+    "en": "what kind of"
+   },
+   {
+    "ja": "黒い",
+    "kana": "くろい",
+    "fr": "noir",
+    "en": "black"
+   },
+   {
+    "ja": "欲しい",
+    "kana": "ほしい",
+    "fr": "vouloir (quelque chose)",
+    "en": "to want (something)"
+   }
+  ],
+  "turns": [
+   {
+    "speaker": "sakura",
+    "ja": "おはよう！雪だよ！…ああ、寒い！",
+    "kana": "おはよう！ ゆきだよ！… ああ、さむい！",
+    "fr": "Salut ! Il a neigé ! Brrr, qu’il fait froid !",
+    "en": "Morning! It snowed! Brrr, it's cold!"
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "Taquine-la : elle vient pourtant de Hokkaidō !",
+     "en": "Tease her: she's from Hokkaido, after all!"
+    },
+    "mode": "choice",
+    "choices": [
+     {
+      "ja": "北海道はもっと寒いよ。",
+      "kana": "ほっかいどうは もっと さむいよ。",
+      "fr": "Il fait plus froid à Hokkaidō.",
+      "en": "Hokkaido is colder.",
+      "verdict": "ok",
+      "note": {
+       "fr": "C’est vrai, mais よ lui apprend une chose qu’elle sait mieux que toi ; でしょう？ la taquine.",
+       "en": "True, but よ tells her something she knows better than you; でしょう？ teases her."
+      }
+     },
+     {
+      "ja": "でも、北海道の人でしょう？",
+      "kana": "でも、ほっかいどうの ひとでしょう？",
+      "fr": "Mais tu viens de Hokkaidō, non ?",
+      "en": "But you're from Hokkaido, aren't you?",
+      "verdict": "best",
+      "note": {
+       "fr": "でしょう？ en montant la voix : « je me trompe ? », avec un sourire.",
+       "en": "でしょう？ with a rising voice: \"am I wrong?\", with a smile."
+      }
+     },
+     {
+      "ja": "北海道はもっと暑いよ。",
+      "kana": "ほっかいどうは もっと あついよ。",
+      "fr": "Il fait plus chaud à Hokkaidō.",
+      "en": "Hokkaido is hotter.",
+      "verdict": "off",
+      "note": {
+       "fr": "暑い (あつい) = il fait chaud, 寒い (さむい) = il fait froid : tu as envoyé Sakura sous les tropiques.",
+       "en": "暑い (あつい) = hot, 寒い (さむい) = cold: you've just moved Hokkaido to the tropics."
+      }
+     }
+    ],
+    "reactions": {
+     "ok": {
+      "ja": "うん、そうだけど…。",
+      "kana": "うん、そうだけど…。",
+      "fr": "Oui, c’est vrai, mais…",
+      "en": "Yeah, that's true, but…"
+     }
+    }
+   },
+   {
+    "speaker": "sakura",
+    "ja": "北海道は、家の中がとても暖かいの！",
+    "kana": "ほっかいどうは、いえの なかが とても あたたかいの！",
+    "fr": "À Hokkaidō, il fait très chaud dans les maisons !",
+    "en": "In Hokkaido, it's really warm inside the houses!"
+   },
+   {
+    "speaker": "other",
+    "name": "おばあさん",
+    "ja": "あのう、すみません。今朝から、うちの猫がいないんです。",
+    "kana": "あのう、すみません。けさから、うちの ねこが いないんです。",
+    "fr": "Euh, excusez-moi… Mon chat a disparu depuis ce matin.",
+    "en": "Um, excuse me… My cat has been missing since this morning."
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "Demande-lui à quoi ressemble son chat.",
+     "en": "Ask her what her cat is like."
+    },
+    "mode": "choice",
+    "choices": [
+     {
+      "ja": "だれの猫ですか。",
+      "kana": "だれの ねこですか。",
+      "fr": "C’est le chat de qui ?",
+      "en": "Whose cat is it?",
+      "verdict": "off",
+      "note": {
+       "fr": "Elle vient de le dire : うちの猫, « mon chat à moi ».",
+       "en": "She just told you: うちの猫, \"our cat\"."
+      }
+     },
+     {
+      "ja": "大きい猫ですか。",
+      "kana": "おおきい ねこですか。",
+      "fr": "C’est un gros chat ?",
+      "en": "Is it a big cat?",
+      "verdict": "ok",
+      "note": {
+       "fr": "Bonne idée, mais tu n’obtiendras qu’un oui ou un non ; どんな la laisse décrire.",
+       "en": "Good idea, but you'll only get a yes or a no; どんな lets her describe it."
+      }
+     },
+     {
+      "ja": "どんな猫ですか。",
+      "kana": "どんな ねこですか。",
+      "fr": "Il est comment, votre chat ?",
+      "en": "What kind of cat is it?",
+      "verdict": "best",
+      "note": {
+       "fr": "どんな + nom demande une description : la couleur, la taille, le caractère.",
+       "en": "どんな + noun asks for a description: color, size, character."
+      }
+     }
+    ],
+    "reactions": {
+     "ok": {
+      "ja": "いいえ、小さいです。",
+      "kana": "いいえ、ちいさいです。",
+      "fr": "Non, il est petit.",
+      "en": "No, it's small."
+     }
+    }
+   },
+   {
+    "speaker": "other",
+    "name": "おばあさん",
+    "ja": "とてもかわいい猫です。名前は「くろ」です。",
+    "kana": "とても かわいい ねこです。なまえは「くろ」です。",
+    "fr": "Il est très mignon. Il s’appelle Kuro, « Noir ».",
+    "en": "It's a very cute cat. Its name is Kuro, \"Black\"."
+   },
+   {
+    "speaker": "sakura",
+    "ja": "くろちゃん…。黒い猫ですね。一緒に探しましょう！",
+    "kana": "くろちゃん…。くろい ねこですね。いっしょに さがしましょう！",
+    "fr": "Kuro… Un chat noir, donc. Cherchons-le ensemble !",
+    "en": "Kuro… So, a black cat. Let's look for it together!"
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "Tu regardes partout. Dis qu’il y a un chat blanc, mais pas de chat noir.",
+     "en": "You look everywhere. Say there's a white cat, but no black cat."
+    },
+    "mode": "build",
+    "tiles": [
+     "白い猫は",
+     "いますが",
+     "黒い猫は",
+     "いません"
+    ],
+    "extraTiles": [
+     "ありません",
+     "黒い猫を"
+    ],
+    "answer": {
+     "ja": "白い猫はいますが、黒い猫はいません。",
+     "kana": "しろい ねこは いますが、くろい ねこは いません。",
+     "fr": "Il y a un chat blanc, mais pas de chat noir.",
+     "en": "There's a white cat, but no black cat."
+    },
+    "note": {
+     "fr": "Les deux は opposent les deux chats : le blanc, oui ; le noir, non.",
+     "en": "The two は contrast the two cats: the white one, yes; the black one, no."
+    },
+    "alternatives": [
+     [
+      "黒い猫は",
+      "いません",
+      "白い猫は",
+      "いますが"
+     ]
+    ]
+   },
+   {
+    "speaker": "other",
+    "name": "おばあさん",
+    "ja": "あ、くろ！",
+    "kana": "あ、くろ！",
+    "fr": "Ah, Kuro !",
+    "en": "Ah, Kuro!"
+   },
+   {
+    "speaker": "sakura",
+    "ja": "えっ、この猫ですか。白いですよ！",
+    "kana": "えっ、この ねこですか。しろいですよ！",
+    "fr": "Quoi, ce chat-là ? Mais il est blanc !",
+    "en": "What, this cat? But it's white!"
+   },
+   {
+    "speaker": "other",
+    "name": "おばあさん",
+    "ja": "ええ。でも、黒い猫が欲しかったんです。",
+    "kana": "ええ。でも、くろい ねこが ほしかったんです。",
+    "fr": "Oui. Mais je voulais un chat noir.",
+    "en": "Yes. But I wanted a black cat."
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "Tout s’explique. Fais-lui un compliment sur ce nom.",
+     "en": "That explains everything. Compliment her on the name."
+    },
+    "mode": "choice",
+    "choices": [
+     {
+      "ja": "いい名前ですね。",
+      "kana": "いい なまえですね。",
+      "fr": "C’est un joli nom.",
+      "en": "That's a nice name.",
+      "verdict": "best",
+      "note": {
+       "fr": "いい + nom + ですね : le compliment le plus simple, et il fait toujours plaisir.",
+       "en": "いい + noun + ですね: the simplest compliment, and always welcome."
+      }
+     },
+     {
+      "ja": "いい天気ですね。",
+      "kana": "いい てんきですね。",
+      "fr": "Il fait beau, hein.",
+      "en": "Nice weather, isn't it?",
+      "verdict": "off",
+      "note": {
+       "fr": "天気 (てんき) est le temps qu’il fait : sous la neige, elle va te regarder bizarrement.",
+       "en": "天気 (てんき) is the weather: in the snow, she'll give you a strange look."
+      }
+     },
+     {
+      "ja": "おもしろい名前ですね。",
+      "kana": "おもしろい なまえですね。",
+      "fr": "C’est un drôle de nom.",
+      "en": "That's a funny name.",
+      "verdict": "ok",
+      "note": {
+       "fr": "Gentil entre amis, mais à une dame que tu viens de rencontrer, いい est plus délicat.",
+       "en": "Fine between friends, but with a lady you've just met, いい is more tactful."
+      }
+     }
+    ],
+    "reactions": {
+     "ok": {
+      "ja": "そうですか。ふふ。",
+      "kana": "そうですか。ふふ。",
+      "fr": "Ah bon ? Hi hi.",
+      "en": "Is it? Hehe."
+     }
+    }
+   },
+   {
+    "speaker": "other",
+    "name": "おばあさん",
+    "ja": "くろは毎日、どこに行くんでしょう。",
+    "kana": "くろは まいにち、どこに いくんでしょう。",
+    "fr": "Je me demande où Kuro va, tous les jours.",
+    "en": "I wonder where Kuro goes every day."
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "Toi, tu le sais ! Parle du café, de la gare et de bien d’autres endroits.",
+     "en": "You know the answer! Mention the café, the station and plenty of other places."
+    },
+    "mode": "choice",
+    "choices": [
+     {
+      "ja": "どこにも行きませんよ。",
+      "kana": "どこにも いきませんよ。",
+      "fr": "Il ne va nulle part.",
+      "en": "It doesn't go anywhere.",
+      "verdict": "off",
+      "note": {
+       "fr": "どこにも + négation = « nulle part » : tout le quartier sait que c’est faux !",
+       "en": "どこにも + negative = \"nowhere\": the whole neighborhood knows that's not true!"
+      }
+     },
+     {
+      "ja": "カフェや駅や、いろいろな所に行っていますよ。",
+      "kana": "カフェや えきや、いろいろな ところに いって いますよ。",
+      "fr": "Au café, à la gare, un peu partout !",
+      "en": "The café, the station, all sorts of places!",
+      "verdict": "best",
+      "note": {
+       "fr": "や donne des exemples et laisse la liste ouverte ; et avec ce chat, elle est longue.",
+       "en": "や gives examples and leaves the list open; and with this cat, it's a long one."
+      }
+     },
+     {
+      "ja": "カフェと駅に行っていますよ。",
+      "kana": "カフェと えきに いって いますよ。",
+      "fr": "Au café et à la gare.",
+      "en": "To the café and the station.",
+      "verdict": "ok",
+      "note": {
+       "fr": "Juste, mais と donne une liste complète : tu oublies le konbini, le ramen, le parc…",
+       "en": "Correct, but と gives a complete list: you're forgetting the konbini, the ramen shop, the park…"
+      }
+     }
+    ],
+    "reactions": {
+     "ok": {
+      "ja": "まあ、カフェに？",
+      "kana": "まあ、カフェに？",
+      "fr": "Mon Dieu, au café ?",
+      "en": "My goodness, the café?"
+     }
+    }
+   }
+  ],
+  "culture": {
+   "fr": "À Hokkaidō, les maisons sont bien isolées et très chauffées l’hiver. Beaucoup de gens du Nord trouvent qu’il fait plus froid à l’intérieur à Tokyo que chez eux.",
+   "en": "In Hokkaido, homes are well insulated and strongly heated in winter. Many northerners find it colder indoors in Tokyo than back home."
+  },
+  "closing": {
+   "ja": "ミルク、おにぎり、タマ、しお、駅長、だいふく、くろ。名前が七つ！…ねえ、三月に国に帰るの？",
+   "kana": "ミルク、おにぎり、タマ、しお、えきちょう、だいふく、くろ。なまえが ななつ！… ねえ、さんがつに くにに かえるの？",
+   "fr": "Milk, Onigiri, Tama, Shio, le chef de gare, Daifuku, Kuro. Sept noms ! Dis… tu rentres dans ton pays en mars ?",
+   "en": "Milk, Onigiri, Tama, Shio, Stationmaster, Daifuku, Kuro. Seven names! Hey… are you going home in March?"
+  }
+ },
+ {
+  "id": "airport",
+  "order": 10,
+  "place": "airport",
+  "hour": 9,
+  "month": 3,
+  "level": 3,
+  "title": {
+   "fr": "Le parapluie de l’an prochain",
+   "en": "The umbrella for next year"
+  },
+  "titleJa": "またね",
+  "situation": {
+   "fr": "Presque un an a passé. Sakura t’accompagne à l’aéroport avec un petit paquet, et toi, tu as toujours son parapluie.",
+   "en": "Almost a year has gone by. Sakura comes to the airport with you, carrying a small package, and you still have her umbrella."
+  },
+  "goal": {
+   "fr": "Dire au revoir et promettre de revenir",
+   "en": "Say goodbye and promise to come back"
+  },
+  "words": [
+   {
+    "ja": "空港",
+    "kana": "くうこう",
+    "fr": "aéroport",
+    "en": "airport"
+   },
+   {
+    "ja": "荷物",
+    "kana": "にもつ",
+    "fr": "bagages",
+    "en": "luggage"
+   },
+   {
+    "ja": "返す",
+    "kana": "かえす",
+    "fr": "rendre",
+    "en": "to give back"
+   },
+   {
+    "ja": "プレゼント",
+    "kana": "プレゼント",
+    "fr": "cadeau",
+    "en": "present"
+   },
+   {
+    "ja": "開ける",
+    "kana": "あける",
+    "fr": "ouvrir",
+    "en": "to open"
+   },
+   {
+    "ja": "うれしい",
+    "kana": "うれしい",
+    "fr": "content, heureux",
+    "en": "happy, glad"
+   },
+   {
+    "ja": "来年",
+    "kana": "らいねん",
+    "fr": "l’année prochaine",
+    "en": "next year"
+   }
+  ],
+  "turns": [
+   {
+    "speaker": "sakura",
+    "ja": "荷物は大丈夫？全部ある？",
+    "kana": "にもつは だいじょうぶ？ ぜんぶ ある？",
+    "fr": "Tes bagages, ça va ? Tu as tout ?",
+    "en": "Is your luggage OK? Got everything?"
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "Tout, et même une chose en trop. Rends-lui enfin son parapluie.",
+     "en": "Everything, plus one thing too many. Finally give her umbrella back."
+    },
+    "mode": "build",
+    "tiles": [
+     "この傘",
+     "を",
+     "返すね"
+    ],
+    "extraTiles": [
+     "買うね",
+     "が"
+    ],
+    "alternatives": [
+     [
+      "この傘",
+      "返すね"
+     ]
+    ],
+    "answer": {
+     "ja": "この傘を返すね。",
+     "kana": "この かさを かえすね。",
+     "fr": "Tiens, je te rends ce parapluie.",
+     "en": "Here, I'm giving this umbrella back."
+    },
+    "note": {
+     "fr": "Trio utile : 貸す (かす) = prêter, 借りる (かりる) = emprunter, 返す (かえす) = rendre.",
+     "en": "A useful trio: 貸す (かす) = lend, 借りる (かりる) = borrow, 返す (かえす) = give back."
+    }
+   },
+   {
+    "speaker": "sakura",
+    "ja": "傘？ちょっと待って。先に、これ。はい、プレゼント！",
+    "kana": "かさ？ ちょっと まって。さきに、これ。はい、プレゼント！",
+    "fr": "Le parapluie ? Attends un peu. D’abord, ça. Tiens, un cadeau !",
+    "en": "The umbrella? Hold on. This first. Here, a present!"
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "Demande si tu peux l’ouvrir maintenant.",
+     "en": "Ask if you can open it now."
+    },
+    "mode": "choice",
+    "choices": [
+     {
+      "ja": "今、開けるね。",
+      "kana": "いま、あけるね。",
+      "fr": "Je l’ouvre maintenant.",
+      "en": "I'll open it now.",
+      "verdict": "ok",
+      "note": {
+       "fr": "Tu l’annonces sans demander ; てもいい？ laisse à l’autre le temps de dire oui.",
+       "en": "You announce it without asking; てもいい？ gives the other person a chance to say yes."
+      }
+     },
+     {
+      "ja": "今、閉めてもいい？",
+      "kana": "いま、しめても いい？",
+      "fr": "Je peux le fermer maintenant ?",
+      "en": "Can I close it now?",
+      "verdict": "off",
+      "note": {
+       "fr": "閉める (しめる) = fermer, 開ける (あける) = ouvrir : le contraire exact.",
+       "en": "閉める (しめる) = close, 開ける (あける) = open: the exact opposite."
+      }
+     },
+     {
+      "ja": "今、開けてもいい？",
+      "kana": "いま、あけても いい？",
+      "fr": "Je peux l’ouvrir maintenant ?",
+      "en": "Can I open it now?",
+      "verdict": "best",
+      "note": {
+       "fr": "Forme en て + もいい demande la permission ; avec un inconnu, ajoute ですか.",
+       "en": "て-form + もいい asks for permission; with a stranger, add ですか."
+      }
+     }
+    ],
+    "reactions": {
+     "ok": {
+      "ja": "え、早いね！",
+      "kana": "え、はやいね！",
+      "fr": "Oh, tu ne perds pas de temps !",
+      "en": "Oh, that was quick!"
+     }
+    }
+   },
+   {
+    "speaker": "sakura",
+    "ja": "うん、どうぞ！",
+    "kana": "うん、どうぞ！",
+    "fr": "Oui, vas-y !",
+    "en": "Sure, go ahead!"
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "C’est une photo du chat aux sept noms ! Dis ta joie.",
+     "en": "It's a photo of the cat with seven names! Show how happy you are."
+    },
+    "mode": "choice",
+    "choices": [
+     {
+      "ja": "わあ、くろの写真！うれしい！",
+      "kana": "わあ、くろの しゃしん！ うれしい！",
+      "fr": "Oh, une photo de Kuro ! Ça me fait trop plaisir !",
+      "en": "Oh, a photo of Kuro! I'm so happy!",
+      "verdict": "best",
+      "note": {
+       "fr": "うれしい dit ta joie devant ce qui t’arrive ; seul, il suffit entre amis.",
+       "en": "うれしい expresses joy at something that happens to you; between friends, it's enough on its own."
+      }
+     },
+     {
+      "ja": "これは写真だね。",
+      "kana": "これは しゃしんだね。",
+      "fr": "C’est une photo.",
+      "en": "This is a photo.",
+      "verdict": "ok",
+      "note": {
+       "fr": "Exact, mais ça ne dit rien de ta joie : ajoute うれしい.",
+       "en": "Accurate, but it says nothing about how you feel: add うれしい."
+      }
+     },
+     {
+      "ja": "わあ、黒い写真！",
+      "kana": "わあ、くろい しゃしん！",
+      "fr": "Oh, une photo noire !",
+      "en": "Oh, a black photo!",
+      "verdict": "off",
+      "note": {
+       "fr": "黒い写真 = une photo noire ; くろの写真 = une photo de Kuro. Tout tient dans の.",
+       "en": "黒い写真 = a black photo; くろの写真 = a photo of Kuro. It all comes down to の."
+      }
+     }
+    ],
+    "reactions": {
+     "ok": {
+      "ja": "うん。写真だよ。",
+      "kana": "うん。しゃしんだよ。",
+      "fr": "Oui. C’est une photo.",
+      "en": "Yeah. It's a photo."
+     }
+    }
+   },
+   {
+    "speaker": "sakura",
+    "ja": "みんなで撮ったの。マスターも、おまわりさんも、おばあさんもいるよ。",
+    "kana": "みんなで とったの。マスターも、おまわりさんも、おばあさんも いるよ。",
+    "fr": "On l’a prise tous ensemble. Il y a le patron du café, le policier, la vieille dame…",
+    "en": "We took it all together. The café owner, the police officer and the old lady are in it too."
+   },
+   {
+    "speaker": "sakura",
+    "ja": "ねえ、日本はどうだった？",
+    "kana": "ねえ、にほんは どうだった？",
+    "fr": "Dis, c’était comment, le Japon ?",
+    "en": "So, how was Japan?"
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "Choisis ton meilleur souvenir : le jour de la neige.",
+     "en": "Pick your best memory: the snow day."
+    },
+    "mode": "build",
+    "tiles": [
+     "雪の日",
+     "が",
+     "いちばん",
+     "楽しかったよ"
+    ],
+    "extraTiles": [
+     "を",
+     "に"
+    ],
+    "answer": {
+     "ja": "雪の日がいちばん楽しかったよ。",
+     "kana": "ゆきの ひが いちばん たのしかったよ。",
+     "fr": "Le plus chouette, c’était le jour de la neige.",
+     "en": "The snow day was the most fun."
+    },
+    "note": {
+     "fr": "いちばん devant un adjectif = « le plus » : いちばん楽しい, いちばんおいしい.",
+     "en": "いちばん before an adjective = \"the most\": いちばん楽しい, いちばんおいしい."
+    }
+   },
+   {
+    "speaker": "sakura",
+    "ja": "私も！…あ、もう時間だね。",
+    "kana": "わたしも！… あ、もう じかんだね。",
+    "fr": "Moi aussi ! Oh… c’est l’heure.",
+    "en": "Me too! Oh… it's time."
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "Promets de revenir l’an prochain.",
+     "en": "Promise to come back next year."
+    },
+    "mode": "choice",
+    "choices": [
+     {
+      "ja": "来年、また行くよ。",
+      "kana": "らいねん、また いくよ。",
+      "fr": "L’an prochain, j’irai encore.",
+      "en": "I'll go again next year.",
+      "verdict": "off",
+      "note": {
+       "fr": "Tu es encore au Japon : revenir ici, c’est 来る ; 行く t’enverrait ailleurs.",
+       "en": "You're still in Japan: coming back here is 来る; 行く would take you somewhere else."
+      }
+     },
+     {
+      "ja": "来年、また来るよ。",
+      "kana": "らいねん、また くるよ。",
+      "fr": "Je reviens l’an prochain !",
+      "en": "I'll come back next year!",
+      "verdict": "best",
+      "note": {
+       "fr": "また + 来る = revenir ; le présent suffit pour promettre, pas besoin de futur.",
+       "en": "また + 来る = come back; the plain present is enough for a promise, no future tense needed."
+      }
+     },
+     {
+      "ja": "来年、また来たい。",
+      "kana": "らいねん、また きたい。",
+      "fr": "J’aimerais revenir l’an prochain.",
+      "en": "I'd like to come back next year.",
+      "verdict": "ok",
+      "note": {
+       "fr": "たい exprime une envie ; pour une promesse, dis simplement 来るよ.",
+       "en": "たい expresses a wish; for a promise, simply say 来るよ."
+      }
+     }
+    ],
+    "reactions": {
+     "ok": {
+      "ja": "ふふ、「来たい」じゃなくて、「来る」だよ。",
+      "kana": "ふふ、「きたい」じゃなくて、「くる」だよ。",
+      "fr": "Hi hi, pas « j’aimerais » : « je reviens » !",
+      "en": "Hehe, not \"I'd like to\": \"I will\"!"
+     }
+    }
+   },
+   {
+    "speaker": "sakura",
+    "ja": "ほんとう？じゃあ、傘は来年返してね。",
+    "kana": "ほんとう？ じゃあ、かさは らいねん かえしてね。",
+    "fr": "C’est vrai ? Alors, le parapluie, tu me le rendras l’an prochain.",
+    "en": "Really? Then give me the umbrella back next year."
+   },
+   {
+    "speaker": "learner",
+    "intent": {
+     "fr": "On appelle ton vol. Dis-lui à bientôt.",
+     "en": "Your flight is being called. Tell her you'll see her soon."
+    },
+    "mode": "choice",
+    "choices": [
+     {
+      "ja": "さようなら。",
+      "kana": "さようなら。",
+      "fr": "Adieu.",
+      "en": "Goodbye.",
+      "verdict": "ok",
+      "note": {
+       "fr": "Correct, mais entre amis さようなら ressemble à un adieu ; vous, vous allez vous revoir.",
+       "en": "Correct, but between friends さようなら feels like a final farewell; you two will meet again."
+      }
+     },
+     {
+      "ja": "はじめまして。",
+      "kana": "はじめまして。",
+      "fr": "Enchanté(e).",
+      "en": "Nice to meet you.",
+      "verdict": "off",
+      "note": {
+       "fr": "Ça, c’était en avril dernier, devant le chat blanc !",
+       "en": "That was last April, in front of the white cat!"
+      }
+     },
+     {
+      "ja": "うん。じゃあ、またね！",
+      "kana": "うん。じゃあ、またね！",
+      "fr": "Promis. À bientôt !",
+      "en": "I will. See you!",
+      "verdict": "best",
+      "note": {
+       "fr": "La version tendre de じゃあ、また, tes premiers mots d’au revoir à Sakura.",
+       "en": "The warmer version of じゃあ、また, the first goodbye you ever said to Sakura."
+      }
+     }
+    ],
+    "reactions": {
+     "ok": {
+      "ja": "ううん、「またね」でしょう？",
+      "kana": "ううん、「またね」でしょう？",
+      "fr": "Non, on dit « à bientôt », pas vrai ?",
+      "en": "No, it's \"see you\", right?"
+     }
+    }
+   }
+  ],
+  "culture": {
+   "fr": "Au Japon, on n’ouvre pas toujours un cadeau devant la personne qui l’offre. Demander 開けてもいいですか avant de défaire le paquet est un geste apprécié.",
+   "en": "In Japan, people don't always open a gift in front of the person who gave it. Asking 開けてもいいですか before unwrapping it is a nice gesture."
+  },
+  "closing": {
+   "ja": "あ、雨！ふふ、傘、あるね。またね！くろと待っているよ。",
+   "kana": "あ、あめ！ ふふ、かさ、あるね。またね！ くろと まって いるよ。",
+   "fr": "Oh, il pleut ! Hi hi, tu as un parapluie, toi. À bientôt ! Kuro et moi, on t’attend.",
+   "en": "Oh, it's raining! Hehe, you've got an umbrella. See you! Kuro and I will be waiting."
+  }
+ }
+]

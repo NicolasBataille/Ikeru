@@ -54,6 +54,7 @@ struct HomeView: View {
     @State private var reviewsBeforeSession = 0
     @State private var showFirstSessionDailyTermPrompt = false
     @State private var showCaughtUpExplainer = false
+    @State private var isSeeingSakura = false
 
     var body: some View {
         ZStack {
@@ -74,6 +75,7 @@ struct HomeView: View {
             }
         }
         .toolbar(.hidden, for: .navigationBar)
+        .sakuraCover(isPresented: $isSeeingSakura)
         .fullScreenCover(isPresented: $showSession) {
             if let svm = sessionViewModel {
                 ActiveSessionView(viewModel: svm)
@@ -223,6 +225,7 @@ struct HomeView: View {
                     }
                     action(vm)
                     gardenStrip(vm)
+                    sakuraInvitation(vm)
                     dailyTermSection
                     nextStepSection(vm)
                 }
@@ -326,6 +329,19 @@ struct HomeView: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .contain)
+    }
+
+    // MARK: - Sakura
+
+    /// The next encounter, once enough kana are known to read what she says.
+    @ViewBuilder
+    private func sakuraInvitation(_ vm: HomeViewModel) -> some View {
+        if vm.kanaProgress.total + vm.kanaProgress.learningTotal >= 20,
+           let talk = GuidedTalk.library.first(where: { !GuidedTalkJournal.done.contains($0.id) }) {
+            Button { isSeeingSakura = true } label: { SakuraInvitation(talk: talk) }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("home.sakura")
+        }
     }
 
     // MARK: - Daily Term
