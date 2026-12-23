@@ -22,6 +22,13 @@ struct DrillContentTests {
         #expect("Pronounced 'o'.".typeset == "Pronounced ‘o’.")
     }
 
+    @Test("A Japanese word is not cut at the end of a line of French or English")
+    func wholeWords() {
+        #expect("です ferme la phrase.".keepingJapaneseWhole == "で\u{2060}す ferme la phrase.")
+        #expect("は se pose après.".keepingJapaneseWhole == "は se pose après.")
+        #expect("これは水です。".keepingJapaneseWhole == "これは水です。")
+    }
+
     @Test("Every sentence of the grammar drill has readings for all its kanji")
     func clozeReadings() async throws {
         let repository = try #require(BundledContent.makeRepository())

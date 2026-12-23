@@ -61,7 +61,7 @@ struct SentenceConstructionView: View {
 
     private var hint: Text? {
         guard isRevealed else { return Text("Drill.Sentence.Body") }
-        return entry.map { Text(verbatim: $0.why(language)) }
+        return entry.map { Text(verbatim: $0.why(language).keepingJapaneseWhole) }
     }
 
     // MARK: - The line being built

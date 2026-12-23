@@ -44,7 +44,7 @@ enum DrillContent {
         // French sets a colon where the bundle has a dash.
         let explanation = BundledContent.language == .french
             ? point.explanation.replacingOccurrences(of: " — ", with: "\u{00A0}: ") : point.explanation
-        return GrammarRule(explanation: explanation.typeset, roles: roles.mapValues(\.typeset))
+        return GrammarRule(explanation: explanation.typeset.keepingJapaneseWhole, roles: roles.mapValues(\.typeset.keepingJapaneseWhole))
     }
 
     /// `を (particule d'objet)` → (`を`, `particule d'objet`).
@@ -88,5 +88,33 @@ extension String {
             guard character == "'" else { return character }
             return previous.isWhitespace || previous == "(" ? "\u{2018}" : "\u{2019}"
         })
+    }
+
+    /// In a sentence of French or English, a line may break anywhere inside
+    /// です: a word joiner between its characters keeps it on one line. A long
+    /// run, or a text in Japanese alone, breaks as Japanese does.
+    var keepingJapaneseWhole: String {
+        guard contains(where: { $0.isLetter && !$0.isJapanese }) else { return self }
+        var out = "", run: [Character] = []
+        func flush() {
+            out += run.count > 8 ? String(run) : run.map(String.init).joined(separator: "\u{2060}")
+            run = []
+        }
+        for character in self {
+            if character.isJapanese {
+                run.append(character)
+            } else {
+                flush()
+                out.append(character)
+            }
+        }
+        flush()
+        return out
+    }
+}
+
+private extension Character {
+    var isJapanese: Bool {
+        isCJK || unicodeScalars.allSatisfy { (0x3041...0x30FF).contains($0.value) }
     }
 }

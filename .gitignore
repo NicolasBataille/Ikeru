@@ -59,6 +59,9 @@ tatami-*.png
 .playwright-mcp/
 .cursor/
 
+# App Store pictures, 60 MB: remade at will by scripts/StoreShots
+fastlane/screenshots/
+
 # QA screenshots (working artifacts, not source)
 docs/design-specs/qa-shots/
 .superpowers/

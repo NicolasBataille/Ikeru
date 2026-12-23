@@ -74,7 +74,7 @@
          lost === 0 ? 'tout est net' : lost === 1 ? '1 caractère pâlit' : `${lost} caractères pâlissent`]
       : [days === 0 ? 'Today' : days === 1 ? 'Tomorrow, without reviewing' : `In ${days} days, without reviewing`,
          lost === 0 ? 'all is crisp' : lost === 1 ? '1 character is fading' : `${lost} characters are fading`]
-    said.textContent = words.join(' : ')
+    said.textContent = words.join(document.documentElement.lang === 'fr' ? ' : ' : ': ')
     slider.setAttribute('aria-valuetext', words.join(', '))
   }
   slider.addEventListener('input', draw)

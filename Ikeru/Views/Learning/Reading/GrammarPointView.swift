@@ -121,7 +121,7 @@ struct GrammarPointView: View {
             .accessibilityLabel(Text(verbatim: "\(grammarPoint.pattern), \(grammarPoint.role)"))
             .accessibilityAddTraits(.isHeader)
 
-            Text(verbatim: grammarPoint.explanation.printed(in: locale))
+            Text(verbatim: grammarPoint.explanation.printed(in: locale).keepingJapaneseWhole)
                 .font(.ikeruBodyLarge)
                 .foregroundStyle(Color.ikeruTextPrimary)
                 .lineSpacing(4)
