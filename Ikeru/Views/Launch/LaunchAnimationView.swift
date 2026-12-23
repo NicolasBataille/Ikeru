@@ -30,6 +30,8 @@ struct LaunchAnimationView: View {
         .opacity(opacity)
         .contentShape(Rectangle())
         .onTapGesture { leave() }
+        // Once it fades, the app shows through: a touch is meant for it.
+        .allowsHitTesting(opacity == 1)
         .accessibilityHidden(true)
         .task { await play() }
     }

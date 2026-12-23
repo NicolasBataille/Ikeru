@@ -185,6 +185,9 @@ struct IkeruApp: App {
                 // movement, and the layer knows when nothing moves.
                 if hasFinishedLaunch || isMainContentMounted {
                     mainContent
+                        // Nothing is read out from behind a layer that
+                        // still covers it, and still takes the touches.
+                        .accessibilityHidden(!hasFinishedLaunch)
                 }
 
                 if !hasFinishedLaunch {
