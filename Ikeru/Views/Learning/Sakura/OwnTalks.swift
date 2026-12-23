@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import IkeruCore
 import os
@@ -27,9 +28,11 @@ enum OwnTalks {
         }
     }
 
-    /// Checks what was pasted and keeps it.
+    /// Checks what was pasted and keeps it. The same text twice is the same
+    /// encounter: it is named after what it says.
     static func add(_ text: String) throws -> GuidedTalk {
-        let id = "own.\(UUID().uuidString)"
+        let name = SHA256.hash(data: Data(text.trimmingCharacters(in: .whitespacesAndNewlines).utf8))
+        let id = "own." + name.prefix(16).map { String(format: "%02x", $0) }.joined()
         let read = try GuidedTalkImport.read(text, id: id)
         guard let folder else { throw CocoaError(.fileNoSuchFile) }
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

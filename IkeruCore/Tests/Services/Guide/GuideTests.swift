@@ -274,7 +274,8 @@ struct GuideHabitTests {
         memory.planted = 1
         memory.plantedOn = today
         #expect(memory.plantedToday(today) == 1)
-        #expect(memory.plantedToday(day(-2)) == 1)
+        #expect(memory.plantedToday(day(-1)) == 1)
+        #expect(memory.plantedToday(day(-30)) == 0, "a month ahead by mistake does not stop the course")
         #expect(memory.plantedToday(day(1)) == 0)
     }
 

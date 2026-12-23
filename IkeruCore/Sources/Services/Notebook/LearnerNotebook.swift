@@ -20,6 +20,8 @@ public struct LearnerNotebook: Sendable {
     private let date: Date
     private let isFrench: Bool
 
+    static let titles = (french: "# Mon carnet de japonais", english: "# My Japanese notebook")
+
     /// More words than this would only make the request longer.
     private static let most = 160
 
@@ -36,7 +38,7 @@ public struct LearnerNotebook: Sendable {
         let kanaNext = garden.kana.filter { !$0.isKnown }.prefix(10)
         let kanjiNext = garden.kanji.filter { !$0.isKnown }.prefix(8)
         var lines = [
-            isFrench ? "# Mon carnet de japonais" : "# My Japanese notebook",
+            isFrench ? Self.titles.french : Self.titles.english,
             isFrench ? "Objectif : JLPT N5." : "Goal: JLPT N5.",
             ""
         ]

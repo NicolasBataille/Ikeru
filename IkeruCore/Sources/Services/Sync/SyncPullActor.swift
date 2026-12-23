@@ -376,6 +376,8 @@ actor SyncPullActor {
             try OwnershipAdoption.adoptUnownedRows(into: owner, in: modelContext)
         }
 
+        if summary.appliedRowCounts["cards", default: 0] > 0 { try mergeTwinCards() }
+
         // Final flush — every page and the replay step above already saved
         // before its own cursor moved; what is left here is the adoption
         // just above, plus defensive insurance for the rest.

@@ -108,6 +108,34 @@ struct AssistantFolderTests {
         #expect(try AssistantFolder(chosen: empty).url.path == empty.path)
     }
 
+    @Test("The app finds its folder again when someone rewrote the guide, and leaves their page alone")
+    func rewrittenGuide() throws {
+        try FileManager.default.createDirectory(at: place, withIntermediateDirectories: true)
+        let own = try AssistantFolder(chosen: place), notebook = LearnerNotebook(garden: .empty, language: .french)
+        try own.write(notebook)
+        let guide = place.appendingPathComponent(AssistantFolder.guide)
+        for page in ["Notes de l’assistant\n" + notebook.folderGuide, "# Tout autre chose\n"] {
+            try Data(page.utf8).write(to: guide)
+            let again = try AssistantFolder(chosen: place)
+            #expect(again.url.path == place.path)
+            try again.write(notebook)
+            #expect(try read(AssistantFolder.guide) == page)
+        }
+        try FileManager.default.removeItem(at: guide)
+        let again = try AssistantFolder(chosen: place)
+        #expect(again.url.path == place.path)
+        try again.write(notebook)
+        #expect(try read(AssistantFolder.guide) == notebook.folderGuide)
+    }
+
+    @Test("A file taken in part says what was left out")
+    func inPart() throws {
+        try folder.write(LearnerNotebook(garden: .empty, language: .french))
+        try folder.report([.init(file: "a.csv", added: "犬", faults: ["« 水 » is read みず, not みす"])])
+        let answer = try read(AssistantFolder.answer)
+        #expect(answer.contains("added, 犬. Left out") && answer.contains("みず"))
+    }
+
     @Test("A file that cannot be read yet is neither taken nor refused")
     func waits() throws {
         try leave("水;みず;l’eau", as: "mots.csv")

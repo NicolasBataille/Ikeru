@@ -89,12 +89,23 @@ public enum RequestReader {
     private static let stop = ["stop", "arrete", "pause", "plus rien", "plus de nouve", "don't", "no more", "assez", "rien de nouveau", "sans nouveau", "nothing new"]
     private static let everything = ["tout", "toute", "toutes", "tous", "everything", "all"]
     private static let unlock = ["debloqu", "deverrouill", "ouvr", "montre", "acces", "affiche", "voir", "unlock", "open", "show", "access"]
-    private static let home = ["accueil", "home screen", "homescreen", "to home", "on home", "epingl", "pin", "en ouvrant", "au demarrage", "premiere page", "raccourci", "shortcut", "sous la main"]
-    private static let away = ["enleve", "enlever", "cache", "cacher", "masque", "masquer", "retire", "retirer", "vire", "virer", "supprime", "supprimer", "degage", "ne veux plus", "veux plus", "plus voir", "me sert a rien", "sers pas", "sert pas", "stop", "arrete", "hide", "remove", "get rid", "don't want", "don't show"]
+    private static let home = [
+        "accueil", "home screen", "homescreen", "to home", "on home", "epingl", "pin", "en ouvrant", "au demarrage", "premiere page",
+        "raccourci", "shortcut", "sous la main"
+    ]
+    private static let away = [
+        "enleve", "enlever", "cache", "cacher", "masque", "masquer", "retire", "retirer", "vire", "virer", "supprime", "supprimer",
+        "degage", "ne veux plus", "veux plus", "plus voir", "me sert a rien", "sers pas", "sert pas", "stop", "arrete", "hide", "remove",
+        "get rid", "don't want", "don't show"
+    ]
     private static let session = ["seance", "session", "lecon", "lesson", "exercice", "exos"]
     private static let tooLong = ["trop long", "plus court", "moins long", "plus petit", "raccourci", "ecourte", "reduis", "too long", "shorter", "plus bref"]
     private static let tooShort = ["trop court", "plus long", "rallonge", "allonge", "too short", "longer", "plus longtemps"]
-    private static let study = ["revis", "revoir", "seance", "session", "entrain", "interrog", "teste", "quiz", "exerc", "practice", "practise", "review", "study", "learn", "apprendre", "on fait", "quart d'heure", "demi heure", "etudi", "commenc", "rapide", "quick", "on y va", "c'est parti", "bosser", "travailler", "test me", "start"]
+    private static let study = [
+        "revis", "revoir", "seance", "session", "entrain", "interrog", "teste", "quiz", "exerc", "practice", "practise", "review", "study",
+        "learn", "apprendre", "on fait", "quart d'heure", "demi heure", "etudi", "commenc", "rapide", "quick", "on y va", "c'est parti",
+        "bosser", "travailler", "test me", "start"
+    ]
     private static let asking = ["a quoi", "pourquoi", "combien", "c'est quoi", "qu'est-ce que", "what is", "what's", "why", "how many", "what does"]
     private static let look = ["montre", "voir", "ouvre", "ouvrir", "ou est", "ou sont", "affiche", "va dans", "aller", "show", "see", "open", "where", "go to"]
 

@@ -203,7 +203,12 @@ public final class KanaPoolViewModel {
         // foundation session mode. Safe to run on every load: it never
         // touches a card with reps > 0, and is a no-op once the store is
         // clean (see `KanaCardRepository.purgeUnstartedCards`).
-        await repository.purgeUnstartedCards(notIn: selectedGroups)
+        //
+        // Not while the guide leads: a row it prepared on another phone of this
+        // learner arrives with the backup, and is not ticked in this table.
+        if !(learner.flatMap(GuideMemoryStore().load)?.leads ?? false) {
+            await repository.purgeUnstartedCards(notIn: selectedGroups)
+        }
         // Seed ONLY the currently-selected groups, not all 92 kana. Opening the
         // grid no longer materialises the entire katakana set as immediately-due
         // cards — that was the source of katakana leaking into Home Practice.

@@ -368,7 +368,11 @@ public extension GuideMemory {
             pins.removeAll { $0 == place }
             vetoes.remove(Self.ownPin(place))
             vetoes.insert("pin.\(place.rawValue)")
-        case .hide(let place): open(place, on: date)
+            bringBack(before.pins)
+        case .hide(let place):
+            open(place, on: date)
+            bringBack(before.pins.filter { $0 == place })
+            if before.vetoes.contains(Self.ownPin(place)) { vetoes.insert(Self.ownPin(place)) }
         case .shorter, .longer:
             minutes = before.minutes
             if !before.vetoes.contains(Self.ownLength) { vetoes.remove(Self.ownLength) }
@@ -379,6 +383,13 @@ public extension GuideMemory {
         case .stopNew, .resumeNew: leads = before.leads
         case .interest: interest = before.interest
         case .study, .go, .openAll: break
+        }
+    }
+
+    /// Shortcuts a change had taken off Home, as long as there is room.
+    private mutating func bringBack(_ lost: [InterfacePlace]) {
+        for place in lost where !pins.contains(place) && opened[place] != nil && pins.count < Self.mostPins {
+            pins.insert(place, at: 0)
         }
     }
 }

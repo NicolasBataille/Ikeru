@@ -86,6 +86,22 @@ struct GuideRequestTests {
         #expect(memory.vetoes == ["word.home"])
     }
 
+    @Test("A shortcut lost to a change comes back with it")
+    func shortcutsComeBack() throws {
+        var memory = GuideMemory(start: .reader, now: today)
+        memory.grant(.pin(.words), minutes: 15, on: today)
+        memory.grant(.hide(.words), minutes: 15, on: today)
+        #expect(memory.pins.isEmpty)
+        memory.undo(try #require(memory.journal.last))
+        #expect(memory.pins == [.words] && memory.opened[.words] != nil)
+
+        memory.grant(.pin(.grammar), minutes: 15, on: today)
+        memory.grant(.pin(.texts), minutes: 15, on: today)
+        #expect(memory.pins == [.grammar, .texts])
+        memory.undo(try #require(memory.journal.last))
+        #expect(memory.pins == [.words, .grammar])
+    }
+
     @Test("A place put away does not come back by itself; two shortcuts at most")
     func hiddenStays() {
         var memory = GuideMemory(start: .reader, now: today)

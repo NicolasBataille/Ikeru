@@ -142,12 +142,14 @@ struct GuideModelTests {
         try Data("水;みず;l’eau\n犬;いぬ;le chien".utf8).write(to: inbox.appendingPathComponent("b.csv"))
         try Data("ねこがいます。".utf8).write(to: inbox.appendingPathComponent("c.txt"))
         try Data("水;mizu;l’eau".utf8).write(to: inbox.appendingPathComponent("d.csv"))
-        try Data("水;みす;l’eau\n犬;いぬ;le chien".utf8).write(to: inbox.appendingPathComponent("wrong.csv"))
+        try Data("水;みす;l’eau\n七;なな;sept".utf8).write(to: inbox.appendingPathComponent("wrong.csv"))
         await folder.choose(place, in: phone.container)
+        // The faulty line is left out, not the whole file; 七 has two readings.
         #expect(folder.taken.last?.faults == ["« 水 » is read みず, not みす"])
+        #expect(folder.taken.last?.added == "七 (1/2)")
         #expect(folder.taken.dropLast().map { $0.added != nil } == [true, true, true, false])
         #expect(OwnTalks.all().count == 1)
-        #expect(await VocabularyRepository(modelContainer: phone.container).allEntries().map(\.word).sorted() == ["水", "犬"].sorted())
+        #expect(await VocabularyRepository(modelContainer: phone.container).allEntries().map(\.word).sorted() == ["水", "犬", "七"].sorted())
         #expect(await TextImportRepository(modelContainer: phone.container).all().map(\.content) == ["ねこがいます。"])
         let answer = try String(contentsOf: place.appendingPathComponent(AssistantFolder.answer), encoding: .utf8)
         #expect(answer.contains("`d.csv`: refused"))
@@ -160,11 +162,21 @@ struct GuideModelTests {
         #expect(folder.name == nil)
         try Data("猫;ねこ;le chat".utf8).write(to: inbox.appendingPathComponent("e.csv"))
         await folder.sync(in: phone.container)
-        #expect(await VocabularyRepository(modelContainer: phone.container).allEntries().count == 2)
+        #expect(await VocabularyRepository(modelContainer: phone.container).allEntries().count == 3)
 
         // Chosen again: only what is new comes in.
         await folder.choose(place, in: phone.container)
         #expect(folder.taken.map(\.file) == ["e.csv"])
+        #expect(OwnTalks.all().count == 1)
+        #expect(await TextImportRepository(modelContainer: phone.container).all().count == 1)
+
+        // Another folder, then this one again: the same encounter is not a new one.
+        let elsewhere = FileManager.default.temporaryDirectory.appendingPathComponent("other.\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: elsewhere, withIntermediateDirectories: true)
+        folder.stop()
+        await folder.choose(elsewhere, in: phone.container)
+        folder.stop()
+        await folder.choose(place, in: phone.container)
         #expect(OwnTalks.all().count == 1)
         #expect(await TextImportRepository(modelContainer: phone.container).all().count == 1)
 

@@ -12,6 +12,8 @@ public struct StrokeFollower: Sendable, Equatable {
     public private(set) var strokeIndex = 0
     /// How much of the current stroke is written, 0...1.
     public private(set) var fraction: CGFloat = 0
+    /// The stroke the finger came down on.
+    private var begun: Int?
 
     /// How far ahead along the path the finger may be found, so a fast hand is
     /// followed but the end of a loop is not reached from its beginning.
@@ -39,6 +41,7 @@ public struct StrokeFollower: Sendable, Equatable {
     @discardableResult
     public mutating func touch(at point: CGPoint) -> Step {
         guard !isFinished else { return .none }
+        begun = begun ?? strokeIndex
         let path = paths[strokeIndex]
         let last = path.count - 1
         let here = Int((fraction * CGFloat(last)).rounded(.down))
@@ -58,11 +61,13 @@ public struct StrokeFollower: Sendable, Equatable {
     }
 
     /// The finger leaves the page. A hand often lifts just short of the end:
-    /// that stroke is written, there is nothing left to go back for.
+    /// that stroke is written, there is nothing left to go back for. The next
+    /// one is not: it may only have been brushed on the way out.
     @discardableResult
     public mutating func lift(at point: CGPoint) -> Step {
         let step = touch(at: point)
-        guard step == .none || step == .advanced, fraction >= 0.75 else { return step }
+        defer { begun = nil }
+        guard step == .none || step == .advanced, begun == strokeIndex, fraction >= 0.75 else { return step }
         return completeStroke()
     }
 
@@ -78,6 +83,7 @@ public struct StrokeFollower: Sendable, Equatable {
     public mutating func restart() {
         strokeIndex = 0
         fraction = 0
+        begun = nil
     }
 
     /// Where the current stroke is at `fraction`; `nil` once finished.

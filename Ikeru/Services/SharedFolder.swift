@@ -140,31 +140,20 @@ final class SharedFolder {
             }
             return .init(file: file, added: "\(text.prefix(12))…")
         case .success(.words(let words)):
-            let faults = await Self.contradictions(in: words)
-            guard faults.isEmpty else { return .init(file: file, faults: faults) }
+            let given = Dictionary(words.map { ($0.word, $0.reading) }, uniquingKeysWith: { first, _ in first })
+            let usual = await BundledContent.makeDictionary()?.usualReadings(contradicting: given) ?? [:]
+            let faults = usual.sorted { $0.key < $1.key }.map { word, reading in
+                "« \(word) » is read \(reading), not \(given[word] ?? "")"
+            }
+            guard usual.count < given.count else { return .init(file: file, faults: faults) }
             let repository = VocabularyRepository(modelContainer: container)
             var new: [String] = []
-            for word in words where await !repository.hasEntry(forWord: word.word) {
+            for word in words where usual[word.word] == nil {
+                guard await !repository.hasEntry(forWord: word.word) else { continue }
                 _ = await repository.addEntry(word: word.word, reading: word.reading, meaning: word.meaning)
                 new.append(word.word)
             }
-            return .init(file: file, added: "\(new.joined(separator: "、")) (\(new.count)/\(words.count))")
+            return .init(file: file, added: "\(new.joined(separator: "、")) (\(new.count)/\(words.count))", faults: faults)
         }
-    }
-
-    /// Readings the dictionary knows to be wrong. A word it does not have is
-    /// left to the learner.
-    private static func contradictions(in words: [AssistantFolder.Word]) async -> [String] {
-        guard let dictionary = BundledContent.makeDictionary() else { return [] }
-        let known = await dictionary.entries(forForms: Set(words.map(\.word)))
-        return words.compactMap { word in
-            let readings = (known[word.word] ?? []).map(\.reading)
-            guard let first = readings.first, !readings.contains(where: { sound($0) == sound(word.reading) }) else { return nil }
-            return "« \(word.word) » is read \(first), not \(word.reading)"
-        }
-    }
-
-    private static func sound(_ reading: String) -> String {
-        reading.filter { !$0.isWhitespace }.applyingTransform(.hiraganaToKatakana, reverse: true) ?? reading
     }
 }

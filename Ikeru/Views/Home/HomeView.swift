@@ -83,6 +83,7 @@ struct HomeView: View {
     /// cover presented while another one is leaving.
     @State private var afterMoment: (() -> Void)?
     @State private var showsEverything = false
+    @State private var lastLook: Date?
     /// An encounter written for this learner, not played yet.
     @State private var ownTalk: GuidedTalk?
 
@@ -170,8 +171,10 @@ struct HomeView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 Task { await dailyTermViewModel?.reloadIfDayChanged() }
-                // Something may have been left there; never during a session.
-                if !showSession, moment == nil { exchange() }
+                // Never during a session. A new day has its own share; the same
+                // day may only have something left in the shared folder.
+                guard !showSession, moment == nil else { return }
+                if let lastLook, !Calendar.current.isDateInToday(lastLook) { Task { await refresh() } } else { exchange() }
             }
         }
         .onChange(of: dailyTermEnabled) { _, _ in
@@ -352,7 +355,11 @@ struct HomeView: View {
         }
     }
 
-    // MARK: - Moments of the guide
+}
+
+// MARK: - Moments of the guide
+
+private extension HomeView {
 
     @ViewBuilder
     private func page(_ moment: GuideMoment) -> some View {
@@ -460,6 +467,7 @@ struct HomeView: View {
 
     /// The guide first: it may prepare what Home is about to announce.
     private func refresh() async {
+        lastLook = Date()
         await guide?.refresh(in: modelContext.container)
         await viewModel?.loadData()
         findOwnTalk()

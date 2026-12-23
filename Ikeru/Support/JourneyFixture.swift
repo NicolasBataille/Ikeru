@@ -71,22 +71,12 @@ enum JourneyFixture {
         var luck = SystemlessGenerator(state: 7)
 
         func plant(_ batch: LearningPath.Batch, at moment: Date) {
-            items += batch.kana.flatMap(\.characters).map { Item(front: $0.character, back: $0.romaji, type: .vocabulary, due: moment) }
-            items += batch.kanji.map {
-                Item(front: $0.character, back: batch.readings[$0.character] ?? "", type: .kanji, due: moment)
-            }
-            items += batch.words.map { Item(front: $0.word, back: $0.meaning, type: .vocabulary, due: moment) }
-            if let point = batch.grammar {
-                items.append(Item(front: point.name, back: point.title, type: .grammar, due: moment))
-            }
+            items += everything(in: batch, due: moment)
             memory.planted = memory.plantedToday(moment) + 1
             memory.plantedOn = moment
         }
-        func portrait(_ moment: Date) -> LearnerPortrait {
-            LearnerPortrait(cards: items.map(\.dto), reviews: logs, now: moment)
-        }
         func look(_ moment: Date) -> (view: GuideView, learner: LearnerPortrait) {
-            let learner = portrait(moment)
+            let learner = LearnerPortrait(cards: items.map(\.dto), reviews: logs, now: moment)
             let look = Guide.look(at: learner, memory: memory, now: moment)
             memory = look.memory
             return (look.view, learner)
@@ -159,6 +149,14 @@ enum JourneyFixture {
             }
         }
         return (items, logs, memory)
+    }
+
+    private static func everything(in batch: LearningPath.Batch, due: Date) -> [Item] {
+        var items = batch.kana.flatMap(\.characters).map { Item(front: $0.character, back: $0.romaji, type: .vocabulary, due: due) }
+        items += batch.kanji.map { Item(front: $0.character, back: batch.readings[$0.character] ?? "", type: .kanji, due: due) }
+        items += batch.words.map { Item(front: $0.word, back: $0.meaning, type: .vocabulary, due: due) }
+        items += [batch.grammar].compactMap(\.self).map { Item(front: $0.name, back: $0.title, type: .grammar, due: due) }
+        return items
     }
 
     private static func save(_ items: [Item], _ logs: [ReviewLogDTO], of profile: UserProfile, in context: ModelContext) {

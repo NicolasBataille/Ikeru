@@ -45,6 +45,22 @@ struct StrokeFollowerTests {
         #expect(!follower.isFinished && follower.fraction > 0.4)
     }
 
+    @Test("A finger that runs on past the end does not write the next stroke by lifting")
+    func runsOn() {
+        var follower = StrokeFollower(strokes: [
+            [CGPoint(x: 0, y: 0), CGPoint(x: 100, y: 0)], [CGPoint(x: 100, y: 0), CGPoint(x: 100, y: 60)]
+        ], tolerance: 6)
+        for x in stride(from: CGFloat(0), through: 100, by: 5) { follower.touch(at: CGPoint(x: x, y: 0)) }
+        #expect(follower.strokeIndex == 1)
+        for y in stride(from: CGFloat(0), through: 50, by: 5) { follower.touch(at: CGPoint(x: 100, y: y)) }
+        #expect(follower.fraction >= 0.75)
+        #expect(follower.lift(at: CGPoint(x: 100, y: 50)) != .finished)
+        #expect(follower.strokeIndex == 1)
+        // Down again on it: now it is meant.
+        follower.touch(at: CGPoint(x: 100, y: 50))
+        #expect(follower.lift(at: CGPoint(x: 100, y: 51)) == .finished)
+    }
+
     @Test("It can be written for the learner, and started again")
     func helps() {
         var follower = StrokeFollower(strokes: line)

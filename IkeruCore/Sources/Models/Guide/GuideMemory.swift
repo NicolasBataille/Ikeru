@@ -160,9 +160,11 @@ public struct GuideMemory: Codable, Sendable, Equatable {
 
     /// Batches already prepared on the day of `now`.
     public func plantedToday(_ now: Date, calendar: Calendar = .current) -> Int {
-        // A clock moved back must not bring a second share.
-        guard let plantedOn, plantedOn > now || calendar.isDate(plantedOn, inSameDayAs: now) else { return 0 }
-        return planted
+        guard let plantedOn else { return 0 }
+        // A clock moved back by a day must not bring a second share; one that
+        // was far ahead by mistake must not stop the course either.
+        let isAhead = plantedOn > now && plantedOn.timeIntervalSince(now) < 2 * 86_400
+        return isAhead || calendar.isDate(plantedOn, inSameDayAs: now) ? planted : 0
     }
 
     public mutating func write(_ kind: GuideChange.Kind, on date: Date) {

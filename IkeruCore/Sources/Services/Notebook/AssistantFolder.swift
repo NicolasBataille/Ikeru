@@ -48,10 +48,11 @@ public struct AssistantFolder: Sendable {
         public let added: String?
         public let faults: [String]
 
-        public init(file: String, added: String) {
+        /// - Parameter faults: what was left out, when the rest was taken.
+        public init(file: String, added: String, faults: [String] = []) {
             self.file = file
             self.added = added
-            faults = []
+            self.faults = faults
         }
 
         public init(file: String, faults: [String]) {
@@ -93,23 +94,35 @@ public struct AssistantFolder: Sendable {
         throw CocoaError(.fileWriteFileExists)
     }
 
-    /// A guide that is there and cannot be read yet, still in iCloud, stops
+    /// The guide says so, or the notebook if someone rewrote the guide: an
+    /// assistant at work in a folder must not be left behind in it.
+    ///
+    /// A page that is there and cannot be read yet, still in iCloud, stops
     /// everything: better to wait than to take the folder for someone else's.
     private static func isOurs(_ folder: URL, holding files: [URL]) throws -> Bool {
-        guard files.contains(where: { [guide, ".\(guide).icloud"].contains($0.lastPathComponent) }) else { return false }
-        let page = try read(folder.appendingPathComponent(guide))
-        return page.hasPrefix(marks.french) || page.hasPrefix(marks.english)
+        func page(_ name: String) throws -> String? {
+            guard files.contains(where: { [name, ".\(name).icloud"].contains($0.lastPathComponent) }) else { return nil }
+            return try read(folder.appendingPathComponent(name))
+        }
+        if let guide = try page(guide), guide.contains(marks.french) || guide.contains(marks.english) { return true }
+        guard let notebook = try page(notebook) else { return false }
+        return notebook.hasPrefix(LearnerNotebook.titles.french) || notebook.hasPrefix(LearnerNotebook.titles.english)
     }
 
     // MARK: - What the app writes
 
     /// Writes the notebook, and says how to answer it. A file that already
-    /// says the same is left alone.
+    /// says the same is left alone, and so is a guide someone made their own.
     public func write(_ notebook: LearnerNotebook) throws {
         try FileManager.default.createDirectory(
             at: url.appendingPathComponent(Self.inbox, isDirectory: true), withIntermediateDirectories: true
         )
-        try put(notebook.folderGuide, in: Self.guide)
+        let guide = url.appendingPathComponent(Self.guide)
+        let isTheirs = FileManager.default.fileExists(atPath: guide.path) && {
+            guard let page = try? Self.read(guide) else { return true }
+            return !page.hasPrefix(Self.marks.french) && !page.hasPrefix(Self.marks.english)
+        }()
+        if !isTheirs { try put(notebook.folderGuide, in: Self.guide) }
         try put(notebook.page, in: Self.notebook)
     }
 
@@ -117,9 +130,10 @@ public struct AssistantFolder: Sendable {
     public func report(_ outcomes: [Outcome]) throws {
         guard !outcomes.isEmpty else { return }
         let lines = outcomes.map { outcome in
-            if let added = outcome.added { return "- `\(outcome.file)`: added, \(added)" }
-            return (["- `\(outcome.file)`: refused. Correct the file, it will be read again."]
-                + outcome.faults.prefix(20).map { "  - \($0)" }).joined(separator: "\n")
+            let verdict = outcome.added.map { added in
+                "added, \(added)" + (outcome.faults.isEmpty ? "" : ". Left out, correct the file and it will be read again:")
+            } ?? "refused. Correct the file, it will be read again."
+            return (["- `\(outcome.file)`: \(verdict)"] + outcome.faults.prefix(20).map { "  - \($0)" }).joined(separator: "\n")
         }
         try put("# Ikeru\n\n" + lines.joined(separator: "\n") + "\n", in: Self.answer)
     }
