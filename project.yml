@@ -78,7 +78,10 @@ targets:
         buildPhase: resources
     dependencies:
       - package: IkeruCore
-      - target: IkeruWatchWidget
+      # The complications (IkeruWatchWidget) are left out for now: their
+      # identifier, com.ikeru.app.watch.widget, is not ready at Apple and makes
+      # the TestFlight archive fail to sign. Once it is registered with the app
+      # group group.com.ikeru.shared, put `- target: IkeruWatchWidget` back.
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.ikeru.app.watch
