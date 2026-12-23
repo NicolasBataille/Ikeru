@@ -48,7 +48,7 @@ struct TitleSlip: View {
 
 /// 十二月二十三日: the slip of the print of the day.
 struct DateSlip: View {
-    var date = Date()
+    var date = EstampeClock.today
     @Environment(\.locale) private var locale
 
     var body: some View {
@@ -208,6 +208,7 @@ struct TodayCharacters: View {
             }
             if characters.count > shown.count {
                 Text(verbatim: "+\(characters.count - shown.count)")
+                    .fixedSize()
                     .font(.ikeruStats)
                     .foregroundStyle(Color.ikeruTextSecondary)
                     .padding(.leading, 4)
@@ -225,9 +226,16 @@ struct GardenStrip: View {
     let kana: Int
     let kanji: Int
     let words: Int
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 0) {
+        // Three numbers side by side break in large type; one under the other,
+        // each keeps its line.
+        let isLarge = typeSize.isAccessibilitySize
+        let layout = isLarge
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 0))
+        layout {
             count(Text(verbatim: "\(kana)/\(KanaProgress.grandTotal)"), "Garden.Kana", identifier: "home.kanaProgressCount")
             count(Text(verbatim: "\(kanji)"), "Garden.Kanji", identifier: "home.kanjiCount")
             count(Text(verbatim: "\(words)"), "Garden.Words", identifier: "home.wordCount")
@@ -235,13 +243,18 @@ struct GardenStrip: View {
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(Color.ikeruTextTertiary)
                 .accessibilityHidden(true)
+                .frame(maxHeight: isLarge ? 0 : nil)
+                .opacity(isLarge ? 0 : 1)
         }
         .tatamiRoom(padding: 16)
         .contentShape(Rectangle())
     }
 
     private func count(_ value: Text, _ title: LocalizedStringKey, identifier: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 10))
+            : AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+        return layout {
             value
                 .ikeruScaledFont(20, weight: .semibold, design: .serif, relativeTo: .title3)
                 .monospacedDigit()

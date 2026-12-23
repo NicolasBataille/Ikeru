@@ -13,6 +13,7 @@ struct TimeSlider: View {
     private static let bend: Double = 2.4
 
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var lastTick = 0
 
     private var position: Double { pow(days / Self.longest, 1 / Self.bend) }
@@ -47,10 +48,13 @@ struct TimeSlider: View {
             HStack {
                 mark("Garden.Time.Now", at: 0)
                 Spacer()
-                mark("Garden.Time.Week", at: 7)
-                Spacer()
-                mark("Garden.Time.Month", at: 30)
-                Spacer()
+                // In large type the two ends say enough.
+                if !typeSize.isAccessibilitySize {
+                    mark("Garden.Time.Week", at: 7)
+                    Spacer()
+                    mark("Garden.Time.Month", at: 30)
+                    Spacer()
+                }
                 mark("Garden.Time.Quarter", at: 90)
             }
         }

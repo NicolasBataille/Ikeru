@@ -24,13 +24,40 @@ struct RubyLine: View {
         self.showsReadings = showsReadings
     }
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// What must stay on one line. Normally a word; in very large type a word
+    /// may be wider than the screen, so anything may wrap but a kanji and its
+    /// reading, and punctuation stays with what it closes.
+    private var blocks: [(pieces: [RubyPiece], endsWord: Bool)] {
+        guard typeSize.isAccessibilitySize else { return words.map { ($0, true) } }
+        return words.flatMap { word -> [(pieces: [RubyPiece], endsWord: Bool)] in
+            var split: [[RubyPiece]] = []
+            for piece in word {
+                guard piece.reading == nil else {
+                    split.append([piece])
+                    continue
+                }
+                for character in piece.text {
+                    let single = RubyPiece(String(character))
+                    if "。、！？」".contains(character), !split.isEmpty {
+                        split[split.count - 1].append(single)
+                    } else {
+                        split.append([single])
+                    }
+                }
+            }
+            return split.enumerated().map { ($0.element, $0.offset == split.count - 1) }
+        }
+    }
+
     private var hasKanji: Bool { words.contains { $0.contains { $0.reading != nil } } }
 
     var body: some View {
         IkeruFlowLayout(spacing: 0) {
-            ForEach(Array(words.enumerated()), id: \.offset) { _, word in
+            ForEach(Array(blocks.enumerated()), id: \.offset) { _, block in
                 HStack(alignment: .bottom, spacing: 0) {
-                    ForEach(Array(word.enumerated()), id: \.offset) { _, piece in
+                    ForEach(Array(block.pieces.enumerated()), id: \.offset) { _, piece in
                         VStack(spacing: 0) {
                             if showsReadings, hasKanji {
                                 Text(verbatim: piece.reading ?? " ")
@@ -44,7 +71,7 @@ struct RubyLine: View {
                         }
                     }
                 }
-                .padding(.trailing, words.count > 1 ? size * scale * 0.26 : 0)
+                .padding(.trailing, words.count > 1 && block.endsWord ? size * scale * 0.26 : 0)
                 .padding(.bottom, 4)
             }
         }

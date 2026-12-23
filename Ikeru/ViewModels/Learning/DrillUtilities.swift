@@ -6,27 +6,16 @@ import IkeruCore
 /// Free functions shared by KanaDrillViewModel and VocabularyDrillViewModel
 /// to avoid duplicating FSRS formatting, grading, and prediction logic.
 
-/// Format the time interval between two dates into a compact French string
-/// used on flashcard reveal buttons (e.g. "5 min", "2 h", "3 j", "1 mois").
+/// The time between two dates, as short as a button needs: « 5 min », « 2 h »,
+/// « 3 j », « 1 mois », in the language of the app.
 func formatFSRSInterval(from start: Date, to end: Date) -> String {
     let seconds = max(0, end.timeIntervalSince(start))
-    if seconds < 60 {
-        return "1 min"
-    }
-    let minutes = Int(ceil(seconds / 60))
-    if minutes < 60 {
-        return "\(minutes) min"
-    }
-    let hours = Int(ceil(seconds / 3_600))
-    if hours < 24 {
-        return "\(hours) h"
-    }
-    let days = Int(ceil(seconds / 86_400))
-    if days < 30 {
-        return "\(days) j"
-    }
-    let months = Int(ceil(seconds / (86_400 * 30)))
-    return "\(months) mois"
+    func whole(_ unit: Double) -> Int { Int((seconds / unit).rounded(.up)) }
+    let bundle = AppLocale.bundle(for: AppLocale().currentLocale)
+    if whole(60) < 60 { return String(localized: "Interval.Minutes \(max(1, Int(whole(60))))", bundle: bundle) }
+    if whole(3_600) < 24 { return String(localized: "Interval.Hours \(Int(whole(3_600)))", bundle: bundle) }
+    if whole(86_400) < 30 { return String(localized: "Interval.Days \(Int(whole(86_400)))", bundle: bundle) }
+    return String(localized: "Interval.Months \(Int(whole(86_400 * 30)))", bundle: bundle)
 }
 
 /// Ce que le chronomètre a décidé, pour le montrer à l'apprenant (OBS2-015).

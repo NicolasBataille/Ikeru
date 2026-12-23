@@ -101,7 +101,7 @@ enum EncounterPlaces {
     private static func konbini(_ b: inout GrainBrush, _ night: Float) {
         let r = b.reach
         sky(&b, to: 60)
-        b.shape(land(.ridge), 0.5, 0.2, [(-r, 40), (-r + 26, 40), (-r + 26, 28), (-r + 50, 28), (-r + 50, 46), (r, 40), (r, 70), (-r, 70)])
+        b.shape(land(.ridge), 0.5, 0.2, [(-r, 36), (-r + 40, 36), (-r + 40, 39), (r, 39), (r, 70), (-r, 70)])
         // The sign, three bands of colour.
         b.box(ink(.white), 0.95, 0.75, -r - 1, 34, r * 2 + 2, 20)
         b.box(ink(.red), 0.8, 0.6, -r - 1, 37, r * 2 + 2, 4)

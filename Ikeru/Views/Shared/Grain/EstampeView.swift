@@ -26,6 +26,14 @@ enum EstampeClock {
     static func hour(_ date: Date = Date()) -> Int {
         pinned.map { Int($0.hour) } ?? Calendar.current.component(.hour, from: date)
     }
+
+    /// Today, or the same day of the pinned month.
+    static var today: Date {
+        guard let pinned else { return Date() }
+        var parts = Calendar.current.dateComponents([.year, .day], from: Date())
+        parts.month = pinned.month
+        return Calendar.current.date(from: parts) ?? Date()
+    }
 }
 
 /// The living print. Follows the learner's hour and season; still when motion

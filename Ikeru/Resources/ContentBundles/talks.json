@@ -813,7 +813,7 @@
    {
     "speaker": "learner",
     "intent": {
-     "fr": "Il te manque à boire. Demande où est le thé.",
+     "fr": "Il te faut à boire. Demande où est le thé.",
      "en": "You still need a drink. Ask where the tea is."
     },
     "mode": "build",
