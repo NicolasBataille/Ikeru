@@ -4,27 +4,26 @@ import WidgetKit
 import IkeruCore
 import os
 
-/// Recomputes the shared widget snapshot (`WidgetSnapshotStore`, in `Shared/`)
-/// from the active profile's current state and asks WidgetKit to reload every
-/// timeline. Called from the only two places the data the widgets render
-/// (due count, level, last-study date) can change: end of a study session
-/// (`SessionViewModel.finalizeSession`) and app foreground/launch
-/// (`IkeruApp`).
+/// Recomputes the snapshot the widgets read (`WidgetSnapshotStore`, in
+/// `Shared/`) from the active profile, and hands the same garden to the watch.
+///
+/// Called wherever that data can have changed: end of a session, answers
+/// received from the watch, app launch, foreground and background.
 @MainActor
 enum WidgetSnapshotRefresher {
 
     /// Minimum interval between non-forced refreshes. scenePhase flips to
     /// `.active` on every app switch — without this, frequent switching burns
-    /// redundant due-card queries and WidgetKit's per-day reload budget.
+    /// redundant queries.
     private static let debounceInterval: TimeInterval = 60
     private static var lastRefresh: Date?
+    private static var lastWritten: (due: Int, garden: GardenSnapshot)?
 
     /// No-op if there is no active profile / RPG state yet (e.g. before the
-    /// user has completed onboarding) — the widgets keep showing their
-    /// placeholder fallback in that case.
+    /// user has completed onboarding) — the widgets keep their empty state.
     ///
-    /// - Parameter force: bypasses the debounce — used at session end, where
-    ///   the due count has definitely changed and must be written.
+    /// - Parameter force: bypasses the debounce — used where the garden has
+    ///   definitely changed and must be written.
     static func refresh(modelContainer: ModelContainer, force: Bool = false) async {
         if !force, let last = lastRefresh, Date().timeIntervalSince(last) < debounceInterval {
             return
@@ -34,17 +33,31 @@ enum WidgetSnapshotRefresher {
         let context = modelContainer.mainContext
         guard let state = ActiveProfileResolver.fetchActiveRPGState(in: context) else { return }
 
-        let repository = CardRepository(modelContainer: modelContainer)
-        let dueCount = await repository.dueCards(before: Date()).count
+        let garden = await snapshot(modelContainer: modelContainer)
+        let dueCount = garden.dueCount(at: Date())
 
         WidgetSnapshotStore.write(
             dueCount: dueCount,
             level: state.level,
-            lastStudyDate: state.lastSessionDate
+            lastStudyDate: state.lastSessionDate,
+            garden: garden
         )
-        WidgetCenter.shared.reloadAllTimelines()
+        // Same garden, same pictures: reloading would only spend the budget
+        // WidgetKit grants per day.
+        if lastWritten?.garden != garden || lastWritten?.due != dueCount {
+            WidgetCenter.shared.reloadAllTimelines()
+            WatchConnectivityManager.shared.sendStateToWatch()
+        }
+        lastWritten = (dueCount, garden)
         Logger.ui.info(
-            "widget.snapshot.refreshed dueCount=\(dueCount, privacy: .public) level=\(state.level, privacy: .public)"
+            "widget.snapshot.refreshed dueCount=\(dueCount, privacy: .public) known=\(garden.memories.count, privacy: .public)"
         )
+    }
+
+    /// The active profile's garden, in the language of the app.
+    static func snapshot(modelContainer: ModelContainer) async -> GardenSnapshot {
+        let model = GardenViewModel(modelContainer: modelContainer)
+        await model.load()
+        return GardenSnapshot(model.garden, language: AppLocale().currentLocale.language.languageCode?.identifier)
     }
 }

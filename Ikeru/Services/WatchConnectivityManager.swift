@@ -148,6 +148,9 @@ final class WatchConnectivityManager: NSObject, ObservableObject {
             let eligibleCharacters = await eligibleKanaFronts(cardRepository: cardRepo)
             var contextDict = payload.toDictionary()
             contextDict[WatchEligibleKanaPayload.contextKey] = Array(eligibleCharacters)
+            if let garden = await WidgetSnapshotRefresher.snapshot(modelContainer: container).json {
+                contextDict[WatchGardenPayload.contextKey] = garden
+            }
             if let activeProfileId {
                 contextDict[WatchQuizReviewBatch.activeProfileContextKey] = activeProfileId.uuidString
             }
@@ -218,7 +221,9 @@ final class WatchConnectivityManager: NSObject, ObservableObject {
             "Processed Watch session: +\(result.xpEarned) XP, drill=\(result.drillType.rawValue)"
         )
 
-        // Send updated state back to Watch
+        // What was answered on the wrist changes the garden everywhere: the
+        // widgets, and the watch itself, which the refresh writes back to.
+        Task { await WidgetSnapshotRefresher.refresh(modelContainer: container, force: true) }
         sendStateToWatch()
     }
 

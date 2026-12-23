@@ -126,6 +126,9 @@ struct MainTabView: View {
         .onReceive(NotificationCenter.default.publisher(for: .openStudy)) { _ in
             selectedTab = .explore
         }
+        .onReceive(NotificationCenter.default.publisher(for: .openToday)) { _ in
+            selectedTab = .practice
+        }
         .onReceive(NotificationCenter.default.publisher(for: .displayModeDidChange)) { _ in
             // Onboarding placement (or any out-of-band writer) changed the mode;
             // re-read so beginner aids vs. tatami density apply without relaunch.
@@ -227,6 +230,8 @@ extension Notification.Name {
     static let openGarden = Notification.Name("ikeru.openGarden")
     /// Posted by any screen that wants to show the study shelf.
     static let openStudy = Notification.Name("ikeru.openStudy")
+    /// Posted by a widget that leads to today's session.
+    static let openToday = Notification.Name("ikeru.openToday")
 }
 
 // MARK: - Tab Content View (with NavigationStack per tab)

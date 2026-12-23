@@ -86,6 +86,8 @@ struct IkeruApp: App {
     /// fires unconditionally on every onboarding dismissal.
     @State private var onboardingFinishedViaRestore = false
     @State private var hasCheckedProfile = false
+    /// A widget tap that arrived before the tabs did.
+    @State private var pendingDeepLink: URL?
     @State private var hasFinishedLaunch: Bool = IkeruApp.hasPlayedLaunchAnimation
     /// Set by `LaunchAnimationView.onReadyForContent` so the real UI is built
     /// and settled underneath before the launch layer's exit fade runs.
@@ -257,6 +259,11 @@ struct IkeruApp: App {
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .background {
                 schedulePreWarmTask()
+                // A drill, a dictionary word, a change of profile: whatever
+                // was done, the widget must agree with what was just closed.
+                Task { @MainActor in
+                    await WidgetSnapshotRefresher.refresh(modelContainer: modelContainer, force: true)
+                }
             } else if newPhase == .active {
                 Task { @MainActor in
                     await WidgetSnapshotRefresher.refresh(modelContainer: modelContainer)
@@ -322,12 +329,34 @@ struct IkeruApp: App {
     /// (see `ShortcutsManager.swift`).
     private func handleDeepLink(_ url: URL) {
         guard url.scheme == "ikeru" else { return }
+        // Launched by the tap: nobody is there to listen yet. Kept until the
+        // tabs are on screen.
+        guard hasCheckedProfile, isMainContentMounted || hasFinishedLaunch else {
+            pendingDeepLink = url
+            return
+        }
         switch url.host {
         case "review":
-            NotificationCenter.default.post(name: .startReviewFromShortcut, object: nil)
+            Task { @MainActor in
+                // Home must be mounted to start a session, and it is not when
+                // another tab is on screen.
+                NotificationCenter.default.post(name: .openToday, object: nil)
+                try? await Task.sleep(for: .milliseconds(350))
+                NotificationCenter.default.post(name: .startReviewFromShortcut, object: nil)
+            }
+        case "garden":
+            NotificationCenter.default.post(name: .openGarden, object: nil)
         default:
             Logger.ui.info("Unhandled deep link host: \(url.host ?? "nil", privacy: .public)")
         }
+    }
+
+    private func openPendingDeepLink() async {
+        guard let url = pendingDeepLink else { return }
+        // One turn for the tabs to subscribe.
+        try? await Task.sleep(for: .milliseconds(150))
+        pendingDeepLink = nil
+        handleDeepLink(url)
     }
 
     // MARK: - Main Content
@@ -336,6 +365,7 @@ struct IkeruApp: App {
     private var mainContent: some View {
         if hasCheckedProfile {
             MainTabView(isNewUserOnboarding: showOnboarding)
+                .task { await openPendingDeepLink() }
                 .fullScreenCover(isPresented: $showOnboarding) {
                     NameEntryView(finishedViaRestore: $onboardingFinishedViaRestore)
                         .environment(\.profileViewModel, profileViewModel)

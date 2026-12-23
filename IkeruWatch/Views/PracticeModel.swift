@@ -1,0 +1,139 @@
+import Foundation
+import IkeruCore
+import Observation
+import WatchKit
+
+/// Thirty seconds on the wrist: six characters, one answer each.
+@MainActor
+@Observable
+final class PracticeModel {
+    enum Phase: Equatable {
+        /// The first five kana, for who has nothing to review here yet.
+        case lesson
+        case asking
+        case answered(KanaCharacter)
+        case over
+    }
+
+    private(set) var phase: Phase
+    private(set) var questions: [WristQuiz.Question] = []
+    private(set) var index = 0
+    private(set) var results: [Bool] = []
+    /// Answer under the crown; `nil` until it turns.
+    var highlighted: Int?
+
+    /// Practice on the first five kana is not a review: nothing is sent.
+    let isRecorded: Bool
+    /// The garden as it was when the session began, to show what changed.
+    let before: GardenSnapshot?
+
+    private let garden: WatchGarden
+    private let profileID: UUID?
+    private let sessionID = UUID()
+    private var events: [WatchQuizReviewBatch.Event] = []
+    private var shownAt = Date()
+    private var isSent = false
+
+    var question: WristQuiz.Question? { questions.indices.contains(index) ? questions[index] : nil }
+    var revived: [KanaCharacter] { zip(questions, results).filter(\.1).map(\.0.target) }
+    var missed: [KanaCharacter] { zip(questions, results).filter { !$0.1 }.map(\.0.target) }
+
+    init(garden: WatchGarden, now: Date = WatchClock.now()) {
+        self.garden = garden
+        // Captured now, not when sending: the profile can change on the phone
+        // in the meantime, and these answers belong to this one.
+        profileID = garden.profileID
+        before = garden.snapshot
+        isRecorded = garden.canReview(at: now)
+        phase = isRecorded ? .asking : .lesson
+        deal(from: isRecorded ? garden.pool(at: now) : WristQuiz.firstSteps)
+    }
+
+    private func deal(from pool: [KanaCharacter]) {
+        var random = SystemRandomNumberGenerator()
+        questions = WristQuiz.session(pool: pool, using: &random)
+        shownAt = Date()
+    }
+
+    func beginQuestions() {
+        phase = .asking
+        shownAt = Date()
+    }
+
+    /// Ink a character starts with, before it condenses.
+    func strength(of character: KanaCharacter) -> Double {
+        before?.memories.first { $0.front == character.character }.map { Double($0.strength(at: Date())) } ?? 0
+    }
+
+    func answer(_ choice: KanaCharacter) {
+        guard phase == .asking, let question else { return }
+        let isCorrect = question.isCorrect(choice)
+        results.append(isCorrect)
+        phase = .answered(choice)
+        events.append(WatchQuizReviewBatch.Event(
+            targetCharacter: question.target.character, answeredCharacter: choice.character, isCorrect: isCorrect,
+            responseTimeMs: max(0, Int(Date().timeIntervalSince(shownAt) * 1000)), answeredAt: Date()
+        ))
+        WKInterfaceDevice.current().play(isCorrect ? .success : .failure)
+        #if DEBUG
+        if isHeld { return }
+        #endif
+        let asked = index
+        Task {
+            // Longer on a miss: the right reading has to be read.
+            try? await Task.sleep(for: .milliseconds(isCorrect ? 750 : 1900))
+            if index == asked { advance() }
+        }
+    }
+
+    /// Also called by a tap, for who has read enough.
+    func advance() {
+        guard case .answered = phase else { return }
+        highlighted = nil
+        index += 1
+        if question == nil {
+            finish()
+            phase = .over
+            WKInterfaceDevice.current().play(.notification)
+        } else {
+            phase = .asking
+            shownAt = Date()
+        }
+    }
+
+    /// Hands over what was answered, whole session or not: leaving early does
+    /// not make the answers any less real.
+    func finish() {
+        guard isRecorded, !isSent, !events.isEmpty else { return }
+        isSent = true
+        garden.record(events.map { .init(front: $0.targetCharacter, isCorrect: $0.isCorrect, date: $0.answeredAt) })
+        WatchSessionManager.shared.send(WatchQuizReviewBatch(
+            sessionId: sessionID, events: events,
+            xpEarned: WatchQuizReviewBatch.xp(forCorrectAnswers: results.count(where: \.self)), profileId: profileID
+        ))
+    }
+
+    #if DEBUG
+    /// Stops on the answer, for the time of a picture.
+    private var isHeld = false
+
+    /// Drives the session to the state a picture needs.
+    func openDemo(_ screen: String) {
+        guard screen != "lesson" else { return }
+        isHeld = ["right", "wrong"].contains(screen)
+        if phase == .lesson { beginQuestions() }
+        func play(_ isCorrect: Bool) {
+            guard let question, let choice = question.choices.first(where: { question.isCorrect($0) == isCorrect }) else { return }
+            answer(choice)
+        }
+        switch screen {
+        case "crown": highlighted = 2
+        case "right": play(true)
+        case "wrong": for step in 0..<3 { play(step != 2); if step < 2 { advance() } }
+        case "result", "missed":
+            while phase != .over { play(screen == "result" ? index != 2 : false); advance() }
+        default: break
+        }
+    }
+    #endif
+}
