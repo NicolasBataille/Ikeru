@@ -167,6 +167,19 @@ public struct GrainCanvas: Sendable {
 /// Bitmap helpers shared by the app, the watch, the widget and the App Store
 /// pictures.
 public enum GrainImage {
+    /// Lets the foot of a picture melt, grain by grain, into what is behind.
+    static func dissolveFoot(_ pixels: inout [UInt32], width: Int, height: Int, fade: Double) {
+        guard fade > 0 else { return }
+        let rows = max(1, Int(Double(height) * min(1, fade)))
+        for y in max(0, height - rows)..<height {
+            let k = 1 - Float(y - (height - rows)) / Float(rows)
+            let left = k * k * (3 - 2 * k)
+            for x in 0..<width where GrainNoise.blue(x, y) >= left {
+                pixels[y * width + x] = 0
+            }
+        }
+    }
+
     /// Wraps premultiplied RGBA pixels. Show it with nearest-neighbour scaling.
     public static func make(_ pixels: [UInt32], width: Int, height: Int) -> CGImage? {
         guard width > 0, height > 0, pixels.count == width * height else { return nil }

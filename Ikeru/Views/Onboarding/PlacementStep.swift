@@ -122,7 +122,7 @@ struct KnownKanaStep: View {
         } label: {
             HStack(spacing: 6) {
                 ForEach(group.characters, id: \.character) { kana in
-                    InkCharacter(text: kana.character, size: 38, strength: isOn ? 1 : 0.10, ghost: 0.40)
+                    InkCharacter(text: kana.character, size: 38, strength: isOn ? 1 : 0.62, ghost: 0.5)
                         .frame(maxWidth: .infinity)
                 }
                 ForEach(0..<max(0, 5 - group.characters.count), id: \.self) { _ in
@@ -152,7 +152,10 @@ struct KnownKanaStep: View {
                 isPlanting = true
                 onDone(known)
             } label: {
-                Text("Onboarding.Known.Plant \(count)").frame(maxWidth: .infinity)
+                Group {
+                    if known.isEmpty { Text("Onboarding.Known.Pick") } else { Text("Onboarding.Known.Plant \(count)") }
+                }
+                .frame(maxWidth: .infinity)
             }
             .ikeruButtonStyle(.primary)
             .disabled(known.isEmpty || isPlanting)

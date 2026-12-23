@@ -167,13 +167,17 @@ public struct EstampeBloom: Sendable {
         base = c
     }
 
-    /// - Parameter open: 0 a bud, 1 fully open.
-    public func image(open: Double) -> CGImage? {
+    /// - Parameters:
+    ///   - open: 0 a bud, 1 fully open.
+    ///   - fade: fraction of the height, at the foot, that melts into the page.
+    public func image(open: Double, fade: Double = 0) -> CGImage? {
         var c = base
         // The stalk that carries it.
         let foot = SIMD2(Float(width) * 0.50, Float(height) * 0.635)
         c.stroke(from: foot, to: heart, width: radius * 0.10, radius * 0.08, ramp: EstampeRamp.branch.rawValue, value: 0.2, light: 0.7)
         EstampeFlower.draw(on: &c, center: heart, radius: radius, open: Float(open), season: season, turn: -.pi / 10, flat: false)
-        return GrainImage.make(c.resolve(ramps), width: width, height: height)
+        var pixels = c.resolve(ramps)
+        GrainImage.dissolveFoot(&pixels, width: width, height: height, fade: fade)
+        return GrainImage.make(pixels, width: width, height: height)
     }
 }

@@ -1196,6 +1196,22 @@
         }
       }
     },
+    "Onboarding.Known.Pick" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tick a row"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coche une rangée"
+          }
+        }
+      }
+    },
     "Onboarding.Known.Plant %lld" : {
       "localizations" : {
         "en" : {
@@ -1481,13 +1497,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In the right order, like any child in Japan."
+            "value" : "In the right order, too."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dans le bon ordre, comme tous les enfants du Japon."
+            "value" : "Et dans le bon ordre."
           }
         }
       }

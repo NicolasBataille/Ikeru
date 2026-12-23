@@ -107,19 +107,8 @@ public struct EstampeScene: Sendable {
         drawBlossoms(&canvas, t)
         drawAir(&canvas, t)
         var pixels = canvas.resolve(ramps)
-        if spec.fade > 0 { dissolveFoot(&pixels) }
+        GrainImage.dissolveFoot(&pixels, width: base.width, height: base.height, fade: Double(spec.fade))
         return pixels
-    }
-
-    private func dissolveFoot(_ pixels: inout [UInt32]) {
-        let rows = max(1, Int(Float(spec.height) * min(1, spec.fade)))
-        for y in max(0, spec.height - rows)..<spec.height {
-            let k = 1 - Float(y - (spec.height - rows)) / Float(rows)
-            let left = k * k * (3 - 2 * k)
-            for x in 0..<spec.width where GrainNoise.blue(x, y) >= left {
-                pixels[y * spec.width + x] = 0
-            }
-        }
     }
 
     public func image(at time: Double = 0) -> CGImage? {
@@ -367,10 +356,22 @@ public struct EstampeScene: Sendable {
     }
 
     private func drawBlossoms(_ c: inout GrainCanvas, _ t: Float) {
+        let isYoung = spec.blossoms.count <= 12
+        let young = max(3.4, Float(min(c.width, c.height)) * (spec.blossoms.count <= 5 ? 0.034 : 0.022))
         for (i, strength) in spec.blossoms.prefix(slots.count).enumerated() {
             let slot = slots[i]
             // Leaves sway by one pixel, each at its own pace.
             let sway = sin(t * 0.7 + slot.phase * 6.28) > 0.86 ? 1 : 0
+            // A young tree carries few blossoms, and large ones: the first
+            // character learnt has to show.
+            if isYoung {
+                EstampeFlower.draw(
+                    on: &c, center: SIMD2(Float(slot.x + sway), Float(slot.y)), radius: young,
+                    open: strength >= GrainMemory.due - 0.01 ? 1 : (strength >= 0.24 ? 0.5 : 0.1),
+                    season: season, turn: slot.phase, flat: true
+                )
+                continue
+            }
             EstampeSprite.blossom(
                 on: &c, x: slot.x + sway, y: slot.y,
                 strength: strength, variant: slot.variant, season: season

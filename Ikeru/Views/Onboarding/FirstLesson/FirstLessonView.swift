@@ -17,7 +17,7 @@ struct FirstLessonView: View {
     @State private var isWritten = false
     @State private var wrong: Set<String> = []
     @State private var isFound = false
-    @State private var blossom: Float = 0
+    @State private var blossom = 0.0
     @State private var isLeaving = false
     @State private var audio = AudioService()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -33,22 +33,30 @@ struct FirstLessonView: View {
     var body: some View {
         ZStack {
             IkeruScreenBackground()
-            VStack(spacing: 0) {
-                head
-                GeometryReader { space in
-                    ScrollView {
-                        content(space.size)
-                            .frame(minHeight: space.size.height)
-                            .containerRelativeFrame(.horizontal)
+            if moment == .bloom {
+                // Full bleed: the picture runs under the status bar.
+                GeometryReader { space in bloom(space.size) }
+                    .ignoresSafeArea(edges: .top)
+                    .transition(.opacity)
+            } else {
+                VStack(spacing: 0) {
+                    head
+                    GeometryReader { space in
+                        ScrollView {
+                            content(space.size)
+                                .frame(minHeight: space.size.height)
+                                .containerRelativeFrame(.horizontal)
+                        }
+                        .scrollBounceBehavior(.basedOnSize)
+                        // The writing square must not scroll under the finger.
+                        .scrollDisabled(moment == .write && !isWritten)
                     }
-                    .scrollBounceBehavior(.basedOnSize)
-                    // The writing square must not scroll under the finger.
-                    .scrollDisabled(moment == .write && !isWritten)
                 }
+                .transition(.opacity)
             }
         }
         .sensoryFeedback(.success, trigger: isFound)
-        .sensoryFeedback(.success, trigger: blossom >= 1)
+        .sensoryFeedback(.success, trigger: blossom == 1)
         .onDisappear { audio.stop() }
     }
 
@@ -62,8 +70,6 @@ struct FirstLessonView: View {
                 .font(.ikeruBody.weight(.medium))
                 .foregroundStyle(Color.ikeruTextSecondary)
                 .frame(minHeight: 44)
-                .opacity(moment == .bloom ? 0 : 1)
-                .disabled(moment == .bloom)
         }
         .padding(.horizontal, IkeruTheme.Spacing.lg)
         .padding(.top, 4)
@@ -75,7 +81,7 @@ struct FirstLessonView: View {
         case .meet: meet(space).transition(.opacity)
         case .write: write(space).transition(.opacity)
         case .recognise: recognise(space).transition(.opacity)
-        case .bloom: bloom(space).transition(.opacity)
+        case .bloom: EmptyView()
         }
     }
 
@@ -152,7 +158,6 @@ struct FirstLessonView: View {
             }
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
-            Spacer(minLength: 0)
             InkTracer(
                 character: kana, strokes: strokes,
                 size: min(320, space.width - IkeruTheme.Spacing.lg * 2, space.height * 0.55),
@@ -207,7 +212,8 @@ struct FirstLessonView: View {
                         }
                     }
                     .buttonStyle(.plain)
-                    .disabled(isFound || wrong.contains(choice))
+                    // Not `disabled`: the right answer must not go grey.
+                    .allowsHitTesting(!isFound && !wrong.contains(choice))
                     .accessibilityLabel(Text(verbatim: choice))
                     .accessibilityIdentifier("lesson.choice.\(Self.sounds[choice] ?? "")")
                 }
@@ -248,11 +254,9 @@ struct FirstLessonView: View {
 
     private func bloom(_ space: CGSize) -> some View {
         VStack(spacing: 0) {
-            EstampeView(
-                garden: EstampeGarden(blossoms: blossom > 0 ? [blossom] : []),
-                horizon: 0.70, fade: 0.16, grain: 2.6
-            )
-            .frame(height: space.height * 0.50)
+            BloomView(open: blossom)
+                .frame(height: space.height * 0.56)
+                .padding(.bottom, IkeruTheme.Spacing.md)
             VStack(alignment: .leading, spacing: 8) {
                 Text("Onboarding.Lesson.Bloom.Title")
                     .font(.ikeruHeading1)
@@ -276,11 +280,9 @@ struct FirstLessonView: View {
         }
         .task {
             guard blossom == 0 else { return }
-            // Bud, half open, open.
-            for value: Float in [0.3, 0.6, 1] {
-                try? await Task.sleep(for: .milliseconds(reduceMotion ? 0 : 750))
-                blossom = value
-            }
+            guard !reduceMotion else { blossom = 1; return }
+            try? await Task.sleep(for: .milliseconds(450))
+            withAnimation(.spring(response: 1.5, dampingFraction: 0.72)) { blossom = 1 }
         }
     }
 

@@ -40,6 +40,13 @@ struct EstampeTree: Sendable {
         ([[-0.160, -0.94], [-0.270, -0.985], [-0.350, -0.965], [-0.440, -1.015]], 0.016)
     ]
 
+    /// Where the first blossoms open: on the two boughs that stand clear
+    /// against the sky and the lake, so even one of them is seen.
+    private static let firstPlaces: [SIMD2<Float>] = [
+        [-0.395, -0.450], [-0.470, -0.830], [-0.590, -0.825], [-0.365, -0.760], [-0.480, -0.440], [-0.300, -0.400],
+        [-0.690, -0.875], [-0.245, -0.750], [-0.560, -0.680], [-0.205, -0.410]
+    ]
+
     init(spec: EstampeSpec, horizonRow: Int) {
         let corner = SIMD2(Float(spec.width), Float(spec.height))
         size = corner
@@ -105,7 +112,10 @@ struct EstampeTree: Sendable {
         for i in stride(from: kept.count - 1, to: 0, by: -1) {
             kept.swapAt(i, Int(random.next() % UInt64(i + 1)))
         }
-        slots = kept.prefix(EstampeScene.capacity).map {
+        let first = Self.firstPlaces.map { corner + $0 * unit }.filter {
+            $0.x > 3 && $0.y > 3 && $0.x < corner.x - 2 && $0.y < corner.y * 0.93
+        }
+        slots = (first + kept).prefix(EstampeScene.capacity).map {
             Slot(x: Int($0.x), y: Int($0.y), variant: Int(random.next() % 3), phase: random.unit())
         }
     }

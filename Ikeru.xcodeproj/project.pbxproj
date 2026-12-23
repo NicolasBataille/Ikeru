@@ -294,6 +294,7 @@
 		3DEC8AB69D93C4E53D5B4F5F /* PlacementStep.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D92F4AB346BAF9F6A9DE64C /* PlacementStep.swift */; };
 		541B2E37036094AFF88DBC70 /* WelcomeStep.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B84B74E58F3C2C8C6690C15 /* WelcomeStep.swift */; };
 		301639F026913FCBA1072720 /* InkTracer.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD7FCE118B52A5AD33840A75 /* InkTracer.swift */; };
+		42CD3D70F4C68F4466CE4C5C /* BloomView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34C73C084323FBEBFC3FD1CE /* BloomView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -646,6 +647,7 @@
 		3D92F4AB346BAF9F6A9DE64C /* PlacementStep.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlacementStep.swift; sourceTree = "<group>"; };
 		8B84B74E58F3C2C8C6690C15 /* WelcomeStep.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeStep.swift; sourceTree = "<group>"; };
 		CD7FCE118B52A5AD33840A75 /* InkTracer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InkTracer.swift; sourceTree = "<group>"; };
+		34C73C084323FBEBFC3FD1CE /* BloomView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BloomView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -1389,6 +1391,7 @@
 		C4BB4E8181A58A6F18C3509F /* Grain */ = {
 			isa = PBXGroup;
 			children = (
+				34C73C084323FBEBFC3FD1CE /* BloomView.swift */,
 				CD7FCE118B52A5AD33840A75 /* InkTracer.swift */,
 				3BB45C24AFC9CE27759D04C4 /* KanaMemoCard.swift */,
 				937A8BF67F5052565A4AFD5F /* GrainTint.swift */,
@@ -1719,6 +1722,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				42CD3D70F4C68F4466CE4C5C /* BloomView.swift in Sources */,
 				301639F026913FCBA1072720 /* InkTracer.swift in Sources */,
 				541B2E37036094AFF88DBC70 /* WelcomeStep.swift in Sources */,
 				3DEC8AB69D93C4E53D5B4F5F /* PlacementStep.swift in Sources */,
