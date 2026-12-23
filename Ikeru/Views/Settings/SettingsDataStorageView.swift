@@ -9,11 +9,11 @@ struct SettingsDataStorageView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.assetCache) private var assetCache
     @Environment(\.toastManager) private var toastManager
+    @Environment(\.locale) private var locale
 
     @AppStorage(IkeruApp.preWarmEnabledKey) private var preWarmEnabled = true
     @AppStorage(IkeruApp.preWarmNotifyKey) private var preWarmNotify = false
     @State private var cacheStats: AssetCache.Stats?
-    @State private var cacheQuotaMB: Double = 500
     @State private var isPreWarming = false
     @State private var showClearAllAlert = false
 
@@ -32,18 +32,12 @@ struct SettingsDataStorageView: View {
         } message: {
             Text("Removes every cached audio file and image. Assets will be regenerated on next use.")
         }
-        .task {
-            cacheStats = assetCache?.stats()
-            if let cache = assetCache {
-                cacheQuotaMB = Double(cache.configuration.quotaBytes) / 1_048_576.0
-            }
-        }
+        .task { cacheStats = assetCache?.stats() }
     }
 
     private var cacheUsageValue: String {
         guard let stats = cacheStats else { return "" }
-        let usedMB = Double(stats.totalBytes) / 1_048_576.0
-        return String(format: "%.0f / %.0f MB", usedMB, cacheQuotaMB)
+        return Int64(stats.totalBytes).formatted(.byteCount(style: .memory).locale(locale))
     }
 
     private var storageGroup: some View {

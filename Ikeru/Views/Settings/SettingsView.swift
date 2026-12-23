@@ -11,7 +11,7 @@ import IkeruCore
 //   Appearance          SettingsAppearanceView
 //   Sakura and AI       AISettingsView
 //   Backup and account  SettingsAccountView
-//   Data and storage    SettingsDataStorageView
+//   Data and storage    SettingsDataStorageView, for who has a voice server
 //   Help and about      SettingsHelpView
 //   (profile)           SettingsProfileView, from the card on top
 
@@ -20,6 +20,11 @@ struct SettingsView: View {
     @Environment(\.profileViewModel) private var profileViewModel
     @Environment(\.modelContext) private var modelContext
     @Environment(\.displayMode) private var displayMode
+    @Environment(\.assetCache) private var assetCache
+    /// The storage room is about the sounds of a personal voice server. The
+    /// setup screen for it is retired: without one there is nothing to store,
+    /// nothing to prepare, and the room would be a dead end.
+    @State private var hasStorageRoom = false
     @State private var known = 0
     @State private var hasLoadedKnown = false
 
@@ -50,7 +55,10 @@ struct SettingsView: View {
             }
         }
         .toolbar(.hidden, for: .navigationBar)
-        .task { await loadKnown() }
+        .task {
+            hasStorageRoom = RigSettingsStore().load()?.isConfigured == true || (assetCache?.stats().totalBytes ?? 0) > 0
+            await loadKnown()
+        }
         .onReceive(NotificationCenter.default.publisher(for: .ikeruActiveProfileDidChange)) { _ in
             Task { await loadKnown() }
         }
@@ -118,7 +126,9 @@ struct SettingsView: View {
             SettingsLink(title: "Settings.Appearance.Title", japanese: "表示") { SettingsAppearanceView() }
             SettingsLink(title: "Settings.AI.Title", japanese: "知能") { AISettingsView() }
             SettingsLink(title: "Settings.Account.Title", japanese: "保存") { SettingsAccountView() }
-            SettingsLink(title: "Settings.Data.Title", japanese: "データ") { SettingsDataStorageView() }
+            if hasStorageRoom {
+                SettingsLink(title: "Settings.Data.Title", japanese: "データ") { SettingsDataStorageView() }
+            }
             SettingsLink(title: "Settings.Help.Title", japanese: "情報") { SettingsHelpView() }
         }
     }

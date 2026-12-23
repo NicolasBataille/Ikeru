@@ -4,13 +4,13 @@ NOTHING TO SIGN IN TO
 The app needs no account. Open it, type any name, and the first lesson starts: it teaches the character あ in about a minute.
 
 EVERYTHING WORKS OFFLINE
-Lessons, sessions, the garden and the ten encounters with Sakura ("Sakura" in the Study tab) are all in the app. No key and no network are needed to see them.
+Lessons, sessions, the garden and the ten encounters with Sakura ("Talk with Sakura" in the Study tab) are all in the app. No key and no network are needed to see them.
 
 FREE CONVERSATION WITH AN AI (OPTIONAL)
-In the Study tab, Sakura > "Open a free conversation" needs an API key that belongs to the user, stored in the Keychain. Without a key, the screen explains this and offers the offline encounters instead. Before anything is sent, a consent screen names each company that would receive the text, says what is sent (the text of the conversation, nothing else) and what is never sent. Nothing leaves the phone until the user agrees, and consent can be withdrawn in Settings > Sakura and AI. We do not provide or resell any AI service.
+In the Study tab, Talk with Sakura > "Start a free conversation" needs an API key that belongs to the user, stored in the Keychain. Without a key, the screen explains this and offers the offline encounters instead. Before anything is sent, a consent screen names each company that would receive the text, says what is sent (the text of the conversation, nothing else) and what is never sent. Nothing leaves the phone until the user agrees, and consent can be withdrawn in Settings > Sakura and AI. We do not provide or resell any AI service.
 
 YOUR NOTEBOOK
-Sakura > "Ask for an encounter" copies a text to the clipboard when the user taps "Copy the request". The app itself contacts no one. What is pasted back is data (JSON), checked field by field; no code is ever run.
+Talk with Sakura > "Ask for an encounter" copies a text to the clipboard when the user taps "Copy the request". The app itself contacts no one. What is pasted back is data (JSON), checked field by field; no code is ever run.
 
 MICROPHONE AND SPEECH
 Asked for only in the speaking exercise, when the user taps the microphone. The exercise can also be done without it.
@@ -19,4 +19,4 @@ CAMERA
 Asked for only when photographing a Japanese text to read (Study > Read your own text). The photo is not kept.
 
 ONLINE BACKUP (OPTIONAL, OFF BY DEFAULT)
-Settings > My data. It can be deleted, with the account, from the same page.
+Settings > Online backup. Once it has been used, the same card deletes it, with the account behind it.

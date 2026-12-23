@@ -7303,7 +7303,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Configurez d’abord le rig dans Fournisseurs IA"
+            "value" : "Aucun serveur personnel n’est réglé."
           }
         }
       }
@@ -10712,7 +10712,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tâches du rig"
+            "value" : "Tâches du serveur"
           }
         }
       }
@@ -18267,13 +18267,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sounds and images are downloaded once and kept so the app works without a network. Clearing them frees space; they come back when needed."
+            "value" : "The sounds your server prepared are kept here so they work without a network. Clearing them frees space; they come back when needed."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les sons et les images sont téléchargés une fois et gardés pour que l’app marche sans réseau. Les effacer libère de la place, ils reviennent quand il le faut."
+            "value" : "Les sons préparés par ton serveur sont gardés ici pour marcher sans réseau. Les effacer libère de la place, ils reviennent quand il le faut."
           }
         }
       }
