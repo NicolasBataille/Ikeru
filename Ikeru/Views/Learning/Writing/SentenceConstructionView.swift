@@ -33,7 +33,7 @@ struct SentenceConstructionView: View {
         DrillScaffold(
             title: title, hint: hint, step: isRevealed ? 1 : 0,
             primary: isRevealed
-                ? DrillAction(title: "Continue", run: complete)
+                ? DrillAction(title: "Continue", word: .next, run: complete)
                 : DrillAction(title: "Grammar.Validate", isEnabled: viewModel.allTokensPlaced, run: submit)
         ) { space in
             VStack(alignment: .leading, spacing: 16) {

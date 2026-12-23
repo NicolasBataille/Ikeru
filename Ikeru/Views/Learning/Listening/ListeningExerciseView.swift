@@ -35,7 +35,7 @@ struct ListeningExerciseView: View {
     private func page(_ exercise: ListeningExercise) -> some View {
         DrillScaffold(
             title: title(exercise), hint: hint, step: isRevealed ? 1 : 0,
-            primary: DrillAction(title: "Continue", isEnabled: isRevealed, run: complete)
+            primary: DrillAction(title: "Continue", word: .next, isEnabled: isRevealed, run: complete)
         ) { space in
             stage(exercise, width: space.width)
         } answers: {
@@ -96,7 +96,7 @@ struct ListeningExerciseView: View {
             }
             DrillInlineActions {
                 if isRevealed || isReading {
-                    DrillQuietButton(title: "Listen", symbol: "speaker.wave.2") { play(.normal) }
+                    DrillQuietButton(title: "Listen", symbol: "speaker.wave.2", word: .listen) { play(.normal) }
                 }
                 DrillQuietButton(title: "Drill.Slowly", symbol: "tortoise") { play(.slower) }
                 if !isRevealed, !isReading {

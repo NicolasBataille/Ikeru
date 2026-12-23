@@ -189,7 +189,7 @@ struct HandwritingExerciseView: View {
         case .recall:
             DrillAction(title: "Grammar.Validate", isEnabled: !viewModel.strokes.isEmpty && !isChecking, run: check)
         case .checked:
-            DrillAction(title: "Continue") { complete(grade) }
+            DrillAction(title: "Continue", word: .next) { complete(grade) }
         case .unsure:
             DrillAction(title: "Drill.Write.Good", identifier: "drill.good") { complete(.good) }
         }

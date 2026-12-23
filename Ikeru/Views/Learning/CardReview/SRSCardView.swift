@@ -303,7 +303,7 @@ private struct CardSheet: View {
     var body: some View {
         GeometryReader { space in
             VStack(spacing: isRevealed ? 14 : 0) {
-                Text(question)
+                question
                     .font(.ikeruBody)
                     .foregroundStyle(Color.ikeruTextSecondary)
                     .multilineTextAlignment(.center)
@@ -334,12 +334,14 @@ private struct CardSheet: View {
         }
     }
 
-    private var question: LocalizedStringKey {
+    @ViewBuilder
+    private var question: some View {
         switch card.type {
-        case .kanji: "Session.Ask.Reading"
-        case .vocabulary: card.isKana ? "Session.Ask.Reading" : "Session.Ask.Meaning"
-        case .grammar: "Session.Ask.Pattern"
-        case .listening: "Session.Ask.Heard"
+        case .kanji: LivingLabel(.sound, "Session.Ask.Reading")
+        case .vocabulary where card.isKana: LivingLabel(.sound, "Session.Ask.Reading")
+        case .vocabulary: LivingLabel(.meaning, "Session.Ask.Meaning")
+        case .grammar: Text("Session.Ask.Pattern")
+        case .listening: Text("Session.Ask.Heard")
         }
     }
 

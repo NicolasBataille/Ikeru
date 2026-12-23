@@ -4,6 +4,8 @@ import SwiftUI
 /// One of the (at most two) buttons that stay at the foot of a drill.
 struct DrillAction {
     let title: LocalizedStringKey
+    /// Said in Japanese once the learner can read it.
+    var word: InterfaceWord?
     var symbol: String?
     var isEnabled = true
     var identifier = "drill.primary"
@@ -111,9 +113,11 @@ struct DrillScaffold<Stage: View, Answers: View>: View {
         } label: {
             HStack(spacing: 8) {
                 if let symbol = action.symbol { Image(systemName: symbol).accessibilityHidden(true) }
-                Text(action.title)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
+                Group {
+                    if let word = action.word { LivingLabel(word, action.title) } else { Text(action.title) }
+                }
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity)
         }
@@ -141,6 +145,7 @@ extension DrillScaffold where Answers == EmptyView {
 struct DrillQuietButton: View {
     let title: LocalizedStringKey
     let symbol: String
+    var word: InterfaceWord?
     var isEnabled = true
     /// Where large type leaves no room for words, the symbol stands alone.
     var isSymbolOnly = false
@@ -150,7 +155,12 @@ struct DrillQuietButton: View {
         Button(action: run) {
             HStack(spacing: 6) {
                 Image(systemName: symbol).accessibilityHidden(true)
-                if !isSymbolOnly { Text(title).fixedSize(horizontal: false, vertical: true) }
+                if !isSymbolOnly {
+                    Group {
+                        if let word { LivingLabel(word, title) } else { Text(title) }
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                }
             }
             .font(.ikeruBody.weight(.medium))
             .foregroundStyle(Color.ikeruPrimaryAccent)

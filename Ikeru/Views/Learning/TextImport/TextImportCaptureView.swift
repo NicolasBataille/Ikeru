@@ -309,7 +309,11 @@ struct TextImportCaptureView: View {
         } label: {
             HStack(spacing: 8) {
                 if viewModel.isAnalyzing { ProgressView().controlSize(.small).tint(Color.ikeruOnAccent) }
-                Text(viewModel.isAnalyzing ? "TextImport.Capture.Analyzing" : "TextImport.Capture.Analyze")
+                if viewModel.isAnalyzing {
+                    Text("TextImport.Capture.Analyzing")
+                } else {
+                    LivingLabel(.read, "TextImport.Capture.Analyze")
+                }
             }
             .frame(maxWidth: .infinity)
         }

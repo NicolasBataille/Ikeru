@@ -47,7 +47,7 @@ struct LivingLabel: View {
                     Text(verbatim: dress.text)
                         .environment(\.locale, Locale(identifier: "ja"))
                     if keepsHelp || dress.stage == .paired {
-                        Text(word.meaning)
+                        Text(word.translation)
                             .font(.system(size: helpSize, weight: .regular))
                             .opacity(0.78)
                     }
@@ -64,7 +64,7 @@ struct LivingLabel: View {
 extension InterfaceWord {
     /// What the Japanese word really means: under a label it replaces, a
     /// free translation would teach something wrong.
-    var meaning: LocalizedStringKey {
+    var translation: LocalizedStringKey {
         switch self {
         case .today: "Tab.Today"
         case .garden: "Tab.Garden"
@@ -80,7 +80,6 @@ extension InterfaceWord {
         case .goodMorning: "Word.GoodMorning"
         case .goodDay: "Word.GoodDay"
         case .goodEvening: "Word.GoodEvening"
-        case .seeYou: "Word.SeeYou"
         case .begin: "Word.Begin"
         case .carryOn: "Word.CarryOn"
         case .write: "Word.Write"
@@ -89,6 +88,9 @@ extension InterfaceWord {
         case .read: "Word.Read"
         case .next: "Word.Next"
         case .finished: "Word.Finished"
+        case .meaning: "Word.Sense"
+        case .sound: "Word.Sound"
+        case .answer: "Word.Answer"
         case .again: "Word.Again"
         case .hard: "Hard"
         case .good: "Word.Done"

@@ -178,7 +178,9 @@ struct SessionSummaryView: View {
 
     private var foot: some View {
         VStack(spacing: 2) {
-            Button { viewModel.dismissSession() } label: { Text("Session.End.Back").frame(maxWidth: .infinity) }
+            Button { viewModel.dismissSession() } label: {
+                LivingLabel(.finished, "Session.End.Back").frame(maxWidth: .infinity)
+            }
                 .ikeruButtonStyle(.primary)
                 .accessibilityIdentifier("session.summary.continue")
             if !fragile.isEmpty {
@@ -249,7 +251,7 @@ private struct TurnedWords: View {
                     VStack(alignment: .leading, spacing: 2) {
                         InkCharacter(text: word.kana, size: 32, strength: inked, tint: .action, ghost: 0.15)
                             .fixedSize()
-                        Text(word.meaning)
+                        Text(word.translation)
                             .font(.ikeruBody)
                             .foregroundStyle(Color.ikeruTextSecondary)
                     }

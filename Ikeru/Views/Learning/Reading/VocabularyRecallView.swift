@@ -32,7 +32,7 @@ struct VocabularyRecallView: View {
     var body: some View {
         DrillScaffold(
             title: title, hint: hint, step: isRevealed ? 1 : 0,
-            primary: DrillAction(title: "Continue", isEnabled: isRevealed, run: complete)
+            primary: DrillAction(title: "Continue", word: .next, isEnabled: isRevealed, run: complete)
         ) { space in
             VStack(spacing: isRevealed ? 14 : 10) {
                 DrillWord(japanese: target.japanese, reading: target.reading, size: space.height < 560 ? 68 : 84, width: space.width)

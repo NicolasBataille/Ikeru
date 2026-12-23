@@ -100,7 +100,7 @@ struct ExerciseTransitionContainer: View {
                             isRevealed = true
                         }
                     } label: {
-                        Text("Session.ShowAnswer").frame(maxWidth: .infinity)
+                        LivingLabel(.answer, "Session.ShowAnswer").frame(maxWidth: .infinity)
                     }
                     .ikeruButtonStyle(.primary)
                     .accessibilityIdentifier("session.showAnswer")

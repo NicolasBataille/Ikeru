@@ -34,7 +34,7 @@ struct GrammarClozeView: View {
         DrillScaffold(
             title: title, hint: hint, step: hasAnswered ? 1 : 0,
             primary: hasAnswered
-                ? DrillAction(title: "Continue", identifier: "grammar.continue", run: complete)
+                ? DrillAction(title: "Continue", word: .next, identifier: "grammar.continue", run: complete)
                 : DrillAction(
                     title: "Grammar.Validate", isEnabled: selectedIndex != nil,
                     identifier: "grammar.validate", run: submit

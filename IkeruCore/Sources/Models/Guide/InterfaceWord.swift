@@ -8,11 +8,11 @@ public enum InterfaceWord: String, Codable, Sendable, CaseIterable, Identifiable
     case today, garden, study, settings
     case signs, words, characters, grammar, texts, sakura, compose
     // Greetings
-    case goodMorning, goodDay, goodEvening, seeYou
+    case goodMorning, goodDay, goodEvening
     // Actions
     case begin, carryOn, write, watch, listen, read, next, finished
-    // Answers
-    case again, hard, good, easy
+    // Questions and answers
+    case meaning, sound, answer, again, hard, good, easy
 
     public var id: String { rawValue }
 
@@ -32,7 +32,6 @@ public enum InterfaceWord: String, Codable, Sendable, CaseIterable, Identifiable
         case .goodMorning: "おはよう"
         case .goodDay: "こんにちは"
         case .goodEvening: "こんばんは"
-        case .seeYou: "またあした"
         case .begin: "はじめる"
         case .carryOn: "つづける"
         case .write: "かく"
@@ -41,6 +40,9 @@ public enum InterfaceWord: String, Codable, Sendable, CaseIterable, Identifiable
         case .read: "よむ"
         case .next: "つぎ"
         case .finished: "おわり"
+        case .meaning: "いみ"
+        case .sound: "よみかた"
+        case .answer: "こたえ"
         case .again: "もういちど"
         case .hard: "むずかしい"
         case .good: "できた"
