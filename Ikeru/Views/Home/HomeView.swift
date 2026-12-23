@@ -257,7 +257,7 @@ struct HomeView: View {
                 HStack(spacing: 10) {
                     Text(vm.todayKind == .allNew ? "Home.Action.Plant" : "Home.Action.Revive")
                     Text(verbatim: "·").opacity(0.6)
-                    Text("Home.Action.Minutes \(max(1, vm.sessionPreviewMinutes))")
+                    Text("Home.Action.Minutes \(Int(max(1, vm.sessionPreviewMinutes)))")
                         .fontWeight(.regular)
                 }
                 .frame(maxWidth: .infinity)

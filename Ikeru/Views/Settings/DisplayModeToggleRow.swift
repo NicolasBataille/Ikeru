@@ -1,8 +1,8 @@
 import SwiftUI
 import IkeruCore
 
-/// Settings row for the `Interface Tatami` toggle. Reads/writes the active
-/// profile's `DisplayMode` through the repository in environment.
+/// Settings row for the Tatami interface switch. Reads and writes the active
+/// profile's `DisplayMode` through the repository in the environment.
 struct DisplayModeToggleRow: View {
 
     let repository: any DisplayModePreferenceRepository
@@ -20,31 +20,9 @@ struct DisplayModeToggleRow: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 16) {
-                Text("畳")
-                    .ikeruScaledFont(13, design: .serif, relativeTo: .caption)
-                    .foregroundStyle(TatamiTokens.paperGhost)
-                Text("Settings.InterfaceTatami.Title")
-                    .ikeruScaledFont(13, relativeTo: .caption)
-                    .foregroundStyle(Color.ikeruTextPrimary)
-                Spacer()
-                TatamiToggle(isOn: $isTatamiOn) { _ in }
-            }
-            .padding(.horizontal, 16).padding(.vertical, 12)
-            .overlay(alignment: .bottom) {
-                Rectangle().fill(TatamiTokens.goldDim.opacity(0.2))
-                    .frame(height: 1).padding(.horizontal, 16)
-            }
-
-            Text(isTatamiOn
-                 ? "Settings.InterfaceTatami.HelpOn"
-                 : "Settings.InterfaceTatami.HelpOff")
-                .font(.ikeruCaption)
-                .foregroundStyle(Color.ikeruTextSecondary)
-                .padding(.horizontal, 16)
-                .padding(.top, 8)
-                .padding(.bottom, 12)
+        VStack(spacing: 0) {
+            SettingsToggleRow(title: "Settings.InterfaceTatami.Title", japanese: "畳", isOn: $isTatamiOn)
+            SettingsNote(text: isTatamiOn ? "Settings.InterfaceTatami.HelpOn" : "Settings.Tatami.Explainer")
         }
         .onChange(of: isTatamiOn) { _, new in
             repository.set(new ? .tatami : .beginner)

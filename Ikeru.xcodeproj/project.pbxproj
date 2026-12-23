@@ -52,7 +52,6 @@
 		4858E3B046D54B20A40347B8 /* TatamiEligibilityRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C5552DA1C2410D97DEDAB8 /* TatamiEligibilityRow.swift */; };
 		24B1C98084294C7E17812BF1 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8CF84F59DAF36277A923CF3 /* SettingsView.swift */; };
 		39EAC50FBDB939F922F60B9F /* SettingsView+AppleSignIn.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DC17B04C68E47C3B6A0A6B5 /* SettingsView+AppleSignIn.swift */; };
-		A1D5701A0000000000000002 /* SettingsView+DataStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D5701A0000000000000001 /* SettingsView+DataStorage.swift */; };
 		A1D5701A0000000000000004 /* SettingsView+DevTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D5701A0000000000000003 /* SettingsView+DevTools.swift */; };
 		2599E15EC556738138D16158 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E2839E6E122B09254AB7E515 /* Assets.xcassets */; };
 		A0D10F1CE0000000000B0001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A0D10F1CE0000000000B0002 /* Assets.xcassets */; };
@@ -293,6 +292,14 @@
 		42CD3D70F4C68F4466CE4C5C /* BloomView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34C73C084323FBEBFC3FD1CE /* BloomView.swift */; };
 		1DF8ECD0F999A129FC1B98AC /* MeetCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F02DD6586FCA0E6FF552A72 /* MeetCardView.swift */; };
 		3F2A8EC49C95FE982DA81386 /* SkillSymbol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05F754B9DE95B18940D59442 /* SkillSymbol.swift */; };
+		5E907C64DA89EE1254524C3D /* CloudBackupCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73428C50EAF96DBBEE3BD884 /* CloudBackupCard.swift */; };
+		50B8EBE5836E814D20CD29D4 /* SettingsAccountView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FF4E9DBBDC4C74B837B6F16 /* SettingsAccountView.swift */; };
+		D7CA372E44450CB4B33E05BD /* SettingsAppearanceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2794C8C04C97BFB9E7C65D00 /* SettingsAppearanceView.swift */; };
+		11D8AF023A8A58292E1F46AE /* SettingsComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB8A3CB7FB57925B525E65F2 /* SettingsComponents.swift */; };
+		0D0ADD645C3FC52E69B27C6C /* SettingsDataStorageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 382F01F9733D7C4D9B2B7AE7 /* SettingsDataStorageView.swift */; };
+		7BDC1447CD632CDA2D876565 /* SettingsHelpView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8F3EC93A62CBDE1F3E50566 /* SettingsHelpView.swift */; };
+		FCBD8029918943B5DF97DEBE /* SettingsLearningView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31CC9089A19E545A7D714B3A /* SettingsLearningView.swift */; };
+		26ACB450A4DB3D16AA9FBEDA /* SettingsProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA05E3CCA3DD20B82B2EF23F /* SettingsProfileView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -511,7 +518,6 @@
 		B5FD009AD0E461931F7476EE /* IkeruFlowLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IkeruFlowLayout.swift; sourceTree = "<group>"; };
 		B8CF84F59DAF36277A923CF3 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		1DC17B04C68E47C3B6A0A6B5 /* SettingsView+AppleSignIn.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsView+AppleSignIn.swift"; sourceTree = "<group>"; };
-		A1D5701A0000000000000001 /* SettingsView+DataStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsView+DataStorage.swift"; sourceTree = "<group>"; };
 		A1D5701A0000000000000003 /* SettingsView+DevTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsView+DevTools.swift"; sourceTree = "<group>"; };
 		B9AF377049118CA435404314 /* KanaGroupCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KanaGroupCard.swift; sourceTree = "<group>"; };
 		BAC8ABE7F4A5EEFD3D23AF3A /* TatamiToggle.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TatamiToggle.swift; sourceTree = "<group>"; };
@@ -644,6 +650,14 @@
 		34C73C084323FBEBFC3FD1CE /* BloomView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BloomView.swift; sourceTree = "<group>"; };
 		5F02DD6586FCA0E6FF552A72 /* MeetCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeetCardView.swift; sourceTree = "<group>"; };
 		05F754B9DE95B18940D59442 /* SkillSymbol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkillSymbol.swift; sourceTree = "<group>"; };
+		73428C50EAF96DBBEE3BD884 /* CloudBackupCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudBackupCard.swift; sourceTree = "<group>"; };
+		5FF4E9DBBDC4C74B837B6F16 /* SettingsAccountView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsAccountView.swift; sourceTree = "<group>"; };
+		2794C8C04C97BFB9E7C65D00 /* SettingsAppearanceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsAppearanceView.swift; sourceTree = "<group>"; };
+		AB8A3CB7FB57925B525E65F2 /* SettingsComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsComponents.swift; sourceTree = "<group>"; };
+		382F01F9733D7C4D9B2B7AE7 /* SettingsDataStorageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsDataStorageView.swift; sourceTree = "<group>"; };
+		F8F3EC93A62CBDE1F3E50566 /* SettingsHelpView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsHelpView.swift; sourceTree = "<group>"; };
+		31CC9089A19E545A7D714B3A /* SettingsLearningView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsLearningView.swift; sourceTree = "<group>"; };
+		EA05E3CCA3DD20B82B2EF23F /* SettingsProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsProfileView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -1224,13 +1238,20 @@
 		E45B0D5EEA672824C9F2E14D /* Settings */ = {
 			isa = PBXGroup;
 			children = (
+				EA05E3CCA3DD20B82B2EF23F /* SettingsProfileView.swift */,
+				31CC9089A19E545A7D714B3A /* SettingsLearningView.swift */,
+				F8F3EC93A62CBDE1F3E50566 /* SettingsHelpView.swift */,
+				382F01F9733D7C4D9B2B7AE7 /* SettingsDataStorageView.swift */,
+				AB8A3CB7FB57925B525E65F2 /* SettingsComponents.swift */,
+				2794C8C04C97BFB9E7C65D00 /* SettingsAppearanceView.swift */,
+				5FF4E9DBBDC4C74B837B6F16 /* SettingsAccountView.swift */,
+				73428C50EAF96DBBEE3BD884 /* CloudBackupCard.swift */,
 				E027F7024C00861EDEA8A363 /* AISettingsView.swift */,
 				2DDE2DBC0AC80C3C72CCE6E1 /* AttributionView.swift */,
 				2E10FA2BDC5455704DB5EDE7 /* DeleteProfileSheet.swift */,
 				37FFFD4E2CCB71F726EE7A52 /* RigJobsView.swift */,
 				B8CF84F59DAF36277A923CF3 /* SettingsView.swift */,
 				1DC17B04C68E47C3B6A0A6B5 /* SettingsView+AppleSignIn.swift */,
-				A1D5701A0000000000000001 /* SettingsView+DataStorage.swift */,
 				A1D5701A0000000000000003 /* SettingsView+DevTools.swift */,
 				AF87E7A18DDA1BE176F0B8CE /* DisplayModeToggleRow.swift */,
 				A1C5552DA1C2410D97DEDAB8 /* TatamiEligibilityRow.swift */,
@@ -1716,6 +1737,14 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				26ACB450A4DB3D16AA9FBEDA /* SettingsProfileView.swift in Sources */,
+				FCBD8029918943B5DF97DEBE /* SettingsLearningView.swift in Sources */,
+				7BDC1447CD632CDA2D876565 /* SettingsHelpView.swift in Sources */,
+				0D0ADD645C3FC52E69B27C6C /* SettingsDataStorageView.swift in Sources */,
+				11D8AF023A8A58292E1F46AE /* SettingsComponents.swift in Sources */,
+				D7CA372E44450CB4B33E05BD /* SettingsAppearanceView.swift in Sources */,
+				50B8EBE5836E814D20CD29D4 /* SettingsAccountView.swift in Sources */,
+				5E907C64DA89EE1254524C3D /* CloudBackupCard.swift in Sources */,
 				3F2A8EC49C95FE982DA81386 /* SkillSymbol.swift in Sources */,
 				1DF8ECD0F999A129FC1B98AC /* MeetCardView.swift in Sources */,
 				42CD3D70F4C68F4466CE4C5C /* BloomView.swift in Sources */,
@@ -1850,7 +1879,6 @@
 				CFE29CF536DC3013F8990F51 /* SessionViewModel+Lifecycle.swift in Sources */,
 				24B1C98084294C7E17812BF1 /* SettingsView.swift in Sources */,
 				39EAC50FBDB939F922F60B9F /* SettingsView+AppleSignIn.swift in Sources */,
-				A1D5701A0000000000000002 /* SettingsView+DataStorage.swift in Sources */,
 				A1D5701A0000000000000004 /* SettingsView+DevTools.swift in Sources */,
 				B2142C70A1C6014266FB9F2E /* ShadowingExerciseView.swift in Sources */,
 				D8EB495D638484D9EAB4DC02 /* ShadowingViewModel.swift in Sources */,

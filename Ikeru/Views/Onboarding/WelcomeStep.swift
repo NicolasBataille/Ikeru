@@ -57,7 +57,7 @@ struct WelcomeStep: View {
             .frame(height: max(180, screen.size.height * (typeSize.isAccessibilitySize ? 0.22 : 0.40)) + screen.safeAreaInsets.top)
             .overlay(alignment: .topLeading) {
                 // 庭の中, "in the garden".
-                TitleSlip(title: "庭の中")
+                TitleSlip(characters: "庭の中")
                     .padding(.leading, IkeruTheme.Spacing.lg)
                     .padding(.top, screen.safeAreaInsets.top + 6)
             }

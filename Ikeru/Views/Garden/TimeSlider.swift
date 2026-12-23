@@ -57,7 +57,7 @@ struct TimeSlider: View {
         .sensoryFeedback(.selection, trigger: Int(position * 24))
         .accessibilityElement()
         .accessibilityLabel(Text("Garden.Time.Label"))
-        .accessibilityValue(Text("Garden.Time.InDays \(Int(days.rounded()))"))
+        .accessibilityValue(Text(distance))
         .accessibilityAdjustableAction { direction in
             let stops: [Double] = [0, 1, 3, 7, 14, 30, 60, 90]
             switch direction {
@@ -67,6 +67,9 @@ struct TimeSlider: View {
             }
         }
     }
+
+    /// « In 7 days, without reviewing ».
+    private var distance: LocalizedStringKey { "Garden.Time.InDays \(Int(days.rounded()))" }
 
     private func mark(_ title: LocalizedStringKey, at value: Double) -> some View {
         Button {

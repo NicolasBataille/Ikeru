@@ -88,11 +88,11 @@ struct AISettingsView: View {
 
     var body: some View {
         ZStack {
-            Color.ikeruBackground
+            IkeruScreenBackground()
                 .ignoresSafeArea()
 
             ScrollView {
-                VStack(spacing: IkeruTheme.Spacing.lg) {
+                VStack(alignment: .leading, spacing: IkeruTheme.Spacing.lg) {
                     foundationModelsSection
 
                     sectionHeader("Recommended")
@@ -128,9 +128,8 @@ struct AISettingsView: View {
                 .padding(IkeruTheme.Spacing.md)
             }
         }
-        .navigationTitle("AI Providers")
+        .navigationTitle("Settings.AI.Title")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbarColorScheme(.dark, for: .navigationBar)
         .task {
             loadExistingConfiguration()
             localGPUStatus = .searching
@@ -349,13 +348,13 @@ struct AISettingsView: View {
     private func sectionHeader(_ title: LocalizedStringKey) -> some View {
         Text(title)
             .font(.ikeruHeading3)
-            .foregroundStyle(.ikeruTextSecondary)
+            .foregroundStyle(Color.ikeruTextPrimary)
             .padding(.leading, IkeruTheme.Spacing.xs)
     }
 
     private func statusDot(available: Bool) -> some View {
-        Rectangle()
-            .fill(available ? Color.ikeruSuccess : TatamiTokens.goldDim.opacity(0.35))
+        Circle()
+            .fill(available ? Color.ikeruSuccess : Color.ikeruTextTertiary)
             .frame(width: 8, height: 8)
     }
 
@@ -367,7 +366,6 @@ struct AISettingsView: View {
                 .foregroundStyle(Color.ikeruTextPrimary)
                 .padding(IkeruTheme.Spacing.md)
                 .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.ikeruSurface))
-                .shadow(color: Color.black.opacity(0.35), radius: 12)
                 .padding(.bottom, IkeruTheme.Spacing.xl)
         }
         .transition(.move(edge: .bottom).combined(with: .opacity))

@@ -29,7 +29,7 @@ struct TatamiToggle: View {
             ZStack {
                 Capsule()
                     .stroke(
-                        isOn ? Color.ikeruPrimaryAccent : TatamiTokens.goldDim.opacity(0.55),
+                        isOn ? Color.ikeruPrimaryAccent : Color.ikeruTextTertiary,
                         lineWidth: 1
                     )
                     .background(
@@ -46,13 +46,16 @@ struct TatamiToggle: View {
                     if isOn { Spacer(minLength: 0) }
                     Circle()
                         .fill(
-                            isOn ? Color.ikeruPrimaryAccent : TatamiTokens.paperGhost.opacity(0.7)
+                            isOn ? Color.ikeruPrimaryAccent : Color.ikeruTextTertiary
                         )
                         .frame(width: knobSize, height: knobSize)
                     if !isOn { Spacer(minLength: 0) }
                 }
                 .frame(width: trackWidth - 6, height: knobSize)
             }
+            // A 44 pt target around a 36 x 16 drawing.
+            .frame(minWidth: 48, minHeight: 44)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityValue(isOn ? Text("On") : Text("Off"))

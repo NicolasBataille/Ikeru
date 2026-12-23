@@ -24,12 +24,12 @@ struct HomeLandscape: View {
 
 /// The paper slip that carries the title of a print, in a column, sealed.
 struct TitleSlip: View {
-    let title: String
+    let characters: String
 
     var body: some View {
         VStack(spacing: 5) {
             VStack(spacing: 0) {
-                ForEach(Array(title.enumerated()), id: \.offset) { _, character in
+                ForEach(Array(characters.enumerated()), id: \.offset) { _, character in
                     Text(verbatim: String(character))
                 }
             }
@@ -52,7 +52,7 @@ struct DateSlip: View {
     @Environment(\.locale) private var locale
 
     var body: some View {
-        TitleSlip(title: Self.japanese(date))
+        TitleSlip(characters: Self.japanese(date))
             .contentShape(Rectangle())
             .accessibilityElement()
             .accessibilityLabel(Text(date, format: .dateTime.weekday(.wide).day().month(.wide).locale(locale)))
@@ -228,7 +228,7 @@ struct GardenStrip: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
-            count(Text("\(kana)/\(KanaProgress.grandTotal)"), "Garden.Kana", identifier: "home.kanaProgressCount")
+            count(Text(verbatim: "\(kana)/\(KanaProgress.grandTotal)"), "Garden.Kana", identifier: "home.kanaProgressCount")
             count(Text(verbatim: "\(kanji)"), "Garden.Kanji", identifier: "home.kanjiCount")
             count(Text(verbatim: "\(words)"), "Garden.Words", identifier: "home.wordCount")
             Image(systemName: "chevron.right")

@@ -189,7 +189,7 @@ struct SessionPauseView: View {
                     .font(.ikeruHeading1)
                     .foregroundStyle(Color.ikeruTextPrimary)
                     .accessibilityAddTraits(.isHeader)
-                Text("Session.Pause.Body \(done) \(total)")
+                Text("Session.Pause.Body \(Int(done)) \(total)")
                     .font(.ikeruBodyLarge)
                     .foregroundStyle(Color.ikeruTextSecondary)
                     .fixedSize(horizontal: false, vertical: true)

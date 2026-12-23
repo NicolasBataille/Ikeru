@@ -145,6 +145,7 @@ struct KnownKanaStep: View {
 
     private var foot: some View {
         let count = known.reduce(0) { $0 + $1.characters.count }
+        let title: LocalizedStringKey = known.isEmpty ? "Onboarding.Known.Pick" : "Onboarding.Known.Plant \(count)"
         return HStack(spacing: 10) {
             Button(action: onBack) { Text("Onboarding.Back") }
                 .ikeruButtonStyle(.ghost)
@@ -152,10 +153,7 @@ struct KnownKanaStep: View {
                 isPlanting = true
                 onDone(known)
             } label: {
-                Group {
-                    if known.isEmpty { Text("Onboarding.Known.Pick") } else { Text("Onboarding.Known.Plant \(count)") }
-                }
-                .frame(maxWidth: .infinity)
+                Text(title).frame(maxWidth: .infinity)
             }
             .ikeruButtonStyle(.primary)
             .disabled(known.isEmpty || isPlanting)

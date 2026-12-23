@@ -16,7 +16,7 @@
     },
     "twin": {
       "char": "お",
-      "fr": "お a un petit trait à part en haut à droite ; あ n'en a pas.",
+      "fr": "お a un petit trait à part en haut à droite ; あ n’en a pas.",
       "en": "お has a separate dash at the top right; あ has none."
     }
   },
@@ -37,7 +37,7 @@
     },
     "twin": {
       "char": "り",
-      "fr": "い : le trait de gauche est le plus long. り : c'est celui de droite.",
+      "fr": "い : le trait de gauche est le plus long. り : c’est celui de droite.",
       "en": "い: the left stroke is longer. り: the right one is."
     }
   },
@@ -47,7 +47,7 @@
       "en": "oo as in “food”, but short, with relaxed lips: don't round them"
     },
     "memo": {
-      "fr": "Un *ou*rs au dos tout rond, coiffé d'un minuscule chapeau.",
+      "fr": "Un *ou*rs au dos tout rond, coiffé d’un minuscule chapeau.",
       "en": "An old man st*oo*ps so low that his hat floats above him."
     },
     "word": {
@@ -90,7 +90,7 @@
     },
     "twin": {
       "char": "あ",
-      "fr": "お a un petit trait détaché en haut à droite. あ n'en a pas, et son rond croise le trait vertical deux fois.",
+      "fr": "お a un petit trait détaché en haut à droite. あ n’en a pas, et son rond croise le trait vertical deux fois.",
       "en": "お has a loose dash at the top right. あ has none, and its circle crosses the upright twice."
     }
   },
@@ -100,7 +100,7 @@
       "en": "ka as in “car”, without the r"
     },
     "memo": {
-      "fr": "Coup de *ka*raté, genou plié : un éclat de bois s'envole à droite.",
+      "fr": "Coup de *ka*raté, genou plié : un éclat de bois s’envole à droite.",
       "en": "*Ca*rving a roast: the blade goes through and a scrap flies off."
     },
     "word": {
@@ -127,7 +127,7 @@
     },
     "twin": {
       "char": "さ",
-      "fr": "き a deux barres, さ une seule. À l'imprimé, le bas est souvent relié au reste.",
+      "fr": "き a deux barres, さ une seule. À l’imprimé, le bas est souvent relié au reste.",
       "en": "き has two bars, さ only one. In print, the bottom is often joined to the rest."
     }
   },
@@ -201,7 +201,7 @@
     },
     "twin": {
       "char": "ち",
-      "fr": "Regarde le ventre : さ s'arrondit à gauche, ち à droite. Avec deux barres, c'est き.",
+      "fr": "Regarde le ventre : さ s’arrondit à gauche, ち à droite. Avec deux barres, c’est き.",
       "en": "Look at the belly: さ curves to the left, ち to the right. With two bars, it's き."
     }
   },
@@ -211,7 +211,7 @@
       "en": "shee as in “sheep”, but short; never “see”"
     },
     "memo": {
-      "fr": "Le *chi*gnon s'est défait : une longue mèche tombe et rebique.",
+      "fr": "Le *chi*gnon s’est défait : une longue mèche tombe et rebique.",
       "en": "A bendy straw held upside down, dripping cherry slu*shy*."
     },
     "word": {
@@ -259,7 +259,7 @@
       "en": "so as in “solo”, but short"
     },
     "memo": {
-      "fr": "Un filet de *sau*ce en zigzag, fini d'une virgule dans l'assiette.",
+      "fr": "Un filet de *sau*ce en zigzag, fini d’une virgule dans l’assiette.",
       "en": "A squirt of liquid *soa*p: zig, zag, then a big curl."
     },
     "word": {
@@ -281,7 +281,7 @@
     "word": {
       "ja": "たまご",
       "kana": "たまご",
-      "fr": "l'œuf",
+      "fr": "l’œuf",
       "en": "egg"
     },
     "twin": {
@@ -307,7 +307,7 @@
     },
     "twin": {
       "char": "さ",
-      "fr": "Regarde le ventre : ち s'arrondit à droite, さ à gauche.",
+      "fr": "Regarde le ventre : ち s’arrondit à droite, さ à gauche.",
       "en": "Look at the belly: ち curves to the right, さ to the left."
     }
   },
@@ -355,7 +355,7 @@
     "word": {
       "ja": "とり",
       "kana": "とり",
-      "fr": "l'oiseau",
+      "fr": "l’oiseau",
       "en": "bird"
     }
   },
@@ -371,7 +371,7 @@
     "word": {
       "ja": "なつ",
       "kana": "なつ",
-      "fr": "l'été",
+      "fr": "l’été",
       "en": "summer"
     },
     "twin": {
@@ -413,7 +413,7 @@
     },
     "twin": {
       "char": "め",
-      "fr": "ぬ finit par une petite boucle ; め s'arrête net.",
+      "fr": "ぬ finit par une petite boucle ; め s’arrête net.",
       "en": "ぬ ends in a small loop; め just stops."
     }
   },
@@ -423,7 +423,7 @@
       "en": "ne as in “net”"
     },
     "memo": {
-      "fr": "Caché derrière un poteau, un *nez* énorme : la boucle, c'est la narine.",
+      "fr": "Caché derrière un poteau, un *nez* énorme : la boucle, c’est la narine.",
       "en": "*Ne*ssie behind a post: one big hump, and a tail in a loop."
     },
     "word": {
@@ -434,7 +434,7 @@
     },
     "twin": {
       "char": "れ",
-      "fr": "Regarde la fin : ね fait une boucle, れ s'échappe vers la droite, わ reste rond et ouvert.",
+      "fr": "Regarde la fin : ね fait une boucle, れ s’échappe vers la droite, わ reste rond et ouvert.",
       "en": "Look at the ending: ね makes a loop, れ flicks out to the right, わ stays round and open."
     }
   },
@@ -444,7 +444,7 @@
       "en": "no as in “note”, but short"
     },
     "memo": {
-      "fr": "Un *nau*tile : la coquille part du centre et s'enroule autour.",
+      "fr": "Un *nau*tile : la coquille part du centre et s’enroule autour.",
       "en": "A *nau*tilus shell, curling out from the middle."
     },
     "word": {
@@ -460,7 +460,7 @@
       "en": "ha as in “harp”; as the topic particle, it is read “wa”"
     },
     "memo": {
-      "fr": "Le *ha*mac s'est décroché : il pend en boucle au second piquet.",
+      "fr": "Le *ha*mac s’est décroché : il pend en boucle au second piquet.",
       "en": "In the *ha*rbor: one post, and a rope looped around the next."
     },
     "word": {
@@ -477,7 +477,7 @@
   },
   "ひ": {
     "sound": {
-      "fr": "hi, h bien soufflé, proche du « ch » de l'allemand « ich »",
+      "fr": "hi, h bien soufflé, proche du « ch » de l’allemand « ich »",
       "en": "hee as in “heat”, but short, with a slightly hissing h"
     },
     "memo": {
@@ -503,7 +503,7 @@
     "word": {
       "ja": "ふゆ",
       "kana": "ふゆ",
-      "fr": "l'hiver",
+      "fr": "l’hiver",
       "en": "winter"
     }
   },
@@ -524,7 +524,7 @@
     },
     "twin": {
       "char": "ヘ",
-      "fr": "Même dessin en hiragana et en katakana : ce sont les kana voisins qui te disent lequel c'est.",
+      "fr": "Même dessin en hiragana et en katakana : ce sont les kana voisins qui te disent lequel c’est.",
       "en": "Same shape in hiragana and katakana: the kana around it tell you which one it is."
     }
   },
@@ -545,7 +545,7 @@
     },
     "twin": {
       "char": "は",
-      "fr": "ほ a deux barres, et son trait vertical ne dépasse pas en haut. は n'en a qu'une.",
+      "fr": "ほ a deux barres, et son trait vertical ne dépasse pas en haut. は n’en a qu’une.",
       "en": "ほ has two bars and its upright doesn't poke out on top. は has only one."
     }
   },
@@ -576,13 +576,13 @@
       "en": "mee as in “meet”, but short"
     },
     "memo": {
-      "fr": "Le fil du *mi*cro fait une boucle : quelqu'un marche dessus !",
+      "fr": "Le fil du *mi*cro fait une boucle : quelqu’un marche dessus !",
       "en": "A *mea*ndering river makes a loop, with a little bridge across it."
     },
     "word": {
       "ja": "みず",
       "kana": "みず",
-      "fr": "l'eau",
+      "fr": "l’eau",
       "en": "water"
     }
   },
@@ -592,7 +592,7 @@
       "en": "moo as in “moon”, but short, with relaxed lips"
     },
     "memo": {
-      "fr": "Le vol d'une *mou*che : une boucle, un rase-mottes, et la voilà à droite.",
+      "fr": "Le vol d’une *mou*che : une boucle, un rase-mottes, et la voilà à droite.",
       "en": "A dance *mo*ve: spin in a loop, slide along the floor, hand up!"
     },
     "word": {
@@ -619,7 +619,7 @@
     },
     "twin": {
       "char": "ぬ",
-      "fr": "め s'arrête net ; ぬ finit par une petite boucle.",
+      "fr": "め s’arrête net ; ぬ finit par une petite boucle.",
       "en": "め just stops; ぬ ends in a small loop."
     }
   },
@@ -635,7 +635,7 @@
     "word": {
       "ja": "もの",
       "kana": "もの",
-      "fr": "la chose, l'objet",
+      "fr": "la chose, l’objet",
       "en": "thing"
     }
   },
@@ -677,7 +677,7 @@
       "en": "yo as in “yoga”, but short"
     },
     "memo": {
-      "fr": "« *Yo* ! » Assis en tailleur, il te salue d'une main tendue à droite.",
+      "fr": "« *Yo* ! » Assis en tailleur, il te salue d’une main tendue à droite.",
       "en": "“*Yo*!” Sitting cross-legged, he sticks one hand out to say hi."
     },
     "word": {
@@ -699,7 +699,7 @@
     "word": {
       "ja": "らいねん",
       "kana": "らいねん",
-      "fr": "l'année prochaine",
+      "fr": "l’année prochaine",
       "en": "next year"
     },
     "twin": {
@@ -714,7 +714,7 @@
       "en": "ree with one light tongue tap, between r and l; don't curl your tongue"
     },
     "memo": {
-      "fr": "Les deux pans d'un *ri*deau entrouvert, le droit plus long.",
+      "fr": "Les deux pans d’un *ri*deau entrouvert, le droit plus long.",
       "en": "Two t*ree*s side by side: the taller one, on the right, is bending."
     },
     "word": {
@@ -725,7 +725,7 @@
     },
     "twin": {
       "char": "い",
-      "fr": "り : le trait de droite est le plus long. い : c'est celui de gauche.",
+      "fr": "り : le trait de droite est le plus long. い : c’est celui de gauche.",
       "en": "り: the right stroke is longer. い: the left one is."
     }
   },
@@ -741,7 +741,7 @@
     "word": {
       "ja": "るす",
       "kana": "るす",
-      "fr": "l'absence (de chez soi)",
+      "fr": "l’absence (de chez soi)",
       "en": "being away from home"
     },
     "twin": {
@@ -752,7 +752,7 @@
   },
   "れ": {
     "sound": {
-      "fr": "ré, avec le r léger de l'espagnol « pero »",
+      "fr": "ré, avec le r léger de l’espagnol « pero »",
       "en": "re as in “red”, but with one light tongue tap, close to an l"
     },
     "memo": {
@@ -767,7 +767,7 @@
     },
     "twin": {
       "char": "わ",
-      "fr": "Regarde la fin : れ s'échappe vers la droite, わ se referme en rond vers la gauche.",
+      "fr": "Regarde la fin : れ s’échappe vers la droite, わ se referme en rond vers la gauche.",
       "en": "Look at the ending: れ flicks out to the right, わ curves back in to the left."
     }
   },
@@ -777,7 +777,7 @@
       "en": "ro with one light tongue tap, somewhere between “row” and “low”"
     },
     "memo": {
-      "fr": "Un *ro*binet en col de cygne : l'eau repart vers la gauche.",
+      "fr": "Un *ro*binet en col de cygne : l’eau repart vers la gauche.",
       "en": "A *ro*pe flung out in a wide curve, with no knot at the end."
     },
     "word": {
@@ -809,13 +809,13 @@
     },
     "twin": {
       "char": "ね",
-      "fr": "Regarde la fin : わ reste rond et ouvert, ね fait une boucle, れ s'échappe vers la droite.",
+      "fr": "Regarde la fin : わ reste rond et ouvert, ね fait une boucle, れ s’échappe vers la droite.",
       "en": "Look at the ending: わ stays round and open, ね makes a loop, れ flicks out to the right."
     }
   },
   "を": {
     "sound": {
-      "fr": "o, exactement comme お ; sert de particule du complément d'objet",
+      "fr": "o, exactement comme お ; sert de particule du complément d’objet",
       "en": "o, exactly like お; used as the direct object particle"
     },
     "memo": {
@@ -825,7 +825,7 @@
     "word": {
       "ja": "みずをのむ",
       "kana": "みずをのむ",
-      "fr": "boire de l'eau",
+      "fr": "boire de l’eau",
       "en": "to drink water",
       "contains": true
     }
@@ -836,7 +836,7 @@
       "en": "n on its own, no vowel; sounds like “m” before b, p, m; never starts a word"
     },
     "memo": {
-      "fr": "Un *n* minuscule qui s'étire au réveil, le pied en l'air.",
+      "fr": "Un *n* minuscule qui s’étire au réveil, le pied en l’air.",
       "en": "A lowercase *n* having a good stretch, one foot in the air."
     },
     "word": {
@@ -859,7 +859,7 @@
     "word": {
       "ja": "アパート",
       "kana": "アパート",
-      "fr": "l'appartement",
+      "fr": "l’appartement",
       "en": "apartment"
     },
     "twin": {
@@ -874,13 +874,13 @@
       "en": "ee as in “see”, but short"
     },
     "memo": {
-      "fr": "De l'*i*gloo, il ne reste qu'un bout de toit et son poteau.",
+      "fr": "De l'*i*gloo, il ne reste qu’un bout de toit et son poteau.",
       "en": "A plank l*ea*ning on a post: one sneeze and it falls."
     },
     "word": {
       "ja": "イタリア",
       "kana": "イタリア",
-      "fr": "l'Italie",
+      "fr": "l’Italie",
       "en": "Italy"
     }
   },
@@ -890,7 +890,7 @@
       "en": "oo as in “food”, but short, with relaxed lips: don't round them"
     },
     "memo": {
-      "fr": "Une h*ou*ppe toute raide, dressée au sommet d'un crâne plat.",
+      "fr": "Une h*ou*ppe toute raide, dressée au sommet d’un crâne plat.",
       "en": "A r*oo*f with a little chimney sticking straight up."
     },
     "word": {
@@ -901,7 +901,7 @@
     },
     "twin": {
       "char": "ワ",
-      "fr": "ウ a un petit trait dressé tout en haut ; ワ n'en a pas.",
+      "fr": "ウ a un petit trait dressé tout en haut ; ワ n’en a pas.",
       "en": "ウ has a little stroke standing on top; ワ doesn't."
     }
   },
@@ -917,7 +917,7 @@
     "word": {
       "ja": "エレベーター",
       "kana": "エレベーター",
-      "fr": "l'ascenseur",
+      "fr": "l’ascenseur",
       "en": "elevator"
     }
   },
@@ -927,13 +927,13 @@
       "en": "o as in “old”, but short and steady: no “w” glide at the end"
     },
     "memo": {
-      "fr": "Une *au*truche lancée au galop, une patte qui s'échappe à gauche.",
+      "fr": "Une *au*truche lancée au galop, une patte qui s’échappe à gauche.",
       "en": "*O*pen arms, one leg swinging: first day on ice skates."
     },
     "word": {
       "ja": "オレンジ",
       "kana": "オレンジ",
-      "fr": "l'orange",
+      "fr": "l’orange",
       "en": "orange"
     }
   },
@@ -943,13 +943,13 @@
       "en": "ka as in “car”, without the r"
     },
     "memo": {
-      "fr": "Genou plié, jambe tendue : le *ka*ratéka en garde, rien n'est cassé.",
+      "fr": "Genou plié, jambe tendue : le *ka*ratéka en garde, rien n’est cassé.",
       "en": "A *ca*rving knife slicing clean through a square roast: no scraps."
     },
     "word": {
       "ja": "カメラ",
       "kana": "カメラ",
-      "fr": "l'appareil photo",
+      "fr": "l’appareil photo",
       "en": "camera"
     }
   },
@@ -975,7 +975,7 @@
       "en": "koo as in “cool”, but short, with relaxed lips"
     },
     "memo": {
-      "fr": "Bras levé, *cou*de en l'air : quelqu'un se gratte la tête.",
+      "fr": "Bras levé, *cou*de en l’air : quelqu’un se gratte la tête.",
       "en": "Elbow up, leg stretched out: far too *coo*l to stand straight."
     },
     "word": {
@@ -986,7 +986,7 @@
     },
     "twin": {
       "char": "ケ",
-      "fr": "ク forme un angle en haut à droite ; la barre de ケ dépasse à droite. Avec un trait au milieu, c'est タ.",
+      "fr": "ク forme un angle en haut à droite ; la barre de ケ dépasse à droite. Avec un trait au milieu, c’est タ.",
       "en": "ク turns a corner at the top right; the bar of ケ sticks out past it. With a stroke in the middle, it's タ."
     }
   },
@@ -1017,7 +1017,7 @@
       "en": "ko as in “coat”, but short"
     },
     "memo": {
-      "fr": "Un *co*ffre ouvert à gauche : quelqu'un s'est déjà servi.",
+      "fr": "Un *co*ffre ouvert à gauche : quelqu’un s’est déjà servi.",
       "en": "A *co*zy little box, except the left wall is missing."
     },
     "word": {
@@ -1028,7 +1028,7 @@
     },
     "twin": {
       "char": "ユ",
-      "fr": "La barre du bas de ユ dépasse à droite ; コ s'arrête à l'angle.",
+      "fr": "La barre du bas de ユ dépasse à droite ; コ s’arrête à l’angle.",
       "en": "The bottom bar of ユ sticks out to the right; コ stops at the corner."
     }
   },
@@ -1060,7 +1060,7 @@
     "word": {
       "ja": "シール",
       "kana": "シール",
-      "fr": "l'autocollant",
+      "fr": "l’autocollant",
       "en": "sticker"
     },
     "twin": {
@@ -1096,7 +1096,7 @@
       "en": "se as in “set”"
     },
     "memo": {
-      "fr": "Une seule chaussette *sè*che ici, et le bout du fil s'est décroché.",
+      "fr": "Une seule chaussette *sè*che ici, et le bout du fil s’est décroché.",
       "en": "Where's the *se*cond sock? One left, and the line has snapped."
     },
     "word": {
@@ -1144,7 +1144,7 @@
     },
     "twin": {
       "char": "ク",
-      "fr": "タ, c'est ク avec un petit trait en plus au milieu.",
+      "fr": "タ, c’est ク avec un petit trait en plus au milieu.",
       "en": "タ is ク with one extra little stroke in the middle."
     }
   },
@@ -1175,7 +1175,7 @@
       "en": "tsoo: the “ts” of “cats” plus a short “oo”; don't drop the t"
     },
     "memo": {
-      "fr": "Deux coups venus d'en haut, puis un balayage vers le bas : ju-ji*tsu* !",
+      "fr": "Deux coups venus d’en haut, puis un balayage vers le bas : ju-ji*tsu* !",
       "en": "Two jabs from above, then one sweep down to the left: ju-ji*tsu*!"
     },
     "word": {
@@ -1276,7 +1276,7 @@
     },
     "twin": {
       "char": "ス",
-      "fr": "Le petit trait de ヌ traverse le grand ; celui de ス en part sans le couper. Sans barre en haut, c'est メ.",
+      "fr": "Le petit trait de ヌ traverse le grand ; celui de ス en part sans le couper. Sans barre en haut, c’est メ.",
       "en": "The short stroke of ヌ cuts across the long one; in ス it only branches off. With no bar on top, it's メ."
     }
   },
@@ -1302,7 +1302,7 @@
       "en": "no as in “note”, but short"
     },
     "memo": {
-      "fr": "Après le *nau*frage, il ne dépasse plus qu'un mât penché.",
+      "fr": "Après le *nau*frage, il ne dépasse plus qu’un mât penché.",
       "en": "*No* brakes! One long slide from top right to bottom left."
     },
     "word": {
@@ -1335,7 +1335,7 @@
   },
   "ヒ": {
     "sound": {
-      "fr": "hi, h bien soufflé, proche du « ch » de l'allemand « ich »",
+      "fr": "hi, h bien soufflé, proche du « ch » de l’allemand « ich »",
       "en": "hee as in “heat”, but short, with a slightly hissing h"
     },
     "memo": {
@@ -1345,7 +1345,7 @@
     "word": {
       "ja": "ヒント",
       "kana": "ヒント",
-      "fr": "l'indice",
+      "fr": "l’indice",
       "en": "hint"
     }
   },
@@ -1366,7 +1366,7 @@
     },
     "twin": {
       "char": "ワ",
-      "fr": "フ n'a rien à gauche ; ワ a un petit trait qui descend. Avec un trait dressé en plus, c'est ウ.",
+      "fr": "フ n’a rien à gauche ; ワ a un petit trait qui descend. Avec un trait dressé en plus, c’est ウ.",
       "en": "フ has nothing on the left; ワ has a short stroke there. Add one standing on top, and it's ウ."
     }
   },
@@ -1387,7 +1387,7 @@
     },
     "twin": {
       "char": "へ",
-      "fr": "Même dessin en katakana et en hiragana : ce sont les kana voisins qui te disent lequel c'est.",
+      "fr": "Même dessin en katakana et en hiragana : ce sont les kana voisins qui te disent lequel c’est.",
       "en": "Same shape in katakana and hiragana: the kana around it tell you which one it is."
     }
   },
@@ -1403,7 +1403,7 @@
     "word": {
       "ja": "ホテル",
       "kana": "ホテル",
-      "fr": "l'hôtel",
+      "fr": "l’hôtel",
       "en": "hotel"
     }
   },
@@ -1413,13 +1413,13 @@
       "en": "ma as in “mama”"
     },
     "memo": {
-      "fr": "Un coin de page replié, vite, pour *ma*rquer l'endroit.",
+      "fr": "Un coin de page replié, vite, pour *ma*rquer l’endroit.",
       "en": "The corner of a page, folded down to *ma*rk the spot."
     },
     "word": {
       "ja": "マッチ",
       "kana": "マッチ",
-      "fr": "l'allumette",
+      "fr": "l’allumette",
       "en": "match (for a fire)"
     },
     "twin": {
@@ -1482,7 +1482,7 @@
     },
     "twin": {
       "char": "ヌ",
-      "fr": "メ : deux traits croisés, rien d'autre. ヌ a en plus une barre plate en haut.",
+      "fr": "メ : deux traits croisés, rien d’autre. ヌ a en plus une barre plate en haut.",
       "en": "メ: two crossed strokes and nothing else. ヌ also has a flat bar on top."
     }
   },
@@ -1508,7 +1508,7 @@
       "en": "ya as in “yard”, without the r"
     },
     "memo": {
-      "fr": "La cuillère perce l'opercule du *ya*ourt, qui se replie au coin.",
+      "fr": "La cuillère perce l’opercule du *ya*ourt, qui se replie au coin.",
       "en": "Hi-*ya*! One slanting chop, and the board folds at the corner."
     },
     "word": {
@@ -1530,12 +1530,12 @@
     "word": {
       "ja": "ユーロ",
       "kana": "ユーロ",
-      "fr": "l'euro",
+      "fr": "l’euro",
       "en": "euro"
     },
     "twin": {
       "char": "コ",
-      "fr": "La barre du bas de ユ dépasse à droite ; コ s'arrête à l'angle.",
+      "fr": "La barre du bas de ユ dépasse à droite ; コ s’arrête à l’angle.",
       "en": "The bottom bar of ユ sticks out to the right; コ stops at the corner."
     }
   },
@@ -1572,7 +1572,7 @@
     },
     "twin": {
       "char": "フ",
-      "fr": "ラ a une barre de plus, détachée au-dessus ; フ n'en a pas.",
+      "fr": "ラ a une barre de plus, détachée au-dessus ; フ n’en a pas.",
       "en": "ラ has an extra bar floating on top; フ doesn't."
     }
   },
@@ -1603,7 +1603,7 @@
       "en": "roo with one light tongue tap, between r and l; lips relaxed"
     },
     "memo": {
-      "fr": "Deux pattes de kangou*rou* : l'une traîne, l'autre rebondit à droite.",
+      "fr": "Deux pattes de kangou*rou* : l’une traîne, l’autre rebondit à droite.",
       "en": "A kanga*roo*'s two legs: one dragging, one bouncing off to the right."
     },
     "word": {
@@ -1620,7 +1620,7 @@
   },
   "レ": {
     "sound": {
-      "fr": "ré, avec le r léger de l'espagnol « pero »",
+      "fr": "ré, avec le r léger de l’espagnol « pero »",
       "en": "re as in “red”, but with one light tongue tap, close to an l"
     },
     "memo": {
@@ -1661,7 +1661,7 @@
       "en": "wa, like “wah”, with relaxed lips"
     },
     "memo": {
-      "fr": "Une v*oi*le gonflée : fixée à gauche, elle s'arrondit à droite.",
+      "fr": "Une v*oi*le gonflée : fixée à gauche, elle s’arrondit à droite.",
       "en": "A *wa*terfall: flat along the top, then one long curve down."
     },
     "word": {
@@ -1672,7 +1672,7 @@
     },
     "twin": {
       "char": "ウ",
-      "fr": "ワ n'a rien au-dessus ; ウ a un petit trait dressé en haut. Sans trait à gauche, c'est フ.",
+      "fr": "ワ n’a rien au-dessus ; ウ a un petit trait dressé en haut. Sans trait à gauche, c’est フ.",
       "en": "ワ has nothing on top; ウ has a little stroke standing there. With no stroke on the left, it's フ."
     }
   },
@@ -1682,7 +1682,7 @@
       "en": "o, exactly like オ; very rare, を is nearly always used instead"
     },
     "memo": {
-      "fr": "Une cascade à deux paliers, puis l'*eau* glisse jusqu'en bas.",
+      "fr": "Une cascade à deux paliers, puis l'*eau* glisse jusqu’en bas.",
       "en": "*Whoa*! A waterfall with two ledges before the big drop."
     },
     "word": {
