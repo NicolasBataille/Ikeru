@@ -43,18 +43,23 @@ public struct SessionPlannerInputs: Sendable, Equatable {
     public let profile: LearnerSnapshot
     public let unlockedTypes: Set<ExerciseType>
     public let availableCards: [CardDTO]
+    /// The app leads: the few new things it prepared are all met in the next
+    /// session, whatever their kind.
+    public let isGuided: Bool
 
     public init(
         source: Source,
         durationMinutes: Int,
         profile: LearnerSnapshot,
         unlockedTypes: Set<ExerciseType>,
-        availableCards: [CardDTO]
+        availableCards: [CardDTO],
+        isGuided: Bool = false
     ) {
         self.source = source
         self.durationMinutes = durationMinutes
         self.profile = profile
         self.unlockedTypes = unlockedTypes
         self.availableCards = availableCards
+        self.isGuided = isGuided
     }
 }
