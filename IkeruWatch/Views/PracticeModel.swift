@@ -29,10 +29,8 @@ final class PracticeModel {
 
     private let garden: WatchGarden
     private let profileID: UUID?
-    private let sessionID = UUID()
     private var events: [WatchQuizReviewBatch.Event] = []
     private var shownAt = Date()
-    private var isSent = false
 
     var question: WristQuiz.Question? { questions.indices.contains(index) ? questions[index] : nil }
     var revived: [KanaCharacter] { zip(questions, results).filter(\.1).map(\.0.target) }
@@ -99,7 +97,7 @@ final class PracticeModel {
         highlighted = nil
         index += 1
         if question == nil {
-            finish()
+            handOver()
             phase = .over
             WKInterfaceDevice.current().play(.notification)
         } else {
@@ -108,15 +106,17 @@ final class PracticeModel {
         }
     }
 
-    /// Hands over what was answered, whole session or not: leaving early does
-    /// not make the answers any less real.
-    func finish() {
-        guard isRecorded, !isSent, !events.isEmpty else { return }
-        isSent = true
-        garden.record(events.map { .init(front: $0.targetCharacter, isCorrect: $0.isCorrect, date: $0.answeredAt) })
+    /// Hands over what has been answered since the last time: at the end, on
+    /// leaving early, and when the wrist drops, since the app may not come
+    /// back. Each part is a batch of its own, which the phone grades once.
+    func handOver() {
+        guard isRecorded, !events.isEmpty else { return }
+        let answered = events
+        events = []
+        garden.record(answered.map { .init(front: $0.targetCharacter, isCorrect: $0.isCorrect, date: $0.answeredAt) })
         WatchSessionManager.shared.send(WatchQuizReviewBatch(
-            sessionId: sessionID, events: events,
-            xpEarned: WatchQuizReviewBatch.xp(forCorrectAnswers: results.count(where: \.self)), profileId: profileID
+            sessionId: UUID(), events: answered,
+            xpEarned: WatchQuizReviewBatch.xp(forCorrectAnswers: answered.count(where: \.isCorrect)), profileId: profileID
         ))
     }
 

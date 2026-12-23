@@ -69,17 +69,13 @@ targets:
     platform: watchOS
     sources:
       - path: IkeruWatch
-      - &watchShared
-        path: Shared
+      - path: Shared
         excludes: [GardenWidgetView.swift, MemoryCardView.swift, SessionActivityViews.swift]
-      - &grain
-        path: Ikeru/Views/Shared/Grain
+      - path: Ikeru/Views/Shared/Grain
         includes: [GrainTint.swift, GrainGlyphView.swift, GrainBokashi.swift]
-      - &strokes
-        path: Ikeru/Resources/ContentBundles/n5-content.sqlite
+      - path: Ikeru/Resources/ContentBundles/n5-content.sqlite
         buildPhase: resources
-      - &catalogue
-        path: Ikeru/Localization/Localizable.xcstrings
+      - path: Ikeru/Localization/Localizable.xcstrings
         buildPhase: resources
     dependencies:
       - package: IkeruCore
@@ -101,10 +97,14 @@ targets:
     platform: watchOS
     sources:
       - path: IkeruWatchWidget
-      - *watchShared
-      - *grain
-      - *strokes
-      - *catalogue
+      - path: Shared
+        excludes: [GardenWidgetView.swift, MemoryCardView.swift, SessionActivityViews.swift]
+      - path: Ikeru/Views/Shared/Grain
+        includes: [GrainTint.swift, GrainGlyphView.swift, GrainBokashi.swift]
+      - path: Ikeru/Resources/ContentBundles/n5-content.sqlite
+        buildPhase: resources
+      - path: Ikeru/Localization/Localizable.xcstrings
+        buildPhase: resources
     dependencies:
       - package: IkeruCore
     settings:
@@ -124,9 +124,12 @@ targets:
     sources:
       - path: IkeruWidget
       - path: Shared
-      - *grain
-      - *strokes
-      - *catalogue
+      - path: Ikeru/Views/Shared/Grain
+        includes: [GrainTint.swift, GrainGlyphView.swift, GrainBokashi.swift]
+      - path: Ikeru/Resources/ContentBundles/n5-content.sqlite
+        buildPhase: resources
+      - path: Ikeru/Localization/Localizable.xcstrings
+        buildPhase: resources
     dependencies:
       - package: IkeruCore
     settings:

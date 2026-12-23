@@ -4,8 +4,12 @@ import SwiftUI
 /// The session itself: a character condenses, four readings, the crown or a
 /// finger, then the garden with what has come back to it.
 struct PracticeView: View {
+    /// « Au jardin », once it is over.
+    var onGarden: () -> Void = {}
+
     @Environment(WatchGarden.self) private var garden
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
     @State private var model: PracticeModel?
 
     var body: some View {
@@ -15,7 +19,10 @@ struct PracticeView: View {
                 switch model.phase {
                 case .lesson: LessonView(onFinish: model.beginQuestions)
                 case .asking, .answered: QuestionView(model: model)
-                case .over: ResultView(model: model, onAgain: restart, onDone: { dismiss() })
+                case .over: ResultView(model: model, onAgain: restart, onDone: {
+                    onGarden()
+                    dismiss()
+                })
                 }
             }
         }
@@ -27,7 +34,8 @@ struct PracticeView: View {
             #endif
             model = made
         }
-        .onDisappear { model?.finish() }
+        .onDisappear { model?.handOver() }
+        .onChange(of: scenePhase) { if scenePhase == .background { model?.handOver() } }
     }
 
     private func restart() { model = PracticeModel(garden: garden) }

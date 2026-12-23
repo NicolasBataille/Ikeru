@@ -247,7 +247,7 @@ final class WatchConnectivityManager: NSObject, ObservableObject {
     /// refused here (see `WatchQuizBatchInbox.admit`).
     ///
     /// Call path this exercises, for a reviewer to re-trace without a build:
-    /// `PracticeModel.finish` → `WatchSessionManager
+    /// `PracticeModel.handOver` → `WatchSessionManager
     /// .send` → `transferUserInfo` → `WatchConnectivityManager
     /// .session(_:didReceiveUserInfo:)` → `receiveWatchQuizBatch` (durable
     /// queue) → `scheduleWatchQuizDrain` → `gradePendingBatch` →

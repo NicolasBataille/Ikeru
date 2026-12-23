@@ -125,7 +125,7 @@ struct InkBlockStyle: ButtonStyle {
             .font(.system(.body, weight: .semibold))
             .foregroundStyle(CompanionInk.night.onAccent)
             .lineLimit(1)
-            .minimumScaleFactor(0.75)
+            .minimumScaleFactor(0.6)
             .padding(.horizontal, 10)
             .frame(maxWidth: .infinity, minHeight: 44)
             .background(GrainBokashi(

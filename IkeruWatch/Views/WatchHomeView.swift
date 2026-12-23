@@ -26,7 +26,9 @@ struct WatchHomeView: View {
         // a page set it back to nil, or their close button would wear it.
         .tint(CompanionInk.night.accent)
         .fullScreenCover(isPresented: $isPractising, onDismiss: { now = WatchClock.now() }) {
-            NavigationStack { PracticeView() }
+            NavigationStack {
+                PracticeView { if garden.snapshot?.characters.isEmpty == false { page = 1 } }
+            }
         }
         .onChange(of: scenePhase) { if scenePhase == .active { now = WatchClock.now() } }
         .onOpenURL { url in if url == WidgetDeepLink.review { isPractising = true } }
