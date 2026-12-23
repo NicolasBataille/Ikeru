@@ -408,8 +408,14 @@ private struct GrammarClozeDrillHost: View {
 
     private static func buildQuestion(from clozes: [GrammarCloze]) -> Question? {
         guard let target = clozes.randomElement() else { return nil }
-        let pool = clozes.map(\.answer).filter { $0 != target.answer }
-        let options = GrammarClozeOptionsBuilder.build(answer: target.answer, pool: pool)
+        // The wrong answers written for this very sentence teach something. Those
+        // of other sentences only fill in when there are too few.
+        var options = GrammarClozeOptionsBuilder.build(answer: target.answer, pool: target.distractors)
+        if options.options.count < 3 {
+            options = GrammarClozeOptionsBuilder.build(
+                answer: target.answer, pool: target.distractors + clozes.map(\.answer).filter { $0 != target.answer }
+            )
+        }
         guard options.options.count >= 2 else { return nil }
         return Question(cloze: target, options: options)
     }

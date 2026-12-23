@@ -309,6 +309,18 @@
 		9DB6221CC2A9CD26B8FA81A6 /* SakuraView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9CBDE87AC4426D29F82FACB /* SakuraView.swift */; };
 		634A7E614BCA8A738165A7C5 /* NotebookView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2275742757337F8A73CD176 /* NotebookView.swift */; };
 		42048DDD671DE1AF6C72CB0B /* OwnTalks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5218DC5BB7A63BC4193004D5 /* OwnTalks.swift */; };
+		18A3BF9A8775667183889263 /* ClozeReadings.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2901985E9763B3C7FDC8CEE /* ClozeReadings.swift */; };
+		A9428650365CD8E254669AC8 /* DrillContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = D18ADEB794683B4945599DD2 /* DrillContent.swift */; };
+		D1CDB066425E8870811C6075 /* DrillLaunch.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7AB93D1E85904E402CF5C97 /* DrillLaunch.swift */; };
+		37A8459F26AD4C165A16B822 /* DrillOptionRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 206B53B1DCCF75B1A00ADD6D /* DrillOptionRow.swift */; };
+		03CAF81846A414D9F4F173EA /* DrillScaffold.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FEAA3620F5B71C02CB7C390 /* DrillScaffold.swift */; };
+		0D387E889348C12EF4FB247B /* DrillWord.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAD61662BAC03E726159BD7F /* DrillWord.swift */; };
+		9EF2B78048373A63F7D332C2 /* InkPad.swift in Sources */ = {isa = PBXBuildFile; fileRef = D64CC6B352E740E8F3A1DB58 /* InkPad.swift */; };
+		0FA9826516C0A688DA4B7D4D /* SentenceBank.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CC2D239BE2DEEC787E7955D /* SentenceBank.swift */; };
+		8B2040055C127D09810DEE1C /* SpokenKana.swift in Sources */ = {isa = PBXBuildFile; fileRef = 388E77C4929888AB6B7C38F7 /* SpokenKana.swift */; };
+		E021FBA0C90591D288B39A24 /* StrokeCheck.swift in Sources */ = {isa = PBXBuildFile; fileRef = 773403FD3F1E071BCAF22FE1 /* StrokeCheck.swift */; };
+		4359083B065773EE41754699 /* DrillContentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 281DE504AAD1871FA8AAFD69 /* DrillContentTests.swift */; };
+		DFE80873F4E9E0B927A8C269 /* DrillLine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BF62F9880C7C3139208E77F /* DrillLine.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -676,6 +688,18 @@
 		B9CBDE87AC4426D29F82FACB /* SakuraView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SakuraView.swift; sourceTree = "<group>"; };
 		D2275742757337F8A73CD176 /* NotebookView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotebookView.swift; sourceTree = "<group>"; };
 		5218DC5BB7A63BC4193004D5 /* OwnTalks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OwnTalks.swift; sourceTree = "<group>"; };
+		D2901985E9763B3C7FDC8CEE /* ClozeReadings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClozeReadings.swift; sourceTree = "<group>"; };
+		D18ADEB794683B4945599DD2 /* DrillContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrillContent.swift; sourceTree = "<group>"; };
+		E7AB93D1E85904E402CF5C97 /* DrillLaunch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrillLaunch.swift; sourceTree = "<group>"; };
+		206B53B1DCCF75B1A00ADD6D /* DrillOptionRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrillOptionRow.swift; sourceTree = "<group>"; };
+		3FEAA3620F5B71C02CB7C390 /* DrillScaffold.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrillScaffold.swift; sourceTree = "<group>"; };
+		EAD61662BAC03E726159BD7F /* DrillWord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrillWord.swift; sourceTree = "<group>"; };
+		D64CC6B352E740E8F3A1DB58 /* InkPad.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InkPad.swift; sourceTree = "<group>"; };
+		4CC2D239BE2DEEC787E7955D /* SentenceBank.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SentenceBank.swift; sourceTree = "<group>"; };
+		388E77C4929888AB6B7C38F7 /* SpokenKana.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpokenKana.swift; sourceTree = "<group>"; };
+		773403FD3F1E071BCAF22FE1 /* StrokeCheck.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StrokeCheck.swift; sourceTree = "<group>"; };
+		281DE504AAD1871FA8AAFD69 /* DrillContentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrillContentTests.swift; sourceTree = "<group>"; };
+		4BF62F9880C7C3139208E77F /* DrillLine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrillLine.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -878,6 +902,7 @@
 		58EFC03C1940A4C5948A11CA /* Learning */ = {
 			isa = PBXGroup;
 			children = (
+				3399335E21D4649D06071F1D /* Drills */,
 				9FA79CA248DBCE95BDEBADBC /* Sakura */,
 				75ADD0EF97D0271040A894B5 /* TextImport */,
 				15CB0667583EC6D52A9954F3 /* CardReview */,
@@ -966,6 +991,7 @@
 		7344ECA701F647E161A3F97A /* IkeruTests */ = {
 			isa = PBXGroup;
 			children = (
+				281DE504AAD1871FA8AAFD69 /* DrillContentTests.swift */,
 				15E0DF1B80E3633514950924 /* TextImportViewModelTests.swift */,
 				769F5F51519266322B36DD05 /* AdaptiveSessionViewModelTests.swift */,
 				D73A69C4AD84199B467D6CC9 /* ConversationViewModelTests.swift */,
@@ -1461,6 +1487,24 @@
 			path = Sakura;
 			sourceTree = "<group>";
 		};
+		3399335E21D4649D06071F1D /* Drills */ = {
+			isa = PBXGroup;
+			children = (
+				4BF62F9880C7C3139208E77F /* DrillLine.swift */,
+				773403FD3F1E071BCAF22FE1 /* StrokeCheck.swift */,
+				388E77C4929888AB6B7C38F7 /* SpokenKana.swift */,
+				4CC2D239BE2DEEC787E7955D /* SentenceBank.swift */,
+				D64CC6B352E740E8F3A1DB58 /* InkPad.swift */,
+				EAD61662BAC03E726159BD7F /* DrillWord.swift */,
+				3FEAA3620F5B71C02CB7C390 /* DrillScaffold.swift */,
+				206B53B1DCCF75B1A00ADD6D /* DrillOptionRow.swift */,
+				E7AB93D1E85904E402CF5C97 /* DrillLaunch.swift */,
+				D18ADEB794683B4945599DD2 /* DrillContent.swift */,
+				D2901985E9763B3C7FDC8CEE /* ClozeReadings.swift */,
+			);
+			path = Drills;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -1705,6 +1749,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				4359083B065773EE41754699 /* DrillContentTests.swift in Sources */,
 				3D661293E556B31D48A06AB3 /* TextImportViewModelTests.swift in Sources */,
 				B645B881692E0AE7FE378DE4 /* AdaptiveSessionViewModelTests.swift in Sources */,
 				EBB22606F9278C7CBC1604BF /* ConversationViewModelTests.swift in Sources */,
@@ -1774,6 +1819,17 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				DFE80873F4E9E0B927A8C269 /* DrillLine.swift in Sources */,
+				E021FBA0C90591D288B39A24 /* StrokeCheck.swift in Sources */,
+				8B2040055C127D09810DEE1C /* SpokenKana.swift in Sources */,
+				0FA9826516C0A688DA4B7D4D /* SentenceBank.swift in Sources */,
+				9EF2B78048373A63F7D332C2 /* InkPad.swift in Sources */,
+				0D387E889348C12EF4FB247B /* DrillWord.swift in Sources */,
+				03CAF81846A414D9F4F173EA /* DrillScaffold.swift in Sources */,
+				37A8459F26AD4C165A16B822 /* DrillOptionRow.swift in Sources */,
+				D1CDB066425E8870811C6075 /* DrillLaunch.swift in Sources */,
+				A9428650365CD8E254669AC8 /* DrillContent.swift in Sources */,
+				18A3BF9A8775667183889263 /* ClozeReadings.swift in Sources */,
 				42048DDD671DE1AF6C72CB0B /* OwnTalks.swift in Sources */,
 				634A7E614BCA8A738165A7C5 /* NotebookView.swift in Sources */,
 				9DB6221CC2A9CD26B8FA81A6 /* SakuraView.swift in Sources */,

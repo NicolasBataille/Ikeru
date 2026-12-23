@@ -130,6 +130,9 @@ struct MainTabView: View {
         .onChange(of: tourController.isActive) { _, active in
             if active { syncTabToTourStep() }
         }
+        #if DEBUG
+        .drillLaunch()
+        #endif
         .environment(\.locale, appLocale.currentLocale)
         .environment(appLocale)
         .environment(\.displayMode, displayMode)

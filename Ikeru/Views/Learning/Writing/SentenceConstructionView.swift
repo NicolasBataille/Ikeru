@@ -1,365 +1,190 @@
-import SwiftUI
 import IkeruCore
+import SwiftUI
 
 // MARK: - SentenceConstructionView
 
-/// Sentence construction exercise where the learner arranges shuffled tokens
-/// to form a correct Japanese sentence.
+/// A sentence to put back in order, tile by tile: touch to lay a tile on the
+/// line, touch again to take it back.
 struct SentenceConstructionView: View {
 
     @Bindable var viewModel: SentenceConstructionViewModel
-    @Namespace private var tokenAnimation
 
-    /// Invoked when the learner accepts the feedback and advances the session.
-    /// `validationResult.isCorrect` is mapped to an FSRS `Grade` via
-    /// `DrillGradeMapping.sentenceConstruction` (blueprint §3). Defaults to a
-    /// no-op so the standalone `#Preview` still compiles; the preview overrides
-    /// it to cycle the built-in templates instead.
+    /// Called once, when the learner moves on.
     var onComplete: (Grade) -> Void = { _ in }
 
+    @Namespace private var tiles
+    @State private var didComplete = false
+    @State private var audio = AudioService()
+    @AppStorage("ikeru.audio.autoplay") private var isAutoplayOn = true
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.locale) private var locale
+
+    private var exercise: SentenceExercise? { viewModel.currentExercise }
+    private var entry: SentenceBank.Entry? { exercise.flatMap { SentenceBank.entry(for: $0.targetSentence) } }
+    private var language: ContentLanguage { ContentLanguage(locale: locale) }
+    private var isRevealed: Bool { viewModel.exercisePhase == .feedback }
+    private var isCorrect: Bool { viewModel.validationResult?.isCorrect ?? false }
+
+    /// Two rows of tiles: the line and the tray keep their height whatever
+    /// lies on them.
+    @ScaledMetric(relativeTo: .title3) private var tileHeight: CGFloat = 54
+
     var body: some View {
-        VStack(spacing: IkeruTheme.Spacing.lg) {
-            // Translation prompt
-            translationHeader
-
-            // Arranged tokens drop zone
-            arrangedArea
-
-            // Available tokens
-            availableArea
-
-            // Action buttons
-            actionButtons
-
-            // Feedback section
-            if viewModel.exercisePhase == .feedback {
-                feedbackSection
+        DrillScaffold(
+            title: title, hint: hint, step: isRevealed ? 1 : 0,
+            primary: isRevealed
+                ? DrillAction(title: "Continue", run: complete)
+                : DrillAction(title: "Grammar.Validate", isEnabled: viewModel.allTokensPlaced, run: submit)
+        ) { space in
+            VStack(alignment: .leading, spacing: 16) {
+                Text(verbatim: entry?.translation(language) ?? exercise?.translation.typeset ?? "")
+                    .font(space.height < 560 ? .ikeruHeading3 : .ikeruHeading2)
+                    .foregroundStyle(Color.ikeruTextPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
+                line
             }
+        } answers: {
+            tray.frame(minHeight: tileHeight * 2 + 8, alignment: .top)
         }
-        .padding(IkeruTheme.Spacing.md)
+        .accessibilityIdentifier("drill.sentence")
+        .sensoryFeedback(.selection, trigger: viewModel.arrangedTokens.count)
         .sensoryFeedback(.success, trigger: viewModel.feedbackState == .correct)
         .sensoryFeedback(.error, trigger: viewModel.feedbackState == .incorrect)
+        .onDisappear { audio.stop() }
     }
 
-    // MARK: - Translation Header
+    private var title: Text {
+        guard isRevealed else { return Text("Drill.Sentence.Title") }
+        return isCorrect ? Text("Drill.Sentence.Right") : Text("Drill.Sentence.Wrong")
+    }
+
+    private var hint: Text? {
+        guard isRevealed else { return Text("Drill.Sentence.Body") }
+        return entry.map { Text(verbatim: $0.why(language)) }
+    }
+
+    // MARK: - The line being built
+
+    private var line: some View {
+        IkeruFlowLayout(spacing: 8) {
+            ForEach(Array(viewModel.arrangedTokens.enumerated()), id: \.element.id) { index, token in
+                tile(token.text, look: look(at: index)) { move { viewModel.removeToken(token) } }
+                    .matchedGeometryEffect(id: token.id, in: tiles)
+                    .accessibilityHint(isRevealed ? Text(verbatim: "") : Text("Drill.Sentence.TakeBack"))
+                    .accessibilityIdentifier("drill.placed.\(index)")
+            }
+        }
+        .frame(minWidth: 0, maxWidth: .infinity, minHeight: tileHeight * 2 + 8, alignment: .topLeading)
+        .padding(12)
+        .background(Color.ikeruSunken, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text("Drill.Sentence.Line"))
+    }
+
+    private func look(at index: Int) -> TileLook {
+        guard isRevealed, let result = viewModel.validationResult else { return .plain }
+        return result.incorrectPositions.contains(index) ? .misplaced : .settled
+    }
+
+    // MARK: - The tiles left, then the answer
 
     @ViewBuilder
-    private var translationHeader: some View {
-        if let exercise = viewModel.currentExercise {
-            VStack(spacing: IkeruTheme.Spacing.sm) {
-                Text("Construct the sentence")
-                    .font(.ikeruCaption)
-                    .foregroundStyle(.ikeruTextSecondary)
-
-                Text(exercise.translation)
-                    .font(.ikeruHeading2)
-                    .foregroundStyle(Color.ikeruTextPrimary)
-                    .multilineTextAlignment(.center)
-
-                Text(exercise.reading)
-                    .font(.ikeruCaption)
-                    .foregroundStyle(.ikeruTextSecondary)
-            }
-            .padding(.vertical, IkeruTheme.Spacing.sm)
-        }
-    }
-
-    // MARK: - Arranged Area (Drop Zone)
-
-    private var arrangedArea: some View {
-        VStack(spacing: IkeruTheme.Spacing.sm) {
-            Text("Your answer")
-                .font(.ikeruCaption)
-                .foregroundStyle(.ikeruTextSecondary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-            WrappingHStack(tokens: viewModel.arrangedTokens, spacing: IkeruTheme.Spacing.sm) { token in
-                tokenTile(
-                    token: token,
-                    highlight: tileHighlight(
-                        token: token,
-                        isIncorrect: incorrectPosition(for: token)
-                    )
-                )
-                .matchedGeometryEffect(id: token.id, in: tokenAnimation)
-                .onTapGesture {
-                    withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-                        viewModel.removeToken(token)
-                    }
-                }
-            }
-            .frame(minHeight: 50)
-            .frame(maxWidth: .infinity)
-            .padding(IkeruTheme.Spacing.md)
-            .tatamiRoom(.standard, padding: 0)
-        }
-    }
-
-    // MARK: - Available Area
-
-    private var availableArea: some View {
-        VStack(spacing: IkeruTheme.Spacing.sm) {
-            Text("Available words")
-                .font(.ikeruCaption)
-                .foregroundStyle(.ikeruTextSecondary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-            WrappingHStack(tokens: viewModel.availableTokens, spacing: IkeruTheme.Spacing.sm) { token in
-                tokenTile(token: token, highlight: .none)
-                    .matchedGeometryEffect(id: token.id, in: tokenAnimation)
-                    .onTapGesture {
-                        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-                            viewModel.selectToken(token)
+    private var tray: some View {
+        if isRevealed {
+            VStack(alignment: .leading, spacing: 10) {
+                if !isCorrect, let entry {
+                    IkeruFlowLayout(spacing: 8) {
+                        ForEach(Array(entry.words.enumerated()), id: \.offset) { _, word in
+                            tile(word, look: .settled) {}
                         }
                     }
-            }
-            .frame(minHeight: 50)
-            .frame(maxWidth: .infinity)
-            .padding(IkeruTheme.Spacing.md)
-        }
-    }
-
-    // MARK: - Action Buttons
-
-    @ViewBuilder
-    private var actionButtons: some View {
-        switch viewModel.exercisePhase {
-        case .constructing:
-            HStack(spacing: IkeruTheme.Spacing.md) {
-                Button {
-                    withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-                        viewModel.resetArrangement()
-                    }
-                } label: {
-                    Label("Reset", systemImage: "arrow.counterclockwise")
+                    .accessibilityElement()
+                    .accessibilityLabel(Text(verbatim: entry.sentence))
                 }
-                .buttonStyle(.bordered)
-                .disabled(viewModel.arrangedTokens.isEmpty)
-
-                Spacer()
-
-                Button {
-                    viewModel.submitAnswer()
-                } label: {
-                    Label("Check", systemImage: "checkmark.circle")
-                }
-                .ikeruButtonStyle(.primary)
-                .disabled(!viewModel.allTokensPlaced)
-            }
-
-        case .feedback:
-            Button {
-                // Completing this exercise advances the SESSION (not the view
-                // model's internal template cursor). The grade is derived from
-                // whether the arrangement was correct.
-                onComplete(DrillGradeMapping.sentenceConstruction(
-                    isCorrect: viewModel.validationResult?.isCorrect ?? false
-                ))
-            } label: {
-                Label("Next", systemImage: "arrow.right")
-            }
-            .ikeruButtonStyle(.primary)
-        }
-    }
-
-    // MARK: - Feedback Section
-
-    @ViewBuilder
-    private var feedbackSection: some View {
-        if let result = viewModel.validationResult {
-            VStack(spacing: IkeruTheme.Spacing.sm) {
-                HStack(spacing: IkeruTheme.Spacing.sm) {
-                    Image(systemName: result.isCorrect
-                        ? "checkmark.circle.fill"
-                        : "xmark.circle.fill"
-                    )
-                    .font(.system(size: IkeruTheme.Typography.Size.heading2))
-
-                    Text(result.isCorrect ? "Correct!" : "Not quite...")
-                        .font(.ikeruHeading3)
-                }
-                .foregroundStyle(
-                    result.isCorrect
-                        ? Color.ikeruPrimaryAccent
-                        : Color.ikeruDanger
-                )
-
-                if !result.isCorrect {
-                    VStack(spacing: IkeruTheme.Spacing.xs) {
-                        Text("Correct answer:")
-                            .font(.ikeruCaption)
-                            .foregroundStyle(.ikeruTextSecondary)
-
-                        Text(result.correctAnswer)
-                            .font(.ikeruBody)
-                            .foregroundStyle(Color.ikeruTextPrimary)
-                    }
+                HStack(spacing: 12) {
+                    ListenButton(text: exercise?.targetSentence ?? "", diameter: 44)
+                    Text(verbatim: entry?.reading ?? exercise?.reading ?? "")
+                        .font(.ikeruBodyLarge)
+                        .foregroundStyle(Color.ikeruTextSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .tatamiRoom(.standard)
-            .transition(.move(edge: .bottom).combined(with: .opacity))
-        }
-    }
-
-    // MARK: - Token Tile
-
-    private enum TileHighlight {
-        case none
-        case correct
-        case incorrect
-    }
-
-    private func tokenTile(token: SentenceToken, highlight: TileHighlight) -> some View {
-        Text(token.text)
-            .font(.ikeruBody)
-            .foregroundStyle(tokenForegroundColor(token: token, highlight: highlight))
-            .padding(.horizontal, IkeruTheme.Spacing.md)
-            .padding(.vertical, IkeruTheme.Spacing.sm)
-            .background(Rectangle().fill(tokenBackgroundColor(highlight: highlight)))
-            .overlay(
-                Rectangle()
-                    .strokeBorder(
-                        tokenBorderColor(token: token, highlight: highlight),
-                        lineWidth: 1.5
-                    )
-            )
-    }
-
-    private func tokenForegroundColor(token: SentenceToken, highlight: TileHighlight) -> Color {
-        switch highlight {
-        case .correct:
-            Color.ikeruPrimaryAccent
-        case .incorrect:
-            Color.ikeruDanger
-        case .none:
-            token.isParticle
-                ? Color.ikeruPrimaryAccent
-                : .ikeruTextPrimary
-        }
-    }
-
-    private func tokenBackgroundColor(highlight: TileHighlight) -> Color {
-        switch highlight {
-        case .correct:
-            Color.ikeruPrimaryAccent.opacity(0.15)
-        case .incorrect:
-            Color.ikeruDanger.opacity(0.15)
-        case .none:
-            Color.ikeruSurface
-        }
-    }
-
-    private func tokenBorderColor(token: SentenceToken, highlight: TileHighlight) -> Color {
-        switch highlight {
-        case .correct:
-            Color.ikeruPrimaryAccent.opacity(0.5)
-        case .incorrect:
-            Color.ikeruDanger.opacity(0.5)
-        case .none:
-            token.isParticle
-                ? Color.ikeruPrimaryAccent.opacity(0.4)
-                : TatamiTokens.goldDim.opacity(0.4)
-        }
-    }
-
-    private func tokenCornerColor(token: SentenceToken, highlight: TileHighlight) -> Color {
-        switch highlight {
-        case .correct: return Color.ikeruPrimaryAccent
-        case .incorrect: return Color.ikeruDanger
-        case .none: return token.isParticle ? Color.ikeruPrimaryAccent : TatamiTokens.goldDim
-        }
-    }
-
-    // MARK: - Helpers
-
-    private func incorrectPosition(for token: SentenceToken) -> Bool {
-        guard let result = viewModel.validationResult,
-              let index = viewModel.arrangedTokens.firstIndex(of: token) else {
-            return false
-        }
-        return result.incorrectPositions.contains(index)
-    }
-
-    private func tileHighlight(token: SentenceToken, isIncorrect: Bool) -> TileHighlight {
-        guard viewModel.exercisePhase == .feedback,
-              let result = viewModel.validationResult else {
-            return .none
-        }
-
-        if result.isCorrect {
-            return .correct
-        }
-
-        return isIncorrect ? .incorrect : .correct
-    }
-}
-
-// MARK: - WrappingHStack
-
-/// A horizontally wrapping layout for token tiles.
-private struct WrappingHStack<Content: View>: View {
-    let tokens: [SentenceToken]
-    let spacing: CGFloat
-    let content: (SentenceToken) -> Content
-
-    @State private var totalHeight: CGFloat = .zero
-
-    var body: some View {
-        GeometryReader { geometry in
-            generateLayout(in: geometry)
-        }
-        .frame(height: totalHeight)
-    }
-
-    private func generateLayout(in geometry: GeometryProxy) -> some View {
-        var width: CGFloat = 0
-        var height: CGFloat = 0
-
-        return ZStack(alignment: .topLeading) {
-            ForEach(tokens) { token in
-                content(token)
-                    .padding(.trailing, spacing)
-                    .padding(.bottom, spacing)
-                    .alignmentGuide(.leading) { dimension in
-                        if abs(width - dimension.width) > geometry.size.width {
-                            width = 0
-                            height -= dimension.height + spacing
+            .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
+            .transition(.opacity)
+        } else {
+            // Placed tiles leave their hollow behind, so the others stay put.
+            IkeruFlowLayout(spacing: 8) {
+                ForEach(exercise?.shuffledTokens ?? []) { token in
+                    let isFree = viewModel.availableTokens.contains(token)
+                    ZStack {
+                        tile(token.text, look: .hollow) {}.accessibilityHidden(true)
+                        if isFree {
+                            tile(token.text, look: .plain) { move { viewModel.selectToken(token) } }
+                                .matchedGeometryEffect(id: token.id, in: tiles)
+                                .accessibilityHint(Text("Drill.Sentence.Lay"))
+                                .accessibilityIdentifier("drill.tile.\(token.text)")
                         }
-                        let result = width
-                        if token.id == tokens.last?.id {
-                            width = 0
-                        } else {
-                            width -= dimension.width
-                        }
-                        return result
                     }
-                    .alignmentGuide(.top) { _ in
-                        let result = height
-                        if token.id == tokens.last?.id {
-                            height = 0
-                        }
-                        return result
-                    }
+                }
             }
-        }
-        .background(
-            GeometryReader { reader in
-                Color.clear.preference(
-                    key: HeightPreferenceKey.self,
-                    value: reader.size.height
-                )
-            }
-        )
-        .onPreferenceChange(HeightPreferenceKey.self) { value in
-            totalHeight = value
+            .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
         }
     }
-}
 
-private struct HeightPreferenceKey: PreferenceKey {
-    static let defaultValue: CGFloat = 0
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
-        value = max(value, nextValue())
+    // MARK: - Tiles
+
+    private enum TileLook { case plain, settled, misplaced, hollow }
+
+    private func tile(_ word: String, look: TileLook, action: @escaping () -> Void) -> some View {
+        let units = entry?.tiles.first { RubyUnit.plain($0) == word } ?? RubyUnit.parse(word)
+        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+        return Button(action: action) {
+            HStack(spacing: 6) {
+                DrillLine(units: units, size: 20, width: 260)
+                if look == .misplaced {
+                    Image(systemName: "xmark").font(.system(size: 11, weight: .bold))
+                        .foregroundStyle(Color.ikeruDanger)
+                }
+            }
+            .opacity(look == .hollow ? 0 : 1)
+            .padding(.horizontal, 14)
+            .frame(minWidth: 50, minHeight: tileHeight)
+            .background(look == .hollow ? Color.ikeruSunken : Color.ikeruSurface, in: shape)
+            .overlay(shape.strokeBorder(outline(look), lineWidth: look == .plain || look == .hollow ? 1 : 1.5))
+            .contentShape(shape)
+        }
+        .buttonStyle(.plain)
+        .allowsHitTesting(look == .plain)
+        .accessibilityLabel(Text(verbatim: word))
+        .accessibilityValue(look == .misplaced ? Text("Drill.Sentence.Misplaced") : Text(verbatim: ""))
+    }
+
+    private func outline(_ look: TileLook) -> Color {
+        switch look {
+        case .plain: .ikeruHairline
+        case .hollow: .clear
+        case .settled: .ikeruPrimaryAccent
+        case .misplaced: .ikeruDanger
+        }
+    }
+
+    // MARK: - Gestures
+
+    private func move(_ change: () -> Void) {
+        withAnimation(reduceMotion ? nil : .spring(response: 0.32, dampingFraction: 0.82), change)
+    }
+
+    private func submit() {
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.35)) { viewModel.submitAnswer() }
+        guard isAutoplayOn, let sentence = exercise?.targetSentence else { return }
+        Task { await audio.playTTS(text: sentence) }
+    }
+
+    private func complete() {
+        guard !didComplete else { return }
+        didComplete = true
+        onComplete(DrillGradeMapping.sentenceConstruction(isCorrect: isCorrect))
     }
 }
 
@@ -367,15 +192,7 @@ private struct HeightPreferenceKey: PreferenceKey {
 
 #Preview {
     let viewModel = SentenceConstructionViewModel()
-
-    // Standalone preview cycles the built-in templates on completion; inside a
-    // real session the container routes `onComplete` to the session view model.
-    SentenceConstructionView(viewModel: viewModel) { _ in
-        viewModel.nextExercise()
-    }
-    .background(Color.ikeruBackground)
-    .preferredColorScheme(.dark)
-    .onAppear {
-        viewModel.loadExercise(difficulty: .beginner)
-    }
+    SentenceConstructionView(viewModel: viewModel)
+        .background(IkeruScreenBackground())
+        .onAppear { viewModel.loadExercise(difficulty: .beginner) }
 }
