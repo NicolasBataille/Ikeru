@@ -29,7 +29,9 @@ concurrency:
 jobs:
   lint:
     name: SwiftLint
-    runs-on: macos-15
+    runs-on: ${{ fromJSON(needs.machine.outputs.labels) }}
+    needs: machine
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -39,7 +41,7 @@ jobs:
           fetch-depth: 0
 
       - name: Install SwiftLint
-        run: brew install swiftlint
+        run: command -v swiftlint || brew install swiftlint
 
       - name: Run SwiftLint (whole repo, non-strict)
         # `--strict` promotes warnings to errors — the legacy codebase has
@@ -86,16 +88,17 @@ jobs:
         # backlog stays green and only *new* leaks block CI.
         run: python3 scripts/i18n-lint.py --baseline scripts/i18n-lint-baseline.json
 
-  # Where the simulator builds and the tests run. GitHub's macOS machines are
-  # often missing (jobs cancelled after 15 minutes without having started), so
-  # the owner's own code goes to a self-hosted Mac. Anybody else's code — a
-  # fork, a bot — stays on GitHub's machines: this repository is public, and a
-  # self-hosted runner must never execute a stranger's pull request. The Mac
-  # enforces the same rule on its side; this one only keeps those jobs working.
+  # Where the macOS jobs run. GitHub's macOS machines are often missing (jobs
+  # cancelled after 15 minutes without having started), so the owner's own
+  # code goes to a self-hosted Mac. Anybody else's code — a fork, a bot —
+  # stays on GitHub's machines: this repository is public, and a self-hosted
+  # runner must never execute a stranger's pull request. The Mac enforces the
+  # same rule on its side; this one only keeps those jobs working.
   #
-  # The device build and the TestFlight upload always stay on GitHub's
-  # machines: their older Xcode is the one that ships the app, and it has
-  # rejected code the newer one accepts.
+  # The device build uses the Mac on pull requests only. Once merged, it runs
+  # on GitHub's machines, like the TestFlight upload it guards: their older
+  # Xcode is the one that ships the app, and it has rejected code the newer
+  # one accepts.
   #
   # Mac unavailable? Set the repository variable CI_ON_GITHUB to `true` and
   # everything runs on GitHub's machines again, without a commit.
@@ -105,6 +108,7 @@ jobs:
     permissions: {}
     outputs:
       labels: ${{ steps.pick.outputs.labels }}
+      device: ${{ steps.pick.outputs.device }}
     steps:
       - id: pick
         env:
@@ -115,19 +119,24 @@ jobs:
             || github.event.pull_request.head.repo.full_name == github.repository) }}
           ON_GITHUB: ${{ vars.CI_ON_GITHUB }}
         run: |
+          github='["macos-15"]'
+          labels=$github
           if [ "$TRUSTED" = "true" ] && [ "$ON_GITHUB" != "true" ]; then
             labels='["self-hosted","ikeru-mac"]'
-          else
-            labels='["macos-15"]'
+          fi
+          device=$labels
+          if [ "$GITHUB_EVENT_NAME" != "pull_request" ]; then
+            device=$github
           fi
           echo "labels=$labels" >> "$GITHUB_OUTPUT"
-          echo "$labels"
+          echo "device=$device" >> "$GITHUB_OUTPUT"
+          echo "$labels, device build: $device"
 
   build:
     name: Build (${{ matrix.scheme }})
     runs-on: ${{ fromJSON(needs.machine.outputs.labels) }}
-    # Not `lint`: it waits for a GitHub macOS machine, which would hold these
-    # jobs back too. The deploy job still requires it.
+    # Not `lint`: when it has to wait for a GitHub macOS machine, it would hold
+    # these jobs back too. The deploy job still requires it.
     needs: machine
     timeout-minutes: 60
     permissions:
@@ -460,8 +469,9 @@ jobs:
 
   device-build-check:
     name: Device Build (no signing)
-    runs-on: macos-15
-    needs: lint
+    runs-on: ${{ fromJSON(needs.machine.outputs.device) }}
+    needs: machine
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
