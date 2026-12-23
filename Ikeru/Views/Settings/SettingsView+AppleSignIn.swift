@@ -3,21 +3,12 @@ import IkeruCore
 import AuthenticationServices
 import os
 
-// MARK: - Sign in with Apple (lot 3)
+// MARK: - Sign in with Apple
 //
-// Split out of `SettingsView.swift` purely to keep that file under
-// SwiftLint's `file_length` error threshold (it was already at 1799/1800
-// lines before this lot touched it — zero headroom for the outcome-handling
-// this remediation needed). No behavior change from the split itself: same
-// `SettingsView` type, same state, just a second file. The handful of
-// properties/helpers this extension touches (`isLinkedWithApple`,
-// `isSigningInWithApple`, `appleSignInErrorMessage`, `cloudSyncLastError`,
-// `settingRow`, `cloudSyncCoordinatorInstance()`) had to drop their
-// `private` access — Swift's `private` is file-scoped, so a same-type
-// extension in a different file cannot see them otherwise. They stay
-// internal to the app module either way; nothing outside `Ikeru` could see
-// them before or after.
-extension SettingsView {
+// The Apple account rows of "Backup and account", split out to keep that file
+// short. State lives on `SettingsAccountView` and is loaded when the page opens.
+
+extension SettingsAccountView {
 
     /// Reauth > connected > restored-but-disconnected > not-yet-signed-in;
     /// not-yet-linked wraps Apple's own button as pure chrome.
@@ -48,88 +39,58 @@ extension SettingsView {
     /// everything is fine when it isn't for longer than one sync cycle.
     @ViewBuilder
     var appleSignInBlock: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(spacing: 0) {
             if isLinkedWithApple && cloudSyncLastError == SyncAuthError.reauthenticationRequiredMessage {
-                settingRow(
-                    jp: "サインイン", label: "Sign in again to keep syncing",
+                SettingsActionRow(
+                    title: "Sign in again to keep syncing", japanese: "サインイン",
                     value: isSigningInWithApple ? String(localized: "Signing in…") : "",
-                    chevron: isSigningInWithApple ? .hidden : .shown, action: isSigningInWithApple ? nil : { handleAppleSignIn() }
+                    showsChevron: !isSigningInWithApple,
+                    action: isSigningInWithApple ? nil : { handleAppleSignIn() }
                 )
             } else if isLinkedWithApple {
-                // State, not navigation — same shape as the `プロフィール`
-                // row above it in `accountSection`: a label naming the
-                // field and a gold VALUE naming its state, no chevron, no
-                // `action` (defaults to `nil`, which is what makes
-                // `settingRow`'s underlying `Button` non-interactive).
-                // Deliberately NOT wired to `handleAppleSignIn()` anymore —
-                // there is nothing to sign into from here, the account is
-                // already connected and healthy (see this property's doc
-                // comment for why a dead session never lingers on this
-                // exact branch for more than one sync cycle).
-                settingRow(
-                    jp: "サインイン", label: "Apple ID",
-                    value: String(localized: "Connected"),
-                    chevron: .hidden
+                // State, not navigation: nothing to tap while the account is
+                // connected and healthy. A session that has died is caught by
+                // the reauth branch above at the next sync.
+                SettingsActionRow(
+                    title: "Apple ID", japanese: "サインイン", value: String(localized: "Connected")
                 )
             } else if hasEverHeldLinkedSessionOnThisDevice {
-                // Restored device: the Keychain is empty (so none of the
-                // `isLinkedWithApple` branches above fire), but this device
-                // has held a linked session before — tapping runs the exact
-                // same `handleAppleSignIn()` flow, which for a restored
-                // learner re-authenticates as the SAME account (see
-                // `AnonymousIdentityManager.linkOrSignInWithApple`'s
-                // `.reauthenticatedAfterDeadSession` case).
-                settingRow(
-                    jp: "サインイン", label: "Your progress is waiting — sign in to reconnect",
+                // Restored device: the Keychain is empty but this device has
+                // held a linked session, so signing in again reconnects to the
+                // SAME account (`.reauthenticatedAfterDeadSession`).
+                SettingsActionRow(
+                    title: "Your progress is waiting — sign in to reconnect", japanese: "サインイン",
                     value: isSigningInWithApple ? String(localized: "Signing in…") : "",
-                    chevron: isSigningInWithApple ? .hidden : .shown, action: isSigningInWithApple ? nil : { handleAppleSignIn() }
+                    showsChevron: !isSigningInWithApple,
+                    action: isSigningInWithApple ? nil : { handleAppleSignIn() }
                 )
             } else {
                 appleSignInRow
             }
             if let appleSignInErrorMessage {
                 Text(appleSignInErrorMessage)
-                    .ikeruScaledFont(11, relativeTo: .caption2).foregroundStyle(Color.ikeruDanger).padding(.horizontal, 16).padding(.bottom, 4)
+                    .font(.ikeruCaption).foregroundStyle(Color.ikeruDanger)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 16).padding(.vertical, 10)
             }
-            Text("Sign in to pick up your progress on another device.", comment: "Explainer under the Sign in with Apple row")
-                .ikeruScaledFont(11, relativeTo: .caption2).foregroundStyle(TatamiTokens.paperGhost).padding(.horizontal, 16).padding(.bottom, 12)
-
-            // Only offered once this device holds a linked Keychain session
-            // — `isLinkedWithApple`, not `hasEverHeldLinkedSessionOnThisDevice`
-            // (that second flag covers a RESTORED device with an already-empty
-            // Keychain, which has nothing local left to sign out of). Shown
-            // in BOTH `isLinkedWithApple` branches above, including the
-            // reauth-required one: a dead session is still this device's own
-            // claim to the account, and sign-out is the deliberate way to
-            // let go of it instead of being stuck between "sign in again" and
-            // nothing else.
+            // Only while this device holds a linked Keychain session, dead or
+            // alive: sign-out is the deliberate way to let go of it.
             if isLinkedWithApple {
                 signOutRow
             }
         }
-        // Attached to the whole block (not just `signOutRow`) so the
-        // dialog's `isPresented` binding stays next to the row that opens
-        // it, same pattern as `SettingsView`'s own `.alert`/`.confirmationDialog`
-        // modifiers next to their triggering rows.
         .confirmationDialog(
             "Sign out of Apple?",
             isPresented: $showSignOutConfirmation,
             titleVisibility: .visible
         ) {
-            Button("Sign out") { handleSignOut() } // no `role: .destructive` — deliberate, see `signOutRow`'s doc comment
+            Button("Sign out") { handleSignOut() } // no `role: .destructive`: it only detaches this device
             Button("Cancel", role: .cancel) {}
         } message: {
-            // Deliberately does NOT say backup "resumes" or "picks back up"
-            // on its own once signed back in — it doesn't.
-            // `handleAppleSignIn()` never re-enables `cloudSyncConsentEnabled`
-            // (and must not: re-enabling a privacy consent just because
-            // authentication succeeded is exactly what this project's
-            // consent model exists to prevent — see this file's git history
-            // for the remediation this text is part of), so a sync
-            // immediately after reconnecting returns `.skippedConsentOff`
-            // and nothing is pushed. The learner has to turn Cloud backup
-            // back on themselves; this text says so instead of promising an
-            // automatic resume the code doesn't deliver.
+            // Signing back in never re-enables Cloud backup on its own (that
+            // consent is the learner's to give), so the text must not promise
+            // an automatic resume.
             Text(
                 "Your progress stays on this device, and stays on your account on the server. Backup stops until you sign in again and turn Cloud backup back on.",
                 comment: "Sign-out confirmation: nothing is deleted, and resuming backup takes two steps"
@@ -137,99 +98,37 @@ extension SettingsView {
         }
     }
 
-    /// Non-destructive, deliberately styled to look nothing like
-    /// `SettingsView.deleteCloudDataRow` (that row's label is
-    /// `Color.ikeruDanger`, a red reserved for destructive actions only;
-    /// this one is `Color.ikeruPrimaryAccent`, the same warm gold the rest
-    /// of the screen already uses for values and its primary CTA — never
-    /// for anything destructive). The two actions must never be confused:
-    /// this one only detaches THIS device from the account — nothing is
-    /// erased anywhere, and it is fully reversible by signing back in.
-    ///
-    /// Custom `Button`, not `settingRow`: label-left/value-right/chevron is
-    /// this screen's shape for NAVIGATION, and a plain settings row in that
-    /// shape is exactly what read as "trop caché" (owner feedback) — a
-    /// deconnection action indistinguishable from "Add profile" or "Export
-    /// data". No chevron (same reasoning `rowChrome` already documents for
-    /// toggle-style rows: a chevron falsely signals navigation), and
-    /// centered — the only centered row in this section, which is the
-    /// point: nothing else here looks like this, so it reads at a glance as
-    /// an action to take, not a row to open.
+    /// Non-destructive and fully reversible: it only detaches THIS device from
+    /// the account. Accent-coloured, never the danger red of
+    /// "Delete my data from the server".
     private var signOutRow: some View {
-        Button {
-            showSignOutConfirmation = true
-        } label: {
-            HStack(spacing: 8) {
-                Spacer(minLength: 0)
-                if isSigningOut {
-                    ProgressView().tint(Color.ikeruPrimaryAccent)
-                    Text("Signing out…")
-                        .ikeruScaledFont(13, relativeTo: .caption)
-                        .foregroundStyle(Color.ikeruPrimaryAccent)
-                } else {
-                    Text(verbatim: "サインアウト")
-                        .ikeruScaledFont(13, design: .serif, relativeTo: .caption)
-                        .foregroundStyle(TatamiTokens.paperGhost)
-                    Text("Sign out")
-                        .ikeruScaledFont(13, relativeTo: .caption)
-                        .foregroundStyle(Color.ikeruPrimaryAccent)
-                }
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, 16).padding(.vertical, 14)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .disabled(isSigningOut)
-        .overlay(alignment: .bottom) {
-            Rectangle().fill(TatamiTokens.goldDim.opacity(0.2)).frame(height: 1).padding(.horizontal, 16)
-        }
+        SettingsActionRow(
+            title: isSigningOut ? "Signing out…" : "Sign out", japanese: "サインアウト",
+            tone: .accent,
+            action: isSigningOut ? nil : { showSignOutConfirmation = true }
+        )
     }
 
-    /// Apple's own button as pure chrome (hit-testing off, VoiceOver-hidden) — taps route through `handleAppleSignIn()`.
+    /// Apple's own button as pure chrome (hit-testing off, VoiceOver-hidden);
+    /// taps route through `handleAppleSignIn()`.
     ///
-    /// Style is `.black`, not `.whiteOutline`. Apple ships exactly three
-    /// (`.white`, `.whiteOutline`, `.black`) and dictates the text, glyph,
-    /// and proportions inside all of them — that part is never touched,
-    /// which is what keeps this button App Review-safe. `.black` is the
-    /// only one of the three that isn't a white slab, so on this screen's
-    /// dark paper it reads as a deliberate button instead of the one stray
-    /// white rectangle on an otherwise sober page (owner feedback: "trop
-    /// différent"). Given its own line and generous vertical padding below
-    /// (was squeezed into a single settings-row height before) rather than
-    /// crammed next to the `サインイン` glyph in one dense row.
-    ///
-    /// The `.contentShape(Rectangle())` is load-bearing, not decoration. A
-    /// `Button` derives its tappable region from its label's content, and this
-    /// label's only content has hit-testing disabled (so Apple's own button
-    /// can't run its own flow). Without an explicit content shape the Button
-    /// ends up with NO hit region at all and taps fall straight through it —
-    /// which shipped, and looked exactly like "the button does nothing":
-    /// silent, with no error and no log, because `handleAppleSignIn()` was
-    /// never reached. Verified on device by instrumenting the flow and seeing
-    /// zero output on tap. Still attached directly to the `Button`'s label
-    /// here — moving the button onto its own line changed layout, not this
-    /// wiring, so the fix stays intact.
+    /// The `.contentShape(Rectangle())` is load-bearing: the label's only
+    /// content has hit-testing disabled, and without an explicit shape the
+    /// Button gets no hit region at all and taps fall straight through.
     private var appleSignInRow: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(verbatim: "サインイン")
-                .ikeruScaledFont(13, design: .serif, relativeTo: .caption).foregroundStyle(TatamiTokens.paperGhost)
-            HStack(spacing: 12) {
-                Button(action: handleAppleSignIn) {
-                    SignInWithAppleButton(.signIn) { _ in } onCompletion: { _ in }
-                        .allowsHitTesting(false).accessibilityHidden(true).signInWithAppleButtonStyle(.black).frame(height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain).disabled(isSigningInWithApple)
-                .accessibilityLabel(Text("Sign in with Apple", comment: "Accessibility label for the sign-in row"))
-                if isSigningInWithApple { ProgressView().tint(Color.ikeruPrimaryAccent) }
-                Spacer()
+        HStack(spacing: 12) {
+            Button(action: handleAppleSignIn) {
+                SignInWithAppleButton(.signIn) { _ in } onCompletion: { _ in }
+                    .allowsHitTesting(false).accessibilityHidden(true).signInWithAppleButtonStyle(.black).frame(height: 44)
+                    .contentShape(Rectangle())
             }
+            .buttonStyle(.plain).disabled(isSigningInWithApple)
+            .accessibilityLabel(Text("Sign in with Apple", comment: "Accessibility label for the sign-in row"))
+            if isSigningInWithApple { ProgressView().tint(Color.ikeruPrimaryAccent) }
+            Spacer()
         }
-        .padding(.horizontal, 16).padding(.vertical, 18)
-        .overlay(alignment: .bottom) {
-            Rectangle().fill(TatamiTokens.goldDim.opacity(0.2)).frame(height: 1).padding(.horizontal, 16)
-        }
+        .padding(.horizontal, 16).padding(.vertical, 12)
+        .overlay(alignment: .top) { IkeruDivider().padding(.leading, 16) }
     }
 
     /// Drives `AppleSignInFlow.signIn()` and CONSUMES its `AppleLinkOutcome`

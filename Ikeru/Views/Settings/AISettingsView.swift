@@ -128,9 +128,8 @@ struct AISettingsView: View {
                 .padding(IkeruTheme.Spacing.md)
             }
         }
-        .navigationTitle("AI Providers")
+        .navigationTitle("Settings.AI.Title")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbarColorScheme(.dark, for: .navigationBar)
         .task {
             loadExistingConfiguration()
             localGPUStatus = .searching

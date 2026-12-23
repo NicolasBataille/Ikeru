@@ -55,7 +55,6 @@ struct DevToolsSettingsView: View {
         }
         .navigationTitle("Dev tools")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.hidden, for: .navigationBar)
         .alert("Reset profile?", isPresented: $devShowResetConfirm) {
             Button("Cancel", role: .cancel) {}
             Button("Wipe", role: .destructive) {

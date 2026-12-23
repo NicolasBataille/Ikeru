@@ -24,7 +24,6 @@ struct AttributionView: View {
         }
         .navigationTitle("Attribution")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbarColorScheme(.dark, for: .navigationBar)
     }
 
     // MARK: - Header
