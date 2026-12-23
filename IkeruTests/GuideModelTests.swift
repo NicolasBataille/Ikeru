@@ -107,6 +107,27 @@ struct GuideModelTests {
         #expect(store.load(phone.profile)?.start == .reader)
     }
 
+    @Test("Someone who reads hiragana starts with words and a kanji, not with が")
+    func readerStartsWithWords() async throws {
+        let phone = try makePhone(nil), store = GuideMemoryStore()
+        defer {
+            store.clear(phone.profile)
+            leave()
+        }
+        let hiragana = Set(KanaGroup.allCases.filter { $0.script == .hiragana && $0.section == .base })
+        await OnboardingPlanter(modelContainer: phone.container).plantKnown(hiragana)
+        await GuideModel(store: store).refresh(in: phone.container)
+        let new = await CardRepository(modelContainer: phone.container).allCards().filter { $0.fsrsState.reps == 0 }
+        #expect(new.contains { $0.type == .kanji })
+        #expect(new.filter { $0.type == .vocabulary && !$0.isKana }.count == 2)
+        #expect(!new.contains { $0.front == "が" })
+    }
+
+    @Test("A few rows known are only those rows")
+    func fewRowsStayFew() {
+        #expect(OnboardingPlanter.withMarks([.hVowels, .hK]) == [.hVowels, .hK])
+    }
+
     @Test("In the course, every new card is met first and asked later, the last ones included")
     func everythingIsTaught() {
         let new = [("あ", CardType.vocabulary), ("水", .kanji), ("みず", .vocabulary), ("Topic は", .grammar)].map { front, type in

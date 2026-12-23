@@ -9,12 +9,12 @@ struct OnboardingPlanter {
 
     private var cards: CardRepository { CardRepository(modelContainer: modelContainer) }
 
-    /// Tells the guide where this learner starts from. The first row counts as
-    /// today's share of the course.
-    private func remember(_ start: GuideMemory.Start) {
+    /// Tells the guide where this learner starts from.
+    /// - Parameter prepared: whether today's share of the course is there already.
+    private func remember(_ start: GuideMemory.Start, prepared: Bool) {
         guard let profile = ActiveProfileResolver.activeProfileID() else { return }
         var memory = GuideMemory(start: start)
-        memory.planted = 1
+        memory.planted = prepared ? 1 : 0
         memory.plantedOn = Date()
         GuideMemoryStore().save(memory, for: profile)
     }
@@ -27,7 +27,7 @@ struct OnboardingPlanter {
         let cards = cards
         await KanaCardRepository(cardRepository: cards).seed(groups: [.hVowels])
         StudySetStore.choose([.hVowels])
-        remember(.fromZero)
+        remember(.fromZero, prepared: true)
         guard outcome != .skipped,
               let card = await cards.allCards().first(where: { $0.front == Self.firstCharacter && $0.isKana })
         else { return }
@@ -38,16 +38,14 @@ struct OnboardingPlanter {
     }
 
     /// Kana the learner says they read already: planted as known, to be
-    /// checked later rather than taught again. The next unknown row is added
-    /// so there is something to learn today.
-    func plantKnown(_ groups: Set<KanaGroup>) async {
-        let base = KanaGroup.allCases.filter { $0.section == .base }
-        var set = groups
-        if let next = base.first(where: { !groups.contains($0) }) { set.insert(next) }
+    /// checked later rather than taught again. What to learn today is left to
+    /// the guide, which brings words along with the next signs.
+    func plantKnown(_ read: Set<KanaGroup>) async {
+        let groups = Self.withMarks(read)
         let cards = cards
-        await KanaCardRepository(cardRepository: cards).seed(groups: set)
-        StudySetStore.choose(set)
-        remember(.reader)
+        await KanaCardRepository(cardRepository: cards).seed(groups: groups)
+        StudySetStore.choose(groups)
+        remember(.reader, prepared: false)
 
         let known = Set(groups.flatMap { $0.characters.map(\.character) })
         let now = Date()
@@ -58,6 +56,16 @@ struct OnboardingPlanter {
                 cardId: card.id, grade: .easy, responseTimeMs: 0, now: moment,
                 exerciseType: "placement", surface: "iphone.onboarding"
             )
+        }
+    }
+
+    /// Who reads a whole syllabary reads its two small marks as well: か and が
+    /// are one sign and a habit.
+    static func withMarks(_ groups: Set<KanaGroup>) -> Set<KanaGroup> {
+        KanaScript.allCases.reduce(groups) { set, script in
+            let mine = KanaGroup.allCases.filter { $0.script == script }
+            guard mine.filter({ $0.section == .base }).allSatisfy(groups.contains) else { return set }
+            return set.union(mine.filter { $0.section == .dakuten })
         }
     }
 }
