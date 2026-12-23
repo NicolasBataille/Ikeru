@@ -108,6 +108,7 @@ public final class TextImportViewModel {
     private let dictionary: DictionaryRepository
     private let vocabulary: VocabularyRepository
     private let imports: TextImportRepository
+    private let cards: CardRepository?
     /// La langue de l'interface au moment de la capture (OBS2-041) : la glose
     /// stockée suit la langue de l'apprenant, et `GlossResolver` la re-résout
     /// à l'affichage si la langue change ensuite.
@@ -117,11 +118,13 @@ public final class TextImportViewModel {
                 dictionary: DictionaryRepository,
                 vocabulary: VocabularyRepository,
                 imports: TextImportRepository,
+                cards: CardRepository? = nil,
                 glossLanguage: GlossLanguage = .french) {
         self.analyzer = analyzer
         self.dictionary = dictionary
         self.vocabulary = vocabulary
         self.imports = imports
+        self.cards = cards
         self.glossLanguage = glossLanguage
     }
 
@@ -143,7 +146,7 @@ public final class TextImportViewModel {
         dictionaryAvailable = await dictionary.isAvailable()
         guard dictionaryAvailable else { return }
 
-        knownForms = Set(await vocabulary.allEntries().map(\.word))
+        knownForms = await LearnedWords.forms(vocabulary: vocabulary, cards: cards)
         analysis = await analyzer.analyze(text)
         // Nouveau texte, nouvelle proposition : le plafond doit repartir, et
         // les choix faits sur le texte précédent n'ont plus de sens.
@@ -330,5 +333,18 @@ public final class TextImportViewModel {
             end += 1
         }
         return Array(analysis.tokens[start...end])
+    }
+}
+
+/// The words a learner has: those saved by hand and those reviewed in a
+/// session. Counting only the first would call « unknown » a word they have
+/// been answering for weeks.
+enum LearnedWords {
+    static func forms(vocabulary: VocabularyRepository, cards: CardRepository?) async -> Set<String> {
+        let saved = await vocabulary.allEntries().map(\.word)
+        let met = await cards?.allCards()
+            .filter { $0.type == .vocabulary && !$0.isKana && $0.fsrsState.reps > 0 }
+            .map(\.front) ?? []
+        return Set(saved).union(met)
     }
 }

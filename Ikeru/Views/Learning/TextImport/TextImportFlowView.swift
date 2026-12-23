@@ -40,16 +40,16 @@ struct TextImportFlowView: View {
                 unavailable
             }
         }
-        .navigationTitle("Your own text")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     showJournal = true
                 } label: {
-                    Image(systemName: "clock.arrow.circlepath")
+                    Image(systemName: "books.vertical")
                 }
-                .accessibilityLabel("Reading journal")
+                .accessibilityLabel("Text.Journal.Title")
+                .accessibilityIdentifier("textImport.journal")
             }
         }
         .navigationDestination(isPresented: $showJournal) {
@@ -87,54 +87,70 @@ struct TextImportFlowView: View {
         }
     }
 
-    /// The end of the journey: what was kept, and an **offer** to practise.
-    ///
-    /// « Proposer (jamais imposer) » is the vision's own wording, so the
-    /// mini-session is a button next to a way out, not a screen the learner has
-    /// to escape. Keeping nothing is a legitimate outcome — a text can be read
-    /// without being mined — and the copy says so instead of treating zero as a
-    /// failure.
+    /// The end of the journey: the words kept, printed, and an **offer** to
+    /// practise, next to a way out. Keeping none is a fine way to read too.
     private func savedStage(_ viewModel: TextImportViewModel, wordsKept: Int) -> some View {
-        VStack(spacing: 20) {
-            Spacer()
-            Image(systemName: wordsKept > 0 ? "checkmark.seal" : "book.closed")
-                .font(.system(size: 44, weight: .light))
-                .foregroundStyle(TatamiTokens.goldDim)
-
-            if wordsKept > 0 {
-                Text("TextImport.Saved.WordsKept \(viewModel.savedEntryIDs.count)")
-                    .multilineTextAlignment(.center)
-            } else {
-                Text("TextImport.Saved.NoWord")
-                    .multilineTextAlignment(.center)
-            }
-
-            if wordsKept > 0 {
-                Button("Practise what you just read") { practising = true }
-                    .buttonStyle(.borderedProminent)
-                    .accessibilityIdentifier("textImport.practise")
-            }
-            // « Parlons de ce que tu as lu » : le texte devient matière de
-            // conversation tant que le contexte est chaud. Proposé au même
-            // titre que la mini-séance, jamais imposé.
-            if let analysis = viewModel.analysis, !analysis.source.isEmpty {
-                Button("Talk about this text with Sakura") {
-                    presentConversation(about: analysis.source)
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: IkeruTheme.Spacing.lg) {
+                    VStack(alignment: .leading, spacing: IkeruTheme.Spacing.xs) {
+                        Text(wordsKept > 0 ? "Text.Saved.Kept \(wordsKept)" : "Text.Saved.None")
+                            .font(.ikeruHeading1)
+                            .foregroundStyle(Color.ikeruTextPrimary)
+                            .accessibilityAddTraits(.isHeader)
+                        Text(wordsKept > 0 ? "Text.Saved.Kept.Body" : "Text.Saved.None.Body")
+                            .font(.ikeruBodyLarge)
+                            .foregroundStyle(Color.ikeruTextSecondary)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    if wordsKept > 0 {
+                        KeptWords(words: viewModel.unknownWords.filter(viewModel.isSelected).compactMap(\.dictionaryForm))
+                    } else {
+                        VStack(spacing: 0) {
+                            ShelfPrint(motif: .page).frame(height: 96)
+                            ShelfPlank().padding(.horizontal, -IkeruTheme.Spacing.lg)
+                        }
+                    }
                 }
-                .buttonStyle(.plain)
-                .foregroundStyle(Color.ikeruPrimaryAccent)
-                .accessibilityIdentifier("textImport.talkAboutIt")
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, IkeruTheme.Spacing.lg)
+                .padding(.vertical, IkeruTheme.Spacing.sm)
             }
-            Button("Import another text") { viewModel.reset() }
-                .buttonStyle(.plain)
-                .foregroundStyle(Color.ikeruTextSecondary)
-            Spacer()
+            savedActions(viewModel, wordsKept: wordsKept)
         }
-        .padding(.horizontal, 32)
-        .ikeruTabBarClearance()
         .navigationDestination(isPresented: $practising) {
             practiceSession(viewModel)
         }
+    }
+
+    private func savedActions(_ viewModel: TextImportViewModel, wordsKept: Int) -> some View {
+        VStack(spacing: 2) {
+            if wordsKept > 0 {
+                Button { practising = true } label: {
+                    Text("Text.Saved.Practise").frame(maxWidth: .infinity)
+                }
+                .ikeruButtonStyle(.primary)
+                .accessibilityIdentifier("textImport.practise")
+            }
+            // The text is fresh in mind: a good moment to talk about it.
+            if let analysis = viewModel.analysis, !analysis.source.isEmpty {
+                Button { presentConversation(about: analysis.source) } label: {
+                    Text("Text.Saved.Talk").frame(maxWidth: .infinity)
+                }
+                .ikeruButtonStyle(wordsKept > 0 ? .ghost : .primary)
+                .accessibilityIdentifier("textImport.talkAboutIt")
+            }
+            Button { viewModel.reset() } label: {
+                Text("Text.Saved.Another").frame(maxWidth: .infinity)
+            }
+            .ikeruButtonStyle(.ghost)
+        }
+        .multilineTextAlignment(.center)
+        .padding(.horizontal, IkeruTheme.Spacing.lg)
+        .padding(.top, IkeruTheme.Spacing.sm)
+        .ikeruTabBarClearance()
+        .background(Color.ikeruBackground.ignoresSafeArea(edges: .bottom))
+        .overlay(alignment: .top) { IkeruDivider() }
     }
 
     /// The mini-session reuses the vocabulary quiz rather than inventing a
@@ -144,9 +160,9 @@ struct TextImportFlowView: View {
     @ViewBuilder
     private func practiceSession(_ viewModel: TextImportViewModel) -> some View {
         let repository = VocabularyRepository(modelContainer: modelContext.container)
-        AsyncEntriesView(repository: repository, ids: viewModel.savedEntryIDs, locale: locale) { queue, all in
+        AsyncEntriesView(repository: repository, ids: viewModel.savedEntryIDs, locale: locale) { queue, all, fillers in
             VocabularyQuizView(viewModel: VocabularyDrillViewModel(
-                queue: queue, allEntries: all, vocabularyRepository: repository))
+                queue: queue, allEntries: all, vocabularyRepository: repository, fillers: fillers))
         }
     }
 
@@ -156,15 +172,11 @@ struct TextImportFlowView: View {
     /// build rather than a runtime condition — but saying so beats a screen
     /// that silently finds no word in any text.
     private var unavailable: some View {
-        VStack(spacing: 12) {
-            Image(systemName: "questionmark.text.page")
-                .font(.system(size: 36, weight: .light))
-                .foregroundStyle(Color.ikeruTextSecondary)
-            Text("TextImport.Flow.DictionaryUnavailable")
-                .multilineTextAlignment(.center)
-                .foregroundStyle(Color.ikeruTextSecondary)
-        }
-        .padding(.horizontal, 32)
+        Text("Text.Capture.NoDictionary")
+            .font(.ikeruBodyLarge)
+            .foregroundStyle(Color.ikeruTextSecondary)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, IkeruTheme.Spacing.xl)
     }
 
     /// Reprend le texte déposé par l'extension de partage, s'il y en a un.
@@ -221,64 +233,94 @@ struct TextImportFlowView: View {
             dictionary: dictionary,
             vocabulary: VocabularyRepository(modelContainer: modelContext.container),
             imports: TextImportRepository(modelContainer: modelContext.container),
+            cards: CardRepository(modelContainer: modelContext.container),
             glossLanguage: GlossLanguage(locale: locale)
         )
     }
 }
 
-// MARK: - TextImportReadingStage
+// MARK: - KeptWords
 
-/// Reading, plus the single way forward. Split out so `AssistedReadingView`
-/// stays a pure renderer of an `AnalyzedText` and can be previewed and reused
-/// (a future « lire ce que Sakura a écrit » wants exactly that view, and
-/// nothing of this chrome).
+/// The words just kept, inking themselves one after the other.
+private struct KeptWords: View {
+    let words: [String]
+
+    @State private var inked = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        IkeruFlowLayout(spacing: 18) {
+            ForEach(Array(words.enumerated()), id: \.offset) { index, word in
+                InkCharacter(text: word, size: 46, strength: index < inked ? 1 : 0, tint: .action, ghost: 0.3)
+                    .fixedSize(horizontal: true, vertical: false)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Text(verbatim: word))
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .task {
+            for index in words.indices {
+                if !reduceMotion { try? await Task.sleep(for: .milliseconds(140)) }
+                withAnimation(reduceMotion ? nil : .easeOut(duration: 0.6)) { inked = index + 1 }
+            }
+        }
+    }
+}
+
+// MARK: - Reading
+
+/// The text, how much of it is already known, and the single way forward.
 private struct TextImportReadingStage: View {
 
     @Bindable var viewModel: TextImportViewModel
 
-    /// Le texte de l'apprenant EST scrollable.
-    ///
-    /// Sans ce `ScrollView`, un texte plus haut que l'écran était coupé net et
-    /// rien ne permettait d'en lire la suite : la capture et la sélection ont
-    /// chacune le leur, cette étape-ci ne l'avait pas. Un texte tronqué à
-    /// l'affichage est un texte réécrit du point de vue de qui le lit.
     var body: some View {
         VStack(spacing: 0) {
             ScrollView {
                 if let analysis = viewModel.analysis {
-                    // Les trois affordances que la vision demande sur un mot
-                    // tappé : lecture, sens, et « + apprendre ». Les deux
-                    // premières étaient là ; la troisième n'était branchée
-                    // nulle part, et `WordDetailSheet` masque son bouton quand
-                    // `onLearn` est nil — donc elle n'existait pas.
-                    AssistedReadingView(analysis: analysis,
-                                        knownForms: viewModel.knownForms,
-                                        isSelected: { viewModel.isSelected($0) },
-                                        onLearn: { viewModel.learn($0) })
-                        .padding(.horizontal, IkeruTheme.Spacing.md)
-                        .padding(.top, IkeruTheme.Spacing.md)
-                        .padding(.bottom, IkeruTheme.Spacing.lg)
+                    VStack(alignment: .leading, spacing: IkeruTheme.Spacing.lg) {
+                        if let coverage = viewModel.coverage { TextCoverage(value: coverage) }
+                        AssistedReadingView(
+                            analysis: analysis,
+                            knownForms: viewModel.knownForms,
+                            isSelected: { viewModel.isSelected($0) },
+                            onLearn: { viewModel.learn($0) }
+                        )
+                    }
+                    .padding(.horizontal, IkeruTheme.Spacing.lg)
+                    .padding(.vertical, IkeruTheme.Spacing.sm)
                 }
             }
-            footer
+            Button { viewModel.moveToSelection() } label: {
+                Text("Choose words to learn")
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+            }
+            .ikeruButtonStyle(.primary)
+            .accessibilityIdentifier("textImport.toSelection")
+            .padding(.horizontal, IkeruTheme.Spacing.lg)
+            .padding(.vertical, IkeruTheme.Spacing.sm)
+            .ikeruTabBarClearance()
+            .background(Color.ikeruBackground.ignoresSafeArea(edges: .bottom))
+            .overlay(alignment: .top) { IkeruDivider() }
         }
     }
+}
 
-    private var footer: some View {
-        VStack(spacing: 8) {
-            if let coverage = viewModel.coverage {
-                Text("TextImport.Selection.Coverage \(Int((coverage * 100).rounded()))")
-                    .font(.subheadline)
-                    .foregroundStyle(Color.ikeruTextSecondary)
-            }
-            Button("Choose words to learn") { viewModel.moveToSelection() }
-                .buttonStyle(.borderedProminent)
-                .accessibilityIdentifier("textImport.toSelection")
+/// « You already know 78 % of this text »: a mirror, not a grade. Nothing is
+/// shown when it cannot be measured; a made-up zero would read as a reproach.
+struct TextCoverage: View {
+    let value: Double
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: IkeruTheme.Spacing.sm) {
+            Text("Text.Coverage \(Int((value * 100).rounded()))")
+                .font(.ikeruHeading2)
+                .foregroundStyle(Color.ikeruTextPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+            GrainProgressBar(value: value)
+                .accessibilityHidden(true)
         }
-        .padding(.vertical, 14)
-        .frame(maxWidth: .infinity)
-        .background(Color.ikeruSurface)
-        .ikeruTabBarClearance()
     }
 }
 
@@ -296,14 +338,14 @@ private struct AsyncEntriesView<Content: View>: View {
     let repository: VocabularyRepository
     let ids: [UUID]
     let locale: Locale
-    @ViewBuilder let content: ([VocabularyEntryDTO], [VocabularyEntryDTO]) -> Content
+    @ViewBuilder let content: ([VocabularyEntryDTO], [VocabularyEntryDTO], [String]) -> Content
 
-    @State private var loaded: ([VocabularyEntryDTO], [VocabularyEntryDTO])?
+    @State private var loaded: (queue: [VocabularyEntryDTO], all: [VocabularyEntryDTO], fillers: [String])?
 
     var body: some View {
         Group {
             if let loaded {
-                content(loaded.0, loaded.1)
+                content(loaded.queue, loaded.all, loaded.fillers)
             } else {
                 ProgressView()
             }
@@ -311,7 +353,7 @@ private struct AsyncEntriesView<Content: View>: View {
         .task {
             let all = await DisplayGlosses.resolve(await repository.allEntries(), locale: locale)
             let wanted = Set(ids)
-            loaded = (all.filter { wanted.contains($0.id) }, all)
+            loaded = (all.filter { wanted.contains($0.id) }, all, await DrillFillers.load())
         }
     }
 }
