@@ -124,7 +124,7 @@ struct SettingsLearningView: View {
 
     private var memoryGroup: some View {
         SettingsGroup(title: "Settings.Learning.Memory", japanese: "定着率", footer: "Settings.Retention.Note") {
-            SettingsMenuLine(title: "Settings.Retention.Title", value: percentText(desiredRetention)) {
+            SettingsMenuLine(title: "Settings.Retention.Title", value: percentText(desiredRetention), isSubordinate: false) {
                 ForEach(Self.retentionOptions, id: \.self) { option in
                     Button(percentText(option)) { profileViewModel?.updateDesiredRetention(option) }
                 }

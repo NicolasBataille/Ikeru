@@ -1929,13 +1929,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tatami is offered after plenty of practice, or after a month of study. Either one is enough."
+            "value" : "It is offered after plenty of practice, or after a month of study. Either one is enough."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le mode Tatami t'est proposé après beaucoup de pratique, ou après un mois d'étude. L'un des deux suffit."
+            "value" : "Il t'est proposé après beaucoup de pratique, ou après un mois d'étude. L'un des deux suffit."
           }
         }
       }

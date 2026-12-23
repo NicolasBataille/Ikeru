@@ -93,7 +93,7 @@ struct SettingsAppearanceView: View {
     }
 
     private var languageGroup: some View {
-        SettingsGroup(title: "Settings.Appearance.Language", japanese: "言語") {
+        SettingsGroup {
             SettingsActionRow(
                 title: "Language", japanese: "言語", value: currentLanguageLabel,
                 showsChevron: true, action: { showingLanguagePicker = true }

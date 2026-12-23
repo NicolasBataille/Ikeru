@@ -94,8 +94,8 @@ struct TatamiEligibilityRow: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline) {
                 Text("Settings.Tatami.Unlock")
-                    .font(.ikeruBody)
-                    .foregroundStyle(Color.ikeruTextPrimary)
+                    .font(.ikeruCaption)
+                    .foregroundStyle(Color.ikeruTextSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 8)
                 if isOffering(signals) {

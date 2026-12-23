@@ -158,12 +158,16 @@ struct SettingsActionRow: View {
     var showsChevron = false
     var action: (() -> Void)?
 
+    @ViewBuilder
     var body: some View {
-        Button { action?() } label: {
-            SettingsRowLabel(title: title, japanese: japanese, value: value, showsChevron: showsChevron, tone: tone)
+        let label = SettingsRowLabel(
+            title: title, japanese: japanese, value: value, showsChevron: showsChevron, tone: tone
+        )
+        if let action {
+            Button(action: action) { label }.buttonStyle(.plain)
+        } else {
+            label.accessibilityElement(children: .combine)
         }
-        .buttonStyle(.plain)
-        .disabled(action == nil)
     }
 }
 
@@ -189,6 +193,11 @@ struct SettingsToggleRow<Details: View>: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+                // The whole title is a bigger target than the switch itself;
+                // VoiceOver uses the switch, which carries the same label.
+                .onTapGesture { isOn.toggle(); onChange(isOn) }
+                .accessibilityHidden(true)
                 TatamiToggle(isOn: $isOn, onChange: onChange, accessibilityID: accessibilityID)
                     .accessibilityLabel(Text(title))
             }
@@ -218,11 +227,14 @@ extension SettingsToggleRow where Details == EmptyView {
 struct SettingsMenuLine<MenuContent: View>: View {
     let title: LocalizedStringKey
     let value: String
+    /// Under a switch the title is quieter; on its own it is the row.
+    var isSubordinate = true
     @ViewBuilder var menu: MenuContent
 
     var body: some View {
         HStack(spacing: 8) {
-            Text(title).font(.ikeruBody).foregroundStyle(Color.ikeruTextSecondary)
+            Text(title).font(.ikeruBody)
+                .foregroundStyle(isSubordinate ? Color.ikeruTextSecondary : Color.ikeruTextPrimary)
             Spacer(minLength: 8)
             Menu {
                 menu
