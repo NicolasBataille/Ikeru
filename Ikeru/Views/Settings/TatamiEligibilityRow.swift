@@ -5,7 +5,7 @@ import IkeruCore
 /// Settings row showing progress toward the Tatami-mode suggestion
 /// (`DisplayModeAdvancedThresholdMonitor`): two independent eligibility
 /// paths — cumulative competence (reviews AND mastery) OR longevity
-/// (active days) — rendered as two separate groups joined by "ou", each
+/// (active days) — shown as two gauges, each
 /// marked once ITS OWN criteria are met. Never flattened into one list of
 /// three counters: that reads as a checklist (AND), when the real rule is
 /// an OR between two routes (P1 fix, adversarial re-review of 353ac3e).
@@ -140,9 +140,9 @@ struct TatamiEligibilityRow: View {
     private var daysGoal: Int { DisplayModeAdvancedThresholdMonitor.activeDaysThreshold }
 
     private func practiceDetail(_ signals: Signals) -> Text {
-        let reviews = Int(min(signals.reviews, reviewsGoal)), mastery = Int(min(signals.mastery, masteryGoal))
+        let reviews = Int(min(signals.reviews, reviewsGoal)), knownCount = Int(min(signals.mastery, masteryGoal))
         let reviewsTotal = Int(reviewsGoal), masteryTotal = Int(masteryGoal)
-        return Text("Settings.Tatami.PracticeDetail \(reviews) \(reviewsTotal) \(mastery) \(masteryTotal)")
+        return Text("Settings.Tatami.PracticeDetail \(reviews) \(reviewsTotal) \(knownCount) \(masteryTotal)")
     }
 
     private func durationDetail(_ signals: Signals) -> Text {
