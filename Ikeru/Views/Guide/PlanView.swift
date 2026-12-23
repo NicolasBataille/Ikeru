@@ -11,6 +11,7 @@ struct PlanView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.locale) private var locale
     @State private var lesson: BasicsLesson?
+    @State private var showsWholeJournal = false
 
     var body: some View {
         ZStack {
@@ -97,7 +98,7 @@ struct PlanView: View {
                 .font(.ikeruHeading2)
                 .foregroundStyle(Color.ikeruTextPrimary)
                 .accessibilityAddTraits(.isHeader)
-            ForEach(guide.memory.journal.suffix(8).reversed()) { change in
+            ForEach(guide.memory.journal.suffix(showsWholeJournal ? 20 : Self.latest).reversed()) { change in
                 HStack(alignment: .top, spacing: 12) {
                     VStack(alignment: .leading, spacing: 2) {
                         change.what
@@ -107,9 +108,11 @@ struct PlanView: View {
                         Text(change.why)
                             .font(.ikeruBody)
                             .foregroundStyle(Color.ikeruTextSecondary)
-                        Text(change.date, format: .relative(presentation: .named).locale(locale))
-                            .font(.ikeruCaption)
-                            .foregroundStyle(Color.ikeruTextTertiary)
+                        if showsWholeJournal {
+                            Text(change.date, format: .relative(presentation: .named).locale(locale))
+                                .font(.ikeruCaption)
+                                .foregroundStyle(Color.ikeruTextTertiary)
+                        }
                     }
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -121,8 +124,17 @@ struct PlanView: View {
                     }
                 }
             }
+            if !showsWholeJournal, guide.memory.journal.count > Self.latest {
+                Button("Home.ShowAll") { withAnimation(.easeOut(duration: 0.3)) { showsWholeJournal = true } }
+                    .ikeruButtonStyle(.ghost)
+                    .frame(maxWidth: .infinity)
+                    .accessibilityIdentifier("plan.journal.all")
+            }
         }
     }
+
+    /// Changes shown before the whole journal is asked for.
+    private static let latest = 3
 
     // MARK: - Basics
 
@@ -234,7 +246,10 @@ extension PlaceCondition {
 extension GuideChange {
     private static func length(_ minutes: Int) -> LocalizedStringKey { "Change.Length \(minutes)" }
 
-    private static func list(_ words: [InterfaceWord]) -> String { words.map(\.kana).joined(separator: "、") }
+    /// A line breaks between two words, never inside one.
+    private static func list(_ words: [InterfaceWord]) -> String {
+        words.map { $0.kana.map(String.init).joined(separator: "\u{2060}") }.joined(separator: "、")
+    }
 
     /// What changed.
     var what: Text {

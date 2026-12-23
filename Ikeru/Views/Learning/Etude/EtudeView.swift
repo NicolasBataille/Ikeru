@@ -356,8 +356,8 @@ private struct FeaturedShelf: View {
                     }
                 }
                 ShelfStatus(shelf: shelf, shelves: shelves)
-                if shelf != .kana, let count {
-                    GrainProgressBar(value: Double(count.current) / Double(max(1, count.total)))
+                if shelf == .grammar {
+                    GrainProgressBar(value: Double(shelves.grammarRead) / Double(max(1, shelves.grammarPoints)))
                         .padding(.top, 4)
                         .accessibilityHidden(true)
                 }
@@ -378,7 +378,8 @@ private struct FeaturedShelf: View {
 
     @ViewBuilder
     private var tally: some View {
-        if let count {
+        // The table above says of what; anywhere else the line below does.
+        if let count = kanaCount {
             Text(verbatim: "\(count.current) / \(count.total)")
                 .font(.ikeruStats)
                 .foregroundStyle(Color.ikeruTextSecondary)
@@ -386,20 +387,10 @@ private struct FeaturedShelf: View {
         }
     }
 
-    /// Progress towards the rung that put this shelf on top.
-    private var count: (current: Int, total: Int)? {
-        switch shelf {
-        case .kana:
-            let table = shelves.kanaGroups.flatMap(\.characters)
-            return (table.filter { shelves.plant($0.character)?.isKnown ?? false }.count, table.count)
-        case .grammar:
-            return shelves.grammarPoints > 0 ? (shelves.grammarRead, shelves.grammarPoints) : nil
-        case .vocabulary, .compose, .text:
-            guard let step = shelves.nextStep, step.required > 0,
-                  [.buildVocabulary, .learnKanji, .readingListening].contains(step.stage) else { return nil }
-            return (step.current, step.required)
-        case .sakura: return nil
-        }
+    private var kanaCount: (current: Int, total: Int)? {
+        guard shelf == .kana else { return nil }
+        let table = shelves.kanaGroups.flatMap(\.characters)
+        return (table.filter { shelves.plant($0.character)?.isKnown ?? false }.count, table.count)
     }
 }
 

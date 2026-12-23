@@ -69,7 +69,7 @@ struct GrammarListView: View {
         let known = points.filter { read.contains($0.id) }.count
         let spoken: LocalizedStringKey = "Study.Grammar.Read \(known) \(points.count)"
         return VStack(alignment: .leading, spacing: IkeruTheme.Spacing.sm) {
-            Text("Study.Grammar")
+            LivingLabel(.grammar, "Study.Grammar", alignment: .leading, helpSize: 14)
                 .font(.ikeruHeading1)
                 .foregroundStyle(Color.ikeruTextPrimary)
                 .accessibilityAddTraits(.isHeader)

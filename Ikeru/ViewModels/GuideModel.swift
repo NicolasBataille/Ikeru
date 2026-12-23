@@ -300,9 +300,10 @@ enum SessionLength {
     @MainActor static func minutes(defaults: UserDefaults = .standard) -> Int {
         if let once { return once }
         let chosen = defaults.integer(forKey: key)
-        if chosen > 0 { return chosen }
-        return ActiveProfileResolver.activeProfileID()
+        let usual = chosen > 0 ? chosen : ActiveProfileResolver.activeProfileID()
             .flatMap(GuideMemoryStore(defaults: defaults).load)?.minutes ?? Guide.usualMinutes
+        // The first one after a long absence asks for little.
+        return GuideModel.shared.view.isQuiet ? min(usual, Guide.returnMinutes) : usual
     }
 
     static func follow(_ minutes: Int, defaults: UserDefaults = .standard) {

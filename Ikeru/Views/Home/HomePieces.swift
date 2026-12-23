@@ -171,6 +171,8 @@ struct HomeReason: View {
     let isRestDay: Bool
     /// Words and patterns fade too, and are not « characters ».
     var isAboutCharacters = true
+    /// Back after a long absence: no count of what was missed.
+    var isQuiet = false
 
     @Environment(\.locale) private var locale
     @Environment(\.interfaceReading) private var reading
@@ -222,6 +224,7 @@ struct HomeReason: View {
         if isRestDay { return "Home.Reason.Rest" }
         return switch reason {
         case .firstSteps: "Home.Reason.First"
+        case .comeback where isQuiet: "Home.Reason.Return"
         case .comeback(_, let fading):
             isAboutCharacters ? "Home.Reason.Comeback \(fading)" : "Home.Reason.Comeback.Memories \(fading)"
         case .fading(let count), .mixed(let count, _):

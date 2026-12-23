@@ -116,7 +116,7 @@ struct TextImportCaptureView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: IkeruTheme.Spacing.xs) {
-            Text("Study.Text")
+            LivingLabel(.texts, "Study.Text", alignment: .leading, helpSize: 14)
                 .font(.ikeruHeading1)
                 .foregroundStyle(Color.ikeruTextPrimary)
                 .accessibilityAddTraits(.isHeader)

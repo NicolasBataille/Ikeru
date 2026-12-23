@@ -7,6 +7,10 @@ import SwiftData
 /// come every evening for N days. The course, the memory and the guide are the
 /// real ones, played day after day, so what the app shows is what such a
 /// learner would really see.
+///
+/// `-mockAway=9`: nothing for the last nine days. `-mockMixUp`: ぬ and め are
+/// taken for each other. `-mockStubborn`: か never holds. `-mockBefore`: a
+/// learner from before the guide, for whom everything is open.
 @MainActor
 enum JourneyFixture {
     private struct Item {
@@ -40,7 +44,9 @@ enum JourneyFixture {
             vocabulary: await content.vocabularyByLevel(.n5), kanji: await content.kanjiByLevel(.n5),
             grammar: await content.grammarClozes(for: .n5)
         )
-        let (items, logs, memory) = play(days, along: path, now: Date())
+        let last = Date().addingTimeInterval(-86_400 * Double(AppEnvironment.intArg("mockAway") ?? 0))
+        var (items, logs, memory) = play(days, along: path, now: last)
+        if AppEnvironment.hasFlag("mockBefore") { memory = GuideMemory(start: .before) }
         save(items, logs, of: profile, in: context)
         StudySetStore.choose(Set(KanaGroup.allCases.filter { group in
             items.contains { $0.front == group.characters.first?.character }
@@ -142,6 +148,14 @@ enum JourneyFixture {
                 if BasicsLesson.due(for: cards, learner: seen.learner, memory: memory) == lesson {
                     memory.lessons.insert(lesson.rawValue)
                 }
+            }
+        }
+        // Mistakes of these last evenings, for the offers that answer them.
+        let missed = (AppEnvironment.hasFlag("mockMixUp") ? ["ぬ", "め"] : []) + (AppEnvironment.hasFlag("mockStubborn") ? ["か"] : [])
+        for evening in 1...3 {
+            for sign in missed {
+                guard let index = items.firstIndex(where: { $0.front == sign && $0.state.reps > 0 }) else { continue }
+                answer(index, .again, at: now.addingTimeInterval(-86_400 * Double(evening) + 60))
             }
         }
         return (items, logs, memory)

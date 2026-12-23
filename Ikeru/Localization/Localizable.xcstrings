@@ -23708,16 +23708,17 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Read your own text"
+            "value" : "Read a text"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lire ton texte"
+            "value" : "Lire un texte"
           }
         }
-      }
+      },
+      "extractionState" : "manual"
     },
     "Study.Text.Count %lld" : {
       "localizations" : {
@@ -23764,16 +23765,17 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Paste it or take a photo"
+            "value" : "Paste one, or take a photo"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Colle-le ou prends-le en photo"
+            "value" : "Colle un texte, ou prends-le en photo"
           }
         }
-      }
+      },
+      "extractionState" : "manual"
     },
     "Study.Text.Waiting" : {
       "localizations" : {
@@ -29821,6 +29823,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les mots dans l’ordre du cours"
+          }
+        }
+      }
+    },
+    "Home.Reason.Return" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welcome back. Let’s ease in."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te revoilà. On reprend en douceur."
           }
         }
       }

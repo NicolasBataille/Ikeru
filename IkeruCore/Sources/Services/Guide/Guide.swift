@@ -36,6 +36,8 @@ public enum Guide {
     static let absence = 7
     /// A session is planned for this long unless the learner says otherwise.
     public static let usualMinutes = 15
+    /// The first session back after such an absence.
+    public static let returnMinutes = 5
 
     /// Looks, decides, and returns what to show with what to remember.
     public static func look(

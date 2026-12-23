@@ -245,7 +245,8 @@ struct HomeView: View {
                     VStack(alignment: .leading, spacing: IkeruTheme.Spacing.lg) {
                         HomeReason(
                             name: vm.displayName, reason: vm.reason, isRestDay: vm.restDayActive,
-                            isAboutCharacters: vm.todayCharacters.allSatisfy { $0.isNew || $0.isCharacter }
+                            isAboutCharacters: vm.todayCharacters.allSatisfy { $0.isNew || $0.isCharacter },
+                            isQuiet: guide?.view.isQuiet ?? false
                         )
                         if !vm.todayCharacters.isEmpty {
                             TodayCharacters(characters: vm.todayCharacters)

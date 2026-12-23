@@ -97,7 +97,7 @@ struct VocabularyDictionaryView: View {
     private func header(_ vm: VocabularyDictionaryViewModel) -> some View {
         VStack(alignment: .leading, spacing: IkeruTheme.Spacing.md) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Study.Words")
+                LivingLabel(.words, "Study.Words", alignment: .leading, helpSize: 14)
                     .font(.ikeruHeading1)
                     .foregroundStyle(Color.ikeruTextPrimary)
                     .accessibilityAddTraits(.isHeader)

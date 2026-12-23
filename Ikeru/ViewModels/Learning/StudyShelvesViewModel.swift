@@ -31,9 +31,8 @@ enum StudyShelf: String, CaseIterable, Identifiable {
         if hasSharedText { return .text }
         return switch stage {
         case .learnHiragana, .learnKatakana, nil: .kana
-        case .buildVocabulary: .vocabulary
-        // Kanji have no shelf of their own: they are studied in a session.
-        case .learnKanji: .compose
+        // Kanji have no shelf of their own: they live in the words.
+        case .buildVocabulary, .learnKanji: .vocabulary
         case .studyGrammar: .grammar
         case .readingListening: .text
         case .converseWithSakura: .sakura

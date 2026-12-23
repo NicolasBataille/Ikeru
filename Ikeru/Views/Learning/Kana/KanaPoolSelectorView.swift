@@ -155,7 +155,13 @@ struct KanaPoolSelectorView: View {
             VStack(alignment: .leading, spacing: IkeruTheme.Spacing.lg) {
                 VStack(alignment: .leading, spacing: IkeruTheme.Spacing.sm) {
                     HStack(alignment: .firstTextBaseline) {
-                        Text(isFirstChoice ? "Kana.Pool.FirstTitle" : "Study.Kana")
+                        Group {
+                            if isFirstChoice {
+                                Text("Kana.Pool.FirstTitle")
+                            } else {
+                                LivingLabel(.signs, "Study.Kana", alignment: .leading, helpSize: 14)
+                            }
+                        }
                             .font(.ikeruHeading1)
                             .foregroundStyle(Color.ikeruTextPrimary)
                             .fixedSize(horizontal: false, vertical: true)
