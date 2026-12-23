@@ -1,3 +1,4 @@
+import AppIntents
 import SwiftUI
 import SwiftData
 import IkeruCore
@@ -155,6 +156,10 @@ struct IkeruApp: App {
         // first launch after the update. Normal launches find nothing to
         // adopt and pay one predicate fetch per table.
         Self.adoptUnownedRows(in: modelContainer)
+
+        // Siri and Shortcuts read the same store as the app.
+        let container = modelContainer
+        AppDependencyManager.shared.add(dependency: container)
 
         // Initialise the AssetCache synchronously so the first body evaluation
         // already sees a non-nil environment value. AssetCache init is pure
@@ -318,7 +323,7 @@ struct IkeruApp: App {
         guard url.scheme == "ikeru" else { return }
         switch url.host {
         case "review":
-            NotificationCenter.default.post(name: .startReviewFromShortcut, object: nil)
+            ShortcutRequest.ask(.session)
         default:
             Logger.ui.info("Unhandled deep link host: \(url.host ?? "nil", privacy: .public)")
         }

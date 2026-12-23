@@ -11,9 +11,14 @@ struct SakuraView: View {
 
     @State private var current: GuidedTalk?
     @State private var done = GuidedTalkJournal.done
+    @State private var own = OwnTalks.all()
+    @State private var path = NavigationPath()
+    @State private var talkToRemove: GuidedTalk?
     @Environment(\.locale) private var locale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
+
+    private enum Door: Hashable { case free, notebook }
 
     private let talks = GuidedTalk.library
     private var language: ContentLanguage { ContentLanguage(locale: locale) }
@@ -21,8 +26,27 @@ struct SakuraView: View {
     private var recommended: GuidedTalk? { talks.first { !done.contains($0.id) } ?? talks.first }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             hub.toolbar(.hidden, for: .navigationBar)
+                .navigationDestination(for: Door.self) { door in
+                    switch door {
+                    case .free: FreeTalk(makeConversation: makeConversation)
+                    case .notebook: NotebookView { talk in
+                        own = OwnTalks.all()
+                        path = NavigationPath()
+                        show(talk)
+                    }
+                    }
+                }
+        }
+        .confirmationDialog(
+            "Sakura.Own.Remove.Title", isPresented: Binding(get: { talkToRemove != nil }, set: { if !$0 { talkToRemove = nil } }),
+            titleVisibility: .visible, presenting: talkToRemove
+        ) { talk in
+            Button("Sakura.Own.Remove", role: .destructive) {
+                OwnTalks.remove(talk)
+                withAnimation { own = OwnTalks.all() }
+            }
         }
         .overlay {
             if let current {
@@ -57,6 +81,7 @@ struct SakuraView: View {
                         feature(recommended).padding(.horizontal, 24)
                     }
                     list.padding(.horizontal, 24).padding(.top, 34)
+                    ownTalks.padding(.horizontal, 24).padding(.top, 34)
                     free.padding(.horizontal, 24).padding(.top, 34)
                 }
                 .containerRelativeFrame(.horizontal)
@@ -144,6 +169,32 @@ struct SakuraView: View {
         .overlay(alignment: .bottom) { IkeruDivider() }
     }
 
+    /// Encounters written for this learner by the AI of their choice.
+    private var ownTalks: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("Sakura.Own").font(.ikeruHeading2).foregroundStyle(Color.ikeruTextPrimary)
+            Text("Sakura.Own.Body")
+                .font(.ikeruBody)
+                .foregroundStyle(Color.ikeruTextSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 4)
+                .padding(.bottom, 10)
+            ForEach(own) { talk in
+                Button { show(talk) } label: { row(talk) }
+                    .buttonStyle(.plain)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityAddTraits(.isButton)
+                    .contextMenu {
+                        Button("Sakura.Own.Remove", systemImage: "trash", role: .destructive) { talkToRemove = talk }
+                    }
+            }
+            NavigationLink(value: Door.notebook) { Text("Sakura.Own.Ask").frame(maxWidth: .infinity) }
+                .ikeruButtonStyle(.secondary)
+                .padding(.top, own.isEmpty ? 2 : 14)
+                .accessibilityIdentifier("sakura.notebook")
+        }
+    }
+
     private var free: some View {
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
@@ -151,11 +202,7 @@ struct SakuraView: View {
                 Text("Sakura.Free.Body").font(.ikeruBody).foregroundStyle(Color.ikeruTextSecondary)
             }
             .fixedSize(horizontal: false, vertical: true)
-            NavigationLink {
-                FreeTalk(makeConversation: makeConversation)
-            } label: {
-                Text("Sakura.Free.Open").frame(maxWidth: .infinity)
-            }
+            NavigationLink(value: Door.free) { Text("Sakura.Free.Open").frame(maxWidth: .infinity) }
             .ikeruButtonStyle(.secondary)
             .accessibilityIdentifier("sakura.free")
         }

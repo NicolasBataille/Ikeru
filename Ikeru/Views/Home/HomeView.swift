@@ -132,6 +132,7 @@ struct HomeView: View {
             // Also covers opening the app already caught-up (the state can be
             // reached without a session ending this launch).
             evaluateCaughtUpExplainer()
+            answerShortcut()
             if AppEnvironment.hasFlag("autoStartSession") {
                 startSession()
             }
@@ -150,13 +151,9 @@ struct HomeView: View {
         .onChange(of: dailyTermEnabled) { _, _ in
             Task { await dailyTermViewModel?.load() }
         }
-        .onReceive(NotificationCenter.default.publisher(for: .startQuizFromShortcut)) { _ in
+        .onReceive(NotificationCenter.default.publisher(for: .askedByShortcut)) { _ in
             initializeViewModels()
-            startSession()
-        }
-        .onReceive(NotificationCenter.default.publisher(for: .startReviewFromShortcut)) { _ in
-            initializeViewModels()
-            startSession()
+            answerShortcut()
         }
         .onReceive(NotificationCenter.default.publisher(for: .openDailyTerm)) { _ in
             Task {
@@ -472,6 +469,15 @@ struct HomeView: View {
     /// empty vocabulary pool rather than crashing.
     private static func makeContentRepository() -> ContentRepository? {
         BundledContent.makeRepository()
+    }
+
+    /// Siri or a shortcut asked for something, perhaps before this screen existed.
+    private func answerShortcut() {
+        switch ShortcutRequest.take() {
+        case .session: startSession()
+        case .sakura: isSeeingSakura = true
+        case nil: break
+        }
     }
 
     private func startSession() {

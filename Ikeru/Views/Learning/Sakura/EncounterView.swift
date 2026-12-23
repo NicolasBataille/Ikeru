@@ -99,9 +99,12 @@ extension GuidedTalk {
 
 /// Which conversations have been finished, per profile.
 enum GuidedTalkJournal {
-    private static var key: String { "ikeru.talks.done.\(ActiveProfileResolver.activeProfileID()?.uuidString ?? "")" }
+    private static var key: String { key(for: ActiveProfileResolver.activeProfileID()) }
+    private static func key(for profile: UUID?) -> String { "ikeru.talks.done.\(profile?.uuidString ?? "")" }
 
     static var done: Set<String> { Set(UserDefaults.standard.stringArray(forKey: key) ?? []) }
+
+    static func clear(profileID: UUID) { UserDefaults.standard.removeObject(forKey: key(for: profileID)) }
 
     static func markDone(_ id: String) {
         UserDefaults.standard.set(done.union([id]).sorted(), forKey: key)

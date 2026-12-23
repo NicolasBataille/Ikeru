@@ -130,7 +130,7 @@ struct NameEntryView: View {
         Task { @MainActor in
             // UIKit drops a cover presented while another one is leaving.
             try? await Task.sleep(for: .milliseconds(900))
-            NotificationCenter.default.post(name: .startReviewFromShortcut, object: nil)
+            ShortcutRequest.ask(.session)
         }
     }
 

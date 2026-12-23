@@ -182,6 +182,11 @@ public final class ProfileViewModel {
         // with the SwiftData delete below and would otherwise linger forever.
         MasteryBookSnapshotStore.clear(profileID: deletedID)
 
+        // And for the encounters with Sakura: which are done, and the ones
+        // written for this learner, which are files.
+        GuidedTalkJournal.clear(profileID: deletedID)
+        OwnTalks.clear(profileID: deletedID)
+
         do {
             try modelContext.save()
             allProfiles.removeAll { $0.id == profile.id }

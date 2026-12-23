@@ -105,10 +105,7 @@ struct MainTabView: View {
         .onAppear {
             initializeDisplayModeRepo()
         }
-        .onReceive(NotificationCenter.default.publisher(for: .startQuizFromShortcut)) { _ in
-            selectedTab = .practice
-        }
-        .onReceive(NotificationCenter.default.publisher(for: .startReviewFromShortcut)) { _ in
+        .onReceive(NotificationCenter.default.publisher(for: .askedByShortcut)) { _ in
             selectedTab = .practice
         }
         .onReceive(NotificationCenter.default.publisher(for: .openGarden)) { _ in

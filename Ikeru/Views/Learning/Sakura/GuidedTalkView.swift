@@ -420,7 +420,7 @@ private struct TalkEnding: View {
                     .foregroundStyle(Color.ikeruTextPrimary)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("talk.ending")
-                Text("Talk.End.Score \(session.firstTries) \(Int(session.answers))")
+                Text("Talk.End.Score \(Int(session.firstTries)) \(Int(session.answers))")
                     .font(.ikeruBodyLarge)
                     .foregroundStyle(Color.ikeruTextSecondary)
             }
