@@ -208,6 +208,8 @@ public final class HomeViewModel {
     /// on Home, which fire together on first appear — without this, two
     /// concurrent runs could race the study-set gate and the preview compose.
     private var isLoadingData = false
+    /// Something changed while a load was running: what it read may be stale.
+    private var needsAnotherLoad = false
 
     /// Whether Home should show 「今日は休 / Rest day」 instead of the
     /// session CTA. Driven by `RestDayDetector.shouldShowRestDay(...)`.
@@ -400,13 +402,23 @@ public final class HomeViewModel {
     /// Loads all home screen data from local SwiftData.
     /// Called on .onAppear to refresh after session completion.
     public func loadData() async {
-        // Serialize overlapping loads (see `isLoadingData`): the first call runs
-        // the full load; a concurrent second one returns rather than racing the
-        // seed. Sequential calls (e.g. refresh-on-return) are unaffected.
-        if isLoadingData { return }
+        // Serialize overlapping loads (see `isLoadingData`): a concurrent call
+        // returns rather than racing the first, which then reads once more. A
+        // profile switched during a load would otherwise leave Home on the
+        // previous learner.
+        if isLoadingData {
+            needsAnotherLoad = true
+            return
+        }
         isLoadingData = true
         defer { isLoadingData = false }
+        repeat {
+            needsAnotherLoad = false
+            await loadOnce()
+        } while needsAnotherLoad
+    }
 
+    private func loadOnce() async {
         let startTime = CFAbsoluteTimeGetCurrent()
 
         await loadProfile()

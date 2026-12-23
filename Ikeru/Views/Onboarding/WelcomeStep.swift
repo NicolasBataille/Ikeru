@@ -13,7 +13,6 @@ struct WelcomeStep: View {
 
     @State private var name = ""
     @FocusState private var isNameFieldFocused: Bool
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     private static let continueID = "welcome.continue"
 
@@ -29,18 +28,25 @@ struct WelcomeStep: View {
             GeometryReader { screen in
                 ScrollViewReader { scroll in
                     ScrollView(showsIndicators: false) {
+                        // The words and buttons take their room first, the
+                        // print what is left: on a small iPhone the Apple
+                        // button must not start below the screen.
                         VStack(alignment: .leading, spacing: 0) {
-                            print(screen)
+                            print(screen).layoutPriority(1)
                             VStack(alignment: .leading, spacing: IkeruTheme.Spacing.lg) {
                                 words
                                 nameField
                                 continueButton.id(Self.continueID)
-                                Spacer(minLength: 0)
-                                restoreSection
                             }
                             .padding(.horizontal, IkeruTheme.Spacing.lg)
                             .padding(.top, IkeruTheme.Spacing.md)
-                            .padding(.bottom, screen.safeAreaInsets.bottom + IkeruTheme.Spacing.md)
+                            .layoutPriority(2)
+                            Spacer(minLength: 0)
+                            restoreSection
+                                .padding(.horizontal, IkeruTheme.Spacing.lg)
+                                .padding(.top, IkeruTheme.Spacing.lg)
+                                .padding(.bottom, screen.safeAreaInsets.bottom + IkeruTheme.Spacing.md)
+                                .layoutPriority(2)
                         }
                         .frame(minHeight: screen.size.height + screen.safeAreaInsets.top + screen.safeAreaInsets.bottom)
                         .contentShape(Rectangle())
@@ -65,13 +71,14 @@ struct WelcomeStep: View {
     // MARK: - The bare garden
 
     private func print(_ screen: GeometryProxy) -> some View {
-        EstampeView(garden: .empty, horizon: 0.68, fade: 0.18)
-            .frame(height: max(180, screen.size.height * (typeSize.isAccessibilitySize ? 0.22 : 0.40)) + screen.safeAreaInsets.top)
+        let top = screen.safeAreaInsets.top
+        return EstampeView(garden: .empty, horizon: 0.68, fade: 0.18)
+            .frame(minHeight: 150 + top, maxHeight: max(150, screen.size.height * 0.40) + top)
             .overlay(alignment: .topLeading) {
                 // 庭の中, "in the garden".
                 TitleSlip(characters: "庭の中")
                     .padding(.leading, IkeruTheme.Spacing.lg)
-                    .padding(.top, screen.safeAreaInsets.top + 6)
+                    .padding(.top, top + 6)
             }
     }
 

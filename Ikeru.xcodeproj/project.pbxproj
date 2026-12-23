@@ -375,6 +375,7 @@
 		FA7ADD21B98D1E06BDA5797A /* StrokeCaptureLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8CF203CF507A1D60F579608 /* StrokeCaptureLog.swift */; };
 		E994B9368ABAC6ADBE2F0B9B /* RigSettingsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69BDFCA5EDC795A99E53EB01 /* RigSettingsViewModel.swift */; };
 		664B5F2BA9FC359413ED0754 /* GrammarReadingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FFC9D26D20DB7C72B667C13 /* GrammarReadingsTests.swift */; };
+		CD2A5EBF2991374E8153772B /* HomeReloadTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D832881167C32863BDD2F025 /* HomeReloadTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -787,6 +788,7 @@
 		E8CF203CF507A1D60F579608 /* StrokeCaptureLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StrokeCaptureLog.swift; sourceTree = "<group>"; };
 		69BDFCA5EDC795A99E53EB01 /* RigSettingsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RigSettingsViewModel.swift; sourceTree = "<group>"; };
 		6FFC9D26D20DB7C72B667C13 /* GrammarReadingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrammarReadingsTests.swift; sourceTree = "<group>"; };
+		D832881167C32863BDD2F025 /* HomeReloadTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeReloadTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -1082,6 +1084,7 @@
 		7344ECA701F647E161A3F97A /* IkeruTests */ = {
 			isa = PBXGroup;
 			children = (
+				D832881167C32863BDD2F025 /* HomeReloadTests.swift */,
 				6FFC9D26D20DB7C72B667C13 /* GrammarReadingsTests.swift */,
 				F53A950413204BC61C1F05EB /* DrillComebackTests.swift */,
 				0F0B26B81DCE54D028ED5DE9 /* GrammarInSessionTests.swift */,
@@ -1920,6 +1923,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				CD2A5EBF2991374E8153772B /* HomeReloadTests.swift in Sources */,
 				664B5F2BA9FC359413ED0754 /* GrammarReadingsTests.swift in Sources */,
 				A925EBE42B3291FE9464033E /* DrillComebackTests.swift in Sources */,
 				E9BBF353E74DF37D4649707F /* GrammarInSessionTests.swift in Sources */,
