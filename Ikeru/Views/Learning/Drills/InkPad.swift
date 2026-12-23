@@ -56,6 +56,12 @@ struct InkPad: View {
             DragGesture(minimumDistance: 0, coordinateSpace: .local)
                 .onChanged { current.append(clamp($0.location)) }
                 .onEnded { _ in
+                    #if IKERU_DEV_TOOLS
+                    StrokeCaptureLog.capture(
+                        current.map { CGPoint(x: $0.x * Self.box / size, y: $0.y * Self.box / size) },
+                        strokeIndex: strokes.count, viewBox: (Int(Self.box), Int(Self.box))
+                    )
+                    #endif
                     onStroke(current)
                     current = []
                 },
