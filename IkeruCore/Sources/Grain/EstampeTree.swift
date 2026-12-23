@@ -43,7 +43,7 @@ struct EstampeTree: Sendable {
     init(spec: EstampeSpec, horizonRow: Int) {
         let corner = SIMD2(Float(spec.width), Float(spec.height))
         size = corner
-        let unit = min(corner.x, corner.y * 1.04)
+        let unit = max(1, min(corner.x, corner.y * 1.04))
         var random = GrainRandom(seed: spec.seed)
         var limbs: [Limb] = []
         var raw: [SIMD2<Float>] = []

@@ -15,7 +15,7 @@ public enum IkeruPaper {
     // Inks
     public static let textPrimary: UInt32 = 0x14203A
     public static let textSecondary: UInt32 = 0x434D66
-    public static let textTertiary: UInt32 = 0x5D667C
+    public static let textTertiary: UInt32 = 0x5B647A
 
     // Accents
     public static let primaryAccent: UInt32 = 0x1C4A82    // bero-ai, Prussian blue
