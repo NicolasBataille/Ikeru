@@ -119,12 +119,12 @@ struct SwipeTutorialView: View {
         .frame(width: 168, height: 224)
         .background(
             RoundedRectangle(cornerRadius: IkeruTheme.Radius.md, style: .continuous)
-                .fill(.ultraThinMaterial)
+                .fill(Color.ikeruSurface)
         )
         .overlay(
             RoundedRectangle(cornerRadius: IkeruTheme.Radius.md, style: .continuous)
                 .strokeBorder(
-                    (activeDirection?.color ?? Color.white.opacity(0.15)),
+                    (activeDirection?.color ?? Color.ikeruTextPrimary.opacity(0.15)),
                     lineWidth: activeDirection == nil ? 1 : 3
                 )
         )

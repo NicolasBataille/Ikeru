@@ -45,7 +45,6 @@ struct MessageBubbleChrome<Content: View>: View {
         content()
             .padding(padding)
             .background { backgroundFill }
-            .sumiCorners(color: cornerColor, size: 7, weight: 1.1, inset: sumiInset)
     }
 
     @ViewBuilder
@@ -54,11 +53,11 @@ struct MessageBubbleChrome<Content: View>: View {
         case .companion:
             // Quiet ink fill — matches TatamiRoom .standard
             Rectangle()
-                .fill(Color(red: 0.102, green: 0.102, blue: 0.133).opacity(0.78))
+                .fill(Color.ikeruSunken)
         case .user:
             // Warmer gold-tinted ink so the sender reads at a glance
             Rectangle()
-                .fill(Color(red: 0.122, green: 0.102, blue: 0.071).opacity(0.82))
+                .fill(Color.ikeruSurface)
         }
     }
 
@@ -198,7 +197,7 @@ struct ConversationBubbleView: View {
             Text(showTranslation ? "Hide translation" : "Show translation")
                 .font(.ikeruCaption)
         }
-        .foregroundStyle(.white.opacity(showTranslation ? 0.35 : 0.5))
+        .foregroundStyle(Color.ikeruTextPrimary.opacity(showTranslation ? 0.35 : 0.5))
     }
 
     // MARK: - Corrections
@@ -234,7 +233,7 @@ struct ConversationBubbleView: View {
     private var timestampLabel: some View {
         Text(message.timestamp, style: .time)
             .font(.ikeruCaption)
-            .foregroundStyle(.white.opacity(0.4))
+            .foregroundStyle(Color.ikeruTextPrimary.opacity(0.4))
     }
 
     // MARK: - Styling
@@ -246,9 +245,9 @@ struct ConversationBubbleView: View {
     private var textColor: Color {
         switch message.role {
         case .user:
-            return .white
+            return .ikeruTextPrimary
         case .assistant:
-            return Color(hex: IkeruTheme.Colors.kanjiText)
+            return Color.ikeruKanjiText
         case .system:
             return .ikeruTextSecondary
         }
@@ -267,11 +266,11 @@ private struct CorrectionItemView: View {
     /// sentenceView() gives the message body, otherwise learners see the raw
     /// parentheses on the app's flagship correction feature.
     private var originalColor: Color {
-        Color(hex: IkeruTheme.Colors.secondaryAccent).opacity(0.8)
+        Color.ikeruSecondaryAccent.opacity(0.8)
     }
 
     private var correctedColor: Color {
-        Color(hex: IkeruTheme.Colors.success)
+        Color.ikeruSuccess
     }
 
     var body: some View {
@@ -343,18 +342,18 @@ private struct VocabularyChipView: View {
                 Text(hint.word)
                     .font(.ikeruCaption)
                     .fontWeight(.medium)
-                    .foregroundStyle(Color(hex: IkeruTheme.Colors.primaryAccent))
+                    .foregroundStyle(Color.ikeruPrimaryAccent)
             }
             .padding(.horizontal, IkeruTheme.Spacing.sm)
             .padding(.vertical, IkeruTheme.Spacing.xs)
             .background(
-                Color(hex: IkeruTheme.Colors.primaryAccent).opacity(0.12)
+                Color.ikeruPrimaryAccent.opacity(0.12)
             )
             .clipShape(Capsule())
             .overlay(
                 Capsule()
                     .strokeBorder(
-                        Color(hex: IkeruTheme.Colors.primaryAccent).opacity(0.3),
+                        Color.ikeruPrimaryAccent.opacity(0.3),
                         lineWidth: 0.5
                     )
             )

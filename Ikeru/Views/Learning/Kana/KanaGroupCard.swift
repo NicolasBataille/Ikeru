@@ -61,7 +61,7 @@ struct KanaGroupCard: View {
                 .fill(isSelected ? Color.ikeruPrimaryAccent.opacity(0.85) : Color.clear)
                 .frame(width: 18, height: 18)
                 .overlay(
-                    Rectangle().strokeBorder(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(
                         isSelected ? Color.ikeruPrimaryAccent : TatamiTokens.goldDim.opacity(0.6),
                         lineWidth: 1.2
                     )

@@ -26,15 +26,14 @@ struct PlaybackRateSelector: View {
         .padding(.vertical, isCompact ? IkeruTheme.Spacing.xs : IkeruTheme.Spacing.sm)
         .background {
             ZStack {
-                Rectangle().fill(.ultraThinMaterial)
-                Rectangle().fill(Color(red: 0.102, green: 0.102, blue: 0.133).opacity(0.6))
+                RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.ikeruSurface)
+                Rectangle().fill(Color.ikeruSunken)
             }
         }
         .overlay {
             Rectangle()
                 .strokeBorder(TatamiTokens.goldDim.opacity(0.5), lineWidth: 1)
         }
-        .sumiCorners(color: TatamiTokens.goldDim, size: 8, weight: 1.0)
         .sensoryFeedback(.selection, trigger: selectionTrigger)
     }
 
@@ -51,12 +50,12 @@ struct PlaybackRateSelector: View {
             Text(rate.displayLabel)
                 .font(isCompact ? .ikeruCaption : .ikeruBody)
                 .fontWeight(isSelected ? .bold : .regular)
-                .foregroundStyle(isSelected ? Color(red: 0.102, green: 0.078, blue: 0.055) : .ikeruTextSecondary)
+                .foregroundStyle(isSelected ? Color.ikeruOnAccent : .ikeruTextSecondary)
                 .padding(.horizontal, isCompact ? IkeruTheme.Spacing.sm : IkeruTheme.Spacing.md)
                 .padding(.vertical, isCompact ? IkeruTheme.Spacing.xs : IkeruTheme.Spacing.sm)
                 .background {
                     if isSelected {
-                        LinearGradient.ikeruGold
+                        Color.ikeruPrimaryAccent
                     }
                 }
                 .contentShape(Rectangle())

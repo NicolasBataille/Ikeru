@@ -28,14 +28,8 @@ struct SakuraMark: View {
                         endPoint: .bottomTrailing
                     )
                 )
-                .overlay(Rectangle().strokeBorder(TatamiTokens.goldDim, lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim, lineWidth: 1))
                 .frame(width: size, height: size)
-                .sumiCorners(
-                    color: .ikeruPrimaryAccent,
-                    size: cornerSize,
-                    weight: 1.1,
-                    inset: -1
-                )
 
             Text("\u{685C}") // 桜 — canonical Sakura crest
                 .font(.system(size: size * 0.55, weight: .light, design: .serif))

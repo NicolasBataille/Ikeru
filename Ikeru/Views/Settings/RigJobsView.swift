@@ -136,12 +136,11 @@ private struct RigJobRow: View {
         Text(job.status.uppercased())
             .font(.ikeruMicro)
             .ikeruTracking(.micro)
-            .foregroundStyle(.white)
+            .foregroundStyle(Color.ikeruTextPrimary)
             .padding(.horizontal, 8)
             .padding(.vertical, 2)
             .background(statusColor(for: job.status).opacity(0.18))
-            .overlay(Rectangle().strokeBorder(statusColor(for: job.status).opacity(0.7), lineWidth: 0.8))
-            .sumiCorners(color: TatamiTokens.goldDim, size: 4, weight: 0.9)
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(statusColor(for: job.status).opacity(0.7), lineWidth: 0.8))
     }
 }
 
@@ -192,12 +191,11 @@ private struct RigJobDetailSheet: View {
                 Text(job.status.uppercased())
                     .font(.ikeruMicro)
                     .ikeruTracking(.micro)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.ikeruTextPrimary)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 2)
                     .background(statusColor(for: job.status).opacity(0.18))
-                    .overlay(Rectangle().strokeBorder(statusColor(for: job.status).opacity(0.7), lineWidth: 0.8))
-                    .sumiCorners(color: TatamiTokens.goldDim, size: 4, weight: 0.9)
+                    .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(statusColor(for: job.status).opacity(0.7), lineWidth: 0.8))
 
                 Text(elapsedString(from: job.createdAt))
                     .font(.ikeruMicro)

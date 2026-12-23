@@ -63,13 +63,13 @@ struct GradeButtonsView: View {
                   color: TatamiTokens.vermilion, identifierSlug: "again"),
             // 難
             .init(grade: .hard, kanji: "\u{96E3}", label: "Hard",
-                  color: Color(red: 0.627, green: 0.451, blue: 0.302), identifierSlug: "hard"),
+                  color: .ikeruWarning, identifierSlug: "hard"),
             // 良
             .init(grade: .good, kanji: "\u{826F}", label: "Good",
                   color: Color.ikeruPrimaryAccent, identifierSlug: "good"),
             // 易
             .init(grade: .easy, kanji: "\u{6613}", label: "Easy",
-                  color: Color(red: 0.616, green: 0.729, blue: 0.486), identifierSlug: "easy")
+                  color: Color.ikeruSuccess, identifierSlug: "easy")
         ]
     }
 
@@ -100,11 +100,10 @@ struct GradeButtonsView: View {
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 14)
-                    .background(Color(red: 0.102, green: 0.102, blue: 0.133))
+                    .background(Color.ikeruSunken)
                     .overlay(alignment: .top) {
                         Rectangle().fill(spec.color).frame(height: 1)
                     }
-                    .sumiCorners(color: spec.color, size: 8, weight: 1.2, inset: -1)
                 }
                 .buttonStyle(.plain)
                 // Per-grade, not one shared identifier: unlike the kana

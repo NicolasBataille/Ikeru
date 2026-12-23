@@ -61,8 +61,6 @@ struct SessionProgressBar: View {
         }
         .frame(height: 6)
         .padding(.vertical, 4)
-        .overlay(alignment: .top) { FusumaRail(opacity: 0.6) }
-        .overlay(alignment: .bottom) { FusumaRail(opacity: 0.6, inverted: true) }
     }
 
     /// Returns the visible segment's filled state given the absolute progress.
@@ -80,7 +78,7 @@ struct SessionProgressBar: View {
             && progressFraction < nextSegmentFraction
 
         return ZStack {
-            Rectangle().fill(Color.white.opacity(0.08))
+            Rectangle().fill(Color.ikeruTextPrimary.opacity(0.08))
             if isFilled {
                 Rectangle().fill(
                     LinearGradient(
@@ -103,7 +101,7 @@ struct SessionProgressBar: View {
             }
         }
         .overlay(
-            Rectangle().strokeBorder(Color.white.opacity(0.06), lineWidth: 0.5)
+            RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.ikeruTextPrimary.opacity(0.06), lineWidth: 0.5)
         )
         .animation(
             .spring(response: 0.42, dampingFraction: 0.86),

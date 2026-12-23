@@ -73,7 +73,7 @@ struct VocabularyStudyView: View {
 
             Text(vocabulary.meaning)
                 .font(.ikeruHeading2)
-                .foregroundStyle(.white)
+                .foregroundStyle(Color.ikeruTextPrimary)
                 .multilineTextAlignment(.center)
         }
     }
@@ -90,7 +90,7 @@ struct VocabularyStudyView: View {
                 HStack {
                     Text("Example Sentences")
                         .font(.ikeruHeading3)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Color.ikeruTextPrimary)
 
                     Spacer()
 
@@ -147,6 +147,5 @@ private struct ExampleSentenceRow: View {
             Rectangle()
                 .strokeBorder(TatamiTokens.goldDim.opacity(0.3), lineWidth: 1)
         )
-        .sumiCorners(color: TatamiTokens.goldDim, size: 5, weight: 0.9)
     }
 }

@@ -88,8 +88,8 @@ struct OnboardingTourView: View {
                 Capsule()
                     .fill(
                         index == currentPage
-                            ? AnyShapeStyle(LinearGradient.ikeruGold)
-                            : AnyShapeStyle(Color.white.opacity(0.18))
+                            ? AnyShapeStyle(Color.ikeruPrimaryAccent)
+                            : AnyShapeStyle(Color.ikeruTextPrimary.opacity(0.18))
                     )
                     .frame(width: index == currentPage ? 24 : 8, height: 6)
                     .animation(.spring(response: 0.42, dampingFraction: 0.78), value: currentPage)

@@ -258,9 +258,8 @@ struct VocabularyEntryDetailView: View {
                             .background {
                                 Rectangle()
                                     .fill(Color.ikeruPrimaryAccent.opacity(0.10))
-                                    .overlay { Rectangle().strokeBorder(TatamiTokens.goldDim.opacity(0.3), lineWidth: 0.5) }
+                                    .overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.3), lineWidth: 0.5) }
                             }
-                            .sumiCorners(color: TatamiTokens.goldDim, size: 4, weight: 0.9)
 
                         VStack(alignment: .leading, spacing: 2) {
                             HStack {

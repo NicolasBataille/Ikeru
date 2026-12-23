@@ -134,9 +134,9 @@ struct ChatBubbleView: View {
     private var textColor: Color {
         switch variant {
         case .companion:
-            return Color(hex: IkeruTheme.Colors.kanjiText)
+            return Color.ikeruKanjiText
         case .user:
-            return .white
+            return .ikeruTextPrimary
         }
     }
 }
@@ -179,6 +179,6 @@ private struct RowWidthKey: PreferenceKey {
         }
         .padding(IkeruTheme.Spacing.md)
     }
-    .background(Color(hex: IkeruTheme.Colors.background))
+    .background(Color.ikeruBackground)
     .preferredColorScheme(.dark)
 }

@@ -66,7 +66,6 @@ struct DailyTermBanner: View {
             Rectangle()
                 .fill(Color.ikeruPrimaryAccent.opacity(0.18))
                 .frame(width: 36, height: 36)
-                .sumiCorners(color: Color.ikeruPrimaryAccent, size: 6, weight: 1.0)
             Image(systemName: "sparkles")
                 .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(Color.ikeruPrimaryAccent)
@@ -143,10 +142,9 @@ struct DailyTermRevealedPill: View {
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
             .background {
-                Rectangle().fill(.ultraThinMaterial)
-                    .overlay(Rectangle().strokeBorder(TatamiTokens.goldDim.opacity(0.5), lineWidth: 0.6))
+                RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.ikeruSurface)
+                    .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.5), lineWidth: 0.6))
             }
-            .sumiCorners(color: TatamiTokens.goldDim, size: 5, weight: 0.9)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

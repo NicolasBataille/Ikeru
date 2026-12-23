@@ -22,7 +22,7 @@ struct LevelUpView: View {
         Button(action: onDismiss) {
             ZStack {
                 Rectangle()
-                    .fill(.ultraThinMaterial)
+                    .fill(Color.ikeruSurface)
                     .ignoresSafeArea()
 
                 VStack(spacing: IkeruTheme.Spacing.xl) {

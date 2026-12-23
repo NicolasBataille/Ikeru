@@ -179,7 +179,7 @@ struct KanaPoolSelectorView: View {
             .padding(20)
             .background(
                 RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .fill(.ultraThinMaterial)
+                    .fill(Color.ikeruSurface)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 20, style: .continuous)
@@ -260,9 +260,8 @@ struct KanaPoolSelectorView: View {
                             .foregroundStyle(Color.ikeruTextPrimary)
                             .padding(.horizontal, 14)
                             .padding(.vertical, 8)
-                            .background(.ultraThinMaterial)
-                            .overlay(Rectangle().strokeBorder(TatamiTokens.goldDim.opacity(0.5), lineWidth: 1))
-                            .sumiCorners(color: TatamiTokens.goldDim, size: 6, weight: 1.1)
+                            .background(Color.ikeruSurface)
+                            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.5), lineWidth: 1))
                     }
                     .buttonStyle(.plain)
                 }
@@ -278,8 +277,7 @@ struct KanaPoolSelectorView: View {
                         .padding(.horizontal, 14)
                         .padding(.vertical, 8)
                         .background(Color.ikeruSurface.opacity(0.3))
-                        .overlay(Rectangle().strokeBorder(TatamiTokens.goldDim.opacity(0.25), lineWidth: 0.8))
-                        .sumiCorners(color: TatamiTokens.goldDim.opacity(0.5), size: 5, weight: 0.9)
+                        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.25), lineWidth: 0.8))
                 }
                 .buttonStyle(.plain)
             }
@@ -447,7 +445,7 @@ struct KanaPoolSelectorView: View {
         .frame(maxWidth: .infinity)
         .background {
             Rectangle()
-                .fill(.ultraThinMaterial)
+                .fill(Color.ikeruSurface)
                 .overlay(
                     LinearGradient(
                         colors: [Color.ikeruBackground.opacity(0.0), Color.ikeruBackground.opacity(0.6)],
@@ -630,9 +628,8 @@ struct KanaDrillPlaceholderView: View {
                                     .font(.system(size: 28, weight: .regular, design: .serif))
                                     .foregroundStyle(Color.ikeruTextPrimary)
                                     .frame(width: 56, height: 56)
-                                    .background(.ultraThinMaterial)
-                                    .overlay(Rectangle().strokeBorder(TatamiTokens.goldDim.opacity(0.4), lineWidth: 0.8))
-                                    .sumiCorners(color: TatamiTokens.goldDim, size: 5, weight: 1.0)
+                                    .background(Color.ikeruSurface)
+                                    .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.4), lineWidth: 0.8))
                             }
                         }
                     }

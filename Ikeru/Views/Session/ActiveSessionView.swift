@@ -156,7 +156,7 @@ struct ActiveSessionView: View {
                 VStack(spacing: IkeruTheme.Spacing.sm) {
                     Image(systemName: "arrow.uturn.left.circle")
                         .font(.system(size: 44, weight: .light))
-                        .foregroundStyle(LinearGradient.ikeruGold)
+                        .foregroundStyle(Color.ikeruPrimaryAccent)
 
                     Text("END SESSION")
                         .font(.ikeruMicro)
@@ -222,7 +222,7 @@ struct ActiveSessionView: View {
                             .foregroundStyle(Color.ikeruTextSecondary)
                             .frame(width: 36, height: 36)
                             .background {
-                                Circle().fill(.ultraThinMaterial)
+                                Circle().fill(Color.ikeruSurface)
                             }
                     }
                     .accessibilityLabel("End session")
@@ -284,7 +284,7 @@ struct ActiveSessionView: View {
 
     private var dragIndicatorPill: some View {
         Capsule()
-            .fill(Color.white.opacity(0.18))
+            .fill(Color.ikeruTextPrimary.opacity(0.18))
             .frame(width: 42, height: 4)
             .padding(.top, IkeruTheme.Spacing.sm)
     }
@@ -294,7 +294,7 @@ struct ActiveSessionView: View {
     private var pauseOverlay: some View {
         ZStack {
             Rectangle()
-                .fill(.ultraThinMaterial)
+                .fill(Color.ikeruSurface)
                 .ignoresSafeArea()
 
             VStack(spacing: IkeruTheme.Spacing.xl) {
@@ -303,7 +303,7 @@ struct ActiveSessionView: View {
                 VStack(spacing: IkeruTheme.Spacing.lg) {
                     Image(systemName: "pause.circle")
                         .font(.system(size: 64, weight: .light))
-                        .foregroundStyle(LinearGradient.ikeruGold)
+                        .foregroundStyle(Color.ikeruPrimaryAccent)
 
                     VStack(spacing: 6) {
                         Text("PAUSED")

@@ -560,12 +560,6 @@ private struct NameEntryStep: View {
         .padding(.vertical, IkeruTheme.Spacing.md)
         .padding(.horizontal, IkeruTheme.Spacing.lg)
         .background(Color.ikeruBackground.opacity(isNameFieldFocused ? 0.45 : 0.55))
-        .sumiCorners(
-            color: isNameFieldFocused ? .ikeruPrimaryAccent : TatamiTokens.goldDim,
-            size: 10,
-            weight: isNameFieldFocused ? 1.5 : 1.0,
-            inset: -1
-        )
         .animation(.spring(response: 0.32, dampingFraction: 0.86), value: isNameFieldFocused)
         .focused($isNameFieldFocused)
         .submitLabel(.continue)

@@ -29,10 +29,10 @@ enum SwipeDirection: Sendable, Equatable {
 
     var color: Color {
         switch self {
-        case .left: Color(hex: IkeruTheme.Colors.secondaryAccent) // vermillion
-        case .right: Color(hex: 0xFFB347) // amber
-        case .up: Color(hex: IkeruTheme.Colors.success) // jade
-        case .down: Color(hex: 0xFF8C42) // orange
+        case .left: Color.ikeruSecondaryAccent // vermillion
+        case .right: .ikeruWarning
+        case .up: Color.ikeruSuccess // jade
+        case .down: .ikeruWarning
         }
     }
 }

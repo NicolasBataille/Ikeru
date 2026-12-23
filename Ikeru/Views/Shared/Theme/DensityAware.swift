@@ -51,7 +51,6 @@ struct DensityAwareStatChip: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
         .background(tint.opacity(0.08))
-        .sumiCorners(color: tint, size: 6, weight: 1.0, inset: -1)
     }
 }
 

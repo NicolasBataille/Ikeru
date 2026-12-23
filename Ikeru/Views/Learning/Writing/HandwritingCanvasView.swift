@@ -38,13 +38,13 @@ struct HandwritingCanvasView: View {
                         IkeruTheme.Typography.FontFamily.kanjiSerif,
                         size: canvasSize * 0.7
                     ))
-                    .foregroundStyle(Color(hex: IkeruTheme.Colors.kanjiText, opacity: 0.10))
+                    .foregroundStyle(Color.ikeruKanjiText.opacity(0.10))
 
                 // Completed strokes
                 ForEach(Array(strokes.enumerated()), id: \.offset) { _, points in
                     DrawnStrokePath(points: points)
                         .stroke(
-                            Color(hex: IkeruTheme.Colors.kanjiText),
+                            Color.ikeruKanjiText,
                             style: StrokeStyle(
                                 lineWidth: 4,
                                 lineCap: .round,
@@ -57,7 +57,7 @@ struct HandwritingCanvasView: View {
                 if !currentDrawingPoints.isEmpty {
                     DrawnStrokePath(points: currentDrawingPoints)
                         .stroke(
-                            Color(hex: IkeruTheme.Colors.primaryAccent),
+                            Color.ikeruPrimaryAccent,
                             style: StrokeStyle(
                                 lineWidth: 4,
                                 lineCap: .round,
@@ -80,7 +80,7 @@ struct HandwritingCanvasView: View {
     @ViewBuilder
     private func gridOverlay(size: CGFloat) -> some View {
         Canvas { context, _ in
-            let lineColor = Color(hex: IkeruTheme.Colors.kanjiText, opacity: 0.06)
+            let lineColor = Color.ikeruKanjiText.opacity(0.06)
 
             // Vertical center line
             context.stroke(
@@ -136,6 +136,6 @@ struct HandwritingCanvasView: View {
         onStrokeCompleted: { _ in }
     )
     .padding(IkeruTheme.Spacing.md)
-    .background(Color(hex: IkeruTheme.Colors.background))
+    .background(Color.ikeruBackground)
     .preferredColorScheme(.dark)
 }

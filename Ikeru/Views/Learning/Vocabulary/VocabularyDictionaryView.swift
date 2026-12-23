@@ -107,8 +107,7 @@ struct VocabularyDictionaryView: View {
                 .padding(.horizontal, 18)
                 .padding(.vertical, 10)
                 .background(Rectangle().fill(Color.ikeruPrimaryAccent.opacity(0.10)))
-                .overlay(Rectangle().strokeBorder(TatamiTokens.goldDim.opacity(0.5), lineWidth: 1))
-                .sumiCorners(color: TatamiTokens.goldDim, size: 6, weight: 1.0)
+                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.5), lineWidth: 1))
             }
             .buttonStyle(.plain)
         }
@@ -186,9 +185,8 @@ struct VocabularyDictionaryView: View {
             .background {
                 Rectangle()
                     .fill(Color.ikeruPrimaryAccent.opacity(0.10))
-                    .overlay { Rectangle().strokeBorder(TatamiTokens.goldDim.opacity(0.4), lineWidth: 0.5) }
+                    .overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.4), lineWidth: 0.5) }
             }
-            .sumiCorners(color: TatamiTokens.goldDim, size: 6, weight: 1.1)
         }
     }
 
@@ -218,10 +216,9 @@ struct VocabularyDictionaryView: View {
         .padding(IkeruTheme.Spacing.sm)
         .background {
             Rectangle()
-                .fill(Color.white.opacity(0.06))
-                .overlay { Rectangle().strokeBorder(TatamiTokens.goldDim.opacity(0.3), lineWidth: 0.5) }
+                .fill(Color.ikeruTextPrimary.opacity(0.06))
+                .overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.3), lineWidth: 0.5) }
         }
-        .sumiCorners(color: TatamiTokens.goldDim, size: 6, weight: 1.0)
     }
 
     // MARK: - Filter Chips
@@ -248,15 +245,14 @@ struct VocabularyDictionaryView: View {
                 .padding(.vertical, 6)
                 .background {
                     Rectangle()
-                        .fill(isSelected ? Color.ikeruPrimaryAccent : Color.white.opacity(0.08))
+                        .fill(isSelected ? Color.ikeruPrimaryAccent : Color.ikeruTextPrimary.opacity(0.08))
                         .overlay {
-                            Rectangle().strokeBorder(
+                            RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(
                                 isSelected ? Color.ikeruPrimaryAccent : TatamiTokens.goldDim.opacity(0.4),
                                 lineWidth: 0.5
                             )
                         }
                 }
-                .sumiCorners(color: isSelected ? Color.ikeruPrimaryAccent : TatamiTokens.goldDim, size: 6, weight: 1.1)
         }
         .buttonStyle(.plain)
     }
@@ -275,9 +271,8 @@ struct VocabularyDictionaryView: View {
                     .background {
                         Rectangle()
                             .fill(Color.ikeruPrimaryAccent.opacity(0.12))
-                            .overlay { Rectangle().strokeBorder(TatamiTokens.goldDim.opacity(0.4), lineWidth: 0.5) }
+                            .overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.4), lineWidth: 0.5) }
                     }
-                    .sumiCorners(color: TatamiTokens.goldDim, size: 6, weight: 1.0)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Drill Due Words")
                         .font(.ikeruHeading3)
@@ -348,9 +343,8 @@ struct VocabularyDictionaryView: View {
                             .background {
                                 Rectangle()
                                     .fill(Color.ikeruPrimaryAccent.opacity(0.12))
-                                    .overlay { Rectangle().strokeBorder(TatamiTokens.goldDim.opacity(0.4), lineWidth: 0.5) }
+                                    .overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.4), lineWidth: 0.5) }
                             }
-                            .sumiCorners(color: TatamiTokens.goldDim, size: 4, weight: 0.9)
                     }
 
                     HStack(spacing: 4) {
@@ -367,10 +361,9 @@ struct VocabularyDictionaryView: View {
             .padding(IkeruTheme.Spacing.md)
             .background {
                 Rectangle()
-                    .fill(Color.white.opacity(0.04))
-                    .overlay { Rectangle().strokeBorder(TatamiTokens.goldDim.opacity(0.18), lineWidth: 0.5) }
+                    .fill(Color.ikeruTextPrimary.opacity(0.04))
+                    .overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.18), lineWidth: 0.5) }
             }
-            .sumiCorners(color: TatamiTokens.goldDim, size: 6, weight: 1.0)
         }
         .buttonStyle(.plain)
     }
@@ -505,9 +498,8 @@ struct VocabularyWordFormView: View {
                 .font(.ikeruBody)
                 .foregroundStyle(Color.ikeruTextPrimary)
                 .padding(IkeruTheme.Spacing.sm)
-                .background(Rectangle().fill(Color.ikeruSurface))
-                .overlay(Rectangle().strokeBorder(TatamiTokens.goldDim.opacity(0.5), lineWidth: 1))
-                .sumiCorners(color: TatamiTokens.goldDim, size: 5, weight: 0.9)
+                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.ikeruSurface))
+                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.5), lineWidth: 1))
                 .autocorrectionDisabled()
         }
     }

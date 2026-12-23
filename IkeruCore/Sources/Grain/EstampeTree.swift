@@ -181,9 +181,9 @@ enum EstampeSprite {
     ) {
         let leafy = season == .autumn
         let rows: [String]
-        if strength >= 0.72 {
+        if strength >= GrainMemory.due - 0.01 {
             rows = (leafy ? maple : full)[variant % 3]
-        } else if strength >= 0.38 {
+        } else if strength >= 0.24 {
             rows = (leafy ? mapleSmall : half)[variant % 3]
         } else {
             rows = bud[variant % 3]

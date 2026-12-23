@@ -103,10 +103,9 @@ struct GrammarListView: View {
         .padding(IkeruTheme.Spacing.md)
         .background {
             Rectangle()
-                .fill(Color.white.opacity(0.03))
-                .overlay { Rectangle().strokeBorder(TatamiTokens.goldDim.opacity(0.35), lineWidth: 0.6) }
+                .fill(Color.ikeruTextPrimary.opacity(0.03))
+                .overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.35), lineWidth: 0.6) }
         }
-        .sumiCorners(color: TatamiTokens.goldDim, size: 5, weight: 0.9)
         // One element per point, so VoiceOver reads the title with its
         // explanation instead of two orphaned strings.
         .accessibilityElement(children: .combine)

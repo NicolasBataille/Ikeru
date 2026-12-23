@@ -80,8 +80,7 @@ struct KanaQuizView: View {
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
                 .background(Color.ikeruSurface.opacity(0.6))
-                .overlay(Rectangle().strokeBorder(TatamiTokens.goldDim.opacity(0.5), lineWidth: 1))
-                .sumiCorners(color: TatamiTokens.goldDim, size: 5, weight: 1.0)
+                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.5), lineWidth: 1))
             Spacer()
             Text(viewModel.sessionLabel ?? LocalizedStringKey(viewModel.mode.displayName))
                 .textCase(.uppercase)
@@ -91,8 +90,7 @@ struct KanaQuizView: View {
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
                 .background(Color.ikeruPrimaryAccent.opacity(0.10))
-                .overlay(Rectangle().strokeBorder(TatamiTokens.goldDim.opacity(0.5), lineWidth: 1))
-                .sumiCorners(color: TatamiTokens.goldDim, size: 5, weight: 1.0)
+                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.5), lineWidth: 1))
         }
         .padding(.top, IkeruTheme.Spacing.sm)
     }
@@ -146,25 +144,24 @@ struct KanaQuizView: View {
                 .frame(maxWidth: .infinity, minHeight: 76)
                 .background {
                     if answered && isCorrect {
-                        LinearGradient.ikeruGold
+                        Color.ikeruPrimaryAccent
                     } else if answered && isSelected {
                         ZStack {
-                            Rectangle().fill(.ultraThinMaterial)
+                            RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.ikeruSurface)
                             Rectangle().fill(Color.ikeruError.opacity(0.22))
                         }
                     } else if isSelected {
                         ZStack {
-                            Rectangle().fill(.ultraThinMaterial)
+                            RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.ikeruSurface)
                             Rectangle().fill(Color.ikeruPrimaryAccent.opacity(0.18))
                         }
                     } else {
                         ZStack {
-                            Rectangle().fill(.ultraThinMaterial)
-                            Rectangle().fill(Color(red: 0.102, green: 0.102, blue: 0.133).opacity(0.6))
+                            RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.ikeruSurface)
+                            Rectangle().fill(Color.ikeruSunken)
                         }
                     }
                 }
-                .sumiCorners(color: cornerColor, size: 8, weight: 1.2)
         }
         .buttonStyle(.plain)
         .disabled(answered)
@@ -211,9 +208,8 @@ struct KanaQuizView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(12)
-            .background(Rectangle().fill(.ultraThinMaterial))
-            .overlay(Rectangle().strokeBorder(TatamiTokens.goldDim.opacity(0.4), lineWidth: 1))
-            .sumiCorners(color: TatamiTokens.goldDim, size: 6, weight: 1.0)
+            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.ikeruSurface))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.4), lineWidth: 1))
             .transition(.opacity)
         } else {
             Color.clear.frame(height: 44)

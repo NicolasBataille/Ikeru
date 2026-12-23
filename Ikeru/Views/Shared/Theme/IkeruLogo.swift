@@ -479,8 +479,7 @@ struct BloomCenter: Shape {
 
 #Preview("Ikeru Logo — progress stages") {
     ZStack {
-        LinearGradient.ikeruHeroWarm
-            .ignoresSafeArea()
+        IkeruScreenBackground()
 
         VStack(spacing: 32) {
             HStack(spacing: 24) {

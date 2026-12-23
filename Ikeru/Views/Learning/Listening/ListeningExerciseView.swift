@@ -87,7 +87,7 @@ struct ListeningExerciseView: View {
                 // Question
                 Text(exercise.question)
                     .font(.ikeruHeading3)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.ikeruTextPrimary)
                     .multilineTextAlignment(.center)
 
                 // Answer choices
@@ -151,7 +151,7 @@ struct ListeningExerciseView: View {
 
                 if isAnswered && isCorrectChoice {
                     Image(systemName: "checkmark.circle.fill")
-                        .foregroundStyle(Color(red: 0.102, green: 0.078, blue: 0.055))
+                        .foregroundStyle(Color.ikeruOnAccent)
                 } else if isAnswered && isSelected && !isCorrectChoice {
                     Image(systemName: "xmark.circle.fill")
                         .foregroundStyle(Color.ikeruError)
@@ -165,15 +165,6 @@ struct ListeningExerciseView: View {
                     isCorrectChoice: isCorrectChoice
                 )
             }
-            .sumiCorners(
-                color: answerCornerColor(
-                    isSelected: isSelected,
-                    isAnswered: isAnswered,
-                    isCorrectChoice: isCorrectChoice
-                ),
-                size: 8,
-                weight: 1.2
-            )
         }
         .buttonStyle(.plain)
         .disabled(isAnswered)
@@ -182,10 +173,10 @@ struct ListeningExerciseView: View {
     // MARK: - Answer Appearance
 
     private func answerForeground(isSelected: Bool, isAnswered: Bool, isCorrectChoice: Bool) -> Color {
-        guard isAnswered else { return .white }
-        if isCorrectChoice { return Color(red: 0.102, green: 0.078, blue: 0.055) }
-        if isSelected { return .white }
-        return Color.white.opacity(0.35)
+        guard isAnswered else { return .ikeruTextPrimary }
+        if isCorrectChoice { return Color.ikeruOnAccent }
+        if isSelected { return .ikeruTextPrimary }
+        return Color.ikeruTextPrimary.opacity(0.35)
     }
 
     @ViewBuilder
@@ -196,19 +187,19 @@ struct ListeningExerciseView: View {
     ) -> some View {
         if isAnswered {
             if isCorrectChoice {
-                LinearGradient.ikeruGold
+                Color.ikeruPrimaryAccent
             } else if isSelected {
                 ZStack {
-                    Rectangle().fill(.ultraThinMaterial)
+                    RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.ikeruSurface)
                     Rectangle().fill(Color.ikeruError.opacity(0.22))
                 }
             } else {
-                Color(red: 0.102, green: 0.102, blue: 0.133).opacity(0.45)
+                Color.ikeruSunken
             }
         } else {
             ZStack {
-                Rectangle().fill(.ultraThinMaterial)
-                Rectangle().fill(Color(red: 0.102, green: 0.102, blue: 0.133).opacity(0.6))
+                RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.ikeruSurface)
+                Rectangle().fill(Color.ikeruSunken)
             }
         }
     }

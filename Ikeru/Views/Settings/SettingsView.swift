@@ -268,7 +268,7 @@ struct SettingsView: View {
 
     var body: some View {
         ZStack {
-            IkeruScreenBackground(variant: .auxiliary)
+            IkeruScreenBackground()
                 .ignoresSafeArea()
 
             ScrollView(showsIndicators: false) {
@@ -305,7 +305,7 @@ struct SettingsView: View {
         .sheet(isPresented: $showingLanguagePicker) {
             LanguagePickerView()
                 .presentationDetents([.medium])
-                .presentationBackground(.ultraThinMaterial)
+                .presentationBackground(Color.ikeruBackground)
         }
         // Presents the SYSTEM share sheet, not a sheet *containing* a share
         // control — see `ShareSheet`'s doc comment for why `ShareLink` cannot
@@ -905,12 +905,6 @@ struct SettingsView: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 10)
                 .background(Color.ikeruBackground.opacity(0.55))
-                .sumiCorners(
-                    color: Color.ikeruPrimaryAccent,
-                    size: 6,
-                    weight: 1.0,
-                    inset: -1
-                )
                 .focused($isNameFieldFocused)
                 .submitLabel(.done)
                 .onSubmit { saveName() }

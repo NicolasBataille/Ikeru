@@ -53,7 +53,7 @@ struct SentenceConstructionView: View {
 
                 Text(exercise.translation)
                     .font(.ikeruHeading2)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.ikeruTextPrimary)
                     .multilineTextAlignment(.center)
 
                 Text(exercise.reading)
@@ -192,7 +192,7 @@ struct SentenceConstructionView: View {
 
                         Text(result.correctAnswer)
                             .font(.ikeruBody)
-                            .foregroundStyle(.white)
+                            .foregroundStyle(Color.ikeruTextPrimary)
                     }
                 }
             }
@@ -223,7 +223,6 @@ struct SentenceConstructionView: View {
                         lineWidth: 1.5
                     )
             )
-            .sumiCorners(color: tokenCornerColor(token: token, highlight: highlight), size: 6, weight: 1.2)
     }
 
     private func tokenForegroundColor(token: SentenceToken, highlight: TileHighlight) -> Color {
@@ -235,7 +234,7 @@ struct SentenceConstructionView: View {
         case .none:
             token.isParticle
                 ? Color.ikeruPrimaryAccent
-                : .white
+                : .ikeruTextPrimary
         }
     }
 

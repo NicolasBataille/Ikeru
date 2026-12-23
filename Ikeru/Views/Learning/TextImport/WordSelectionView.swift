@@ -124,7 +124,7 @@ struct WordSelectionView: View {
         GeometryReader { geometry in
             ZStack(alignment: .leading) {
                 Rectangle()
-                    .fill(Color.white.opacity(0.08))
+                    .fill(Color.ikeruTextPrimary.opacity(0.08))
                 Rectangle()
                     .fill(Color.ikeruPrimaryAccent.opacity(0.75))
                     .frame(width: geometry.size.width * min(max(coverage, 0), 1))
@@ -232,16 +232,15 @@ struct WordSelectionView: View {
             .padding(IkeruTheme.Spacing.md)
             .background {
                 Rectangle()
-                    .fill(Color.white.opacity(isSelected ? 0.07 : 0.03))
+                    .fill(Color.ikeruTextPrimary.opacity(isSelected ? 0.07 : 0.03))
                     .overlay {
-                        Rectangle().strokeBorder(
+                        RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(
                             isSelected ? TatamiTokens.goldDim.opacity(0.55)
                                        : TatamiTokens.goldDim.opacity(0.18),
                             lineWidth: 0.5
                         )
                     }
             }
-            .sumiCorners(color: TatamiTokens.goldDim, size: 6, weight: 1.0)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : [.isButton])
@@ -281,7 +280,7 @@ struct WordSelectionView: View {
                         .padding(.horizontal, 5)
                         .padding(.vertical, 1)
                         .overlay {
-                            Rectangle().strokeBorder(TatamiTokens.goldDim.opacity(0.6), lineWidth: 0.5)
+                            RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.6), lineWidth: 0.5)
                         }
                         .accessibilityLabel("TextImport.Gloss.EnglishBadge")
                 }

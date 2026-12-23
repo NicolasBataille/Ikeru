@@ -124,7 +124,7 @@ struct FeatureTourOverlay: View {
                 if let kanji = step.kanji {
                     Text(kanji)
                         .font(.system(size: 22, weight: .regular, design: .serif))
-                        .foregroundStyle(LinearGradient.ikeruGold)
+                        .foregroundStyle(Color.ikeruPrimaryAccent)
                 }
             }
 
@@ -157,7 +157,7 @@ struct FeatureTourOverlay: View {
         .padding(20)
         .background(
             RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .fill(.ultraThinMaterial)
+                .fill(Color.ikeruSurface)
         )
         .overlay(
             RoundedRectangle(cornerRadius: 20, style: .continuous)
@@ -172,8 +172,8 @@ struct FeatureTourOverlay: View {
                 Capsule()
                     .fill(
                         i == controller.index
-                            ? AnyShapeStyle(LinearGradient.ikeruGold)
-                            : AnyShapeStyle(Color.white.opacity(0.2))
+                            ? AnyShapeStyle(Color.ikeruPrimaryAccent)
+                            : AnyShapeStyle(Color.ikeruTextPrimary.opacity(0.2))
                     )
                     .frame(width: i == controller.index ? 18 : 6, height: 5)
             }

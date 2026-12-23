@@ -25,7 +25,7 @@ struct DataStorageSettingsView: View {
 
     var body: some View {
         ZStack {
-            IkeruScreenBackground(variant: .auxiliary)
+            IkeruScreenBackground()
                 .ignoresSafeArea()
 
             ScrollView(showsIndicators: false) {

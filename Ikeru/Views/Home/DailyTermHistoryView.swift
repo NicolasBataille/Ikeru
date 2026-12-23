@@ -71,10 +71,9 @@ struct DailyTermHistoryView: View {
                             .foregroundStyle(Color.ikeruTextSecondary)
                             .padding(10)
                             .background {
-                                Rectangle().fill(.ultraThinMaterial)
-                                    .overlay(Rectangle().strokeBorder(TatamiTokens.goldDim.opacity(0.4), lineWidth: 0.6))
+                                RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.ikeruSurface)
+                                    .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.4), lineWidth: 0.6))
                             }
-                            .sumiCorners(color: TatamiTokens.goldDim, size: 5, weight: 0.9)
                     }
                     .buttonStyle(.plain)
                 }
@@ -130,15 +129,14 @@ struct DailyTermHistoryView: View {
                         Rectangle()
                             .fill(filter == option
                                   ? Color.ikeruPrimaryAccent.opacity(0.16)
-                                  : Color.white.opacity(0.04))
+                                  : Color.ikeruTextPrimary.opacity(0.04))
                             .overlay(
-                                Rectangle().strokeBorder(
+                                RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(
                                     filter == option ? TatamiTokens.goldDim : TatamiTokens.goldDim.opacity(0.35),
                                     lineWidth: 0.6
                                 )
                             )
                     }
-                    .sumiCorners(color: TatamiTokens.goldDim, size: 5, weight: 0.9)
                 }
                 .buttonStyle(.plain)
             }
@@ -219,7 +217,6 @@ struct DailyTermHistoryView: View {
             Rectangle()
                 .fill((isMissed ? Color.ikeruDanger : Color.ikeruPrimaryAccent).opacity(0.18))
                 .frame(width: 32, height: 32)
-                .sumiCorners(color: isMissed ? Color.ikeruDanger : TatamiTokens.goldDim, size: 5, weight: 0.9)
             Image(systemName: isMissed ? "envelope.fill" : "checkmark")
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(isMissed ? Color.ikeruDanger : Color.ikeruPrimaryAccent)

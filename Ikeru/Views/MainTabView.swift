@@ -6,26 +6,43 @@ import IkeruCore
 // MARK: - Tab Definition
 
 enum AppTab: Int, CaseIterable, Identifiable {
-    // -startTab=N maps to: 0=explore, 1=practice (default), 2=settings
-    case explore     // left
-    case practice    // center (default)
-    case settings    // right
+    // -startTab=N maps to the raw value: 0=explore, 1=practice (default),
+    // 2=settings, 3=garden. Raw values are stable; the order on screen is `bar`.
+    case explore = 0
+    case practice = 1
+    case settings = 2
+    case garden = 3
+
+    /// Left to right: what to do, what it gave, where to roam, the rest.
+    static let bar: [AppTab] = [.practice, .garden, .explore, .settings]
 
     var id: Int { rawValue }
 
     var title: LocalizedStringKey {
         switch self {
-        case .practice: return "Practice"
-        case .explore: return "Explore"
-        case .settings: return "Settings"
+        case .practice: "Tab.Today"
+        case .garden: "Tab.Garden"
+        case .explore: "Tab.Study"
+        case .settings: "Tab.Settings"
+        }
+    }
+
+    /// Shown instead of `title` in the full-Japanese display mode.
+    var japaneseTitle: String {
+        switch self {
+        case .practice: "今日"
+        case .garden: "庭"
+        case .explore: "学習"
+        case .settings: "設定"
         }
     }
 
     var icon: String {
         switch self {
-        case .practice: return "house"
-        case .explore: return "book.closed"
-        case .settings: return "gearshape"
+        case .practice: "sun.horizon"
+        case .garden: "camera.macro"
+        case .explore: "book.closed"
+        case .settings: "gearshape"
         }
     }
 }
@@ -72,7 +89,7 @@ struct MainTabView: View {
             //
             // Owning it lets the content sit lower, and the bar manages its
             // own bottom clearance instead (see `IkeruTabBar`'s padding).
-            IkeruTabBar(selection: $selectedTab, tabs: AppTab.allCases)
+            IkeruTabBar(selection: $selectedTab, tabs: AppTab.bar)
                 .ignoresSafeArea(.keyboard)
                 .ignoresSafeArea(.container, edges: .bottom)
         }
@@ -102,6 +119,12 @@ struct MainTabView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: .startReviewFromShortcut)) { _ in
             selectedTab = .practice
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .openGarden)) { _ in
+            selectedTab = .garden
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .openStudy)) { _ in
+            selectedTab = .explore
         }
         .onReceive(NotificationCenter.default.publisher(for: .displayModeDidChange)) { _ in
             // Onboarding placement (or any out-of-band writer) changed the mode;
@@ -150,11 +173,13 @@ struct MainTabView: View {
                 TabContentView(tab: .practice).transition(.opacity)
             case .explore:
                 TabContentView(tab: .explore).transition(.opacity)
+            case .garden:
+                TabContentView(tab: .garden).transition(.opacity)
             case .settings:
                 TabContentView(tab: .settings).transition(.opacity)
             }
         }
-        .animation(.spring(response: 0.42, dampingFraction: 0.86), value: selectedTab)
+        .animation(.easeOut(duration: 0.18), value: selectedTab)
     }
 
     // MARK: - Display Mode Initialization
@@ -198,6 +223,10 @@ extension Notification.Name {
     static let requestFeatureTour = Notification.Name("ikeru.requestFeatureTour")
     /// Posted from Settings to replay the feature tour on demand.
     static let replayFeatureTour = Notification.Name("ikeru.replayFeatureTour")
+    /// Posted by any screen that wants to show the garden.
+    static let openGarden = Notification.Name("ikeru.openGarden")
+    /// Posted by any screen that wants to show the study shelf.
+    static let openStudy = Notification.Name("ikeru.openStudy")
 }
 
 // MARK: - Tab Content View (with NavigationStack per tab)
@@ -219,6 +248,8 @@ private struct TabContentView: View {
             HomeView()
         case .explore:
             ExploreView()
+        case .garden:
+            GardenView()
         case .settings:
             SettingsView()
         }

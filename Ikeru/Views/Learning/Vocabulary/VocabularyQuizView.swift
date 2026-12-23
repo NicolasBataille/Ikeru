@@ -80,10 +80,9 @@ struct VocabularyQuizView: View {
                 .padding(.vertical, 6)
                 .background {
                     Rectangle()
-                        .fill(.ultraThinMaterial)
-                        .overlay { Rectangle().strokeBorder(TatamiTokens.goldDim.opacity(0.5), lineWidth: 0.5) }
+                        .fill(Color.ikeruSurface)
+                        .overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.5), lineWidth: 0.5) }
                 }
-                .sumiCorners(color: TatamiTokens.goldDim, size: 6, weight: 1.1)
             Spacer()
             Text("VOCABULARY")
                 .font(.ikeruMicro)
@@ -94,9 +93,8 @@ struct VocabularyQuizView: View {
                 .background {
                     Rectangle()
                         .fill(Color.ikeruPrimaryAccent.opacity(0.10))
-                        .overlay { Rectangle().strokeBorder(TatamiTokens.goldDim.opacity(0.4), lineWidth: 0.5) }
+                        .overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.4), lineWidth: 0.5) }
                 }
-                .sumiCorners(color: TatamiTokens.goldDim, size: 6, weight: 1.1)
         }
         .padding(.top, IkeruTheme.Spacing.sm)
     }
@@ -131,29 +129,28 @@ struct VocabularyQuizView: View {
         } label: {
             Text(option)
                 .ikeruScaledFont(16, weight: .medium, relativeTo: .body)
-                .foregroundStyle(isHighlightedCorrect ? Color(red: 0.102, green: 0.078, blue: 0.055) : Color.ikeruTextPrimary)
+                .foregroundStyle(isHighlightedCorrect ? Color.ikeruOnAccent : Color.ikeruTextPrimary)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity, minHeight: 76)
                 .padding(.horizontal, 8)
                 .background {
                     if isHighlightedCorrect {
-                        LinearGradient.ikeruGold
+                        Color.ikeruPrimaryAccent
                     } else if isHighlightedWrong {
                         ZStack {
-                            Rectangle().fill(.ultraThinMaterial)
+                            RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.ikeruSurface)
                             Rectangle().fill(Color.ikeruDanger.opacity(0.22))
                         }
                     } else {
                         ZStack {
-                            Rectangle().fill(.ultraThinMaterial)
-                            Rectangle().fill(isSelected ? Color.ikeruPrimaryAccent.opacity(0.18) : Color.white.opacity(0.05))
+                            RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.ikeruSurface)
+                            Rectangle().fill(isSelected ? Color.ikeruPrimaryAccent.opacity(0.18) : Color.ikeruTextPrimary.opacity(0.05))
                         }
                     }
                 }
                 .overlay {
-                    Rectangle().strokeBorder(cornerColor.opacity(answered ? 1.0 : 0.5), lineWidth: answered ? 1.0 : 0.5)
+                    RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(cornerColor.opacity(answered ? 1.0 : 0.5), lineWidth: answered ? 1.0 : 0.5)
                 }
-                .sumiCorners(color: cornerColor, size: 8, weight: 1.2)
         }
         .buttonStyle(.plain)
         .disabled(answered)
@@ -189,10 +186,9 @@ struct VocabularyQuizView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(12)
             .background {
-                Rectangle().fill(.ultraThinMaterial)
-                    .overlay { Rectangle().strokeBorder(TatamiTokens.goldDim.opacity(0.3), lineWidth: 0.5) }
+                RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.ikeruSurface)
+                    .overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.3), lineWidth: 0.5) }
             }
-            .sumiCorners(color: TatamiTokens.goldDim, size: 6, weight: 1.0)
             .transition(.opacity)
         } else {
             Color.clear.frame(height: 44)

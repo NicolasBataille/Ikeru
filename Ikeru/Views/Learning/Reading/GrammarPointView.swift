@@ -49,7 +49,7 @@ struct GrammarPointView: View {
         VStack(alignment: .leading, spacing: IkeruTheme.Spacing.sm) {
             Label("Explanation", systemImage: "text.book.closed")
                 .font(.ikeruHeading3)
-                .foregroundStyle(.white)
+                .foregroundStyle(Color.ikeruTextPrimary)
 
             Text(grammarPoint.explanation)
                 .font(.ikeruBody)
@@ -66,7 +66,7 @@ struct GrammarPointView: View {
         VStack(alignment: .leading, spacing: IkeruTheme.Spacing.md) {
             Label("Examples", systemImage: "text.quote")
                 .font(.ikeruHeading3)
-                .foregroundStyle(.white)
+                .foregroundStyle(Color.ikeruTextPrimary)
 
             ForEach(Array(grammarPoint.examples.enumerated()), id: \.offset) { _, example in
                 Text(example)
@@ -82,7 +82,6 @@ struct GrammarPointView: View {
                         Rectangle()
                             .strokeBorder(TatamiTokens.goldDim.opacity(0.3), lineWidth: 1)
                     )
-                    .sumiCorners(color: TatamiTokens.goldDim, size: 5, weight: 0.9)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

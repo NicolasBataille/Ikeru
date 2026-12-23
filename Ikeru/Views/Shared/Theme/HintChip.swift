@@ -28,10 +28,9 @@ struct HintChip: View {
             .padding(.vertical, 5)
             .background {
                 Rectangle()
-                    .fill(Color.white.opacity(0.04))
-                    .overlay(Rectangle().strokeBorder(TatamiTokens.goldDim.opacity(0.5), lineWidth: 0.6))
+                    .fill(Color.ikeruTextPrimary.opacity(0.04))
+                    .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.5), lineWidth: 0.6))
             }
-            .sumiCorners(color: TatamiTokens.goldDim, size: 5, weight: 0.9)
         }
         .buttonStyle(.plain)
     }

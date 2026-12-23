@@ -100,7 +100,7 @@ struct ExampleSentencesSection: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(IkeruTheme.Spacing.sm)
-        .background(Color.white.opacity(0.03))
+        .background(Color.ikeruTextPrimary.opacity(0.03))
         .clipShape(RoundedRectangle(cornerRadius: IkeruTheme.Radius.sm))
         // One element per example, so VoiceOver reads a sentence together with
         // its translation instead of two orphaned strings.

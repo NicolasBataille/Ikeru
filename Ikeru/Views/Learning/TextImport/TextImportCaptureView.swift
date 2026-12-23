@@ -157,10 +157,9 @@ struct TextImportCaptureView: View {
         }
         .background {
             Rectangle()
-                .fill(Color.white.opacity(0.05))
-                .overlay { Rectangle().strokeBorder(TatamiTokens.goldDim.opacity(0.35), lineWidth: 0.5) }
+                .fill(Color.ikeruTextPrimary.opacity(0.05))
+                .overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.35), lineWidth: 0.5) }
         }
-        .sumiCorners(color: TatamiTokens.goldDim, size: 7, weight: 1.0)
     }
 
     // MARK: - Source buttons
@@ -202,9 +201,8 @@ struct TextImportCaptureView: View {
             .background {
                 Rectangle()
                     .fill(Color.ikeruPrimaryAccent.opacity(0.10))
-                    .overlay { Rectangle().strokeBorder(TatamiTokens.goldDim.opacity(0.45), lineWidth: 0.5) }
+                    .overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.45), lineWidth: 0.5) }
             }
-            .sumiCorners(color: TatamiTokens.goldDim, size: 6, weight: 1.0)
         }
         .buttonStyle(.plain)
         .disabled(isRecognizing)
@@ -285,9 +283,8 @@ struct TextImportCaptureView: View {
         .background {
             Rectangle()
                 .fill(tint.opacity(0.08))
-                .overlay { Rectangle().strokeBorder(tint.opacity(0.35), lineWidth: 0.5) }
+                .overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(tint.opacity(0.35), lineWidth: 0.5) }
         }
-        .sumiCorners(color: tint.opacity(0.7), size: 5, weight: 0.9)
     }
 
     // MARK: - Analyze

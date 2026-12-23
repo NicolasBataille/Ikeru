@@ -72,10 +72,9 @@ struct VocabularyFlashcardView: View {
                 .padding(.vertical, 6)
                 .background {
                     Rectangle()
-                        .fill(.ultraThinMaterial)
-                        .overlay { Rectangle().strokeBorder(TatamiTokens.goldDim.opacity(0.5), lineWidth: 0.5) }
+                        .fill(Color.ikeruSurface)
+                        .overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.5), lineWidth: 0.5) }
                 }
-                .sumiCorners(color: TatamiTokens.goldDim, size: 6, weight: 1.1)
             Spacer()
             Text("VOCABULARY")
                 .font(.ikeruMicro)
@@ -86,9 +85,8 @@ struct VocabularyFlashcardView: View {
                 .background {
                     Rectangle()
                         .fill(Color.ikeruPrimaryAccent.opacity(0.10))
-                        .overlay { Rectangle().strokeBorder(TatamiTokens.goldDim.opacity(0.4), lineWidth: 0.5) }
+                        .overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.4), lineWidth: 0.5) }
                 }
-                .sumiCorners(color: TatamiTokens.goldDim, size: 6, weight: 1.1)
         }
         .padding(.top, IkeruTheme.Spacing.sm)
     }
@@ -184,14 +182,13 @@ struct VocabularyFlashcardView: View {
             .frame(maxWidth: .infinity, minHeight: 64)
             .background {
                 ZStack {
-                    Rectangle().fill(.ultraThinMaterial)
+                    RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.ikeruSurface)
                     Rectangle().fill(tint.opacity(0.14))
                 }
             }
             .overlay {
-                Rectangle().strokeBorder(tint.opacity(0.5), lineWidth: 0.8)
+                RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(tint.opacity(0.5), lineWidth: 0.8)
             }
-            .sumiCorners(color: tint.opacity(0.8), size: 8, weight: 1.2)
         }
         .buttonStyle(.plain)
     }

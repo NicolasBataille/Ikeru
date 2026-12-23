@@ -191,7 +191,7 @@ struct DailyTermRevealView: View {
             // The veil — a translucent panel that sits over the word
             // until the reveal phase begins.
             Rectangle()
-                .fill(.ultraThinMaterial)
+                .fill(Color.ikeruSurface)
                 .overlay {
                     Rectangle()
                         .strokeBorder(TatamiTokens.goldDim.opacity(0.3), lineWidth: 0.6)
@@ -341,10 +341,9 @@ struct DailyTermRevealView: View {
                         .foregroundStyle(Color.ikeruTextSecondary)
                         .padding(10)
                         .background {
-                            Rectangle().fill(.ultraThinMaterial)
-                                .overlay(Rectangle().strokeBorder(TatamiTokens.goldDim.opacity(0.4), lineWidth: 0.6))
+                            RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.ikeruSurface)
+                                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.4), lineWidth: 0.6))
                         }
-                        .sumiCorners(color: TatamiTokens.goldDim, size: 5, weight: 0.9)
                 }
                 .buttonStyle(.plain)
             }

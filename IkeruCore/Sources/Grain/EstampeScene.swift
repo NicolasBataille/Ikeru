@@ -20,12 +20,15 @@ public struct EstampeSpec: Sendable, Equatable {
     public var horizon: Float
     /// Whether the blossoming tree is drawn (small sizes leave it out).
     public var showsTree: Bool
+    /// Fraction of the height, at the bottom, that dissolves into what is
+    /// behind the picture.
+    public var fade: Float
     public var seed: UInt64
 
     public init(
         width: Int, height: Int, hour: Double, month: Int, day: Int = 15,
         blossoms: [Float] = [], windows: Int = 0, horizon: Float = 0.66,
-        showsTree: Bool = true, seed: UInt64 = 5
+        showsTree: Bool = true, fade: Float = 0, seed: UInt64 = 5
     ) {
         self.width = width
         self.height = height
@@ -36,6 +39,7 @@ public struct EstampeSpec: Sendable, Equatable {
         self.windows = windows
         self.horizon = horizon
         self.showsTree = showsTree
+        self.fade = fade
         self.seed = seed
     }
 }
@@ -98,7 +102,20 @@ public struct EstampeScene: Sendable {
         drawRipples(&canvas, t)
         drawBlossoms(&canvas, t)
         drawAir(&canvas, t)
-        return canvas.resolve(ramps)
+        var pixels = canvas.resolve(ramps)
+        if spec.fade > 0 { dissolveFoot(&pixels) }
+        return pixels
+    }
+
+    private func dissolveFoot(_ pixels: inout [UInt32]) {
+        let rows = max(1, Int(Float(spec.height) * min(1, spec.fade)))
+        for y in max(0, spec.height - rows)..<spec.height {
+            let k = 1 - Float(y - (spec.height - rows)) / Float(rows)
+            let left = k * k * (3 - 2 * k)
+            for x in 0..<spec.width where GrainNoise.blue(x, y) >= left {
+                pixels[y * spec.width + x] = 0
+            }
+        }
     }
 
     public func image(at time: Double = 0) -> CGImage? {

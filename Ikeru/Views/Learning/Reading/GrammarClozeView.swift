@@ -85,10 +85,9 @@ struct GrammarClozeView: View {
         .padding(IkeruTheme.Spacing.lg)
         .background {
             Rectangle()
-                .fill(Color.white.opacity(0.04))
-                .overlay { Rectangle().strokeBorder(TatamiTokens.goldDim.opacity(0.4), lineWidth: 0.8) }
+                .fill(Color.ikeruTextPrimary.opacity(0.04))
+                .overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.4), lineWidth: 0.8) }
         }
-        .sumiCorners(color: TatamiTokens.goldDim, size: 6, weight: 1.0)
         .accessibilityElement(children: .combine)
     }
 
@@ -125,7 +124,6 @@ struct GrammarClozeView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 14)
                 .background(background(for: index))
-                .sumiCorners(color: borderColor(for: index), size: 5, weight: 1.0)
         }
         .buttonStyle(.plain)
         .disabled(hasAnswered)
@@ -140,13 +138,13 @@ struct GrammarClozeView: View {
         if !hasAnswered {
             fill = index == selectedIndex
                 ? Color.ikeruPrimaryAccent.opacity(0.14)
-                : Color.white.opacity(0.03)
+                : Color.ikeruTextPrimary.opacity(0.03)
         } else if index == options.correctIndex {
-            fill = Color(red: 0.616, green: 0.729, blue: 0.486).opacity(0.18)
+            fill = Color.ikeruSuccess.opacity(0.18)
         } else if index == submittedIndex {
             fill = TatamiTokens.vermilion.opacity(0.18)
         } else {
-            fill = Color.white.opacity(0.02)
+            fill = Color.ikeruTextPrimary.opacity(0.02)
         }
         return Rectangle().fill(fill)
     }
@@ -157,7 +155,7 @@ struct GrammarClozeView: View {
                 ? Color.ikeruPrimaryAccent
                 : TatamiTokens.goldDim.opacity(0.5)
         }
-        if index == options.correctIndex { return Color(red: 0.616, green: 0.729, blue: 0.486) }
+        if index == options.correctIndex { return Color.ikeruSuccess }
         if index == submittedIndex { return TatamiTokens.vermilion }
         return TatamiTokens.goldDim.opacity(0.25)
     }
@@ -198,7 +196,7 @@ struct GrammarClozeView: View {
                 ListenButton(text: completedSentence, diameter: 36, glyphSize: 13)
             }
             .padding(IkeruTheme.Spacing.sm)
-            .background(Color.white.opacity(0.03))
+            .background(Color.ikeruTextPrimary.opacity(0.03))
             .clipShape(RoundedRectangle(cornerRadius: IkeruTheme.Radius.sm))
 
             Text(cloze.title)

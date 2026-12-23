@@ -24,7 +24,7 @@ struct ConversationView: View {
 
     var body: some View {
         ZStack {
-            IkeruScreenBackground(variant: .auxiliary)
+            IkeruScreenBackground()
                 .ignoresSafeArea()
 
             VStack(spacing: 0) {
@@ -151,8 +151,6 @@ struct ConversationView: View {
                 .padding(.horizontal, 18)
                 .padding(.vertical, 12)
                 .background(Color.ikeruPrimaryAccent)
-                .sumiCorners(color: Color.ikeruBackground.opacity(0.6),
-                             size: 6, weight: 1.2, inset: -1)
             }
             .buttonStyle(.plain)
         }
@@ -183,7 +181,6 @@ struct ConversationView: View {
                                 .strokeBorder(TatamiTokens.goldDim, lineWidth: 1)
                         )
                         .frame(width: 80, height: 80)
-                        .sumiCorners(color: .ikeruPrimaryAccent, size: 10, weight: 1.4, inset: -1)
 
                     Text("\u{685C}") // 桜
                         .font(.system(size: 44, weight: .light, design: .serif))
@@ -256,13 +253,12 @@ struct ConversationView: View {
                 .padding(.horizontal, IkeruTheme.Spacing.md)
                 .padding(.vertical, IkeruTheme.Spacing.sm)
                 .background(
-                    Color(hex: IkeruTheme.Colors.primaryAccent).opacity(0.07)
+                    Color.ikeruPrimaryAccent.opacity(0.07)
                 )
                 .overlay(
                     Rectangle()
                         .strokeBorder(TatamiTokens.goldDim.opacity(0.5), lineWidth: 1)
                 )
-                .sumiCorners(color: TatamiTokens.goldDim, size: 6, weight: 1.1)
         }
         .buttonStyle(.plain)
     }
@@ -360,9 +356,8 @@ struct ConversationView: View {
             .padding(.vertical, IkeruTheme.Spacing.sm)
             .background(
                 Rectangle()
-                    .fill(Color(red: 0.102, green: 0.102, blue: 0.133).opacity(0.78))
+                    .fill(Color.ikeruSunken)
             )
-            .sumiCorners(color: TatamiTokens.goldDim, size: 6, weight: 1.0)
 
             Spacer()
         }
@@ -395,7 +390,7 @@ struct ConversationView: View {
         .padding(IkeruTheme.Spacing.sm)
         .background(
             Rectangle()
-                .fill(Color(red: 0.102, green: 0.086, blue: 0.071).opacity(0.82))
+                .fill(Color.ikeruSurface)
         )
         .overlay(alignment: .top) {
             Rectangle().fill(TatamiTokens.goldDim.opacity(0.5)).frame(height: 1)
@@ -403,30 +398,28 @@ struct ConversationView: View {
         .overlay(alignment: .bottom) {
             Rectangle().fill(TatamiTokens.goldDim.opacity(0.3)).frame(height: 1)
         }
-        .sumiCorners(color: TatamiTokens.goldDim, size: 6, weight: 1.0)
     }
 
     // MARK: - Input Bar
 
     private var inputBar: some View {
         VStack(spacing: 0) {
-            FusumaRail(gold: TatamiTokens.goldDim, opacity: 0.6)
+            IkeruDivider()
 
             HStack(spacing: IkeruTheme.Spacing.sm) {
                 voiceButton
 
                 TextField("Type in Japanese...", text: $viewModel.inputText, axis: .vertical)
                     .font(.ikeruBody)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.ikeruTextPrimary)
                     .lineLimit(1...4)
                     .textFieldStyle(.plain)
                     .padding(.horizontal, IkeruTheme.Spacing.sm)
                     .padding(.vertical, IkeruTheme.Spacing.sm)
                     .background(
                         Rectangle()
-                            .fill(Color(red: 0.102, green: 0.102, blue: 0.133).opacity(0.82))
+                            .fill(Color.ikeruSunken)
                     )
-                    .sumiCorners(color: TatamiTokens.goldDim, size: 5, weight: 0.9)
                     .onSubmit {
                         Task { await viewModel.sendMessage() }
                     }
@@ -472,7 +465,7 @@ struct ConversationView: View {
                 .font(.system(size: 32))
                 .foregroundStyle(
                     viewModel.canSend
-                        ? Color(hex: IkeruTheme.Colors.primaryAccent)
+                        ? Color.ikeruPrimaryAccent
                         : .ikeruTextSecondary
                 )
                 .animation(.easeInOut(duration: 0.15), value: viewModel.canSend)
@@ -531,7 +524,7 @@ private struct TypingDot: View {
 
     var body: some View {
         Circle()
-            .fill(Color(hex: IkeruTheme.Colors.primaryAccent).opacity(0.6))
+            .fill(Color.ikeruPrimaryAccent.opacity(0.6))
             .frame(width: 8, height: 8)
             // Reduce Motion: three static dots still read as "typing…" without
             // the bouncing loop.

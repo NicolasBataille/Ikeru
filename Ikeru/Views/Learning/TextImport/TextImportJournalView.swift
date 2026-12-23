@@ -139,10 +139,9 @@ struct TextImportJournalView: View {
         .padding(IkeruTheme.Spacing.md)
         .background {
             Rectangle()
-                .fill(Color.white.opacity(0.04))
-                .overlay { Rectangle().strokeBorder(TatamiTokens.goldDim.opacity(0.18), lineWidth: 0.5) }
+                .fill(Color.ikeruTextPrimary.opacity(0.04))
+                .overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.18), lineWidth: 0.5) }
         }
-        .sumiCorners(color: TatamiTokens.goldDim, size: 6, weight: 1.0)
     }
 
     private func metric(_ label: LocalizedStringKey) -> some View {
@@ -154,9 +153,8 @@ struct TextImportJournalView: View {
             .background {
                 Rectangle()
                     .fill(Color.ikeruPrimaryAccent.opacity(0.10))
-                    .overlay { Rectangle().strokeBorder(TatamiTokens.goldDim.opacity(0.35), lineWidth: 0.5) }
+                    .overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.35), lineWidth: 0.5) }
             }
-            .sumiCorners(color: TatamiTokens.goldDim, size: 4, weight: 0.9)
     }
 
     // MARK: - Empty state

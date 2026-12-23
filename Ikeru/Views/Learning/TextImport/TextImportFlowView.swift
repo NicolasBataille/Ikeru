@@ -277,7 +277,7 @@ private struct TextImportReadingStage: View {
         }
         .padding(.vertical, 14)
         .frame(maxWidth: .infinity)
-        .background(.ultraThinMaterial)
+        .background(Color.ikeruSurface)
         .ikeruTabBarClearance()
     }
 }

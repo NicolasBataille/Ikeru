@@ -384,7 +384,7 @@ private struct LaunchScene: View {
         let fade = LaunchClock.fadeOpacity(elapsed: elapsed)
 
         return ZStack {
-            LinearGradient.ikeruHeroWarm
+            IkeruScreenBackground()
 
             glow(breathe)
 

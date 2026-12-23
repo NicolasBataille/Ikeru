@@ -116,8 +116,7 @@ struct DeleteProfileSheet: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(IkeruTheme.Spacing.md)
         .background(Color.ikeruDanger.opacity(0.10))
-        .overlay(Rectangle().strokeBorder(Color.ikeruDanger.opacity(0.45), lineWidth: 0.8))
-        .sumiCorners(color: Color.ikeruDanger.opacity(0.6), size: 6, weight: 1.0)
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.ikeruDanger.opacity(0.45), lineWidth: 0.8))
     }
 
     private var loadingCard: some View {
@@ -184,8 +183,7 @@ struct DeleteProfileSheet: View {
             ZStack {
                 Rectangle().fill(tint.opacity(0.12))
                     .frame(width: 28, height: 28)
-                    .overlay(Rectangle().strokeBorder(tint.opacity(0.35), lineWidth: 0.8))
-                    .sumiCorners(color: TatamiTokens.goldDim, size: 4, weight: 0.9)
+                    .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(tint.opacity(0.35), lineWidth: 0.8))
                 Image(systemName: icon)
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(tint)

@@ -33,7 +33,7 @@ public struct GrainInk: Sendable, Equatable {
     }
 
     /// Premultiplied RGBA, little-endian (`R` in the low byte).
-    var packed: UInt32 {
+    public var packed: UInt32 {
         func byte(_ v: Float) -> UInt32 { UInt32(max(0, min(255, (v * alpha * 255).rounded()))) }
         let a = UInt32(max(0, min(255, (alpha * 255).rounded())))
         return byte(red) | (byte(green) << 8) | (byte(blue) << 16) | (a << 24)

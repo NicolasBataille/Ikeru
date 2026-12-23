@@ -26,12 +26,12 @@ public struct ToastView: View {
                 } label: {
                     Image(systemName: "xmark")
                         .font(.system(size: IkeruTheme.Typography.Size.caption, weight: .bold))
-                        .foregroundStyle(.white.opacity(0.7))
+                        .foregroundStyle(Color.ikeruTextPrimary.opacity(0.7))
                 }
                 .accessibilityLabel("Dismiss")
             }
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(Color.ikeruTextPrimary)
         .padding(.horizontal, IkeruTheme.Spacing.md)
         .padding(.vertical, IkeruTheme.Spacing.sm + IkeruTheme.Spacing.xs)
         .background(backgroundColor)
@@ -57,9 +57,9 @@ public struct ToastView: View {
     private var backgroundColor: Color {
         switch item.type {
         case .info:
-            return Color(hex: IkeruTheme.Colors.primaryAccent)
+            return Color.ikeruPrimaryAccent
         case .error:
-            return Color(hex: IkeruTheme.Colors.danger)
+            return Color.ikeruDanger
         }
     }
 }
@@ -98,7 +98,7 @@ extension View {
 
 #Preview("Toast Variants") {
     ZStack {
-        Color(hex: IkeruTheme.Colors.background)
+        Color.ikeruBackground
             .ignoresSafeArea()
 
         VStack(spacing: IkeruTheme.Spacing.lg) {

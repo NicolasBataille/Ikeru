@@ -91,9 +91,8 @@ struct KanaDrillSessionSummary: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 14)
-        .background(Rectangle().fill(.ultraThinMaterial))
-        .overlay(Rectangle().strokeBorder(TatamiTokens.goldDim.opacity(0.3), lineWidth: 0.6))
-        .sumiCorners(color: TatamiTokens.goldDim, size: 6, weight: 1.0)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.ikeruSurface))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.3), lineWidth: 0.6))
     }
 
     private func formatDuration(_ seconds: TimeInterval) -> String {

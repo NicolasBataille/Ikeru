@@ -10,7 +10,7 @@
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>UIUserInterfaceStyle</key>
-	<string>Dark</string>
+	<string>Automatic</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Ikeru uses the camera to read Japanese text you photograph, so you can turn it into study cards. Photos stay on your device.</string>
 	<key>NSMicrophoneUsageDescription</key>

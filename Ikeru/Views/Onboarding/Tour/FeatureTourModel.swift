@@ -13,6 +13,7 @@ import SwiftUI
 /// anchors at render time.
 enum TourTarget: String, CaseIterable, Identifiable, Sendable {
     case practiceTab
+    case gardenTab
     case exploreTab
     case settingsTab
     case sessionCTA
@@ -37,9 +38,9 @@ struct TourStep: Identifiable {
 }
 
 extension TourStep {
-    /// The default "overview of the three tabs" tour. Computed (not a stored
+    /// The default "overview of the tabs" tour. Computed (not a stored
     /// static) so it never becomes shared mutable global state under Swift 6.
-    /// Mirrors the beginner-first 3-tab IA: 練習 Practice · 学習 Explore · 設定.
+    /// 今日 Today · 庭 Garden · 学習 Study · 設定 Settings.
     static var defaultTour: [TourStep] {
         [
         TourStep(
@@ -68,6 +69,14 @@ extension TourStep {
         ),
         TourStep(
             id: 3,
+            target: .gardenTab,
+            tab: .garden,
+            kanji: "\u{5EAD}", // 庭 — garden
+            title: "Tour.Garden.Title",
+            message: "Tour.Garden.Body"
+        ),
+        TourStep(
+            id: 4,
             target: .exploreTab,
             tab: .explore,
             kanji: "\u{5B66}", // 学 — study
@@ -75,7 +84,7 @@ extension TourStep {
             message: "Tour.Explore.Body"
         ),
         TourStep(
-            id: 4,
+            id: 5,
             target: .settingsTab,
             tab: .settings,
             kanji: "\u{8A2D}", // 設 — settings
@@ -83,7 +92,7 @@ extension TourStep {
             message: "Tour.Settings.Body"
         ),
         TourStep(
-            id: 5,
+            id: 6,
             target: nil,
             tab: .practice,
             kanji: "\u{884C}", // 行 — go

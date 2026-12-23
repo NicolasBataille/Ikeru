@@ -97,7 +97,7 @@ struct StrokeTracingView: View {
                     let targetStroke = strokeData.strokes[currentStrokeIndex]
                     if let startPoint = targetStroke.points.first {
                         Circle()
-                            .fill(Color(hex: IkeruTheme.Colors.primaryAccent))
+                            .fill(Color.ikeruPrimaryAccent)
                             .frame(width: 12 * scale, height: 12 * scale)
                             .position(
                                 x: startPoint.x * scale,
@@ -111,7 +111,7 @@ struct StrokeTracingView: View {
                 ForEach(Array(drawnStrokes.enumerated()), id: \.offset) { _, points in
                     StrokePath(points: points, scale: scale)
                         .stroke(
-                            Color(hex: IkeruTheme.Colors.kanjiText),
+                            Color.ikeruKanjiText,
                             style: StrokeStyle(lineWidth: 4 * scale, lineCap: .round, lineJoin: .round)
                         )
                 }
@@ -120,7 +120,7 @@ struct StrokeTracingView: View {
                 if !currentDrawingPoints.isEmpty {
                     DrawnStrokePath(points: currentDrawingPoints)
                         .stroke(
-                            Color(hex: IkeruTheme.Colors.primaryAccent),
+                            Color.ikeruPrimaryAccent,
                             style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round)
                         )
                 }
@@ -166,13 +166,13 @@ struct StrokeTracingView: View {
     private func guideColor(for index: Int) -> Color {
         if index < currentStrokeIndex {
             // Already traced - shown via drawnStrokes overlay
-            return Color(hex: IkeruTheme.Colors.kanjiText, opacity: 0.05)
+            return Color.ikeruKanjiText.opacity(0.05)
         } else if index == currentStrokeIndex {
             // Current target - highlighted amber
-            return Color(hex: IkeruTheme.Colors.primaryAccent, opacity: 0.3)
+            return Color.ikeruPrimaryAccent.opacity(0.3)
         } else {
             // Upcoming - very faint
-            return Color(hex: IkeruTheme.Colors.kanjiText, opacity: 0.08)
+            return Color.ikeruKanjiText.opacity(0.08)
         }
     }
 }

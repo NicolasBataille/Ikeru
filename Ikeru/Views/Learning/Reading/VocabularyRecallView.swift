@@ -69,7 +69,7 @@ struct VocabularyRecallView: View {
             // Runtime content (content DB) → non-localizing Text(String) overload.
             Text(target.japanese)
                 .font(.ikeruHeading1)
-                .foregroundStyle(.white)
+                .foregroundStyle(Color.ikeruTextPrimary)
                 .multilineTextAlignment(.center)
 
             Text(target.reading)
@@ -204,7 +204,7 @@ struct VocabularyRecallView: View {
         case .correct: Color.ikeruPrimaryAccent
         case .wrongPicked: Color.ikeruDanger
         case .dimmed: Color.ikeruTextSecondary
-        case .idle: .white
+        case .idle: .ikeruTextPrimary
         }
     }
 

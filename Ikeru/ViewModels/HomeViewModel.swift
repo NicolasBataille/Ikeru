@@ -152,6 +152,23 @@ public final class HomeViewModel {
     /// started (not while the choose-your-kana gate is up).
     public private(set) var nextStep: NextStep?
 
+    /// What the learner knows, as the print at the top of Home shows it.
+    public private(set) var garden: Garden = .empty
+
+    /// One character waiting in today's session, with the ink it has left.
+    public struct TodayCharacter: Identifiable, Sendable, Equatable {
+        public let id: UUID
+        public let front: String
+        public let strength: Double
+        public let isNew: Bool
+    }
+
+    /// The first characters of the next session, most faded first.
+    public private(set) var todayCharacters: [TodayCharacter] = []
+
+    /// Why this session, today.
+    public private(set) var reason: TodayReason = .firstSteps
+
     /// The honest mix of today's composed session — drives the hero label so it
     /// can't claim "À RÉVISER" while the breakdown is all-new (or vice versa).
     public enum TodayKind: Sendable { case empty, allNew, allReview, mixed }
@@ -408,6 +425,7 @@ public final class HomeViewModel {
         await loadSkillBalance()
         await loadNextStep()
         await composeSessionPreview()
+        await loadGarden()
 
         hasLoaded = true
 
@@ -649,6 +667,18 @@ public final class HomeViewModel {
         }
         sessionPreviewNewCount = newCount
         sessionPreviewReviewCount = reviewCount
+        let now = Date()
+        todayCharacters = srsItems.compactMap { item -> TodayCharacter? in
+            guard case .srsReview(let card) = item else { return nil }
+            let isNew = card.fsrsState.reps == 0
+            let retrievability = FSRSService.retrievability(for: card.fsrsState, now: now)
+            return TodayCharacter(
+                id: card.id, front: card.front,
+                strength: isNew ? 0 : Double(GrainMemory.strength(retrievability: retrievability)),
+                isNew: isNew
+            )
+        }
+        .sorted { ($0.isNew ? 1 : 0, $0.strength) < ($1.isNew ? 1 : 0, $1.strength) }
 
         // What can still be offered once there is nothing due. Computed from
         // the same `cards` snapshot the preview used, so the proposal and the
@@ -656,6 +686,24 @@ public final class HomeViewModel {
         caughtUpOffers = DefaultSessionPlanner.caughtUpAvailability(cards: cards)
         Logger.ui.debug(
             "Session preview (planner): \(srsItems.count) SRS (\(newCount) new / \(reviewCount) review), ~\(self.sessionPreviewMinutes) min"
+        )
+    }
+
+    /// The garden and the sentence that goes with it. Runs last: it reads the
+    /// counts the session preview has just settled.
+    private func loadGarden() async {
+        let now = Date()
+        let hasDictionary = modelContainer.schema.entities.contains { $0.name == "VocabularyEntry" }
+        garden = Garden(
+            cards: await cardRepository.allCards(),
+            dictionary: hasDictionary ? await vocabularyRepository.allEntries() : []
+        )
+        let known = garden.plants.filter(\.isKnown)
+        reason = TodayAdvisor.reason(
+            reviewCount: sessionPreviewReviewCount, newCount: sessionPreviewNewCount,
+            hasStudied: !known.isEmpty,
+            lastReview: known.compactMap { $0.state?.lastReview }.max(),
+            nextDue: garden.nextDue(after: now), now: now
         )
     }
 

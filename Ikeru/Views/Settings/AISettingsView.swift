@@ -157,7 +157,7 @@ struct AISettingsView: View {
                 VStack(alignment: .leading, spacing: IkeruTheme.Spacing.xs) {
                     Text("Apple FoundationModels")
                         .font(.ikeruBody)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Color.ikeruTextPrimary)
 
                     Text("Runs on-device. No key, no network, no quota.")
                         .font(.ikeruCaption)
@@ -194,11 +194,10 @@ struct AISettingsView: View {
 
             SecureField("Paste API key", text: bindingForInput(entry.id))
                 .font(.ikeruBody)
-                .foregroundStyle(.white)
+                .foregroundStyle(Color.ikeruTextPrimary)
                 .padding(IkeruTheme.Spacing.sm)
-                .background(Rectangle().fill(Color.ikeruSurface))
-                .overlay(Rectangle().strokeBorder(TatamiTokens.goldDim.opacity(0.5), lineWidth: 1))
-                .sumiCorners(color: TatamiTokens.goldDim, size: 5, weight: 0.9)
+                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.ikeruSurface))
+                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.5), lineWidth: 1))
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
 
@@ -208,11 +207,10 @@ struct AISettingsView: View {
                 } label: {
                     Text("Save")
                         .font(.ikeruCaption)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Color.ikeruTextPrimary)
                         .padding(.horizontal, IkeruTheme.Spacing.md)
                         .padding(.vertical, IkeruTheme.Spacing.sm)
                         .background(Color.ikeruPrimaryAccent)
-                        .sumiCorners(color: TatamiTokens.goldDim, size: 4, weight: 1.0)
                 }
                 .disabled(currentInput(entry.id).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
 
@@ -270,22 +268,20 @@ struct AISettingsView: View {
 
                 TextField("http://192.168.x.x:8787", text: bindingForRigURL(vm))
                     .font(.ikeruBody)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.ikeruTextPrimary)
                     .padding(IkeruTheme.Spacing.sm)
-                    .background(Rectangle().fill(Color.ikeruSurface))
-                    .overlay(Rectangle().strokeBorder(TatamiTokens.goldDim.opacity(0.5), lineWidth: 1))
-                    .sumiCorners(color: TatamiTokens.goldDim, size: 5, weight: 0.9)
+                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.ikeruSurface))
+                    .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.5), lineWidth: 1))
                     .textInputAutocapitalization(.never)
                     .keyboardType(.URL)
                     .autocorrectionDisabled()
 
                 SecureField("Shared token", text: bindingForRigToken(vm))
                     .font(.ikeruBody)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.ikeruTextPrimary)
                     .padding(IkeruTheme.Spacing.sm)
-                    .background(Rectangle().fill(Color.ikeruSurface))
-                    .overlay(Rectangle().strokeBorder(TatamiTokens.goldDim.opacity(0.5), lineWidth: 1))
-                    .sumiCorners(color: TatamiTokens.goldDim, size: 5, weight: 0.9)
+                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.ikeruSurface))
+                    .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.5), lineWidth: 1))
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
 
@@ -300,11 +296,10 @@ struct AISettingsView: View {
                     } label: {
                         Text("Save")
                             .font(.ikeruCaption)
-                            .foregroundStyle(.white)
+                            .foregroundStyle(Color.ikeruTextPrimary)
                             .padding(.horizontal, IkeruTheme.Spacing.md)
                             .padding(.vertical, IkeruTheme.Spacing.sm)
                             .background(Color.ikeruPrimaryAccent)
-                            .sumiCorners(color: TatamiTokens.goldDim, size: 4, weight: 1.0)
                     }
 
                     Button {
@@ -362,7 +357,6 @@ struct AISettingsView: View {
         Rectangle()
             .fill(available ? Color.ikeruSuccess : TatamiTokens.goldDim.opacity(0.35))
             .frame(width: 8, height: 8)
-            .sumiCorners(color: TatamiTokens.goldDim, size: 3, weight: 0.8)
     }
 
     private var saveConfirmationToast: some View {
@@ -370,10 +364,9 @@ struct AISettingsView: View {
             Spacer()
             Text(saveMessage)
                 .font(.ikeruCaption)
-                .foregroundStyle(.white)
+                .foregroundStyle(Color.ikeruTextPrimary)
                 .padding(IkeruTheme.Spacing.md)
-                .background(Rectangle().fill(Color.ikeruSurface))
-                .sumiCorners(color: TatamiTokens.goldDim, size: 6, weight: 1.2)
+                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.ikeruSurface))
                 .shadow(color: Color.black.opacity(0.35), radius: 12)
                 .padding(.bottom, IkeruTheme.Spacing.xl)
         }

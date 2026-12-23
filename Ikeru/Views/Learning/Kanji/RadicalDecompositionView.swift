@@ -36,12 +36,12 @@ struct RadicalDecompositionView: View {
                     IkeruTheme.Typography.FontFamily.kanjiSerif,
                     size: IkeruTheme.Typography.Size.kanjiMedium
                 ))
-                .foregroundStyle(Color(hex: IkeruTheme.Colors.kanjiText))
+                .foregroundStyle(Color.ikeruKanjiText)
 
             Text(radical.meaning)
                 .ikeruScaledFont(IkeruTheme.Typography.Size.caption, relativeTo: .caption2)
                 .foregroundStyle(
-                    Color(hex: IkeruTheme.Colors.textPrimary)
+                    Color.ikeruTextPrimary
                         .opacity(IkeruTheme.Colors.textSecondaryOpacity)
                 )
                 .lineLimit(1)
@@ -53,14 +53,13 @@ struct RadicalDecompositionView: View {
             Rectangle()
                 .strokeBorder(TatamiTokens.goldDim.opacity(0.5), lineWidth: 1)
         }
-        .sumiCorners(color: TatamiTokens.goldDim, size: 6, weight: 1.1)
     }
 
     private var emptyState: some View {
         Text("No radicals found")
             .ikeruScaledFont(IkeruTheme.Typography.Size.body, relativeTo: .body)
             .foregroundStyle(
-                Color(hex: IkeruTheme.Colors.textPrimary)
+                Color.ikeruTextPrimary
                     .opacity(IkeruTheme.Colors.textSecondaryOpacity)
             )
             .frame(maxWidth: .infinity, alignment: .leading)

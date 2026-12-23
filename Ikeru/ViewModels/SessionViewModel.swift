@@ -19,9 +19,9 @@ public enum FeedbackState: Sendable, Equatable {
 
     public var color: Color {
         switch self {
-        case .correct: Color(hex: IkeruTheme.Colors.success)        // jade green
-        case .partial: Color(hex: IkeruTheme.Colors.warning)        // amber
-        case .incorrect: Color(hex: IkeruTheme.Colors.secondaryAccent) // vermillion
+        case .correct: Color.ikeruSuccess        // jade green
+        case .partial: Color.ikeruWarning        // amber
+        case .incorrect: Color.ikeruSecondaryAccent // vermillion
         }
     }
 }

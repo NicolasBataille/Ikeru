@@ -52,7 +52,7 @@ struct StrokeOrderExerciseView: View {
                     IkeruTheme.Typography.FontFamily.kanjiSerif,
                     size: IkeruTheme.Typography.Size.kanjiDisplay
                 ))
-                .foregroundStyle(Color(hex: IkeruTheme.Colors.kanjiText))
+                .foregroundStyle(Color.ikeruKanjiText)
 
             Text(viewModel.mode == .watch ? "Watch the stroke order" : "Trace the character")
                 .ikeruScaledFont(IkeruTheme.Typography.Size.body, relativeTo: .body)

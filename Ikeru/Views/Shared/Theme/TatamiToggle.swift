@@ -37,7 +37,7 @@ struct TatamiToggle: View {
                             .fill(
                                 isOn
                                     ? Color.ikeruPrimaryAccent.opacity(0.18)
-                                    : Color.white.opacity(0.02)
+                                    : Color.ikeruTextPrimary.opacity(0.02)
                             )
                     )
                     .frame(width: trackWidth, height: trackHeight)
@@ -66,7 +66,7 @@ struct TatamiToggle: View {
         var body: some View {
             VStack(spacing: 18) {
                 TatamiToggle(isOn: $on, onChange: { _ in })
-                Text(on ? "ON" : "OFF").foregroundStyle(.white)
+                Text(on ? "ON" : "OFF").foregroundStyle(Color.ikeruTextPrimary)
             }
             .padding(40)
             .background(Color.ikeruBackground)

@@ -119,7 +119,7 @@ struct ExploreView: View {
                         .font(.system(size: 15, weight: .bold))
                         .foregroundStyle(Color.ikeruTextPrimary)
                         .frame(width: 38, height: 38)
-                        .background(.ultraThinMaterial, in: Circle())
+                        .background(Color.ikeruSurface, in: Circle())
                         .overlay(
                             Circle().strokeBorder(TatamiTokens.goldDim.opacity(0.5), lineWidth: 1)
                         )

@@ -45,7 +45,7 @@ struct KanjiStudyView: View {
             .padding(.horizontal, IkeruTheme.Spacing.md)
             .padding(.vertical, IkeruTheme.Spacing.lg)
         }
-        .background(Color(hex: IkeruTheme.Colors.background))
+        .background(Color.ikeruBackground)
         .task {
             await viewModel.loadContent()
         }
@@ -126,18 +126,18 @@ struct KanjiStudyView: View {
             HStack {
                 Image(systemName: section.iconName)
                     .font(.system(size: IkeruTheme.Typography.Size.body))
-                    .foregroundStyle(Color(hex: IkeruTheme.Colors.primaryAccent))
+                    .foregroundStyle(Color.ikeruPrimaryAccent)
 
                 Text(section.rawValue)
                     .ikeruScaledFont(IkeruTheme.Typography.Size.heading3, weight: .semibold, relativeTo: .title3)
-                    .foregroundStyle(Color(hex: IkeruTheme.Colors.textPrimary))
+                    .foregroundStyle(Color.ikeruTextPrimary)
 
                 Spacer()
 
                 Image(systemName: "chevron.down")
                     .font(.system(size: IkeruTheme.Typography.Size.caption, weight: .semibold))
                     .foregroundStyle(
-                        Color(hex: IkeruTheme.Colors.textPrimary)
+                        Color.ikeruTextPrimary
                             .opacity(IkeruTheme.Colors.textSecondaryOpacity)
                     )
                     .rotationEffect(
@@ -162,11 +162,11 @@ struct KanjiStudyView: View {
     private var loadingIndicator: some View {
         VStack(spacing: IkeruTheme.Spacing.md) {
             ProgressView()
-                .tint(Color(hex: IkeruTheme.Colors.primaryAccent))
+                .tint(Color.ikeruPrimaryAccent)
             Text("Loading content...")
                 .ikeruScaledFont(IkeruTheme.Typography.Size.caption, relativeTo: .caption2)
                 .foregroundStyle(
-                    Color(hex: IkeruTheme.Colors.textPrimary)
+                    Color.ikeruTextPrimary
                         .opacity(IkeruTheme.Colors.textSecondaryOpacity)
                 )
         }
@@ -182,12 +182,12 @@ struct KanjiStudyView: View {
 
             Text("Failed to load content")
                 .ikeruScaledFont(IkeruTheme.Typography.Size.body, weight: .medium, relativeTo: .body)
-                .foregroundStyle(Color(hex: IkeruTheme.Colors.textPrimary))
+                .foregroundStyle(Color.ikeruTextPrimary)
 
             Text(error.localizedDescription)
                 .ikeruScaledFont(IkeruTheme.Typography.Size.caption, relativeTo: .caption2)
                 .foregroundStyle(
-                    Color(hex: IkeruTheme.Colors.textPrimary)
+                    Color.ikeruTextPrimary
                         .opacity(IkeruTheme.Colors.textSecondaryOpacity)
                 )
                 .multilineTextAlignment(.center)
@@ -197,7 +197,7 @@ struct KanjiStudyView: View {
                     await viewModel.loadContent()
                 }
             }
-            .foregroundStyle(Color(hex: IkeruTheme.Colors.primaryAccent))
+            .foregroundStyle(Color.ikeruPrimaryAccent)
             .padding(.top, IkeruTheme.Spacing.sm)
         }
         .frame(maxWidth: .infinity)

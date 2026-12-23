@@ -93,6 +93,7 @@ struct IkeruApp: App {
     @State private var aiRouterService = AIRouterService()
     @State private var assetCache: AssetCache?
     @State private var showStoreRecoveryNotice = false
+    @AppStorage(AppAppearance.storageKey) private var appearance: AppAppearance = .automatic
     @Environment(\.scenePhase) private var scenePhase
 
     let modelContainer: ModelContainer
@@ -209,7 +210,7 @@ struct IkeruApp: App {
                     )
                 }
             }
-            .preferredColorScheme(.dark)
+            .preferredColorScheme(appearance.colorScheme)
             .environment(\.toastManager, toastManager)
             .environment(\.profileViewModel, profileViewModel)
             .environment(\.aiRouterService, aiRouterService)

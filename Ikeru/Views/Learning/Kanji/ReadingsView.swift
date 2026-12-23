@@ -23,20 +23,20 @@ struct ReadingsView: View {
             Text(title)
                 .ikeruScaledFont(IkeruTheme.Typography.Size.caption, weight: .semibold, relativeTo: .caption2)
                 .foregroundStyle(
-                    Color(hex: IkeruTheme.Colors.primaryAccent)
+                    Color.ikeruPrimaryAccent
                 )
 
             if readings.isEmpty {
                 Text("-")
                     .ikeruScaledFont(IkeruTheme.Typography.Size.body, relativeTo: .body)
                     .foregroundStyle(
-                        Color(hex: IkeruTheme.Colors.textPrimary)
+                        Color.ikeruTextPrimary
                             .opacity(IkeruTheme.Colors.textSecondaryOpacity)
                     )
             } else {
                 Text(readings.joined(separator: ", "))
                     .ikeruScaledFont(IkeruTheme.Typography.Size.body, relativeTo: .body)
-                    .foregroundStyle(Color(hex: IkeruTheme.Colors.textPrimary))
+                    .foregroundStyle(Color.ikeruTextPrimary)
             }
         }
     }

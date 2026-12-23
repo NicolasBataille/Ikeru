@@ -10,12 +10,12 @@ extension Font {
 
     /// Massive display text (56pt, ultra-light, tight tracking) — layout-sized, fixed.
     static var ikeruDisplayLarge: Font {
-        .system(size: IkeruTheme.Typography.Size.displayLarge, weight: .ultraLight, design: .default)
+        .system(size: IkeruTheme.Typography.Size.displayLarge, weight: .light, design: .serif)
     }
 
     /// Compact display (36pt, regular) — layout-sized, fixed.
     static var ikeruDisplaySmall: Font {
-        .system(size: IkeruTheme.Typography.Size.displaySmall, weight: .regular, design: .default)
+        .system(size: IkeruTheme.Typography.Size.displaySmall, weight: .regular, design: .serif)
     }
 
     // MARK: - Kanji (Noto Serif JP)
@@ -58,21 +58,21 @@ extension Font {
     /// Heading 1 (32pt, semibold, tight) — scales with Dynamic Type (.title band).
     static var ikeruHeading1: Font {
         Font(UIFontMetrics(forTextStyle: .title1).scaledFont(
-            for: UIFont.systemFont(ofSize: IkeruTheme.Typography.Size.heading1, weight: .semibold)
+            for: .ikeruSerif(ofSize: IkeruTheme.Typography.Size.heading1, weight: .semibold)
         ))
     }
 
     /// Heading 2 (24pt, medium) — scales with Dynamic Type (.title2 band).
     static var ikeruHeading2: Font {
         Font(UIFontMetrics(forTextStyle: .title2).scaledFont(
-            for: UIFont.systemFont(ofSize: IkeruTheme.Typography.Size.heading2, weight: .medium)
+            for: .ikeruSerif(ofSize: IkeruTheme.Typography.Size.heading2, weight: .semibold)
         ))
     }
 
     /// Heading 3 (19pt, medium) — scales with Dynamic Type (.title3 band).
     static var ikeruHeading3: Font {
         Font(UIFontMetrics(forTextStyle: .title3).scaledFont(
-            for: UIFont.systemFont(ofSize: IkeruTheme.Typography.Size.heading3, weight: .medium)
+            for: .ikeruSerif(ofSize: IkeruTheme.Typography.Size.heading3, weight: .semibold)
         ))
     }
 
@@ -122,6 +122,15 @@ extension Font {
         Font(UIFontMetrics(forTextStyle: .body).scaledFont(
             for: UIFont.monospacedSystemFont(ofSize: 24, weight: .regular)
         ))
+    }
+}
+
+extension UIFont {
+    /// New York: the headings are set in a serif, like the title of a print.
+    static func ikeruSerif(ofSize size: CGFloat, weight: UIFont.Weight) -> UIFont {
+        let base = UIFont.systemFont(ofSize: size, weight: weight)
+        guard let descriptor = base.fontDescriptor.withDesign(.serif) else { return base }
+        return UIFont(descriptor: descriptor, size: size)
     }
 }
 

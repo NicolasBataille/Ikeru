@@ -19,7 +19,7 @@ struct SessionSummaryView: View {
 
     var body: some View {
         ZStack {
-            IkeruScreenBackground(variant: .summary)
+            IkeruScreenBackground()
                 .ignoresSafeArea()
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 18) {
@@ -127,7 +127,7 @@ struct SessionSummaryView: View {
     private var splitCells: some View {
         HStack(spacing: 10) {
             cell(label: "NEW LEARNED", count: newCount,
-                 color: Color(red: 0.616, green: 0.729, blue: 0.486),
+                 color: Color.ikeruSuccess,
                  mon: .maru)
             cell(label: "REVIEWED", count: reviewedCount,
                  color: Color.ikeruPrimaryAccent,
@@ -177,7 +177,6 @@ struct SessionSummaryView: View {
                 .foregroundStyle(Color.ikeruBackground)
                 .padding(.vertical, 14)
                 .background(Color.ikeruPrimaryAccent)
-                .sumiCorners(color: Color.ikeruBackground.opacity(0.6), size: 6, weight: 1.2, inset: -1)
             }
             .buttonStyle(.plain)
 
@@ -273,7 +272,7 @@ struct SessionSummaryView: View {
 
 #Preview("SessionSummaryView") {
     ZStack {
-        IkeruScreenBackground(variant: .summary)
+        IkeruScreenBackground()
         Text("Preview: See ActiveSessionView preview for full flow")
             .foregroundStyle(Color.ikeruTextPrimary)
     }

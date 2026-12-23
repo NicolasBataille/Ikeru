@@ -123,7 +123,7 @@ struct ShadowingExerciseView: View {
             // Main target text
             Text(exercise.targetText)
                 .font(.ikeruHeading2)
-                .foregroundStyle(.white)
+                .foregroundStyle(Color.ikeruTextPrimary)
                 .multilineTextAlignment(.center)
 
             // Reading (hiragana)
@@ -265,7 +265,7 @@ struct ShadowingExerciseView: View {
                 .overlay {
                     Image(systemName: viewModel.isRecording ? "stop.fill" : "mic.fill")
                         .font(.system(size: 24))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Color.ikeruTextPrimary)
                 }
         }
     }
@@ -335,7 +335,7 @@ struct ShadowingExerciseView: View {
 
             Text("Microphone Access Required")
                 .font(.ikeruHeading3)
-                .foregroundStyle(.white)
+                .foregroundStyle(Color.ikeruTextPrimary)
 
             Text("Shadowing exercises need microphone and speech recognition access to work. Please enable them in Settings.")
                 .font(.ikeruBody)

@@ -50,7 +50,7 @@ struct PitchAccentView: View {
             VStack(spacing: IkeruTheme.Spacing.sm) {
                 Text(target.type.displayLabel)
                     .font(.ikeruHeading2)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.ikeruTextPrimary)
 
                 Text("Accent position: \(target.accentPosition)")
                     .font(.ikeruCaption)
@@ -197,7 +197,7 @@ struct PitchAccentView: View {
                 .overlay {
                     Image(systemName: isRecording ? "stop.fill" : "mic.fill")
                         .font(.system(size: 24))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Color.ikeruTextPrimary)
                 }
         }
     }
@@ -214,7 +214,7 @@ struct PitchAccentView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(result.isCorrect ? "Correct!" : "Not quite")
                             .font(.ikeruHeading3)
-                            .foregroundStyle(.white)
+                            .foregroundStyle(Color.ikeruTextPrimary)
 
                         Text("Detected: \(result.detectedPattern.rawValue)型")
                             .font(.ikeruCaption)
@@ -286,7 +286,7 @@ struct PitchAccentView: View {
         return VStack(spacing: 2) {
             Text(type.rawValue)
                 .ikeruScaledFont(11, weight: .medium, relativeTo: .caption2)
-                .foregroundStyle(.white)
+                .foregroundStyle(Color.ikeruTextPrimary)
 
             if attempts > 0 {
                 Text(String(format: "%.0f%%", accuracy * 100))
@@ -302,11 +302,10 @@ struct PitchAccentView: View {
         .padding(.vertical, IkeruTheme.Spacing.xs)
         .background {
             ZStack {
-                Rectangle().fill(.ultraThinMaterial)
-                Rectangle().fill(Color(red: 0.102, green: 0.102, blue: 0.133).opacity(0.6))
+                RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.ikeruSurface)
+                Rectangle().fill(Color.ikeruSunken)
             }
         }
-        .sumiCorners(color: TatamiTokens.goldDim, size: 6, weight: 1.0)
     }
 
     // MARK: - Recording

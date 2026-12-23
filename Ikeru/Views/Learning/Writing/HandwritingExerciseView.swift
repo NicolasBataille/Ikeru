@@ -66,7 +66,7 @@ struct HandwritingExerciseView: View {
                     IkeruTheme.Typography.FontFamily.kanjiSerif,
                     size: IkeruTheme.Typography.Size.kanjiDisplay
                 ))
-                .foregroundStyle(Color(hex: IkeruTheme.Colors.kanjiText))
+                .foregroundStyle(Color.ikeruKanjiText)
 
             Text("Write the character freehand")
                 .ikeruScaledFont(IkeruTheme.Typography.Size.body, relativeTo: .body)
@@ -322,7 +322,7 @@ struct HandwritingExerciseView: View {
                 .foregroundStyle(
                     isTarget
                         ? Color.ikeruPrimaryAccent
-                        : Color(hex: IkeruTheme.Colors.kanjiText)
+                        : Color.ikeruKanjiText
                 )
 
             Spacer()
@@ -351,6 +351,6 @@ struct HandwritingExerciseView: View {
     viewModel.loadTarget(character: "\u{5c71}")
 
     return HandwritingExerciseView(viewModel: viewModel)
-        .background(Color(hex: IkeruTheme.Colors.background))
+        .background(Color.ikeruBackground)
         .preferredColorScheme(.dark)
 }

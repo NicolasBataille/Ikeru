@@ -127,8 +127,7 @@ struct KanaFlashcardView: View {
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
                 .background(Color.ikeruSurface.opacity(0.6))
-                .overlay(Rectangle().strokeBorder(TatamiTokens.goldDim.opacity(0.5), lineWidth: 1))
-                .sumiCorners(color: TatamiTokens.goldDim, size: 5, weight: 1.0)
+                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.5), lineWidth: 1))
             Spacer()
             Text(viewModel.sessionLabel ?? LocalizedStringKey(viewModel.mode.displayName))
                 .textCase(.uppercase)
@@ -138,8 +137,7 @@ struct KanaFlashcardView: View {
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
                 .background(Color.ikeruPrimaryAccent.opacity(0.10))
-                .overlay(Rectangle().strokeBorder(TatamiTokens.goldDim.opacity(0.5), lineWidth: 1))
-                .sumiCorners(color: TatamiTokens.goldDim, size: 5, weight: 1.0)
+                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.5), lineWidth: 1))
         }
         .padding(.top, IkeruTheme.Spacing.sm)
     }
