@@ -71,7 +71,11 @@ final class GuideModel {
 
     private func refreshNow(in container: ModelContainer, now: Date) async {
         #if IKERU_DEV_TOOLS
-        if await JourneyFixture.playIfRequested(in: container, content: content) { recall() }
+        if await JourneyFixture.playIfRequested(in: container, content: content) {
+            recall()
+            // A tab may have read the cards before they were there.
+            NotificationCenter.default.post(name: .ikeruActiveProfileDidChange, object: nil)
+        }
         #endif
         if profile != ActiveProfileResolver.activeProfileID() { recall() }
         guard profile != nil else { return }

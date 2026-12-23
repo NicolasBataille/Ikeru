@@ -233,7 +233,10 @@ struct HomeView: View {
         GeometryReader { screen in ScrollView(showsIndicators: false) {
             VStack(spacing: IkeruTheme.Spacing.lg) {
                 HomeLandscape(garden: vm.garden, topInset: screen.safeAreaInsets.top) { showPrintLegend = true }
-                    .containerRelativeFrame(.vertical) { height, _ in min(440, max(230, height * 0.42)) }
+                    .containerRelativeFrame(.vertical) { height, _ in
+                        // On a small iPhone the one button stays above the bar.
+                        min(440, max(216, height * (height < 700 ? 0.33 : 0.42)))
+                    }
                     .overlay(alignment: .topTrailing) { corner.padding(.top, screen.safeAreaInsets.top) }
 
                 // Built once the facts are in, not hidden and filled in later:
