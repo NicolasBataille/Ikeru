@@ -16,6 +16,7 @@ struct TextImportJournalView: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var repository: TextImportRepository?
     @State private var vocabulary: VocabularyRepository?
     @State private var analyzer: JapaneseTextAnalyzer?
@@ -133,12 +134,16 @@ struct TextImportJournalView: View {
                     .foregroundStyle(Color.ikeruTextPrimary)
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
-                HStack(spacing: 6) {
-                    Image(systemName: item.source == .photo ? "camera" : "doc.text")
-                        .accessibilityLabel(Text(LocalizedStringKey(item.source.labelKey)))
-                    Text(item.createdAt, format: .dateTime.day().month(.wide).locale(locale))
+                let layout = typeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 6))
+                layout {
+                    HStack(spacing: 6) {
+                        Image(systemName: item.source == .photo ? "camera" : "doc.text")
+                            .accessibilityLabel(Text(LocalizedStringKey(item.source.labelKey)))
+                        Text(item.createdAt, format: .dateTime.day().month(.wide).locale(locale))
+                    }
                     if item.wordCount > 0 {
-                        Text(verbatim: "·")
+                        if !typeSize.isAccessibilitySize { Text(verbatim: "·") }
                         counted("Text.Journal.Words \(item.wordCount)")
                     }
                 }

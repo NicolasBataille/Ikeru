@@ -10,6 +10,8 @@ struct GrammarListView: View {
     @State private var read: Set<Int> = []
     @State private var hasLoaded = false
 
+    @Environment(\.locale) private var locale
+
     var body: some View {
         ZStack {
             IkeruScreenBackground()
@@ -103,7 +105,7 @@ struct GrammarListView: View {
                         Text(point.highlighted(example.japanese))
                             .font(.kanjiInline)
                             .foregroundStyle(Color.ikeruTextPrimary)
-                        Text(verbatim: example.translation)
+                        Text(verbatim: example.translation.printed(in: locale))
                             .font(.ikeruBody)
                             .foregroundStyle(Color.ikeruTextSecondary)
                     }

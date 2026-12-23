@@ -313,13 +313,16 @@ struct TextCoverage: View {
     let value: Double
 
     var body: some View {
+        let percent = Int((value * 100).rounded())
         VStack(alignment: .leading, spacing: IkeruTheme.Spacing.sm) {
-            Text("Text.Coverage \(Int((value * 100).rounded()))")
+            Text(percent == 0 ? "Text.Coverage.None" : "Text.Coverage \(percent)")
                 .font(.ikeruHeading2)
                 .foregroundStyle(Color.ikeruTextPrimary)
                 .fixedSize(horizontal: false, vertical: true)
-            GrainProgressBar(value: value)
-                .accessibilityHidden(true)
+            if percent > 0 {
+                GrainProgressBar(value: value)
+                    .accessibilityHidden(true)
+            }
         }
     }
 }

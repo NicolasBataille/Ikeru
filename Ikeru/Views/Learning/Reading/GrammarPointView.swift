@@ -46,6 +46,8 @@ struct GrammarPointView: View {
     var next: GrammarPoint?
     var onNext: () -> Void = {}
 
+    @Environment(\.locale) private var locale
+
     var body: some View {
         VStack(alignment: .leading, spacing: IkeruTheme.Spacing.lg) {
             VStack(alignment: .leading, spacing: IkeruTheme.Spacing.sm) {
@@ -60,7 +62,7 @@ struct GrammarPointView: View {
             .accessibilityLabel(Text(verbatim: "\(grammarPoint.pattern), \(grammarPoint.role)"))
             .accessibilityAddTraits(.isHeader)
 
-            Text(verbatim: grammarPoint.explanation)
+            Text(verbatim: grammarPoint.explanation.printed(in: locale))
                 .font(.ikeruBodyLarge)
                 .foregroundStyle(Color.ikeruTextPrimary)
                 .lineSpacing(4)
@@ -102,7 +104,7 @@ struct GrammarPointView: View {
                     .font(.kanjiInline)
                     .foregroundStyle(Color.ikeruTextPrimary)
                 if !sample.translation.isEmpty {
-                    Text(verbatim: sample.translation)
+                    Text(verbatim: sample.translation.printed(in: locale))
                         .font(.ikeruBody)
                         .foregroundStyle(Color.ikeruTextSecondary)
                 }
@@ -138,7 +140,7 @@ extension GrammarPoint {
 
     /// « は (particule de thème) » → « Particule de thème ».
     var role: String {
-        let role = titleParts.role
+        let role = titleParts.role.withPrintedApostrophes
         return role.prefix(1).uppercased() + role.dropFirst()
     }
 

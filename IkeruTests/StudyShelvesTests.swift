@@ -7,7 +7,12 @@ import Testing
 private func makeContainer() throws -> ModelContainer {
     let schema = Schema([VocabularyEntry.self, VocabularyEncounter.self,
                          UserProfile.self, Card.self, ReviewLog.self, RPGState.self])
-    return try ModelContainer(for: schema, configurations: [ModelConfiguration(isStoredInMemoryOnly: true)])
+    let container = try ModelContainer(for: schema, configurations: [ModelConfiguration(isStoredInMemoryOnly: true)])
+    // Cards belong to a learner: without one, the repository lists nothing.
+    let context = ModelContext(container)
+    context.insert(UserProfile(displayName: "Test"))
+    try context.save()
+    return container
 }
 
 private let now = Date(timeIntervalSince1970: 1_800_000_000)
@@ -78,6 +83,14 @@ struct GrammarLinesTests {
         let marked = point("なければならない (devoir)").highlighted("行かなければなりません。")
         #expect(String(marked.characters) == "行かなければなりません。")
         #expect(marked.runs.count > 1)
+    }
+
+    @Test("A line of the bundle takes the punctuation of its language")
+    func punctuation() {
+        let french = Locale(identifier: "fr_FR"), english = Locale(identifier: "en_US")
+        #expect("Exprime l'interdiction — « il ne faut pas ».".printed(in: french)
+            == "Exprime l’interdiction\u{00A0}: «\u{00A0}il ne faut pas\u{00A0}».")
+        #expect("Pronounced 'wa' — it's a particle.".printed(in: english) == "Pronounced 'wa' — it’s a particle.")
     }
 
     @Test("Every point of the bundle has a pattern, a role and an example")

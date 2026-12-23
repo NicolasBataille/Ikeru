@@ -146,7 +146,7 @@ struct WordSelectionView: View {
     private func gloss(_ token: AnalyzedToken) -> some View {
         if let entry = token.entry {
             let meaning = GlossResolver.gloss(for: entry, in: GlossLanguage(locale: locale))
-            Text(verbatim: Gloss.bare(meaning))
+            Text(verbatim: Gloss.short(meaning))
                 .font(.ikeruBodyLarge)
                 .foregroundStyle(Color.ikeruTextPrimary)
                 .lineLimit(3)

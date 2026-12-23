@@ -149,11 +149,11 @@ struct WordDetails: Equatable {
 enum Gloss {
     static func isEnglish(_ meaning: String) -> Bool { meaning.hasPrefix(GlossResolver.englishLabelPrefix) }
 
-    /// Without the label, and with the commas of a sentence where the
-    /// dictionary has the semicolons of a list.
+    /// Without the label, with the commas of a sentence where the dictionary
+    /// has the semicolons of a list, and a printed apostrophe.
     static func bare(_ meaning: String) -> String {
         let text = isEnglish(meaning) ? String(meaning.dropFirst(GlossResolver.englishLabelPrefix.count)) : meaning
-        return text.replacingOccurrences(of: "; ", with: ", ")
+        return text.replacingOccurrences(of: "; ", with: ", ").withPrintedApostrophes
     }
 }
 
@@ -162,6 +162,24 @@ extension Gloss {
     static func short(_ meaning: String) -> String {
         let sense = bare(meaning).components(separatedBy: " / ").first ?? meaning
         return sense.components(separatedBy: ", ").prefix(3).joined(separator: ", ")
+    }
+}
+
+extension String {
+    /// The bundle writes l'eau; a page prints l’eau.
+    var withPrintedApostrophes: String {
+        replacingOccurrences(of: "(?<=\\p{L})'(?=\\p{L})", with: "’", options: .regularExpression)
+    }
+
+    /// A sentence of the bundle with the punctuation of its language: French
+    /// keeps its marks from starting a line, and uses a colon for a dash.
+    func printed(in locale: Locale) -> String {
+        let text = withPrintedApostrophes
+        guard ContentLanguage(locale: locale) == .french else { return text }
+        return text
+            .replacingOccurrences(of: " — ", with: "\u{00A0}: ")
+            .replacingOccurrences(of: " ([:;?!»])", with: "\u{00A0}$1", options: .regularExpression)
+            .replacingOccurrences(of: "« ", with: "«\u{00A0}")
     }
 }
 
@@ -200,19 +218,23 @@ struct WritableGlyph: View {
             WritingGlyph(strokes: strokes) { isWriting = false }
                 .frame(height: size)
         } else if GlyphPress.shared.strokes(for: text) != nil {
-            Button { isWriting = true } label: { print }
+            Button { isWriting = true } label: { ink }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text(verbatim: text))
                 .accessibilityHint(Text("Garden.Sheet.WriteHint"))
         } else {
-            print
+            ink
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text(verbatim: text))
         }
     }
 
-    private var print: some View {
-        InkCharacter(text: text, size: size, strength: strength, ghost: 0.26, grain: size > 90 ? 1.7 : 1.34)
+    private var ink: some View {
+        // It is the word being read here: faded, never lost.
+        InkCharacter(
+            text: text, size: size, strength: strength > 0 ? 0.35 + 0.65 * strength : 0,
+            ghost: 0.5, grain: size > 90 ? 1.7 : 1.34
+        )
     }
 }
 
