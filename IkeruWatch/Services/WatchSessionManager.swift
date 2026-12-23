@@ -28,6 +28,15 @@ final class WatchSessionManager: NSObject {
         WCSession.default.activate()
     }
 
+    /// Woken in the background by the phone: stays until it has been heard,
+    /// which is what brings the complications up to date.
+    func listen() async {
+        for _ in 0..<40 {
+            guard WCSession.default.activationState != .activated || WCSession.default.hasContentPending else { break }
+            try? await Task.sleep(for: .milliseconds(250))
+        }
+    }
+
     // MARK: - To the phone
 
     /// `transferUserInfo` is queued by the system and survives the phone being
@@ -63,6 +72,7 @@ final class WatchSessionManager: NSObject {
         let eligible: [String]
         let profileID: UUID?
         let due: Int
+        let sentAt: Date
 
         init?(_ context: [String: Any]) {
             guard let state = WatchSyncPayload.fromDictionary(context) else { return nil }
@@ -71,10 +81,17 @@ final class WatchSessionManager: NSObject {
             eligible = WatchEligibleKanaPayload.fromContext(context)?.characters ?? []
             profileID = WatchQuizReviewBatch.activeProfileId(fromContext: context)
             due = state.dueCardCount
+            sentAt = state.timestamp
         }
     }
 
+    /// The same state comes by two roads; the slower one must not undo what
+    /// the faster has already said.
+    private var lastHeard = Date.distantPast
+
     private func apply(_ received: Received) {
+        guard received.sentAt >= lastHeard else { return }
+        lastHeard = received.sentAt
         WatchGarden.shared.receive(
             garden: received.garden, eligible: received.eligible, profileID: received.profileID, due: received.due
         )
@@ -96,6 +113,11 @@ extension WatchSessionManager: WCSessionDelegate {
             if let received { self.apply(received) }
             self.flush()
         }
+    }
+
+    /// The same dictionary, sent the fast way for the watch face.
+    nonisolated func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any] = [:]) {
+        self.session(session, didReceiveApplicationContext: userInfo)
     }
 
     nonisolated func session(_ session: WCSession, didReceiveApplicationContext context: [String: Any]) {

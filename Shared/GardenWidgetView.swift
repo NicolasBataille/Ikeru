@@ -27,6 +27,8 @@ struct GardenWidgetView: View {
                 .layoutPriority(1)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        // A small widget has no room to grow: beyond this, words are cut.
+        .dynamicTypeSize(...(family == .systemSmall ? DynamicTypeSize.xxxLarge : .accessibility3))
         .accessibilityElement(children: .combine)
     }
 

@@ -61,6 +61,8 @@ struct SessionLockScreenView: View {
             }
         }
         .padding(14)
+        // The Lock Screen grants a fixed height; beyond this, words are cut.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .accessibilityElement(children: .combine)
     }
 }

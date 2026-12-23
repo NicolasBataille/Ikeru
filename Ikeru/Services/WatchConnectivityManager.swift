@@ -157,6 +157,12 @@ final class WatchConnectivityManager: NSObject, ObservableObject {
 
             do {
                 try session.updateApplicationContext(contextDict)
+                // The context waits for the watch app to be opened. A garden
+                // shown on the watch face has to be right before that: this
+                // one wakes the app, within a budget the system gives per day.
+                if session.isComplicationEnabled, session.remainingComplicationUserInfoTransfers > 0 {
+                    session.transferCurrentComplicationUserInfo(contextDict)
+                }
                 Logger.sync.info(
                     "Sent state to Watch: level=\(state.level), xp=\(state.xp), eligibleKana=\(eligibleCharacters.count)"
                 )

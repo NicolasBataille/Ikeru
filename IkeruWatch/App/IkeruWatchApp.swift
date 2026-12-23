@@ -16,6 +16,7 @@ struct IkeruWatchApp: App {
             home
             #endif
         }
+        .backgroundTask(.watchConnectivity) { await WatchSessionManager.shared.listen() }
     }
 
     private var home: some View {
