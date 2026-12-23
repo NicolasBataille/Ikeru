@@ -82,8 +82,7 @@ struct IkeruApp: App {
     @State private var showOnboarding = false
     @State private var hasCheckedProfile = false
     @State private var hasFinishedLaunch: Bool = IkeruApp.hasPlayedLaunchAnimation
-    /// Set by `LaunchAnimationView.onReadyForContent` so the real UI is built
-    /// and settled underneath before the launch layer's exit fade runs.
+    /// The app is built underneath before the launch layer goes.
     @State private var isMainContentMounted: Bool = IkeruApp.hasPlayedLaunchAnimation
     @State private var aiRouterService = AIRouterService()
     @State private var assetCache: AssetCache?
@@ -179,22 +178,9 @@ struct IkeruApp: App {
     var body: some Scene {
         WindowGroup {
             ZStack {
-                // `mainContent` is mounted UNDER the launch layer as soon as
-                // the animation signals `onReadyForContent` (breathe phase,
-                // ~0.45s before its exit fade), so that fade — the master
-                // clock's final 0.30s phase — cross-fades onto the real UI.
-                // That is the single fade for the launch → main transition,
-                // per launch-animation-rebuild-spec.md bug #5.
-                //
-                // It used to mount only at `onFinished`, so the exit fade
-                // revealed an empty (black) window and the first screen then
-                // ran a second fade-in of its own: a ~0.6s hard black hold
-                // between the bloom and the first screen (measured on device
-                // 2026-08-05) — exactly the double fade bug #5 targeted.
-                // Mounting it at t=0 instead is NOT the fix: building the
-                // view hierarchy blocks the first frames and, since the
-                // launch clock is honest wall-clock time, that silently ate
-                // the animation's whole intro.
+                // The app is built under the launch layer, when that layer
+                // asks for it: building takes long enough to stop any
+                // movement, and the layer knows when nothing moves.
                 if hasFinishedLaunch || isMainContentMounted {
                     mainContent
                 }

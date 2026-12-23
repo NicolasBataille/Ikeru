@@ -7,6 +7,11 @@
 		<string>NotoSerifJP-Bold.ttf</string>
 		<string>NotoSerifJP-Medium.ttf</string>
 	</array>
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>LaunchPage</string>
+	</dict>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>UIUserInterfaceStyle</key>

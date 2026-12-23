@@ -23,7 +23,6 @@
 		88F3336D470E07CB8575027C /* WidgetDeepLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2324815C58F87A181CE08E7 /* WidgetDeepLink.swift */; };
 		5DB1F1D625EFFA31A5669DB5 /* WidgetDeepLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2324815C58F87A181CE08E7 /* WidgetDeepLink.swift */; };
 		0140648B5E3FFD4029D23F8E /* BilingualLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69C7077A729B04B8A3E50617 /* BilingualLabel.swift */; };
-		024CE65C4F899FACD02F82AB /* IkeruLogo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6CE66823D49245E40B9FB5AE /* IkeruLogo.swift */; };
 		02CD127A519AC0865600390C /* EtudeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 641C149490C9056EFCD19CBC /* EtudeView.swift */; };
 		03266CA2AC2C8FE09FF324D2 /* SentenceConstructionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60A2A898AE8FA9CED4206F98 /* SentenceConstructionView.swift */; };
 		03A18AE27633E99C6225720C /* ColorExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF141412A4CE1AAA9CA80398 /* ColorExtensions.swift */; };
@@ -472,7 +471,6 @@
 		3B81D61C688F5A0AC277631C /* SessionViewModel+GradingFlow.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "SessionViewModel+GradingFlow.swift"; sourceTree = "<group>"; };
 		EEB45DDA89C2586A5956055E /* SessionViewModel+Lifecycle.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "SessionViewModel+Lifecycle.swift"; sourceTree = "<group>"; };
 		6C0690DD9A67CB231FB3B2BE /* PreWarmFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreWarmFactory.swift; sourceTree = "<group>"; };
-		6CE66823D49245E40B9FB5AE /* IkeruLogo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IkeruLogo.swift; sourceTree = "<group>"; };
 		6DB3671081E55064A6B6ADE5 /* KanaFlashcardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KanaFlashcardView.swift; sourceTree = "<group>"; };
 		6DEDCF41425A22C7A18D2ADB /* InfoPlist.xcstrings */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		F75A5E9C83870DFB43869E17 /* AppShortcuts.xcstrings */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.json.xcstrings; path = AppShortcuts.xcstrings; sourceTree = "<group>"; };
@@ -1339,7 +1337,6 @@
 				631CDAB692FF8F02FB5E77FD /* IkeruButtonStyle.swift */,
 				24AB1AB1DDE2D5EE0D52DA0C /* IkeruCard.swift */,
 				6443713592CC74FD3AECD921 /* IkeruGlass.swift */,
-				6CE66823D49245E40B9FB5AE /* IkeruLogo.swift */,
 				2CA34FB1B1DB4560EB47114B /* IkeruTabBar.swift */,
 				D08D4F4B23347E79AF13DD74 /* MountainGlyph.swift */,
 				C365C4F5BEDC3A891466ECC7 /* ToastManager.swift */,
@@ -1919,7 +1916,6 @@
 				553E0E281A012BF7C569A6D1 /* IkeruCard.swift in Sources */,
 				2E5911B53C819317FDC49F64 /* IkeruFlowLayout.swift in Sources */,
 				38F70142BF2BA492DC8CE5AF /* IkeruGlass.swift in Sources */,
-				024CE65C4F899FACD02F82AB /* IkeruLogo.swift in Sources */,
 				6D12C66C7BF2FEF680E3D41E /* IkeruTabBar.swift in Sources */,
 				2E71B9173249BF48621921E7 /* InlineKanjiView.swift in Sources */,
 				94FED3DFE4912D74155C44F1 /* InlineMnemonicView.swift in Sources */,
@@ -2141,7 +2137,6 @@
 				INFOPLIST_FILE = Ikeru/Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
 				INFOPLIST_KEY_UIUserInterfaceStyle = Automatic;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -2342,7 +2337,6 @@
 				INFOPLIST_FILE = Ikeru/Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
 				INFOPLIST_KEY_UIUserInterfaceStyle = Automatic;
 				LD_RUNPATH_SEARCH_PATHS = (
