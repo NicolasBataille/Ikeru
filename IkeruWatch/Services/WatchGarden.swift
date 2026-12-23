@@ -42,7 +42,7 @@ final class WatchGarden {
         if let demo = WatchDemo.garden {
             snapshot = demo
             dueFromPhone = 0
-            eligible = demo.memories.filter { $0.kind == .kana }.map(\.front)
+            eligible = Array(demo.memories.filter { $0.kind == .kana }.map(\.front).prefix(WatchDemo.eligible))
         }
         #endif
     }
@@ -90,12 +90,22 @@ final class WatchGarden {
         GardenState(snapshot, at: date, fallbackDue: dueFromPhone)
     }
 
-    /// Kana that can be asked, palest first.
-    func pool(at date: Date) -> [KanaCharacter] {
-        let allowed = Set(eligible)
-        let ordered = (snapshot ?? .empty).palest(at: date).map(\.front).filter(allowed.contains)
-        return WristQuiz.pool(ordered + eligible)
+    enum Material {
+        /// Answers count: the phone accepts these characters.
+        case review([KanaCharacter])
+        /// Known, but not among those the phone is reviewing at the moment.
+        case practice([KanaCharacter])
+        /// Too little is known for a fair question.
+        case lesson
     }
 
-    func canReview(at date: Date) -> Bool { pool(at: date).count >= WristQuiz.minimumPool }
+    /// What there is to ask, palest first.
+    func material(at date: Date) -> Material {
+        let known = (snapshot ?? .empty).palest(at: date).filter { $0.kind == .kana }.map(\.front)
+        let allowed = Set(eligible)
+        let review = WristQuiz.pool(known.filter(allowed.contains) + eligible)
+        if review.count >= WristQuiz.minimumPool { return .review(review) }
+        let practice = WristQuiz.pool(known)
+        return practice.count >= WristQuiz.minimumPool ? .practice(practice) : .lesson
+    }
 }

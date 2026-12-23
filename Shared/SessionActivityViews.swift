@@ -46,6 +46,8 @@ struct SessionLockScreenView: View {
                     Text(glance.title)
                         .font(.companionTitle(.headline))
                         .foregroundStyle(ink.text)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                     Spacer(minLength: 8)
                     SessionCount(glance: glance)
                         .foregroundStyle(ink.secondary)

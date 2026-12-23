@@ -18,6 +18,9 @@ enum WatchDemo {
         return known == 0 ? .empty : .sample(from: date ?? Date(), known: known, due: int("demoDue") ?? 4)
     }
 
+    /// Kana the phone would accept, when fewer than those known.
+    static var eligible: Int { int("demoEligible") ?? .max }
+
     static var screen: String? { string("demoScreen") }
 
     /// Today, at another hour or in another month.

@@ -15,7 +15,7 @@ struct PitchPage: View {
             ScrollView { page(showsExample: false) }
         }
         .ignoresSafeArea()
-        .fullScreenCover(isPresented: $isOpen) { NavigationStack { HapticPitchDrillView() } }
+        .fullScreenCover(isPresented: $isOpen) { NavigationStack { HapticPitchDrillView() }.tint(nil) }
         #if DEBUG
         .onAppear { if WatchDemo.screen == "pitchDrill" || WatchDemo.screen == "pitchDone" { isOpen = true } }
         #endif
@@ -39,6 +39,7 @@ struct PitchPage: View {
             Spacer(minLength: 0)
             Button { isOpen = true } label: { Text("Watch.Pitch.Start") }
                 .buttonStyle(InkBlockStyle())
+                .pinched()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, showsExample ? 22 : 50)
@@ -101,6 +102,7 @@ struct HapticPitchDrillView: View {
                     .accessibilityLabel(Text("Watch.Pitch.Replay"))
                 Button { model.nextWord() } label: { Text("Watch.Lesson.Next") }
                     .buttonStyle(InkBlockStyle())
+                    .pinched()
             }
         }
         .padding(.horizontal, WatchMargin.side)
@@ -111,7 +113,7 @@ struct HapticPitchDrillView: View {
         .focusable(true)
         .focused($isCrownFocused)
         .digitalCrownRotation(
-            $crown, from: 0, through: 400, by: 1, sensitivity: .low, isContinuous: true, isHapticFeedbackEnabled: false
+            $crown, from: 0, through: 400, by: 1, sensitivity: .medium, isContinuous: true, isHapticFeedbackEnabled: false
         )
         .onChange(of: crown) { old, new in
             if Int(old.rounded()) != Int(new.rounded()) { model.step(forward: new > old) }
@@ -134,6 +136,7 @@ struct HapticPitchDrillView: View {
                     .accessibilityLabel(Text("Again"))
                 Button { dismiss() } label: { Text("Done") }
                     .buttonStyle(InkBlockStyle())
+                    .pinched()
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

@@ -247,8 +247,8 @@ final class WatchConnectivityManager: NSObject, ObservableObject {
     /// refused here (see `WatchQuizBatchInbox.admit`).
     ///
     /// Call path this exercises, for a reviewer to re-trace without a build:
-    /// `WatchQuizViewModel.selectAnswer` → `WatchSessionManager
-    /// .sendQuizReviewBatch` → `transferUserInfo` → `WatchConnectivityManager
+    /// `PracticeModel.finish` → `WatchSessionManager
+    /// .send` → `transferUserInfo` → `WatchConnectivityManager
     /// .session(_:didReceiveUserInfo:)` → `receiveWatchQuizBatch` (durable
     /// queue) → `scheduleWatchQuizDrain` → `gradePendingBatch` →
     /// `KanaCardRepository.allKanaCards()` (character → `CardDTO` lookup) →

@@ -136,6 +136,18 @@ struct InkBlockStyle: ButtonStyle {
     }
 }
 
+extension View {
+    /// Answers a pinch of the fingers: a whole session with one hand.
+    @ViewBuilder
+    func pinched(_ isEnabled: Bool = true) -> some View {
+        if #available(watchOS 11, *) {
+            handGestureShortcut(.primaryAction, isEnabled: isEnabled)
+        } else {
+            self
+        }
+    }
+}
+
 /// Anything else that can be pressed: an outlined sheet.
 struct SheetButtonStyle: ButtonStyle {
     var outline: Color = CompanionInk.night.hairline

@@ -58,12 +58,11 @@ private struct QuestionView: View {
             .focusable(true)
             .focused($isCrownFocused)
             .digitalCrownRotation(
-                $crown, from: 0, through: 400, by: 1, sensitivity: .low,
+                $crown, from: 0, through: 400, by: 1, sensitivity: .medium,
                 isContinuous: true, isHapticFeedbackEnabled: true
             )
             .onChange(of: crown) { old, new in
-                guard model.phase == .asking, Int(old.rounded()) != Int(new.rounded()) else { return }
-                model.highlighted = Int(new.rounded()) % question.choices.count
+                model.turn(by: Int(new.rounded()) - Int(old.rounded()))
             }
             .onAppear { isCrownFocused = true }
         }
@@ -84,7 +83,7 @@ private struct QuestionView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             if isWrong {
-                Text("Watch.Quiz.Reads \(question.target.character) \(question.target.romaji)")
+                Text(reading(question))
                     .font(.companionTitle(.headline))
                     .foregroundStyle(ink.text)
                     .lineLimit(1)
@@ -96,7 +95,11 @@ private struct QuestionView: View {
         .contentShape(Rectangle())
         .onTapGesture { if chosen != nil { model.advance() } }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Watch.Quiz.Prompt"))
+        .accessibilityLabel(Text(isWrong ? reading(question) : "Watch.Quiz.Prompt"))
+    }
+
+    private func reading(_ question: WristQuiz.Question) -> LocalizedStringKey {
+        "Watch.Quiz.Reads \(question.target.character) \(question.target.romaji)"
     }
 
     /// Shown once, next to the crown, until it turns.
@@ -134,7 +137,7 @@ private struct QuestionView: View {
                 height: 42
             ))
             .opacity(chosen == nil || choice == chosen || question.isCorrect(choice) ? 1 : 0.4)
-            .modifier(PinchToAnswer(isEnabled: isHighlighted))
+            .pinched(isHighlighted)
             .accessibilityIdentifier("watch.answer.\(choice.romaji)")
     }
 
@@ -150,19 +153,6 @@ private struct QuestionView: View {
 
     private func isWrong(_ question: WristQuiz.Question) -> Bool {
         chosen.map { !question.isCorrect($0) } ?? false
-    }
-}
-
-/// Crown, then a pinch of the fingers: a whole session with one hand.
-private struct PinchToAnswer: ViewModifier {
-    let isEnabled: Bool
-
-    func body(content: Content) -> some View {
-        if #available(watchOS 11, *) {
-            content.handGestureShortcut(.primaryAction, isEnabled: isEnabled)
-        } else {
-            content
-        }
     }
 }
 
@@ -229,6 +219,7 @@ private struct LessonView: View {
                 Text(index + 1 < WristQuiz.firstSteps.count ? "Watch.Lesson.Next" : "Watch.Lesson.YourTurn")
             }
             .buttonStyle(InkBlockStyle())
+            .pinched()
         }
         .padding(.horizontal, WatchMargin.side)
         .padding(.bottom, WatchMargin.bottom)
@@ -296,6 +287,7 @@ private struct ResultView: View {
                     .accessibilityLabel(Text("Again"))
                 Button(action: onDone) { Text("Watch.Result.Done") }
                     .buttonStyle(InkBlockStyle())
+                    .pinched()
             }
             .padding(.horizontal, WatchMargin.side)
             .padding(.bottom, WatchMargin.bottom)
@@ -332,6 +324,7 @@ private struct ResultView: View {
 
     private var note: LocalizedStringKey? {
         guard !model.isRecorded else { return nil }
+        if case .practice = garden.material(at: WatchClock.now()) { return "Watch.Phone.Practice" }
         return (garden.snapshot?.isEmpty ?? true) ? "Watch.Phone.Invite" : "Watch.Phone.FewKana"
     }
 }

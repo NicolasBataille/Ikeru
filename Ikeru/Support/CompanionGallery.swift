@@ -130,7 +130,8 @@ struct CompanionGallery: View {
             id: \.done
         ) { glance in
             SessionLockScreenView(glance: glance)
-                .background(Color.ikeruBackground, in: RoundedRectangle(cornerRadius: 24))
+                .background(CompanionInk.night.ground, in: RoundedRectangle(cornerRadius: 24))
+                .environment(\.colorScheme, .dark)
         }
         VStack(alignment: .leading, spacing: 0) {
             BlossomMark(size: 34)

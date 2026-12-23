@@ -10,8 +10,15 @@ struct IkeruWatchApp: App {
 
     var body: some Scene {
         WindowGroup {
-            WatchHomeView()
-                .environment(garden)
+            #if DEBUG
+            if WatchDemo.screen == "faces" { ComplicationGallery() } else { home }
+            #else
+            home
+            #endif
         }
+    }
+
+    private var home: some View {
+        WatchHomeView().environment(garden)
     }
 }

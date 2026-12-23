@@ -22,6 +22,9 @@ struct WatchHomeView: View {
                 .tag(2)
         }
         .tabViewStyle(.verticalPage)
+        // The page dots turn this colour under the crown. Covers opened from
+        // a page set it back to nil, or their close button would wear it.
+        .tint(CompanionInk.night.accent)
         .fullScreenCover(isPresented: $isPractising, onDismiss: { now = WatchClock.now() }) {
             NavigationStack { PracticeView() }
         }
@@ -75,6 +78,7 @@ private struct TodayPage: View {
             .padding(.horizontal, WatchMargin.side)
             Button(action: onStart) { Text(label(state)) }
                 .buttonStyle(InkBlockStyle())
+                .pinched()
                 .accessibilityIdentifier("watch.start")
                 .padding(.horizontal, WatchMargin.side)
                 .padding(.bottom, WatchMargin.bottom)
@@ -83,8 +87,10 @@ private struct TodayPage: View {
     }
 
     private func label(_ state: GardenState) -> LocalizedStringKey {
-        guard garden.canReview(at: now) else { return "Watch.Action.Discover" }
-        if case .fading = state { return "Watch.Action.Revive" }
-        return "Watch.Action.Practise"
+        switch (garden.material(at: now), state) {
+        case (.lesson, _): "Watch.Action.Discover"
+        case (.review, .fading): "Watch.Action.Revive"
+        default: "Watch.Action.Practise"
+        }
     }
 }

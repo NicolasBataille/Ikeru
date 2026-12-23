@@ -20,9 +20,9 @@ final class PracticeModel {
     private(set) var index = 0
     private(set) var results: [Bool] = []
     /// Answer under the crown; `nil` until it turns.
-    var highlighted: Int?
+    private(set) var highlighted: Int?
 
-    /// Practice on the first five kana is not a review: nothing is sent.
+    /// Practice is not a review: nothing is graded, nothing is sent.
     let isRecorded: Bool
     /// The garden as it was when the session began, to show what changed.
     let before: GardenSnapshot?
@@ -44,15 +44,14 @@ final class PracticeModel {
         // in the meantime, and these answers belong to this one.
         profileID = garden.profileID
         before = garden.snapshot
-        isRecorded = garden.canReview(at: now)
-        phase = isRecorded ? .asking : .lesson
-        deal(from: isRecorded ? garden.pool(at: now) : WristQuiz.firstSteps)
-    }
-
-    private func deal(from pool: [KanaCharacter]) {
+        let pool: [KanaCharacter]
+        switch garden.material(at: now) {
+        case .review(let kana): (pool, phase, isRecorded) = (kana, .asking, true)
+        case .practice(let kana): (pool, phase, isRecorded) = (kana, .asking, false)
+        case .lesson: (pool, phase, isRecorded) = (WristQuiz.firstSteps, .lesson, false)
+        }
         var random = SystemRandomNumberGenerator()
         questions = WristQuiz.session(pool: pool, using: &random)
-        shownAt = Date()
     }
 
     func beginQuestions() {
@@ -84,6 +83,14 @@ final class PracticeModel {
             try? await Task.sleep(for: .milliseconds(isCorrect ? 750 : 1900))
             if index == asked { advance() }
         }
+    }
+
+    /// The crown: onto the first answer (or the last, turned back), then
+    /// round and round.
+    func turn(by steps: Int) {
+        guard phase == .asking, steps != 0, let count = question?.choices.count else { return }
+        let next = highlighted.map { $0 + steps } ?? (steps > 0 ? 0 : count - 1)
+        highlighted = ((next % count) + count) % count
     }
 
     /// Also called by a tap, for who has read enough.

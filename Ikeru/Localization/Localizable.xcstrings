@@ -1586,6 +1586,22 @@
         }
       }
     },
+    "Watch.Phone.Practice" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Just practice: your reviews are on your iPhone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un simple exercice : tes révisions sont sur ton iPhone."
+          }
+        }
+      }
+    },
     "Watch.Pitch.Done %lld" : {
       "localizations" : {
         "en" : {

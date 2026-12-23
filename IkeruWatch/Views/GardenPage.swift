@@ -34,7 +34,7 @@ struct GardenPage: View {
             .padding(.horizontal, 4)
         }
         .fullScreenCover(item: $opened) { opened in
-            NavigationStack { PlantCard(memory: opened.memory, now: now) }
+            NavigationStack { PlantCard(memory: opened.memory, now: now) }.tint(nil)
         }
         #if DEBUG
         .onAppear { if WatchDemo.screen == "plant" { opened = characters.last.map(Opened.init) } }

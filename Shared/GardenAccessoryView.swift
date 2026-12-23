@@ -30,6 +30,7 @@ struct GardenAccessoryView: View {
                 .padding(1)
                 .widgetAccentable()
             heart(.title2, blossom: 26)
+                .padding(.horizontal, 9)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(entry.state.sentence))
@@ -44,8 +45,8 @@ struct GardenAccessoryView: View {
             Text(verbatim: "\(count)")
                 .font(.companionTitle(style))
                 .monospacedDigit()
-                .minimumScaleFactor(0.6)
-                .padding(.horizontal, 9)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
         case .holding: BlossomMark(size: blossom, tint: .ink)
         case .unplanted: BlossomMark(size: blossom, strength: 0.35, tint: .ink)
         }
@@ -57,7 +58,7 @@ struct GardenAccessoryView: View {
         HStack(spacing: 8) {
             if case .fading = entry.state, let first = entry.characters(1).first {
                 InkCharacter(
-                    text: first.front, size: 44, strength: Double(first.strength(at: entry.date)), ghost: 0.30, grain: 1
+                    text: first.front, size: 44, strength: Double(first.strength(at: entry.date)), ghost: 0.5, grain: 1
                 )
                 .widgetAccentable()
             } else {

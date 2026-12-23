@@ -345,6 +345,7 @@
 		621261EED310246B9C6501D0 /* PracticeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49C13C268C8003ECF629514E /* PracticeView.swift */; };
 		D074D453A8D4EC8665357FB8 /* WatchPieces.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C32C30286127867A267A22E /* WatchPieces.swift */; };
 		0502FB0A09A6492056EB2C96 /* CompanionSnapshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B5A10CF1919C84CDA98C53D /* CompanionSnapshotTests.swift */; };
+		8A7D9A25099907CC6925B22B /* ComplicationGallery.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3272CD498ABFC845254E3D2 /* ComplicationGallery.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -727,6 +728,7 @@
 		49C13C268C8003ECF629514E /* PracticeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeView.swift; sourceTree = "<group>"; };
 		6C32C30286127867A267A22E /* WatchPieces.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchPieces.swift; sourceTree = "<group>"; };
 		2B5A10CF1919C84CDA98C53D /* CompanionSnapshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionSnapshotTests.swift; sourceTree = "<group>"; };
+		A3272CD498ABFC845254E3D2 /* ComplicationGallery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComplicationGallery.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -866,6 +868,7 @@
 		2EC73927B26307316E243F0B /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				A3272CD498ABFC845254E3D2 /* ComplicationGallery.swift */,
 				6C32C30286127867A267A22E /* WatchPieces.swift */,
 				49C13C268C8003ECF629514E /* PracticeView.swift */,
 				A42DFFC0A0236E81A6474C07 /* PracticeModel.swift */,
@@ -1849,6 +1852,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				8A7D9A25099907CC6925B22B /* ComplicationGallery.swift in Sources */,
 				D074D453A8D4EC8665357FB8 /* WatchPieces.swift in Sources */,
 				621261EED310246B9C6501D0 /* PracticeView.swift in Sources */,
 				C759B8F33E3EA6A8A33FC8CC /* PracticeModel.swift in Sources */,

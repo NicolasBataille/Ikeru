@@ -17,34 +17,24 @@ struct GardenWidgetView: View {
     private var ink: CompanionInk { CompanionInk(scheme) }
 
     var body: some View {
-        GeometryReader { proxy in
-            ZStack(alignment: .bottom) {
-                landscape
-                    .frame(height: proxy.size.height * landscapeShare)
-                    .frame(maxHeight: .infinity, alignment: .top)
-                caption
-                    .padding(EdgeInsets(
-                        top: 0, leading: margins.leading, bottom: margins.bottom, trailing: margins.trailing
-                    ))
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
+        VStack(alignment: .leading, spacing: 4) {
+            // Takes what the words leave, whatever the language or text size,
+            // and never runs under them.
+            landscape.frame(minHeight: 36)
+            caption
+                .padding(EdgeInsets(top: 0, leading: margins.leading, bottom: margins.bottom, trailing: margins.trailing))
+                .fixedSize(horizontal: false, vertical: true)
+                .layoutPriority(1)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
-    }
-
-    private var landscapeShare: Double {
-        switch family {
-        case .systemLarge: 0.64
-        case .systemMedium: 0.68
-        default: 0.70
-        }
     }
 
     private var landscape: some View {
         EstampeStill(
             date: entry.date, blossoms: entry.garden?.blossoms(at: entry.date) ?? [],
             windows: entry.garden?.windows ?? 0,
-            horizon: family == .systemLarge ? 0.70 : 0.74, fade: 0.22,
+            horizon: family == .systemLarge ? 0.70 : 0.72, fade: 0.2,
             grain: family == .systemLarge ? 1.6 : 1.34, isOneInk: isOneInk
         )
     }
@@ -76,8 +66,7 @@ struct GardenWidgetView: View {
                 .font(.companionTitle(style))
                 .foregroundStyle(ink.text)
                 .lineLimit(family == .systemMedium ? 2 : 3)
-                .minimumScaleFactor(0.8)
-                .fixedSize(horizontal: false, vertical: true)
+                .minimumScaleFactor(0.7)
             if case .holding(let next?) = entry.state {
                 Text(verbatim: CompanionText.next(next, from: entry.date, locale: locale))
                     .font(family == .systemLarge ? .subheadline : .caption)

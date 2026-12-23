@@ -69,7 +69,7 @@ public struct WatchQuizReviewBatch: Codable, Sendable {
     public let profileId: UUID?
 
     /// XP this nano-session claims to be worth, as computed **by the Watch**
-    /// from its own tally (`WatchQuizViewModel`: one `xpPerCorrectAnswer`
+    /// from its own tally (`PracticeModel`: one `xpPerCorrectAnswer`
     /// per correct answer).
     ///
     /// **Not authoritative, and deliberately not applied as sent.** The
@@ -93,7 +93,7 @@ public struct WatchQuizReviewBatch: Codable, Sendable {
     public let xpEarned: Int
 
     /// XP awarded per correct answer in a Watch nano-session. Lives here,
-    /// not in `WatchQuizViewModel`, so the Watch's claim and the iPhone's
+    /// not in `PracticeModel`, so the Watch's claim and the iPhone's
     /// re-derivation are computed by the same rule instead of two constants
     /// that can drift apart.
     public static let xpPerCorrectAnswer = 5

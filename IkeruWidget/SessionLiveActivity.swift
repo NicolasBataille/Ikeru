@@ -39,14 +39,18 @@ struct SessionLiveActivity: Widget {
     private static var language: String? { WidgetSnapshotStore.read()?.garden?.language }
 }
 
+/// Always ink, never paper: the Lock Screen draws the content for the dark
+/// whatever the appearance, and a tint alone comes out as coloured glass.
 private struct LockScreenRoot: View {
     let glance: SessionGlance
-    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         SessionLockScreenView(glance: glance)
-            .activityBackgroundTint(CompanionInk(scheme).ground)
-            .activitySystemActionForegroundColor(CompanionInk(scheme).text)
+            .frame(maxWidth: .infinity)
+            .background(CompanionInk.night.ground)
+            .environment(\.colorScheme, .dark)
+            .activityBackgroundTint(CompanionInk.night.ground)
+            .activitySystemActionForegroundColor(CompanionInk.night.text)
     }
 }
 
