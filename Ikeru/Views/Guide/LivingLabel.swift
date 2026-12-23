@@ -16,8 +16,8 @@ extension EnvironmentValues {
 struct LivingLabel: View {
     let word: InterfaceWord
     let native: LocalizedStringKey
-    /// A button without a picture keeps its translation for good.
-    var keepsHelp = true
+    /// Where a mistake costs something, the translation stays for good.
+    var keepsHelp = false
     var alignment: HorizontalAlignment = .center
     /// Size of the translation.
     var helpSize: CGFloat = 11
@@ -27,7 +27,7 @@ struct LivingLabel: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     init(
-        _ word: InterfaceWord, _ native: LocalizedStringKey, keepsHelp: Bool = true,
+        _ word: InterfaceWord, _ native: LocalizedStringKey, keepsHelp: Bool = false,
         alignment: HorizontalAlignment = .center, helpSize: CGFloat = 11
     ) {
         self.word = word

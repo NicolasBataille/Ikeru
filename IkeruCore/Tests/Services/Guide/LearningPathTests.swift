@@ -14,8 +14,9 @@ struct LearningPathTests {
     private func makePath() async throws -> LearningPath {
         let content = ContentRepository(bundleURL: Self.bundle, language: .french)
         let words = await content.vocabularyByLevel(.n5), kanji = await content.kanjiByLevel(.n5)
-        try #require(words.count > 600 && kanji.count > 80)
-        return LearningPath(vocabulary: words, kanji: kanji)
+        let grammar = await content.grammarClozes(for: .n5)
+        try #require(words.count > 600 && kanji.count > 80 && grammar.count > 40)
+        return LearningPath(vocabulary: words, kanji: kanji, grammar: grammar)
     }
 
     private func walk(_ path: LearningPath, limit: Int = 400) -> [LearningPath.Batch] {
@@ -27,6 +28,7 @@ struct LearningPathTests {
             met.signs.formUnion(batch.kana.flatMap { $0.characters.map(\.character) })
             met.kanji.formUnion(batch.kanji.map(\.character))
             met.words.formUnion(batch.words.map(\.word))
+            if let point = batch.grammar { met.grammar.insert(point.name) }
         }
         return batches
     }
@@ -52,6 +54,18 @@ struct LearningPathTests {
         }
         #expect(Set(batches.flatMap { $0.kanji.map(\.character) }).count > 80)
         #expect(Set(batches.flatMap { $0.words.map(\.word) }).count > 685)
+    }
+
+    @Test("Grammar waits for words, comes one point at a time and is over with the last words")
+    func grammar() async throws {
+        let batches = walk(try await makePath())
+        let points = batches.compactMap(\.grammar)
+        #expect(Set(points.map(\.pointID)).count == points.count && points.count == 51)
+        #expect(points.prefix(3).map(\.pointID) == [2, 1, 10], "です, は, か first")
+        let first = try #require(batches.firstIndex { $0.grammar != nil })
+        #expect(batches[..<first].flatMap(\.words).count >= LearningPath.wordsBeforeGrammar)
+        let last = try #require(batches.lastIndex { $0.grammar != nil })
+        #expect(batches[last...].flatMap(\.words).count < 80)
     }
 
     @Test("Kanji wait for hiragana, and come with a word that uses them")

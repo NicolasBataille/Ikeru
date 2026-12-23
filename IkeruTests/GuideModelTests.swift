@@ -1,0 +1,137 @@
+import Foundation
+import SwiftData
+import Testing
+@testable import Ikeru
+@testable import IkeruCore
+
+/// The app as it grows on the phone: what it prepares, what it shows, and what
+/// it never takes away.
+@Suite("Guide on the phone", .serialized)
+@MainActor
+struct GuideModelTests {
+
+    private struct Phone {
+        let container: ModelContainer
+        let store: GuideMemoryStore
+        let profile: UUID
+    }
+
+    private func makePhone(_ start: GuideMemory.Start?) throws -> Phone {
+        let container = try ModelContainer(
+            for: Schema(versionedSchema: IkeruSchemaV6.self),
+            configurations: [ModelConfiguration(isStoredInMemoryOnly: true)]
+        )
+        let learner = UserProfile(displayName: "Aki")
+        container.mainContext.insert(learner)
+        try container.mainContext.save()
+        ActiveProfileResolver.setActiveProfileID(learner.id)
+        let defaults = try #require(UserDefaults(suiteName: "guide.\(UUID().uuidString)"))
+        let store = GuideMemoryStore(defaults: defaults)
+        if let start { store.save(GuideMemory(start: start), for: learner.id) }
+        return Phone(container: container, store: store, profile: learner.id)
+    }
+
+    /// The chosen signs live in the preferences the other suites read too.
+    private static let choice = ["ikeru.kana.selectedGroups", "ikeru.kana.hasChosenStudySet"]
+    private let chosenBefore = choice.map { UserDefaults.standard.object(forKey: $0) }
+
+    private func leave() {
+        ActiveProfileResolver.setActiveProfileID(nil)
+        for (key, value) in zip(Self.choice, chosenBefore) { UserDefaults.standard.set(value, forKey: key) }
+    }
+
+    @Test("Two screens asking at the same moment prepare one batch, not two")
+    func plantsOnce() async throws {
+        let phone = try makePhone(.fromZero)
+        defer { leave() }
+        let guide = GuideModel(store: phone.store)
+        async let first: Void = guide.refresh(in: phone.container)
+        async let second: Void = guide.refresh(in: phone.container)
+        _ = await (first, second)
+
+        let fronts = await CardRepository(modelContainer: phone.container).allCards().map(\.front)
+        #expect(fronts.sorted() == ["あ", "い", "う", "え", "お"])
+        #expect(phone.store.load(phone.profile)?.planted == 1)
+    }
+
+    @Test("A beginner starts with one screen; the first frame of the next launch is the same")
+    func oneScreen() async throws {
+        let phone = try makePhone(.fromZero)
+        defer { leave() }
+        let guide = GuideModel(store: phone.store)
+        await guide.refresh(in: phone.container)
+        #expect(guide.tabs == [.practice])
+        #expect(guide.isGrowing && guide.gradesSimply)
+
+        #expect(GuideModel(store: phone.store).tabs == [.practice], "before anything was read from the disk")
+        guide.openAll()
+        #expect(guide.tabs == AppTab.bar && !guide.isGrowing)
+        #expect(GuideModel(store: phone.store).tabs == AppTab.bar)
+    }
+
+    @Test("Whoever was here before keeps everything, and nothing is planted for them",
+          arguments: [GuideMemory.Start.before, nil])
+    func nothingTaken(start: GuideMemory.Start?) async throws {
+        let phone = try makePhone(start)
+        defer { leave() }
+        let guide = GuideModel(store: phone.store)
+        #expect(guide.tabs == AppTab.bar, "on the first frame already")
+        await guide.refresh(in: phone.container)
+        #expect(guide.tabs == AppTab.bar)
+        #expect(!guide.isGrowing && !guide.gradesSimply)
+        #expect(guide.view.reading == .native)
+        #expect(await CardRepository(modelContainer: phone.container).allCards().isEmpty)
+    }
+
+    @Test("Someone who reads already has the whole app at once")
+    func reader() async throws {
+        let phone = try makePhone(.reader)
+        defer { leave() }
+        let guide = GuideModel(store: phone.store)
+        await guide.refresh(in: phone.container)
+        #expect(guide.tabs == AppTab.bar && !guide.gradesSimply)
+    }
+
+    @Test("Onboarding tells the guide where the learner starts")
+    func onboarding() async throws {
+        let phone = try makePhone(nil)
+        let planter = OnboardingPlanter(modelContainer: phone.container), store = GuideMemoryStore()
+        defer {
+            store.clear(phone.profile)
+            leave()
+        }
+        await planter.plantFirst(.skipped)
+        #expect(store.load(phone.profile)?.start == .fromZero)
+        await planter.plantKnown([.hVowels, .hK])
+        #expect(store.load(phone.profile)?.start == .reader)
+    }
+
+    @Test("In the course, every new card is met first and asked later, the last ones included")
+    func everythingIsTaught() {
+        let new = [("あ", CardType.vocabulary), ("水", .kanji), ("みず", .vocabulary), ("Topic は", .grammar)].map { front, type in
+            CardDTO(
+                id: UUID(), front: front, back: "x", type: type, fsrsState: FSRSState(),
+                easeFactor: 2.5, interval: 0, dueDate: Date(), lapseCount: 0, leechFlag: false
+            )
+        }
+        let items = new.map { ExerciseItem.srsReview($0) }
+        let session = NewCardPresentationScheduler.schedulingPresentations(for: items, teachesEverything: true)
+        #expect(session.cardsNeedingPresentation == Set(new.map(\.id)))
+        for card in new {
+            let places = session.exercises.indices.filter { session.exercises[$0] == .srsReview(card) }
+            #expect(places.count == 2, "\(card.front)")
+        }
+    }
+
+    @Test("Only the open shelves stand in Study, and the first one always does")
+    func shelves() throws {
+        let phone = try makePhone(nil)
+        defer { leave() }
+        let study = StudyShelvesViewModel(container: phone.container)
+        let few = study.standing(among: [.garden, .study])
+        #expect(few.top == .kana)
+        #expect(few.others.count < StudyShelf.allCases.count - 1)
+        let all = study.standing(among: Set(InterfacePlace.allCases))
+        #expect(all.others.count == StudyShelf.allCases.count - 1)
+    }
+}

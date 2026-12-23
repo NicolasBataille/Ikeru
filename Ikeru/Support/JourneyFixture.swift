@@ -46,6 +46,9 @@ enum JourneyFixture {
             items.contains { $0.front == group.characters.first?.character }
         }))
         GuideMemoryStore().save(memory, for: profileID)
+        for point in await content.grammarClozes(for: .n5) where items.contains(where: { $0.front == point.name && $0.state.reps > 0 }) {
+            GrammarReadLog.markRead(point.pointID, by: profileID)
+        }
         return true
     }
 

@@ -29222,6 +29222,23 @@
           }
         }
       }
+    },
+    "Plan.After.Word" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your first word"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton premier mot"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

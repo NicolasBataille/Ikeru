@@ -73,7 +73,7 @@ struct IkeruTabBar: View {
     @ViewBuilder
     private func label(_ tab: AppTab) -> some View {
         switch displayMode {
-        case .beginner: LivingLabel(tab.word, tab.title, keepsHelp: false, helpSize: 8)
+        case .beginner: LivingLabel(tab.word, tab.title, helpSize: 8)
         case .tatami: Text(verbatim: tab.japaneseTitle)
         }
     }

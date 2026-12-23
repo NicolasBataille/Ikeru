@@ -24,7 +24,7 @@ struct PlanView: View {
                         places(guide)
                         choices(guide)
                         if !guide.memory.journal.isEmpty { journal(guide) }
-                        basics
+                        if !lessons(guide).isEmpty { basics(lessons(guide)) }
                     }
                     .padding(IkeruTheme.Spacing.lg)
                     .padding(.bottom, 40)
@@ -121,9 +121,16 @@ struct PlanView: View {
 
     // MARK: - Basics
 
-    private var basics: some View {
+    /// A lesson that has not been given yet will come in its time.
+    private func lessons(_ guide: GuideModel) -> [BasicsLesson] {
+        BasicsLesson.allCases.filter {
+            guide.memory.start != .fromZero || guide.memory.lessons.contains($0.rawValue)
+        }
+    }
+
+    private func basics(_ lessons: [BasicsLesson]) -> some View {
         SettingsGroup(title: "Plan.Basics") {
-            ForEach(BasicsLesson.allCases) { item in
+            ForEach(lessons) { item in
                 SettingsActionRow(title: item.title, showsChevron: true) { lesson = item }
             }
         }
@@ -183,7 +190,7 @@ private struct PlaceRow: View {
     @ViewBuilder
     private var name: some View {
         if let word = place.word {
-            LivingLabel(word, place.name, keepsHelp: false, alignment: .leading)
+            LivingLabel(word, place.name, alignment: .leading)
         } else {
             Text(place.name)
         }
@@ -199,6 +206,7 @@ extension PlaceCondition {
         case .sessions: "Plan.After.Session"
         case .signs: "Plan.After.Signs \(current) \(required)"
         case .hiragana: "Plan.After.Hiragana \(current) \(required)"
+        case .words where required == 1: "Plan.After.Word"
         case .words: "Plan.After.Words \(current) \(required)"
         case .kanji: "Plan.After.Kanji \(current) \(required)"
         case .days: "Plan.After.Days \(current) \(required)"

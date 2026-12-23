@@ -117,7 +117,7 @@ public struct InterfaceReading: Codable, Sendable, Equatable {
             case native
             /// Japanese, with the translation under it.
             case paired
-            /// Japanese alone; a long press gives the translation.
+            /// Japanese alone.
             case alone
 
             public static func < (one: Stage, other: Stage) -> Bool { one.rawValue < other.rawValue }

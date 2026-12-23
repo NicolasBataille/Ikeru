@@ -65,7 +65,7 @@ private extension GradeButtonsView {
     @ViewBuilder
     func name(_ grade: Grade) -> some View {
         if let word = Self.words[grade] {
-            LivingLabel(word, isSimple && grade == .good ? "Session.GotIt" : grade.label, helpSize: 10)
+            LivingLabel(word, isSimple && grade == .good ? "Session.GotIt" : grade.label, keepsHelp: true, helpSize: 10)
         }
     }
 }
