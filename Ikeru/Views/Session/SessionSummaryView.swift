@@ -12,6 +12,11 @@ struct SessionSummaryView: View {
     @State private var tick = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.locale) private var locale
+    @Environment(\.wordDress) private var dress
+    @Environment(\.modelContext) private var modelContext
+    @Environment(GuideModel.self) private var guide: GuideModel?
+    /// Words of the app this session has just made readable.
+    @State private var turned: [InterfaceWord] = []
 
     /// One entry per card, with its last answer.
     private struct Trace: Identifiable {
@@ -63,6 +68,21 @@ struct SessionSummaryView: View {
         .sensoryFeedback(.impact(weight: .light, intensity: 0.5), trigger: tick)
         .task { await lookAhead() }
         .task { await ink() }
+        .task { await readMore() }
+    }
+
+    /// The guide looks at what the session changed. What it turns Japanese is
+    /// shown here first, before it is met on the other screens.
+    private func readMore() async {
+        guard let guide else { return }
+        let before = guide.view.reading.japanese
+        await guide.refresh(in: modelContext.container)
+        let new = guide.view.reading.japanese.subtracting(before)
+        guard !new.isEmpty else { return }
+        try? await Task.sleep(for: .milliseconds(1400))
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.5)) {
+            turned = InterfaceWord.allCases.filter(new.contains)
+        }
     }
 
     private var page: some View {
@@ -79,6 +99,9 @@ struct SessionSummaryView: View {
             }
             .fixedSize(horizontal: false, vertical: true)
             if !traces.isEmpty { wall }
+            if !turned.isEmpty {
+                TurnedWords(words: turned).transition(.opacity)
+            }
             if !fragile.isEmpty { fragileOnes }
             if let next {
                 Label {
@@ -112,9 +135,10 @@ struct SessionSummaryView: View {
     private var wall: some View {
         IkeruFlowLayout(spacing: 14) {
             ForEach(Array(traces.enumerated()), id: \.element.id) { index, trace in
-                let count = trace.card.shownFront.count
+                let front = shown(trace.card)
+                let count = front.count
                 InkCharacter(
-                    text: trace.card.shownFront, size: count > 2 ? 30 : 46,
+                    text: front, size: count > 2 ? 30 : 46,
                     strength: index < inked ? trace.grade.inkAfter : trace.before,
                     tint: trace.card.fsrsState.reps == 0 ? .action : .ink, ghost: 0.30
                 )
@@ -122,6 +146,10 @@ struct SessionSummaryView: View {
         }
         .accessibilityElement()
         .accessibilityLabel(Text(verbatim: traces.map(\.card.shownFront).joined(separator: ", ")))
+    }
+
+    private func shown(_ card: CardDTO) -> String {
+        card.type == .vocabulary && !card.isKana ? dress.shown(card.shownFront) : card.shownFront
     }
 
     private var fragileOnes: some View {
@@ -132,7 +160,7 @@ struct SessionSummaryView: View {
                 .padding(.bottom, 8)
             ForEach(fragile.prefix(6)) { trace in
                 HStack(spacing: 14) {
-                    Text(verbatim: trace.card.shownFront)
+                    Text(verbatim: shown(trace.card))
                         .font(.custom(IkeruTheme.Typography.FontFamily.kanjiSerif, size: 24, relativeTo: .title2))
                         .foregroundStyle(Color.ikeruTextPrimary)
                     Text(verbatim: trace.card.back)
@@ -200,5 +228,43 @@ struct SessionSummaryView: View {
         if calendar.isDateInToday(date) { return String(localized: "Session.End.Today", bundle: bundle) }
         if calendar.isDateInTomorrow(date) { return String(localized: "Session.End.Tomorrow", bundle: bundle) }
         return date.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(locale))
+    }
+}
+
+/// The app itself has become a little more readable: the names of its screens
+/// and buttons that have just turned Japanese.
+private struct TurnedWords: View {
+    let words: [InterfaceWord]
+
+    @State private var inked = 0.0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Session.End.Turned")
+                .font(.ikeruHeading3)
+                .foregroundStyle(Color.ikeruTextPrimary)
+            IkeruFlowLayout(spacing: 18) {
+                ForEach(words) { word in
+                    VStack(alignment: .leading, spacing: 2) {
+                        InkCharacter(text: word.kana, size: 32, strength: inked, tint: .action, ghost: 0.15)
+                            .fixedSize()
+                        Text(word.meaning)
+                            .font(.ikeruBody)
+                            .foregroundStyle(Color.ikeruTextSecondary)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .tatamiRoom(padding: 16)
+        .task {
+            if reduceMotion {
+                inked = 1
+            } else {
+                withAnimation(.easeInOut(duration: 1.4)) { inked = 1 }
+            }
+        }
     }
 }

@@ -32,13 +32,20 @@ struct ExerciseTransitionContainer: View {
     @State private var isRevealed = false
     @State private var verdict: Grade?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(GuideModel.self) private var guide: GuideModel?
+
+    private var isSimple: Bool { guide?.gradesSimply ?? false }
 
     var body: some View {
         ZStack {
             switch exercise {
             case .srsReview:
                 if let currentCard {
-                    if isPresentingNewCard {
+                    if isPresentingNewCard, currentCard.type == .grammar, let grammarCloze {
+                        MeetGrammarView(cloze: grammarCloze, onSeen: onPresentationAcknowledged)
+                            .id(position)
+                            .transition(.opacity)
+                    } else if isPresentingNewCard {
                         // A new identity per card: several can follow each
                         // other, and each must play its own sound and strokes.
                         MeetCardView(card: currentCard, onSeen: onPresentationAcknowledged)
@@ -74,7 +81,7 @@ struct ExerciseTransitionContainer: View {
         VStack(spacing: 0) {
             SRSCardView(
                 card: card, upcomingCards: upcomingCards, isRevealed: $isRevealed, verdict: verdict,
-                onSwipe: onSwipeGrade
+                isSimple: isSimple, onSwipe: onSwipeGrade
             )
             .padding(.bottom, 30)
             ZStack {
@@ -83,7 +90,8 @@ struct ExerciseTransitionContainer: View {
                         onGrade: grade,
                         predictedIntervals: computePredictedIntervals(
                             fsrsState: card.fsrsState, now: Date(), desiredRetention: desiredRetention
-                        )
+                        ),
+                        isSimple: isSimple
                     )
                     .transition(.opacity)
                 } else {
@@ -101,7 +109,7 @@ struct ExerciseTransitionContainer: View {
             }
             // The foot keeps its height, so nothing jumps when the card turns.
             .frame(minHeight: 66)
-            if showsSwipeHint {
+            if showsSwipeHint, !isSimple {
                 Text("Session.SwipeHint")
                     .font(.ikeruBody)
                     .foregroundStyle(Color.ikeruTextSecondary)

@@ -301,6 +301,9 @@ public struct DefaultSessionPlanner: SessionPlanner {
         let pool = VarietyPoolResolver
             .effectivePool(for: inputs.profile.jlptLevel, unlockedTypes: inputs.unlockedTypes)
             .subtracting(Self.untaughtContentTypes)
+            // The course brings each point of grammar with its own card: a
+            // question about one nobody has shown is not variety.
+            .subtracting([.grammarExercise])
         let variety = known.isEmpty || reviews.isEmpty ? [] : fillRotating(
             inPool: pool, secondsBudget: min(totalSec / 4, max(0, totalSec - spent)), day: dayOfYear(),
             availableCards: known
@@ -310,11 +313,11 @@ public struct DefaultSessionPlanner: SessionPlanner {
         ]))
     }
 
-    /// Signs, then the kanji, then the words that use them.
+    /// Signs, then the kanji, the words that use them, and grammar last.
     private static func guidedRank(_ card: (offset: Int, element: CardDTO)) -> (Int, Int) {
         if let place = kanaCurriculumIndex[card.element.front] { return (0, place) }
         if card.element.isKana { return (1, card.offset) }
-        return (card.element.type == .kanji ? 2 : 3, card.offset)
+        return (card.element.type == .kanji ? 2 : card.element.type == .grammar ? 4 : 3, card.offset)
     }
 
     /// "Construction" profile: the 40/30/20/10 segment skeleton, but due

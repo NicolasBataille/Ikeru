@@ -2,7 +2,7 @@ import Foundation
 
 /// What comes next, and in which order: the course the app follows when the
 /// learner lets it lead. Signs first, then at once the words they can spell,
-/// then kanji with the words that use them.
+/// then kanji with the words that use them, and grammar to hold them together.
 public struct LearningPath: Sendable {
 
     /// A few new things to meet together.
@@ -10,10 +10,12 @@ public struct LearningPath: Sendable {
         public var kana: [KanaGroup] = []
         public var words: [Vocabulary] = []
         public var kanji: [Kanji] = []
+        /// A point of grammar, by the question that will be asked about it.
+        public var grammar: GrammarCloze?
         /// The reading to learn for each of these kanji.
         public var readings: [String: String] = [:]
 
-        public var isEmpty: Bool { kana.isEmpty && words.isEmpty && kanji.isEmpty }
+        public var isEmpty: Bool { kana.isEmpty && words.isEmpty && kanji.isEmpty && grammar == nil }
 
         /// What to print to announce the batch.
         public var fronts: [String] {
@@ -37,8 +39,12 @@ public struct LearningPath: Sendable {
         public var signs: Set<String>
         public var kanji: Set<String>
         public var words: Set<String>
+        public var grammar: Set<String>
 
-        public init(signs: Set<String> = [], kanji: Set<String> = [], words: Set<String> = []) {
+        public init(
+            signs: Set<String> = [], kanji: Set<String> = [], words: Set<String> = [], grammar: Set<String> = []
+        ) {
+            self.grammar = grammar
             self.signs = signs
             self.kanji = kanji
             self.words = words
@@ -49,15 +55,30 @@ public struct LearningPath: Sendable {
             kanji = Set(cards.filter { $0.type == .kanji }.map(\.front))
             words = Set(cards.filter { $0.type == .vocabulary && !$0.isKana }.map(\.front))
                 .union(dictionary.map(\.word))
+            grammar = Set(cards.filter { $0.type == .grammar }.map(\.front))
         }
     }
 
     private let vocabulary: [Vocabulary]
     private let kanji: [Kanji]
+    private let grammar: [GrammarCloze]
 
-    public init(vocabulary: [Vocabulary], kanji: [Kanji]) {
+    public init(vocabulary: [Vocabulary], kanji: [Kanji], grammar: [GrammarCloze] = []) {
         self.vocabulary = vocabulary
         self.kanji = kanji
+        self.grammar = grammar.sorted { Self.grammarRank($0) < Self.grammarRank($1) }
+    }
+
+    /// Points of the bundle in the order they are useful: say what a thing is,
+    /// then what one does, then how sentences follow each other. A point added
+    /// later comes after.
+    private static let grammarOrder = [
+        2, 1, 10, 29, 30, 8, 7, 3, 4, 34, 6, 5, 9, 11, 12, 14, 15, 32, 33, 16, 37, 17, 18, 22, 35, 36, 31, 13, 38, 51,
+        50, 39, 19, 20, 48, 40, 26, 27, 44, 42, 43, 41, 23, 46, 49, 47, 21, 45, 28, 24, 25
+    ]
+
+    private static func grammarRank(_ point: GrammarCloze) -> Int {
+        grammarOrder.firstIndex(of: point.pointID) ?? grammarOrder.count + point.pointID
     }
 
     /// Hiragana, its marks and its pairs, then katakana the same way.
@@ -84,8 +105,16 @@ public struct LearningPath: Sendable {
         }
         for one in batch.kanji { batch.readings[one.character] = reading(of: one) }
         batch.words = words(after: met, fresh: batch.kanji.map(\.character), count: row == nil ? 4 : 2)
+        if Self.readsHiragana(met.signs), met.grammar.count <= (met.words.count - Self.wordsBeforeGrammar) / 12
+            || (batch.words.isEmpty && batch.kanji.isEmpty) {
+            batch.grammar = grammar.first { !met.grammar.contains($0.name) }
+        }
         return batch
     }
+
+    /// A sentence needs a few words to hold together. From there on, a point
+    /// for every dozen words brings the last one with the last words.
+    static let wordsBeforeGrammar = 24
 
     /// Hiragana and its marks are enough to read most first words; the pairs
     /// can come along with the first kanji.
@@ -197,6 +226,9 @@ public struct PathPlanter: Sendable {
         }
         for word in batch.words where !met.words.contains(word.word) {
             await add(word.word, word.meaning, .vocabulary)
+        }
+        if let point = batch.grammar, !met.grammar.contains(point.name) {
+            await add(point.name, GrammarMemory.role(of: point.title), .grammar)
         }
         return count
     }

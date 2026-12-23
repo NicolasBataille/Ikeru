@@ -377,6 +377,14 @@
 		664B5F2BA9FC359413ED0754 /* GrammarReadingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FFC9D26D20DB7C72B667C13 /* GrammarReadingsTests.swift */; };
 		CD2A5EBF2991374E8153772B /* HomeReloadTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D832881167C32863BDD2F025 /* HomeReloadTests.swift */; };
 		F357AE6F90F97B5776164E95 /* HomeOffersUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4305F6C03E9CF4BD9C93BAF6 /* HomeOffersUITests.swift */; };
+		12355540689D5F60EC4B420F /* JourneyFixture.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC0222A37775D2319EC962A2 /* JourneyFixture.swift */; };
+		187F21963A77D547FBE272A4 /* GuideModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68050AC1B59E982414CCC40D /* GuideModel.swift */; };
+		3EA5BA52937F386DDD85F2C0 /* BasicsLesson.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EF520B12D8E53A908D0B556 /* BasicsLesson.swift */; };
+		D689596F806B264A68EF4A74 /* GuideOfferView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC1FB2BE0F0D4EDFF9E4E653 /* GuideOfferView.swift */; };
+		66972B22B4282E9C01C3AC78 /* LivingLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF321F7847D56D5E65EA104D /* LivingLabel.swift */; };
+		A5BDE62A3383B3F1CD746746 /* PlacePrint.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79A9F3429DCBDF78EBFB9B80 /* PlacePrint.swift */; };
+		DC9D31BD036800FF9118D240 /* PlanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9357057472682061E7C48BED /* PlanView.swift */; };
+		7183E6F299B39B12D4451C64 /* SentenceCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = F159EBF3E9FD24A618937805 /* SentenceCard.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -791,6 +799,14 @@
 		6FFC9D26D20DB7C72B667C13 /* GrammarReadingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrammarReadingsTests.swift; sourceTree = "<group>"; };
 		D832881167C32863BDD2F025 /* HomeReloadTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeReloadTests.swift; sourceTree = "<group>"; };
 		4305F6C03E9CF4BD9C93BAF6 /* HomeOffersUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeOffersUITests.swift; sourceTree = "<group>"; };
+		BC0222A37775D2319EC962A2 /* JourneyFixture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JourneyFixture.swift; sourceTree = "<group>"; };
+		68050AC1B59E982414CCC40D /* GuideModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideModel.swift; sourceTree = "<group>"; };
+		4EF520B12D8E53A908D0B556 /* BasicsLesson.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BasicsLesson.swift; sourceTree = "<group>"; };
+		DC1FB2BE0F0D4EDFF9E4E653 /* GuideOfferView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideOfferView.swift; sourceTree = "<group>"; };
+		AF321F7847D56D5E65EA104D /* LivingLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LivingLabel.swift; sourceTree = "<group>"; };
+		79A9F3429DCBDF78EBFB9B80 /* PlacePrint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlacePrint.swift; sourceTree = "<group>"; };
+		9357057472682061E7C48BED /* PlanView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanView.swift; sourceTree = "<group>"; };
+		F159EBF3E9FD24A618937805 /* SentenceCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SentenceCard.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -866,6 +882,7 @@
 		240629691BF18D68DCDF71E3 /* Support */ = {
 			isa = PBXGroup;
 			children = (
+				BC0222A37775D2319EC962A2 /* JourneyFixture.swift */,
 				BBC47A3B4F358E41B541DFC7 /* CompanionGallery.swift */,
 				D66A342E8809031B1A44BBF9 /* AppAppearance.swift */,
 				6955326534B6460E2F1B9C66 /* AppEnvironment.swift */,
@@ -1227,6 +1244,7 @@
 		994C26AB9900AD67DA28FFB0 /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				6A71312B35125836C81E4B9C /* Guide */,
 				C73A17B84DECA00B35C3DE9E /* Garden */,
 				7027B6CB9096071D6EB32301 /* Components */,
 				50287D79DC47EDEB28CCE168 /* Home */,
@@ -1244,6 +1262,7 @@
 		9AAEFD1942FF8F04AD564639 /* ViewModels */ = {
 			isa = PBXGroup;
 			children = (
+				68050AC1B59E982414CCC40D /* GuideModel.swift */,
 				69BDFCA5EDC795A99E53EB01 /* RigSettingsViewModel.swift */,
 				552A17F30F90BD0FC9F5FBB4 /* GardenViewModel.swift */,
 				FB8957223B0DC6A1BBBDD011 /* TextImport */,
@@ -1637,6 +1656,19 @@
 			path = IkeruWatchWidget;
 			sourceTree = "<group>";
 		};
+		6A71312B35125836C81E4B9C /* Guide */ = {
+			isa = PBXGroup;
+			children = (
+				F159EBF3E9FD24A618937805 /* SentenceCard.swift */,
+				9357057472682061E7C48BED /* PlanView.swift */,
+				79A9F3429DCBDF78EBFB9B80 /* PlacePrint.swift */,
+				AF321F7847D56D5E65EA104D /* LivingLabel.swift */,
+				DC1FB2BE0F0D4EDFF9E4E653 /* GuideOfferView.swift */,
+				4EF520B12D8E53A908D0B556 /* BasicsLesson.swift */,
+			);
+			path = Guide;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -2017,6 +2049,14 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				7183E6F299B39B12D4451C64 /* SentenceCard.swift in Sources */,
+				DC9D31BD036800FF9118D240 /* PlanView.swift in Sources */,
+				A5BDE62A3383B3F1CD746746 /* PlacePrint.swift in Sources */,
+				66972B22B4282E9C01C3AC78 /* LivingLabel.swift in Sources */,
+				D689596F806B264A68EF4A74 /* GuideOfferView.swift in Sources */,
+				3EA5BA52937F386DDD85F2C0 /* BasicsLesson.swift in Sources */,
+				187F21963A77D547FBE272A4 /* GuideModel.swift in Sources */,
+				12355540689D5F60EC4B420F /* JourneyFixture.swift in Sources */,
 				E994B9368ABAC6ADBE2F0B9B /* RigSettingsViewModel.swift in Sources */,
 				FA7ADD21B98D1E06BDA5797A /* StrokeCaptureLog.swift in Sources */,
 				46769F38A21BEB80A4F80426 /* WatchGardenPayload.swift in Sources */,

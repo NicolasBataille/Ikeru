@@ -3,7 +3,7 @@ import IkeruCore
 
 // MARK: - IkeruTabBar
 //
-// Four places, always the same, always labelled. The active one carries a
+// Four places at most, always in the same order, always labelled. The active one carries a
 // flower — nine grains of ink — rather than a coloured pill.
 
 struct IkeruTabBar: View {
@@ -73,7 +73,7 @@ struct IkeruTabBar: View {
     @ViewBuilder
     private func label(_ tab: AppTab) -> some View {
         switch displayMode {
-        case .beginner: Text(tab.title)
+        case .beginner: LivingLabel(tab.word, tab.title, keepsHelp: false, helpSize: 8)
         case .tatami: Text(verbatim: tab.japaneseTitle)
         }
     }

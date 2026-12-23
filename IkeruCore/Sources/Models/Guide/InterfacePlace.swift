@@ -50,7 +50,7 @@ extension InterfacePlace {
     /// a shelf of texts needs words to recognise in them.
     public func conditions(for learner: LearnerPortrait) -> [PlaceCondition] {
         switch self {
-        case .garden: [PlaceCondition(.sessions, learner.rhythm.sittings.count, of: 1)]
+        case .garden: [PlaceCondition(.sessions, learner.rhythm.sessions, of: 1)]
         case .study: [PlaceCondition(.signs, learner.kana.count, of: 10)]
         case .time: [PlaceCondition(.signs, learner.kana.count, of: 10), PlaceCondition(.days, learner.rhythm.days, of: 3)]
         case .words: [PlaceCondition(.words, learner.words.count, of: 1)]

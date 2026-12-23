@@ -27,6 +27,15 @@ enum AppTab: Int, CaseIterable, Identifiable {
         }
     }
 
+    var word: InterfaceWord {
+        switch self {
+        case .practice: .today
+        case .garden: .garden
+        case .explore: .study
+        case .settings: .settings
+        }
+    }
+
     /// Shown instead of `title` in the full-Japanese display mode.
     var japaneseTitle: String {
         switch self {
@@ -69,6 +78,9 @@ struct MainTabView: View {
     /// by itself: the first lesson shows what it used to tell.
     @State private var tourController = FeatureTourController()
 
+    /// What the app is for this learner, today.
+    @State private var guide = GuideModel()
+
     var body: some View {
         ZStack(alignment: .bottom) {
             IkeruScreenBackground()
@@ -85,13 +97,18 @@ struct MainTabView: View {
             //
             // Owning it lets the content sit lower, and the bar manages its
             // own bottom clearance instead (see `IkeruTabBar`'s padding).
-            IkeruTabBar(selection: $selectedTab, tabs: AppTab.bar)
-                .ignoresSafeArea(.keyboard)
-                .ignoresSafeArea(.container, edges: .bottom)
+            // One screen needs no bar. It comes with the second one.
+            if guide.tabs.count > 1 {
+                IkeruTabBar(selection: $selectedTab, tabs: guide.tabs)
+                    .ignoresSafeArea(.keyboard)
+                    .ignoresSafeArea(.container, edges: .bottom)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
         }
         // On the stack too: a stack that shrinks for the keyboard carries the
         // bar up with it, over whatever button sits under the field.
         .ignoresSafeArea(.keyboard)
+        .animation(.easeInOut(duration: 0.5), value: guide.tabs)
         .overlayPreferenceValue(TourAnchorKey.self) { anchors in
             GeometryReader { proxy in
                 if tourController.isActive {
@@ -107,15 +124,26 @@ struct MainTabView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onAppear {
             initializeDisplayModeRepo()
+            leaveClosedTab()
+        }
+        .task {
+            // Home asks for itself; another first screen needs the answer too.
+            guard selectedTab != .practice else { return }
+            await guide.refresh(in: modelContext.container)
         }
         .onReceive(NotificationCenter.default.publisher(for: .askedByShortcut)) { _ in
             selectedTab = .practice
         }
-        .onReceive(NotificationCenter.default.publisher(for: .openGarden)) { _ in
-            selectedTab = .garden
+        .onReceive(NotificationCenter.default.publisher(for: .openGarden)) { _ in go(to: .garden) }
+        .onReceive(NotificationCenter.default.publisher(for: .openStudy)) { _ in go(to: .explore) }
+        .onReceive(NotificationCenter.default.publisher(for: .ikeruActiveProfileDidChange)) { _ in
+            Task {
+                await guide.refresh(in: modelContext.container)
+                leaveClosedTab()
+            }
         }
-        .onReceive(NotificationCenter.default.publisher(for: .openStudy)) { _ in
-            selectedTab = .explore
+        .onChange(of: selectedTab) { _, tab in
+            if tab == .garden { guide.visit(.garden) }
         }
         .onReceive(NotificationCenter.default.publisher(for: .displayModeDidChange)) { _ in
             // Onboarding placement (or any out-of-band writer) changed the mode;
@@ -138,6 +166,9 @@ struct MainTabView: View {
         #endif
         .environment(\.locale, appLocale.currentLocale)
         .environment(appLocale)
+        .environment(guide)
+        .environment(\.interfaceReading, guide.view.reading)
+        .environment(\.wordDress, guide.dress)
         .environment(\.displayMode, displayMode)
         .environment(\.displayModeRepository, displayModeRepo)
         .fullScreenCover(isPresented: $presentAISettings) {
@@ -150,6 +181,22 @@ struct MainTabView: View {
                     }
             }
         }
+    }
+
+    /// A link, a widget or a tour can lead somewhere still closed: it opens
+    /// then, since the learner is asking for it.
+    private func go(to tab: AppTab) {
+        switch tab {
+        case .garden: guide.open(.garden)
+        case .explore, .settings: guide.open(.study)
+        case .practice: break
+        }
+        selectedTab = tab
+    }
+
+    private func leaveClosedTab() {
+        guard !guide.tabs.contains(selectedTab) else { return }
+        selectedTab = .practice
     }
 
     // MARK: - Tab content
@@ -199,9 +246,7 @@ struct MainTabView: View {
     /// Switches to the tab a tour step wants in view behind the spotlight.
     private func syncTabToTourStep() {
         guard let step = tourController.currentStep, let tab = step.tab else { return }
-        withAnimation(.spring(response: 0.42, dampingFraction: 0.86)) {
-            selectedTab = tab
-        }
+        withAnimation(.spring(response: 0.42, dampingFraction: 0.86)) { go(to: tab) }
     }
 }
 

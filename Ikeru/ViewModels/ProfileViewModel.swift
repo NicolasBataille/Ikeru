@@ -176,6 +176,7 @@ public final class ProfileViewModel {
         // profile id and would otherwise linger forever.
         OnboardingFlags.clearAll(profileID: deletedID)
         GrammarReadLog.clear(profileID: deletedID)
+        GuideMemoryStore().clear(deletedID)
 
         // Same reasoning again for the competency-booklet weekly-delta
         // baseline (chantier #45h): also UserDefaults-backed and keyed by

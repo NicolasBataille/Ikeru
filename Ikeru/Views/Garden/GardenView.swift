@@ -7,10 +7,15 @@ import SwiftUI
 struct GardenView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.locale) private var locale
+    @Environment(\.interfaceReading) private var reading
     @State private var model: GardenViewModel?
     @State private var days: Double = 0
     @State private var openedAt = Date()
     @State private var selected: Garden.Plant?
+    @Environment(GuideModel.self) private var guide: GuideModel?
+
+    private var isGrowing: Bool { guide?.isGrowing ?? false }
+    private var hasRuler: Bool { guide?.view.open.contains(.time) ?? true }
 
     private var garden: Garden { model?.garden ?? .empty }
     private var moment: Date { openedAt.addingTimeInterval(days * 86_400) }
@@ -23,14 +28,20 @@ struct GardenView: View {
                     landscape
                     Section {
                         VStack(alignment: .leading, spacing: IkeruTheme.Spacing.xl) {
-                            bed(.kana, title: "Garden.Kana", japanese: "かな", total: KanaProgress.grandTotal)
-                            bed(.kanji, title: "Garden.Kanji", japanese: "漢字", total: garden.kanji.count)
-                            words
+                            kanaBed
+                            if !isGrowing || !garden.kanji.isEmpty {
+                                bed(
+                                    garden.bed(.kanji), .characters, title: "Garden.Kanji", japanese: "漢字",
+                                    count: garden.known(.kanji), total: garden.kanji.count
+                                )
+                            }
+                            if !isGrowing || !garden.words.isEmpty { words }
                         }
+                        .padding(.top, hasRuler ? 0 : IkeruTheme.Spacing.sm)
                         .padding(.horizontal, IkeruTheme.Spacing.lg)
                         .padding(.bottom, 120)
                     } header: {
-                        ruler
+                        if hasRuler { ruler }
                     }
                 }
             }
@@ -47,6 +58,9 @@ struct GardenView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: .ikeruActiveProfileDidChange)) { _ in
             Task { await model?.load() }
+        }
+        .onChange(of: days) { was, now in
+            if was == 0, now > 0 { guide?.visit(.time) }
         }
         .sheet(item: $selected) { plant in
             PlantSheet(plant: plant, now: openedAt)
@@ -66,7 +80,7 @@ struct GardenView: View {
         .containerRelativeFrame(.vertical) { height, _ in min(420, max(260, height * 0.42)) }
         .overlay(alignment: .bottomLeading) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Garden.Title")
+                LivingLabel(.garden, "Garden.Title", alignment: .leading, helpSize: 13)
                     .font(.ikeruHeading1)
                     .foregroundStyle(Color.ikeruTextPrimary)
                 Text(verbatim: summary)
@@ -116,13 +130,30 @@ struct GardenView: View {
 
     // MARK: - Beds
 
+    /// Someone on their first row is not shown two hundred empty places: a
+    /// part of the table joins the bed with its first sign.
+    private var kanaBed: some View {
+        let all = garden.bed(.kana)
+        let met = Set(all.filter(\.isKnown).map(\.front))
+        let parts = Dictionary(grouping: KanaGroup.allCases) { "\($0.script)\($0.section)" }.values
+            .map { Set($0.flatMap(\.characters).map(\.character)) }
+        let opened = parts.filter { !$0.isDisjoint(with: met) }.reduce(into: Set<String>()) { $0.formUnion($1) }
+        let signs = opened.isEmpty ? parts.first { $0.contains("あ") } ?? [] : opened
+        let shown = isGrowing ? all.filter { signs.contains($0.front) } : all
+        return bed(
+            shown, .signs, title: "Garden.Kana", japanese: "かな", count: met.count,
+            total: isGrowing ? shown.count : max(KanaProgress.grandTotal, signs.count)
+        )
+    }
+
     private func bed(
-        _ kind: Garden.Kind, title: LocalizedStringKey, japanese: String, total: Int
+        _ plants: [Garden.Plant], _ word: InterfaceWord, title: LocalizedStringKey, japanese: String,
+        count: Int, total: Int
     ) -> some View {
         VStack(alignment: .leading, spacing: IkeruTheme.Spacing.sm) {
-            bedHeader(title, japanese: japanese, count: garden.known(kind), total: total)
+            bedHeader(title, word, japanese: japanese, count: count, total: total)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 46), spacing: 4)], spacing: 4) {
-                ForEach(garden.bed(kind)) { plant in
+                ForEach(plants) { plant in
                     PlantCell(plant: plant, moment: moment) { selected = plant }
                 }
             }
@@ -132,7 +163,7 @@ struct GardenView: View {
     @ViewBuilder
     private var words: some View {
         VStack(alignment: .leading, spacing: IkeruTheme.Spacing.sm) {
-            bedHeader("Garden.Words", japanese: "言葉", count: garden.known(.word), total: nil)
+            bedHeader("Garden.Words", .words, japanese: "言葉", count: garden.known(.word), total: nil)
             if garden.words.isEmpty {
                 Text("Garden.Words.Empty")
                     .font(.ikeruBody)
@@ -148,16 +179,19 @@ struct GardenView: View {
     }
 
     private func bedHeader(
-        _ title: LocalizedStringKey, japanese: String, count: Int, total: Int?
+        _ title: LocalizedStringKey, _ word: InterfaceWord, japanese: String, count: Int, total: Int?
     ) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text(title)
+            LivingLabel(word, title, alignment: .leading, helpSize: 12)
                 .font(.ikeruHeading2)
                 .foregroundStyle(Color.ikeruTextPrimary)
-            Text(verbatim: japanese)
-                .font(.ikeruCaption)
-                .foregroundStyle(Color.ikeruTextTertiary)
-                .accessibilityHidden(true)
+            // Nobody is shown a word they have no way to read.
+            if !isGrowing, reading[word].stage == .native {
+                Text(verbatim: japanese)
+                    .font(.ikeruCaption)
+                    .foregroundStyle(Color.ikeruTextTertiary)
+                    .accessibilityHidden(true)
+            }
             Spacer()
             Text(verbatim: total.map { "\(count) / \($0)" } ?? "\(count)")
                 .font(.ikeruStats)
@@ -174,11 +208,13 @@ private struct PlantCell: View {
     let moment: Date
     let action: () -> Void
 
+    @Environment(\.wordDress) private var dress
+
     var body: some View {
         let strength = Double(plant.strength(at: moment))
         Button(action: action) {
             InkCharacter(
-                text: plant.front, size: 34, strength: strength,
+                text: plant.kind == .word ? dress.shown(plant.front) : plant.front, size: 34, strength: strength,
                 ghost: plant.isKnown ? 0.12 : 0.20
             )
             .fixedSize(horizontal: true, vertical: false)

@@ -10,6 +10,8 @@ public enum GuideOffer: Codable, Sendable, Hashable, Identifiable {
     case taste(InterfacePlace)
     /// Let the app choose what comes next.
     case lead
+    /// Let the interface turn Japanese.
+    case speak
 
     public var id: String {
         switch self {
@@ -17,6 +19,7 @@ public enum GuideOffer: Codable, Sendable, Hashable, Identifiable {
         case .stubborn(let front): "stubborn.\(front)"
         case .taste(let place): "taste.\(place.rawValue)"
         case .lead: "lead"
+        case .speak: "speak"
         }
     }
 }
@@ -103,6 +106,10 @@ public struct GuideMemory: Codable, Sendable, Equatable {
     public var journal: [GuideChange] = []
     /// Interface words shown in Japanese.
     public var turned: Set<InterfaceWord> = []
+    /// How they were written last: the first frame of a launch is already right.
+    public var reading: InterfaceReading = .native
+    /// The sentence of the day, and the day it was found for.
+    public var sentence: DailySentence?
     public var lessons: Set<String> = []
     public var sessions: [Session] = []
     /// Shortcuts put on Home, in the order they came.
@@ -124,8 +131,10 @@ public struct GuideMemory: Codable, Sendable, Equatable {
         guard start != .fromZero else { return }
         for place in InterfacePlace.allCases { opened[place] = now }
         presented = Set(InterfacePlace.allCases)
-        // Someone already here chose their own signs; the guide offers.
+        // Someone already here chose their own signs and learnt their way
+        // around this interface: the guide asks before it changes either.
         leads = start == .reader
+        speaksJapanese = start == .reader
     }
 
     public static let journalLength = 60
@@ -160,7 +169,7 @@ public struct GuideMemory: Codable, Sendable, Equatable {
 
 extension GuideMemory {
     private enum Key: String, CodingKey {
-        case start, opened, presented, visits, declined, vetoes, journal, turned, lessons, sessions
+        case start, opened, presented, visits, declined, vetoes, journal, turned, reading, sentence, lessons, sessions
         case pins, hushed, minutes, planted, plantedOn, leads, speaksJapanese
     }
 
@@ -179,6 +188,8 @@ extension GuideMemory {
         vetoes = read(.vetoes, [])
         journal = read(.journal, [])
         turned = read(.turned, [])
+        reading = read(.reading, .native)
+        sentence = try? box.decodeIfPresent(DailySentence.self, forKey: .sentence)
         lessons = read(.lessons, [])
         sessions = read(.sessions, [])
         pins = read(.pins, [])
@@ -187,6 +198,6 @@ extension GuideMemory {
         planted = read(.planted, 0)
         plantedOn = try? box.decodeIfPresent(Date.self, forKey: .plantedOn)
         leads = read(.leads, start != .before)
-        speaksJapanese = read(.speaksJapanese, true)
+        speaksJapanese = read(.speaksJapanese, start != .before)
     }
 }

@@ -109,10 +109,10 @@ public enum KanaReader {
 /// It follows memory both ways: a word turns Japanese the day its signs are
 /// known, stands alone once they are solid, and takes its translation back
 /// when they have faded.
-public struct InterfaceReading: Sendable, Equatable {
+public struct InterfaceReading: Codable, Sendable, Equatable {
 
-    public struct Dress: Sendable, Equatable {
-        public enum Stage: Int, Sendable, Comparable {
+    public struct Dress: Codable, Sendable, Equatable {
+        public enum Stage: Int, Codable, Sendable, Comparable {
             /// The learner's own language.
             case native
             /// Japanese, with the translation under it.
@@ -141,6 +141,11 @@ public struct InterfaceReading: Sendable, Equatable {
     public subscript(word: InterfaceWord) -> Dress { dresses[word] ?? .native }
 
     public var japanese: Set<InterfaceWord> { Set(dresses.keys) }
+
+    /// The same, without these words.
+    public func leaving(_ words: some Sequence<InterfaceWord>) -> InterfaceReading {
+        InterfaceReading(dresses: dresses.filter { !words.contains($0.key) })
+    }
 
     /// Chance of remembering the weakest sign for a word to turn, and to stay
     /// turned. The gap keeps a label from flickering around one value.

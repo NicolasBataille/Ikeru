@@ -1,8 +1,8 @@
 import IkeruCore
 import SwiftUI
 
-/// First meeting with a character. Nothing is asked: it writes itself, says
-/// its name, and offers an image to hold on to. A test on something never
+/// First meeting with a sign, a word or a kanji. Nothing is asked: it writes
+/// itself, says its name, and offers an image to hold on to. A test on something never
 /// shown would only teach the scheduler noise.
 ///
 /// It moves on when the learner does, never on a timer.
@@ -17,8 +17,22 @@ struct MeetCardView: View {
     @AppStorage("ikeru.audio.autoplay") private var isAutoplayOn = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.locale) private var locale
+    @Environment(\.wordDress) private var dress
+    @Environment(GuideModel.self) private var guide: GuideModel?
+    @State private var kanji: Kanji?
 
-    private var strokes: [[CGPoint]]? { GlyphPress.shared.strokes(for: card.front) }
+    private static let content: ContentRepository? = BundledContent.makeRepository()
+
+    private var isWord: Bool { card.type == .vocabulary && !card.isKana }
+    private var isKanji: Bool { card.type == .kanji && !card.isKana }
+    /// A word is in kana until its kanji have been met.
+    private var printed: String { isWord ? dress.shown(card.front) : card.front }
+    private var sound: String {
+        if isKanji { return card.back }
+        return isWord ? dress.reading(of: card.front) ?? card.front : card.front
+    }
+
+    private var strokes: [[CGPoint]]? { isWord ? nil : GlyphPress.shared.strokes(for: card.front) }
     private var language: ContentLanguage { ContentLanguage(locale: locale) }
 
     var body: some View {
@@ -28,15 +42,28 @@ struct MeetCardView: View {
                     figure(min(isWriting ? 300 : 230, space.size.width - 80, space.size.height * 0.46))
                         .frame(maxWidth: .infinity)
                     HStack(alignment: .center) {
-                        Text("Session.Meet.Title \(card.back)")
+                        title
                             .font(.ikeruHeading1)
                             .foregroundStyle(Color.ikeruTextPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
                             .accessibilityAddTraits(.isHeader)
                         Spacer()
-                        ListenButton(text: card.front, diameter: 50, glyphSize: 18)
+                        ListenButton(text: sound, diameter: 50, glyphSize: 18)
                     }
-                    if let memo = KanaMemo.library[card.front] {
-                        KanaMemoCard(memo: memo)
+                    if isWord {
+                        if printed != card.front {
+                            Text("Session.Meet.Written \(card.front)")
+                                .font(.ikeruBodyLarge)
+                                .foregroundStyle(Color.ikeruTextSecondary)
+                        }
+                    } else if isKanji {
+                        Text("Session.Meet.Reading \(card.back)")
+                            .font(.ikeruBodyLarge)
+                            .foregroundStyle(Color.ikeruTextSecondary)
+                    } else if let memo = KanaMemo.library[card.front] {
+                        KanaMemoCard(memo: memo, showsTwin: guide.map { knows in
+                            memo.twin.map { knows.learner.kana[$0.char] != nil } ?? false
+                        } ?? true)
                     } else if let rule = KanaRule(card.front) {
                         Text(rule.sentence)
                             .font(.ikeruBodyLarge)
@@ -54,6 +81,9 @@ struct MeetCardView: View {
         }
         .safeAreaInset(edge: .bottom, spacing: 0) { foot }
         .task {
+            if isKanji { kanji = await Self.content?.kanji(for: card.front) }
+        }
+        .task {
             if reduceMotion {
                 gathered = 1
             } else {
@@ -62,21 +92,27 @@ struct MeetCardView: View {
             guard isAutoplayOn else { return }
             try? await Task.sleep(for: .milliseconds(350))
             guard !Task.isCancelled else { return }
-            await audio.playTTS(text: card.front)
+            await audio.playTTS(text: sound)
         }
         .onDisappear { audio.stop() }
+    }
+
+    private var title: Text {
+        if isWord { return Text(verbatim: card.back) }
+        if isKanji { return Text(verbatim: kanji?.meanings.prefix(2).joined(separator: ", ") ?? "") }
+        return Text("Session.Meet.Title \(card.back)")
     }
 
     @ViewBuilder
     private func figure(_ size: CGFloat) -> some View {
         if isWriting, let strokes {
             InkTracer(character: card.front, strokes: strokes, size: size) {
-                Task { await audio.playTTS(text: card.front) }
+                Task { await audio.playTTS(text: sound) }
             }
         } else {
             Button {
                 take += 1
-                Task { await audio.playTTS(text: card.front) }
+                Task { await audio.playTTS(text: sound) }
             } label: {
                 if let strokes {
                     WritingGlyph(strokes: strokes, cells: Int(size / 2), tint: .ink)
@@ -84,12 +120,14 @@ struct MeetCardView: View {
                         .frame(width: size, height: size)
                 } else {
                     InkCharacter(
-                        text: card.front, size: min(size, 150), strength: gathered, ghost: 0.2, grain: 2
+                        text: printed, size: min(size, 150, 310 / CGFloat(max(1, printed.count))),
+                        strength: gathered, ghost: 0.2, grain: printed.count > 1 ? 1.34 : 2
                     )
+                    .frame(minHeight: isWord ? 190 : nil)
                 }
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(Text(verbatim: card.front))
+            .accessibilityLabel(Text(verbatim: printed))
             .accessibilityHint(Text("Session.Meet.Replay"))
         }
     }
@@ -100,11 +138,12 @@ struct MeetCardView: View {
                 Button {
                     withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) { isWriting.toggle() }
                 } label: {
-                    Text(isWriting ? "Session.Meet.Watch" : "Session.Meet.Write").frame(maxWidth: .infinity)
+                    LivingLabel(isWriting ? .watch : .write, isWriting ? "Session.Meet.Watch" : "Session.Meet.Write")
+                        .frame(maxWidth: .infinity)
                 }
                 .ikeruButtonStyle(.secondary)
             }
-            Button(action: onSeen) { Text("Continue").frame(maxWidth: .infinity) }
+            Button(action: onSeen) { LivingLabel(.carryOn, "Continue").frame(maxWidth: .infinity) }
                 .ikeruButtonStyle(.primary)
                 .accessibilityIdentifier("session.meet.next")
         }

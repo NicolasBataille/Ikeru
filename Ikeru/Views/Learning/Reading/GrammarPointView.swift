@@ -98,8 +98,40 @@ private struct GrammarTry: View {
     }
 }
 
+/// First meeting with a pattern, in a session: the same page, shorter.
+struct MeetGrammarView: View {
+    let cloze: GrammarCloze
+    let onSeen: () -> Void
+
+    @State private var point: GrammarPoint?
+
+    var body: some View {
+        ScrollView {
+            if let point { GrammarPointView(grammarPoint: point, examplesShown: 2) }
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            Button {
+                GrammarReadLog.markRead(cloze.pointID, by: ActiveProfileResolver.activeProfileID())
+                onSeen()
+            } label: {
+                LivingLabel(.carryOn, "Continue").frame(maxWidth: .infinity)
+            }
+            .ikeruButtonStyle(.primary)
+            .accessibilityIdentifier("session.meet.next")
+            .padding(.horizontal, 20)
+            .padding(.vertical, 12)
+            .background(Color.ikeruBackground)
+        }
+        .task {
+            point = await BundledContent.makeRepository()?.grammarPointsByLevel(.n5).first { $0.id == cloze.pointID }
+        }
+    }
+}
+
 struct GrammarPointView: View {
     let grammarPoint: GrammarPoint
+    var examplesShown = Int.max
     var next: GrammarPoint?
     /// Absent when the bundle has no question about this point.
     var onTry: (() -> Void)?
@@ -129,7 +161,7 @@ struct GrammarPointView: View {
 
             if !grammarPoint.examples.isEmpty {
                 VStack(spacing: 0) {
-                    ForEach(Array(grammarPoint.samples.enumerated()), id: \.offset) { offset, sample in
+                    ForEach(Array(grammarPoint.samples.prefix(examplesShown).enumerated()), id: \.offset) { offset, sample in
                         if offset > 0 { IkeruDivider() }
                         example(sample)
                     }
@@ -162,7 +194,7 @@ struct GrammarPointView: View {
         }
         .padding(.horizontal, IkeruTheme.Spacing.lg)
         .padding(.top, IkeruTheme.Spacing.sm)
-        .padding(.bottom, 120)
+        .padding(.bottom, examplesShown == .max ? 120 : 24)
     }
 
     private func example(_ sample: GrammarPoint.Sample) -> some View {

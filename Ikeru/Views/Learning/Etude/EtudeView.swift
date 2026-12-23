@@ -13,7 +13,10 @@ struct ExploreView: View {
 
     @Environment(\.modelContext) private var modelContext
 
+    @Environment(GuideModel.self) private var guide: GuideModel?
     @State private var isSeeingSakura = false
+    /// A shelf opened from another screen.
+    @State private var asked: StudyShelf?
 
     @State private var shelves: StudyShelvesViewModel?
 
@@ -36,7 +39,7 @@ struct ExploreView: View {
             IkeruScreenBackground()
             ScrollView {
                 VStack(alignment: .leading, spacing: IkeruTheme.Spacing.lg) {
-                    Text("Study.Title")
+                    LivingLabel(.study, "Study.Title", alignment: .leading, helpSize: 14)
                         .font(.ikeruHeading1)
                         .foregroundStyle(Color.ikeruTextPrimary)
                         .accessibilityAddTraits(.isHeader)
@@ -55,7 +58,11 @@ struct ExploreView: View {
         .toolbar(.hidden, for: .navigationBar)
         // `onAppear` as well as the profile signal: coming back from a shelf is
         // exactly when its print has changed.
-        .onAppear { Task { await loadProgress() } }
+        .onAppear {
+            Task { await loadProgress() }
+            open(StudyDoor.take())
+        }
+        .navigationDestination(item: $asked) { inside($0) }
         // The dictionary and the imports are per-profile since IkeruSchemaV6,
         // and this tab stays mounted across a profile switch: without a
         // reload, the counts below would keep showing the PREVIOUS profile's
@@ -98,23 +105,26 @@ struct ExploreView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private func bookcase(_ shelves: StudyShelvesViewModel) -> some View {
-        let others = shelves.others
+        let (top, others) = shelves.standing(among: guide?.view.open ?? Set(InterfacePlace.allCases))
         return VStack(alignment: .leading, spacing: IkeruTheme.Spacing.lg) {
-            door(shelves.featured) {
-                FeaturedShelf(shelf: shelves.featured, shelves: shelves)
+            door(top) {
+                FeaturedShelf(shelf: top, shelves: shelves)
             }
             if typeSize.isAccessibilitySize {
                 ForEach(others) { shelf in
                     door(shelf) { CompactShelf(shelf: shelf, shelves: shelves, place: .alone) }
                 }
             } else {
-                ForEach([0, 2], id: \.self) { row in
+                // Two by two; the last one, alone, has its name beside it.
+                ForEach(Array(stride(from: 0, to: others.count - 1, by: 2)), id: \.self) { row in
                     HStack(alignment: .top, spacing: 0) {
                         door(others[row]) { CompactShelf(shelf: others[row], shelves: shelves, place: .left) }
                         door(others[row + 1]) { CompactShelf(shelf: others[row + 1], shelves: shelves, place: .right) }
                     }
                 }
-                door(others[4]) { LastShelf(shelf: others[4], shelves: shelves) }
+                if others.count % 2 == 1, let last = others.last {
+                    door(last) { LastShelf(shelf: last, shelves: shelves) }
+                }
             }
         }
     }
@@ -125,24 +135,38 @@ struct ExploreView: View {
     private func door<Label: View>(_ shelf: StudyShelf, @ViewBuilder label: () -> Label) -> some View {
         Group {
             switch shelf {
-            case .kana:
-                NavigationLink(destination: { KanaPoolSelectorView() }, label: label)
-            case .vocabulary:
-                NavigationLink(destination: {
-                    VocabularyDictionaryView { presentCompose(preselected: [.vocabularyStudy]) }
-                }, label: label)
-            case .grammar:
-                NavigationLink(destination: { GrammarListView() }, label: label)
-            case .text:
-                NavigationLink(destination: { TextImportFlowView() }, label: label)
-            case .sakura:
-                Button(action: { isSeeingSakura = true }, label: label)
-            case .compose:
-                Button(action: { presentCompose() }, label: label)
+            case .kana, .vocabulary, .grammar, .text:
+                NavigationLink(destination: { inside(shelf) }, label: label)
+            case .sakura, .compose:
+                Button(action: { open(shelf) }, label: label)
             }
         }
         .buttonStyle(ShelfButtonStyle())
         .accessibilityIdentifier(shelf.identifier)
+    }
+
+    @ViewBuilder
+    private func inside(_ shelf: StudyShelf) -> some View {
+        Group {
+            switch shelf {
+            case .vocabulary: VocabularyDictionaryView { presentCompose(preselected: [.vocabularyStudy]) }
+            case .grammar: GrammarListView()
+            case .text: TextImportFlowView()
+            case .kana, .sakura, .compose: KanaPoolSelectorView()
+            }
+        }
+        .onAppear { if let place = shelf.place { guide?.visit(place) } }
+    }
+
+    private func open(_ shelf: StudyShelf?) {
+        switch shelf {
+        case .sakura:
+            guide?.visit(.sakura)
+            isSeeingSakura = true
+        case .compose: presentCompose()
+        case .vocabulary, .grammar, .text: asked = shelf
+        case .kana, nil: break
+        }
     }
 
     private func loadProgress() async {
@@ -153,6 +177,7 @@ struct ExploreView: View {
     // MARK: - Compose
 
     private func presentCompose(preselected: Set<ExerciseType> = []) {
+        guide?.visit(.compose)
         let container = modelContext.container
         let repo = CardRepository(modelContainer: container)
         if sessionViewModel == nil {
@@ -225,6 +250,17 @@ private extension StudyShelf {
         case .text: "Study.Text"
         case .sakura: "Study.Sakura"
         case .compose: "Study.Compose"
+        }
+    }
+
+    var word: InterfaceWord {
+        switch self {
+        case .kana: .signs
+        case .vocabulary: .words
+        case .grammar: .grammar
+        case .text: .texts
+        case .sakura: .sakura
+        case .compose: .compose
         }
     }
 
@@ -334,7 +370,7 @@ private struct FeaturedShelf: View {
     }
 
     private var name: some View {
-        Text(shelf.title)
+        LivingLabel(shelf.word, shelf.title, alignment: .leading, helpSize: 13)
             .font(.ikeruHeading2)
             .foregroundStyle(Color.ikeruTextPrimary)
             .lineLimit(1)
@@ -382,7 +418,7 @@ private struct CompactShelf: View {
                 .padding(.trailing, trailing)
             ShelfPlank()
             VStack(alignment: .leading, spacing: 2) {
-                Text(shelf.title)
+                LivingLabel(shelf.word, shelf.title, alignment: .leading, helpSize: 12)
                     .font(.ikeruHeading3)
                     .foregroundStyle(Color.ikeruTextPrimary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -413,7 +449,7 @@ private struct LastShelf: View {
                 ShelfPicture(shelf: shelf, shelves: shelves)
                     .frame(height: 76)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(shelf.title)
+                    LivingLabel(shelf.word, shelf.title, alignment: .leading, helpSize: 12)
                         .font(.ikeruHeading3)
                         .foregroundStyle(Color.ikeruTextPrimary)
                     ShelfStatus(shelf: shelf, shelves: shelves)

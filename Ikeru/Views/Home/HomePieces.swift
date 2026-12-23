@@ -112,6 +112,56 @@ struct PrintLegend: View {
     }
 }
 
+/// A round button laid on the print.
+struct CornerButton: View {
+    let symbol: String
+    let label: LocalizedStringKey
+    var hasNews = false
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 17, weight: .medium))
+                .foregroundStyle(Color.ikeruTextPrimary)
+                .frame(width: 44, height: 44)
+                .background(Color.ikeruSurface.opacity(0.92), in: Circle())
+                .overlay(Circle().strokeBorder(Color.ikeruTextPrimary.opacity(0.35), lineWidth: 1))
+                .overlay(alignment: .topTrailing) {
+                    if hasNews { GrainFlower(size: 13).offset(x: 1, y: -1) }
+                }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(label))
+    }
+}
+
+/// A page over the app with a way out in the corner.
+struct ClosablePage<Content: View>: View {
+    let onClose: () -> Void
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        content
+            .safeAreaInset(edge: .top, spacing: 0) {
+                HStack {
+                    Spacer()
+                    Button(action: onClose) {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundStyle(Color.ikeruTextSecondary)
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .accessibilityLabel(Text("Close"))
+                    .accessibilityIdentifier("page.close")
+                }
+                .padding(.trailing, 8)
+                .background(Color.ikeruBackground)
+            }
+    }
+}
+
 // MARK: - The sentence
 
 /// Why this session, today.
@@ -123,10 +173,11 @@ struct HomeReason: View {
     var isAboutCharacters = true
 
     @Environment(\.locale) private var locale
+    @Environment(\.interfaceReading) private var reading
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(verbatim: greeting)
+            hello
                 .font(.ikeruBody.weight(.medium))
                 .foregroundStyle(Color.ikeruTextSecondary)
             Text(title)
@@ -144,17 +195,27 @@ struct HomeReason: View {
         .accessibilityAddTraits(.isHeader)
     }
 
-    /// « Bonsoir, Camille » — in the learner's language; the Japanese comes
-    /// when it can be read.
-    private var greeting: String {
-        let hour = EstampeClock.hour()
-        let key: String.LocalizationValue = switch hour {
-        case 5..<12: "Home.Greeting.Morning"
-        case 12..<18: "Home.Greeting.Afternoon"
-        default: "Home.Greeting.Evening"
+    /// « Bonsoir, Camille », then こんばんは、Camille once it can be read.
+    @ViewBuilder
+    private var hello: some View {
+        let (key, word): (String.LocalizationValue, InterfaceWord) = switch EstampeClock.hour() {
+        case 5..<12: ("Home.Greeting.Morning", .goodMorning)
+        case 12..<18: ("Home.Greeting.Afternoon", .goodDay)
+        default: ("Home.Greeting.Evening", .goodEvening)
         }
-        let hello = String(localized: key, bundle: AppLocale.bundle(for: locale))
-        return name.isEmpty ? hello : "\(hello), \(name)"
+        let native = String(localized: key, bundle: AppLocale.bundle(for: locale))
+        let dress = reading[word]
+        VStack(alignment: .leading, spacing: 0) {
+            if dress.stage != .native {
+                Text(verbatim: name.isEmpty ? dress.text : "\(dress.text)、\(name)")
+                    .environment(\.locale, Locale(identifier: "ja"))
+            }
+            if dress.stage == .native {
+                Text(verbatim: name.isEmpty ? native : "\(native), \(name)")
+            } else if dress.stage == .paired {
+                Text(verbatim: native).font(.system(size: 11)).foregroundStyle(Color.ikeruTextTertiary)
+            }
+        }
     }
 
     private var title: LocalizedStringKey {
@@ -173,10 +234,8 @@ struct HomeReason: View {
     private var detail: LocalizedStringKey? {
         if isRestDay { return "Home.Reason.Rest.Body" }
         return switch reason {
-        case .firstSteps: "Home.Reason.First.Body"
-        case .comeback: "Home.Reason.Comeback.Body"
-        case .fading: "Home.Reason.Fading.Body"
-        case .discover: "Home.Reason.Discover.Body"
+        // The sentence above and the characters below say it already.
+        case .firstSteps, .comeback, .fading, .discover: nil
         case .mixed(_, let new): "Home.Reason.Mixed.Body \(new)"
         case .quiet(let next): next.map { "Home.Reason.Quiet.Next \(relative($0))" }
         }
@@ -196,14 +255,14 @@ struct HomeReason: View {
 struct TodayCharacters: View {
     let characters: [HomeViewModel.TodayCharacter]
 
-    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.wordDress) private var dress
 
     var body: some View {
         let shown = characters.prefix(6)
         HStack(spacing: 6) {
             ForEach(shown) { item in
                 InkCharacter(
-                    text: item.front, size: 40,
+                    text: item.isCharacter ? item.front : dress.shown(item.front), size: 40,
                     strength: item.strength, tint: item.isNew ? .action : .ink,
                     ghost: item.isNew ? 0.34 : 0.22
                 )
@@ -229,6 +288,8 @@ struct GardenStrip: View {
     let kana: Int
     let kanji: Int
     let words: Int
+    /// A zero says nothing to someone who does not know yet what kanji are.
+    var hidesNothing = true
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -239,9 +300,16 @@ struct GardenStrip: View {
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
             : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 0))
         layout {
-            count(Text(verbatim: "\(kana)/\(KanaProgress.grandTotal)"), "Garden.Kana", identifier: "home.kanaProgressCount")
-            count(Text(verbatim: "\(kanji)"), "Garden.Kanji", identifier: "home.kanjiCount")
-            count(Text(verbatim: "\(words)"), "Garden.Words", identifier: "home.wordCount")
+            count(
+                Text(verbatim: "\(kana)/\(KanaProgress.grandTotal)"), .signs, "Garden.Kana",
+                identifier: "home.kanaProgressCount"
+            )
+            if hidesNothing || kanji > 0 {
+                count(Text(verbatim: "\(kanji)"), .characters, "Garden.Kanji", identifier: "home.kanjiCount")
+            }
+            if hidesNothing || words > 0 {
+                count(Text(verbatim: "\(words)"), .words, "Garden.Words", identifier: "home.wordCount")
+            }
             Image(systemName: "chevron.right")
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(Color.ikeruTextTertiary)
@@ -253,7 +321,9 @@ struct GardenStrip: View {
         .contentShape(Rectangle())
     }
 
-    private func count(_ value: Text, _ title: LocalizedStringKey, identifier: String) -> some View {
+    private func count(
+        _ value: Text, _ word: InterfaceWord, _ title: LocalizedStringKey, identifier: String
+    ) -> some View {
         let layout = typeSize.isAccessibilitySize
             ? AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 10))
             : AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
@@ -265,7 +335,7 @@ struct GardenStrip: View {
                 // On the leaf, not the stack: a bare container is not an
                 // element, and the UI tests read this label.
                 .accessibilityIdentifier(identifier)
-            Text(title)
+            LivingLabel(word, title, alignment: .leading, helpSize: 10)
                 .font(.ikeruCaption)
                 .foregroundStyle(Color.ikeruTextSecondary)
         }

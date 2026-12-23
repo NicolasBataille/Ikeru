@@ -14,6 +14,8 @@ extension KanaMemo {
 /// The image to keep, the sound to make, a first real word.
 struct KanaMemoCard: View {
     let memo: KanaMemo
+    /// Off while the look-alike has never been met: nothing to mistake yet.
+    var showsTwin = true
 
     @Environment(\.locale) private var locale
 
@@ -40,7 +42,7 @@ struct KanaMemoCard: View {
                 }
                 Spacer(minLength: 0)
             }
-            if let twin = memo.twin {
+            if showsTwin, let twin = memo.twin {
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                     Text(verbatim: twin.char)
                         .font(.custom(IkeruTheme.Typography.FontFamily.kanjiSerif, size: 18, relativeTo: .body))

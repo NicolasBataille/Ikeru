@@ -6,6 +6,8 @@ import SwiftUI
 struct ActiveSessionView: View {
     @Bindable var viewModel: SessionViewModel
 
+    @Environment(GuideModel.self) private var guide: GuideModel?
+
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.toastManager) private var toastManager
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -42,6 +44,10 @@ struct ActiveSessionView: View {
         .sensoryFeedback(.success, trigger: rightTick)
         .sensoryFeedback(.warning, trigger: wrongTick)
         .onAppear(perform: readSwipeHint)
+        .onChange(of: viewModel.isSessionComplete) { _, isOver in
+            guard isOver, viewModel.gradedAttemptCount > 0 else { return }
+            guide?.note(minutes: viewModel.elapsedTime / 60, wasCut: viewModel.wasCutShort)
+        }
         // Time spent elsewhere is not time spent learning.
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { viewModel.resumeTimer() } else { viewModel.suspendTimer() }

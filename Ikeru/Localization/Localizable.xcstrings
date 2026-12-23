@@ -182,16 +182,17 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Not planted yet. It will come in its turn, in a session."
+            "value" : "Not planted yet: it will come in its turn."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas encore planté. Il viendra à son tour, dans une séance."
+            "value" : "Pas encore planté : il viendra à son tour."
           }
         }
-      }
+      },
+      "extractionState" : "manual"
     },
     "Garden.Sheet.WriteHint" : {
       "localizations" : {
@@ -494,16 +495,17 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Words appear here once you have met them in a session or added them to your dictionary."
+            "value" : "Your first word will grow here."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les mots apparaissent ici dès que tu les croises en séance ou que tu les ajoutes à ton dictionnaire."
+            "value" : "Ton premier mot poussera ici."
           }
         }
-      }
+      },
+      "extractionState" : "manual"
     },
     "Home.Action.ChooseKana" : {
       "localizations" : {
@@ -641,13 +643,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Each one is a character you have learnt: %lld so far. When you start to forget it, it closes. A review opens it again."
+                  "value" : "%lld character learnt. Forgotten, it closes; reviewed, it opens again."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Each one is a character you have learnt: %lld so far. When you start to forget it, it closes. A review opens it again."
+                  "value" : "%lld characters learnt. Forgotten, they close; reviewed, they open again."
                 }
               }
             }
@@ -659,19 +661,20 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Chacune est un caractère appris : %lld pour l’instant. Quand tu commences à l’oublier, elle se referme. Une révision la rouvre."
+                  "value" : "%lld caractère appris. Oublié, il se referme ; révisé, il se rouvre."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Chacune est un caractère appris : %lld pour l’instant. Quand tu commences à l’oublier, elle se referme. Une révision la rouvre."
+                  "value" : "%lld caractères appris. Oubliés, ils se referment ; révisés, ils se rouvrent."
                 }
               }
             }
           }
         }
-      }
+      },
+      "extractionState" : "manual"
     },
     "Home.Print.Close" : {
       "localizations" : {
@@ -726,16 +729,17 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "They are yours, right now: dawn when you get up, snow in January, blossoms in April. The slip in the corner gives today’s date in Japanese."
+            "value" : "Yours, right now. The slip in the corner gives the date in Japanese."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce sont les tiens, maintenant : l’aube quand tu te lèves, la neige en janvier, les cerisiers en avril. L’étiquette du coin donne la date du jour en japonais."
+            "value" : "Les tiens, maintenant. L’étiquette du coin donne la date en japonais."
           }
         }
-      }
+      },
+      "extractionState" : "manual"
     },
     "Home.Print.Title" : {
       "localizations" : {
@@ -777,13 +781,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "A village grows across the lake: one window for every three words you know. You know %lld."
+                  "value" : "One window for every three words. You know %lld."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "A village grows across the lake: one window for every three words you know. You know %lld."
+                  "value" : "One window for every three words. You know %lld."
                 }
               }
             }
@@ -795,19 +799,20 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Un village grandit sur l’autre rive : une fenêtre pour trois mots connus. Tu en connais %lld."
+                  "value" : "Une fenêtre pour trois mots. Tu en connais %lld."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Un village grandit sur l’autre rive : une fenêtre pour trois mots connus. Tu en connais %lld."
+                  "value" : "Une fenêtre pour trois mots. Tu en connais %lld."
                 }
               }
             }
           }
         }
-      }
+      },
+      "extractionState" : "manual"
     },
     "Home.Reason.Comeback %lld" : {
       "localizations" : {
@@ -849,22 +854,6 @@
         }
       }
     },
-    "Home.Reason.Comeback.Body" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nothing is lost: what you learnt once comes back faster."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rien n’est perdu : ce qui a été appris une fois revient plus vite."
-          }
-        }
-      }
-    },
     "Home.Reason.Discover %lld" : {
       "localizations" : {
         "en" : {
@@ -873,13 +862,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Everything holds. Room for %lld more."
+                  "value" : "%lld new thing to meet."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Everything holds. Room for %lld more."
+                  "value" : "%lld new things to meet."
                 }
               }
             }
@@ -891,35 +880,20 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Tout tient. Il y a de la place pour %lld de plus."
+                  "value" : "%lld nouveauté à découvrir."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Tout tient. Il y a de la place pour %lld de plus."
+                  "value" : "%lld nouveautés à découvrir."
                 }
               }
             }
           }
         }
-      }
-    },
-    "Home.Reason.Discover.Body" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nothing to revive today, so we plant."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rien à raviver aujourd’hui, alors on plante."
-          }
-        }
-      }
+      },
+      "extractionState" : "manual"
     },
     "Home.Reason.Fading %lld" : {
       "localizations" : {
@@ -961,22 +935,6 @@
         }
       }
     },
-    "Home.Reason.Fading.Body" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Now is the best moment to see them again: just before they go."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "C’est le meilleur moment pour les revoir : juste avant qu’ils s’effacent."
-          }
-        }
-      }
-    },
     "Home.Reason.First" : {
       "localizations" : {
         "en" : {
@@ -993,22 +951,6 @@
         }
       }
     },
-    "Home.Reason.First.Body" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Five are enough to start. You will be reading them in a few minutes."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cinq suffisent pour commencer. Tu les liras dans quelques minutes."
-          }
-        }
-      }
-    },
     "Home.Reason.Mixed.Body %lld" : {
       "localizations" : {
         "en" : {
@@ -1017,13 +959,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "And %lld new one is ready to plant."
+                  "value" : "And %lld new one."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "And %lld new ones are ready to plant."
+                  "value" : "And %lld new ones."
                 }
               }
             }
@@ -1035,19 +977,20 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Et %lld nouveau est prêt à planter."
+                  "value" : "Et %lld nouveauté."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Et %lld nouveaux sont prêts à planter."
+                  "value" : "Et %lld nouveautés."
                 }
               }
             }
           }
         }
-      }
+      },
+      "extractionState" : "manual"
     },
     "Home.Reason.Quiet" : {
       "localizations" : {
@@ -1070,16 +1013,17 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The next review comes %@. Until then, only if you feel like it:"
+            "value" : "Next review %@."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prochaine révision %@. D’ici là, seulement si tu en as envie :"
+            "value" : "Prochaine révision %@."
           }
         }
-      }
+      },
+      "extractionState" : "manual"
     },
     "Home.Reason.Rest" : {
       "localizations" : {
@@ -1102,16 +1046,17 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Memory settles while you do something else. The garden can wait until tomorrow."
+            "value" : "Memory settles while you do something else."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La mémoire se pose pendant que tu fais autre chose. Le jardin peut attendre demain."
+            "value" : "La mémoire se pose pendant que tu fais autre chose."
           }
         }
-      }
+      },
+      "extractionState" : "manual"
     },
     "Kana.Rule.Digraph %@ %@ %@" : {
       "localizations" : {
@@ -1266,16 +1211,17 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tick the rows you read without hesitating. They will come back later, just to check."
+            "value" : "The rows you read without hesitating."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coche les rangées que tu lis sans hésiter. Elles reviendront plus tard, juste pour vérifier."
+            "value" : "Les rangées que tu lis sans hésiter."
           }
         }
-      }
+      },
+      "extractionState" : "manual"
     },
     "Onboarding.Known.None" : {
       "localizations" : {
@@ -1370,16 +1316,17 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Every character you know blooms here. If you leave it too long it fades, and Ikeru brings it back to you just in time."
+            "value" : "It fades if you leave it. Ikeru brings it back in time."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chaque caractère que tu connais fleurit ici. Laissé trop longtemps, il pâlit, et Ikeru te le ramène juste à temps."
+            "value" : "Laissée seule, elle pâlit. Ikeru te la ramène à temps."
           }
         }
-      }
+      },
+      "extractionState" : "manual"
     },
     "Onboarding.Lesson.Bloom.Title" : {
       "localizations" : {
@@ -1658,16 +1605,17 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tick the ones you know, we carry on from there."
+            "value" : "Tick the ones you know."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coche ceux que tu connais, on continue à partir de là."
+            "value" : "Coche ceux que tu connais."
           }
         }
-      }
+      },
+      "extractionState" : "manual"
     },
     "Onboarding.Level.Title" : {
       "localizations" : {
@@ -1706,16 +1654,17 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You can’t read Japanese yet. First lesson right now."
+            "value" : "Your first lesson, right now."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu ne lis pas encore le japonais. Première leçon tout de suite."
+            "value" : "Ta première leçon, tout de suite."
           }
         }
-      }
+      },
+      "extractionState" : "manual"
     },
     "Onboarding.Name.Placeholder" : {
       "localizations" : {
@@ -1738,16 +1687,17 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "It is empty for now. We plant the first character together, in one minute."
+            "value" : "We plant the first sign together. One minute."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il est encore vide. On y plante le premier caractère ensemble, en une minute."
+            "value" : "On y plante le premier signe ensemble. Une minute."
           }
         }
-      }
+      },
+      "extractionState" : "manual"
     },
     "Onboarding.Welcome.Title" : {
       "localizations" : {
@@ -1850,16 +1800,17 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everything you know is holding. Come back when something fades, or plant something new from Study."
+            "value" : "Everything you know is holding."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tout ce que tu connais tient. Reviens quand quelque chose pâlira, ou plante du nouveau depuis Étude."
+            "value" : "Tout ce que tu connais tient."
           }
         }
-      }
+      },
+      "extractionState" : "manual"
     },
     "Session.Empty.Title" : {
       "localizations" : {
@@ -2059,16 +2010,17 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Next: %1$lld to bring back, %2$@."
+            "value" : "Next: %1$lld, %2$@."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prochain rendez-vous : %1$lld à raviver, %2$@."
+            "value" : "La suite : %1$lld à raviver, %2$@."
           }
         }
-      }
+      },
+      "extractionState" : "manual"
     },
     "Session.End.Revived %lld" : {
       "localizations" : {
@@ -2227,16 +2179,17 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld of %2$lld done. Your answers are saved, the rest will wait."
+            "value" : "%1$lld of %2$lld. Your answers are saved."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld fait sur %2$lld. Tes réponses sont gardées, le reste attendra."
+            "value" : "%1$lld sur %2$lld. Tes réponses sont gardées."
           }
         }
-      }
+      },
+      "extractionState" : "manual"
     },
     "Session.Pause.End" : {
       "localizations" : {
@@ -2339,16 +2292,17 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You can also slide the card: right for “Good”, left for “Again”."
+            "value" : "Or slide the card: right for “Good”, left for “Again”."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu peux aussi faire glisser la carte : à droite pour « Bien », à gauche pour « Encore »."
+            "value" : "Ou fais glisser la carte : à droite « Bien », à gauche « Encore »."
           }
         }
-      }
+      },
+      "extractionState" : "manual"
     },
     "Slow" : {
       "comment" : "Arriéré label: String (2026-09-10) — champ retypé en LocalizedStringKey ou String(localized:).",
@@ -2489,16 +2443,17 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Every character you know, printed as firmly as you remember it. Slide the ruler to see what time would do."
+            "value" : "Every sign you know, printed as clearly as you remember it."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chaque caractère que tu sais, imprimé aussi nettement que tu t’en souviens. Glisse la règle pour voir ce que le temps en ferait."
+            "value" : "Chaque signe que tu sais, imprimé aussi nettement que tu t’en souviens."
           }
         }
-      }
+      },
+      "extractionState" : "manual"
     },
     "Tour.Garden.Title" : {
       "localizations" : {
@@ -2997,16 +2952,17 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pick what you want to practice. The home session chooses for you; here, you choose."
+            "value" : "Here, you choose."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choisis ce que tu veux travailler. La séance de l’accueil décide pour toi ; ici, c’est toi qui décides."
+            "value" : "Ici, c’est toi qui choisis."
           }
         }
-      }
+      },
+      "extractionState" : "manual"
     },
     "Exercises" : {
       "comment" : "Compose sheet: section header.",
@@ -4193,16 +4149,17 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Signing in turns on backup, so we can restore your progress if you saved it before."
+            "value" : "Brings back your progress, and backs it up."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se connecter active la sauvegarde, pour qu’on puisse restaurer ta progression si tu l’avais enregistrée."
+            "value" : "Retrouve ta progression, et la sauvegarde."
           }
         }
-      }
+      },
+      "extractionState" : "manual"
     },
     "Start" : {
       "localizations" : {
@@ -4450,16 +4407,17 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Paste or photograph Japanese you met anywhere. Ikeru reads it with you and you choose what to keep."
+            "value" : "Paste it or take a photo: Ikeru reads it with you."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Colle ou photographie du japonais croisé n’importe où. Ikeru le lit avec toi et tu choisis ce que tu gardes."
+            "value" : "Colle-le ou photographie-le : Ikeru le lit avec toi."
           }
         }
-      }
+      },
+      "extractionState" : "manual"
     },
     "TextImport.Capture.Title" : {
       "localizations" : {
@@ -4794,16 +4752,17 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pick what you want to keep. The first few are already ticked; everything below is there if you want it."
+            "value" : "Keep what you like."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choisis ce que tu veux garder. Les premiers sont déjà cochés ; tout le reste est là si tu en veux."
+            "value" : "Garde ce qui te plaît."
           }
         }
-      }
+      },
+      "extractionState" : "manual"
     },
     "TextImport.Selection.Kept %lld" : {
       "localizations" : {
@@ -5737,13 +5696,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Language, reminders, backup, and the key of an AI if you want to talk freely with Sakura. This tour starts again from here."
+            "value" : "Language, reminders, backup."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La langue, les rappels, la sauvegarde, et la clé d’une IA si tu veux parler librement avec Sakura. Cette visite se relance d’ici."
+            "value" : "Langue, rappels, sauvegarde."
           }
         }
       }
@@ -26834,6 +26793,2432 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le mot n’a pas pu être gardé. Réessaie."
+          }
+        }
+      }
+    },
+    "Word.Words" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Words"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mots"
+          }
+        }
+      }
+    },
+    "Word.Texts" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Things to read"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lectures"
+          }
+        }
+      }
+    },
+    "Word.Sakura" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sakura"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sakura"
+          }
+        }
+      }
+    },
+    "Word.Make" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Composer"
+          }
+        }
+      }
+    },
+    "Word.GoodMorning" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Good morning"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bonjour (le matin)"
+          }
+        }
+      }
+    },
+    "Word.GoodDay" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hello"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bonjour"
+          }
+        }
+      }
+    },
+    "Word.GoodEvening" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Good evening"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bonsoir"
+          }
+        }
+      }
+    },
+    "Word.SeeYou" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See you tomorrow"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À demain"
+          }
+        }
+      }
+    },
+    "Word.Begin" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Begin"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commencer"
+          }
+        }
+      }
+    },
+    "Word.CarryOn" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuer"
+          }
+        }
+      }
+    },
+    "Word.Write" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écrire"
+          }
+        }
+      }
+    },
+    "Word.Watch" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regarder"
+          }
+        }
+      }
+    },
+    "Word.Listen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écouter"
+          }
+        }
+      }
+    },
+    "Word.Read" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lire"
+          }
+        }
+      }
+    },
+    "Word.Next" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suivant"
+          }
+        }
+      }
+    },
+    "Word.Finished" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The end"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fin"
+          }
+        }
+      }
+    },
+    "Word.Again" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Once more"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encore une fois"
+          }
+        }
+      }
+    },
+    "Word.Done" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I did it"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réussi"
+          }
+        }
+      }
+    },
+    "Session.GotIt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I knew it"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je savais"
+          }
+        }
+      }
+    },
+    "Session.End.Turned" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Now you can read these"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu sais lire ces mots de l’app"
+          }
+        }
+      }
+    },
+    "Session.Meet.Written %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Written %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S’écrit %@"
+          }
+        }
+      }
+    },
+    "Session.Meet.Reading %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se lit %@"
+          }
+        }
+      }
+    },
+    "Home.ShowAll" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show everything"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout afficher"
+          }
+        }
+      }
+    },
+    "Basics.Writings.Title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Three kinds of signs, one sentence"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trois écritures, une seule phrase"
+          }
+        }
+      }
+    },
+    "Basics.Writings.Body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You start with hiragana."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu commences par les hiragana."
+          }
+        }
+      }
+    },
+    "Basics.Hiragana" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiragana"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiragana"
+          }
+        }
+      }
+    },
+    "Basics.Hiragana.Role" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sounds of Japanese"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "les sons du japonais"
+          }
+        }
+      }
+    },
+    "Basics.Katakana" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Katakana"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Katakana"
+          }
+        }
+      }
+    },
+    "Basics.Katakana.Role" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "words from abroad"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "les mots venus d’ailleurs"
+          }
+        }
+      }
+    },
+    "Basics.Kanji" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kanji"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kanji"
+          }
+        }
+      }
+    },
+    "Basics.Kanji.Role" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "one sign, one idea"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "un signe, une idée"
+          }
+        }
+      }
+    },
+    "Basics.Words.Title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signs make words"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les signes font des mots"
+          }
+        }
+      }
+    },
+    "Basics.Words.Body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No space between words: you recognise them."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas d’espace entre les mots : on les reconnaît."
+          }
+        }
+      }
+    },
+    "Basics.Words.Meaning" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "blue"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bleu"
+          }
+        }
+      }
+    },
+    "Basics.Marks.Title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Two strokes, another sound"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deux petits traits, un autre son"
+          }
+        }
+      }
+    },
+    "Basics.Marks.Body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The same signs, spoken from the throat."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les mêmes signes, dits avec la gorge."
+          }
+        }
+      }
+    },
+    "Basics.Marks.Meaning" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ka becomes ga"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ka devient ga"
+          }
+        }
+      }
+    },
+    "Basics.Pairs.Title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A small sign leans on the other"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un petit signe s’appuie sur l’autre"
+          }
+        }
+      }
+    },
+    "Basics.Pairs.Body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Two signs, one sound."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deux signes, un seul son."
+          }
+        }
+      }
+    },
+    "Basics.Pairs.Meaning" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ki + ya → kya"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ki + ya → kya"
+          }
+        }
+      }
+    },
+    "Basics.Katakana.Title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The same sounds, written straight"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les mêmes sons, en plus droit"
+          }
+        }
+      }
+    },
+    "Basics.Katakana.Body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch a sign to see its twin."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touche un signe pour voir son jumeau."
+          }
+        }
+      }
+    },
+    "Basics.Kanji.Title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One sign, one idea"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un signe, une idée"
+          }
+        }
+      }
+    },
+    "Basics.Kanji.Body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Japan + person. Kanji add up."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Japon + personne. Les kanji s’additionnent."
+          }
+        }
+      }
+    },
+    "Basics.Kanji.Meaning" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a Japanese person"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "une personne japonaise"
+          }
+        }
+      }
+    },
+    "Basics.Particle.Title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "は is said “wa”"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "は se dit « wa »"
+          }
+        }
+      }
+    },
+    "Basics.Particle.Body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only after a word, to say what you are talking about."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seulement après un mot, pour dire de quoi on parle."
+          }
+        }
+      }
+    },
+    "Basics.Particle.Meaning" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "as for me…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "moi, je…"
+          }
+        }
+      }
+    },
+    "Basics.Grading.Title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Two more answers"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deux réponses de plus"
+          }
+        }
+      }
+    },
+    "Basics.Grading.Body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The harder it was, the sooner it comes back."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus c’était dur, plus vite ça revient."
+          }
+        }
+      }
+    },
+    "Basics.Grading.Again" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "forgotten: it comes back now"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "oublié : ça revient tout de suite"
+          }
+        }
+      }
+    },
+    "Basics.Grading.Hard" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "found, after a while"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "trouvé, en cherchant"
+          }
+        }
+      }
+    },
+    "Basics.Grading.Good" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "found"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "trouvé"
+          }
+        }
+      }
+    },
+    "Basics.Grading.Easy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "found at once"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "trouvé aussitôt"
+          }
+        }
+      }
+    },
+    "Basics.Touch" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touche"
+          }
+        }
+      }
+    },
+    "Basics.Join" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puts the signs together"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assemble les signes"
+          }
+        }
+      }
+    },
+    "Basics.Done" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Got it"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compris"
+          }
+        }
+      }
+    },
+    "Basics.Skip" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop here"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrêter là"
+          }
+        }
+      }
+    },
+    "Place.Time" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le temps"
+          }
+        }
+      }
+    },
+    "Place.Garden.Promise" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everything you know grows here."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout ce que tu sais pousse ici."
+          }
+        }
+      }
+    },
+    "Place.Study.Promise" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every sign, on its shelf."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tous les signes, sur leur étagère."
+          }
+        }
+      }
+    },
+    "Place.Time.Promise" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slide to see what time erases."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fais glisser pour voir ce que le temps efface."
+          }
+        }
+      }
+    },
+    "Place.Words.Promise" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your words, and those you add."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes mots, et ceux que tu ajoutes."
+          }
+        }
+      }
+    },
+    "Place.Sakura.Promise" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A little scene to play, in Japanese."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une petite scène à jouer, en japonais."
+          }
+        }
+      }
+    },
+    "Place.Daily.Promise" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One word a day, delivered."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un mot par jour, livré."
+          }
+        }
+      }
+    },
+    "Place.Grammar.Promise" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What holds a sentence together."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce qui fait tenir une phrase."
+          }
+        }
+      }
+    },
+    "Place.Texts.Promise" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your own text, one word at a time."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton propre texte, mot à mot."
+          }
+        }
+      }
+    },
+    "Place.Compose.Promise" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You choose what is in the session."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu choisis ce qu’il y a dans la séance."
+          }
+        }
+      }
+    },
+    "Arrival.Go" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go and see"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Y aller"
+          }
+        }
+      }
+    },
+    "Arrival.Later" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Later"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus tard"
+          }
+        }
+      }
+    },
+    "Plan.Title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your map"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta carte"
+          }
+        }
+      }
+    },
+    "Plan.OpenAll" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open everything now"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout ouvrir maintenant"
+          }
+        }
+      }
+    },
+    "Plan.Open" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir"
+          }
+        }
+      }
+    },
+    "Plan.Undo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuler"
+          }
+        }
+      }
+    },
+    "Plan.Choices" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Who decides"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qui décide"
+          }
+        }
+      }
+    },
+    "Plan.Leads" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikeru chooses what comes next"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikeru choisit la suite"
+          }
+        }
+      }
+    },
+    "Plan.Speaks" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app turns Japanese as I read"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app passe au japonais avec moi"
+          }
+        }
+      }
+    },
+    "Plan.Journal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What changed, and why"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce qui a changé, et pourquoi"
+          }
+        }
+      }
+    },
+    "Plan.Basics" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The basics again"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revoir les bases"
+          }
+        }
+      }
+    },
+    "Plan.After.Session" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After your first session"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Après ta première séance"
+          }
+        }
+      }
+    },
+    "Plan.After.Signs %lld %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld / %2$lld signs"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld / %2$lld signes"
+          }
+        }
+      }
+    },
+    "Plan.After.Hiragana %lld %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld / %2$lld hiragana"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld / %2$lld hiragana"
+          }
+        }
+      }
+    },
+    "Plan.After.Words %lld %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld / %2$lld words"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld / %2$lld mots"
+          }
+        }
+      }
+    },
+    "Plan.After.Kanji %lld %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld / %2$lld kanji"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld / %2$lld kanji"
+          }
+        }
+      }
+    },
+    "Plan.After.Days %lld %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld / %2$lld days of study"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld / %2$lld jours d’étude"
+          }
+        }
+      }
+    },
+    "Plan.After.Text" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When you send a text"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand tu envoies un texte"
+          }
+        }
+      }
+    },
+    "Change.Opened" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opened:"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvert :"
+          }
+        }
+      }
+    },
+    "Change.Turned %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Now in Japanese: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passé en japonais : %@"
+          }
+        }
+      }
+    },
+    "Change.Faded %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back in your language: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revenu dans ta langue : %@"
+          }
+        }
+      }
+    },
+    "Change.Length %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sessions of %lld minute"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sessions of %lld minutes"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Séances de %lld minute"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Séances de %lld minutes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Change.Pinned" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shortcut on Today:"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raccourci sur Aujourd’hui :"
+          }
+        }
+      }
+    },
+    "Change.Hushed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No longer offered on Today:"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "N’est plus proposé sur Aujourd’hui :"
+          }
+        }
+      }
+    },
+    "Change.Quiet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A lighter Today"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un accueil allégé"
+          }
+        }
+      }
+    },
+    "Change.NothingNew" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing new for now"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien de nouveau pour l’instant"
+          }
+        }
+      }
+    },
+    "Change.Faster" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A little more each day"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un peu plus chaque jour"
+          }
+        }
+      }
+    },
+    "Because.Session" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You finished your first session."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu as fini ta première séance."
+          }
+        }
+      }
+    },
+    "Because.Signs %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You know %lld sign."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You know %lld signs."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tu connais %lld signe."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tu connais %lld signes."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Because.Hiragana" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You read all the hiragana."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu lis tous les hiragana."
+          }
+        }
+      }
+    },
+    "Because.Words %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You know your first word."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You know %lld words."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tu connais ton premier mot."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tu connais %lld mots."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Because.Kanji %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You know %lld kanji."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You know %lld kanji."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tu connais %lld kanji."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tu connais %lld kanji."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Because.Days %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day of study."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days of study."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld jour d’étude."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld jours d’étude."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Because.Text" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You sent a text."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu as envoyé un texte."
+          }
+        }
+      }
+    },
+    "Because.Read" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You know all of their signs."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu connais tous leurs signes."
+          }
+        }
+      }
+    },
+    "Because.Forgotten" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some of their signs were fading."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certains de leurs signes s’effaçaient."
+          }
+        }
+      }
+    },
+    "Because.Cut" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You often stopped before the end."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu t’arrêtais souvent avant la fin."
+          }
+        }
+      }
+    },
+    "Because.Finished" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You now finish them."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu les finis maintenant."
+          }
+        }
+      }
+    },
+    "Because.Often %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You went there %lld day."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You went there on %lld days."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ouvert %lld jour récemment."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ouvert %lld jours récemment."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Because.Never %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Not opened for %lld day."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Not opened for %lld days."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Pas ouvert depuis %lld jour."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Pas ouvert depuis %lld jours."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Because.Away %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day away."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days away."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld jour d’absence."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld jours d’absence."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Because.Misses %lld %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld misses out of %2$lld answers."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld oublis sur %2$lld réponses."
+          }
+        }
+      }
+    },
+    "Because.Due %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld card is waiting."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cards are waiting."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld carte attend déjà."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cartes attendent déjà."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Because.Right %lld %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld right out of %2$lld."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld bonnes réponses sur %2$lld."
+          }
+        }
+      }
+    },
+    "Offer.Twins %@ %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ or %2$@?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ ou %2$@ ?"
+          }
+        }
+      }
+    },
+    "Offer.Twins.Why" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You often take one for the other."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu prends souvent l’un pour l’autre."
+          }
+        }
+      }
+    },
+    "Offer.Stubborn %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ won’t stay"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ne veut pas rester"
+          }
+        }
+      }
+    },
+    "Offer.Stubborn.Why" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meet it again, calmly."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revois-le, tranquillement."
+          }
+        }
+      }
+    },
+    "Offer.Lead" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shall I choose what comes next?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je choisis la suite ?"
+          }
+        }
+      }
+    },
+    "Offer.Lead.Why" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signs, then words, then kanji, up to the end of N5."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les signes, les mots, puis les kanji, jusqu’au bout du N5."
+          }
+        }
+      }
+    },
+    "Offer.Speak" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An app in Japanese?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app en japonais ?"
+          }
+        }
+      }
+    },
+    "Offer.Speak.Why" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only the words you can already read."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seulement les mots que tu sais lire."
+          }
+        }
+      }
+    },
+    "Offer.Yes" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oui"
+          }
+        }
+      }
+    },
+    "Offer.Yes.Look" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Look"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regarder"
+          }
+        }
+      }
+    },
+    "Offer.No" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No thanks"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non merci"
+          }
+        }
+      }
+    },
+    "Twins.Title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Look at both"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regarde-les bien"
+          }
+        }
+      }
+    },
+    "Twins.Find %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find “%@”"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trouve « %@ »"
+          }
+        }
+      }
+    },
+    "Twins.Start" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essayer"
+          }
+        }
+      }
+    },
+    "Twins.Over" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can tell them apart"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu les distingues"
+          }
+        }
+      }
+    },
+    "Basics.Writings.Meaning" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I eat bread."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je mange du pain."
+          }
+        }
+      }
+    },
+    "Home.Sentence" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can read this"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu sais lire ça"
+          }
+        }
+      }
+    },
+    "Home.Sentence.Hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows what it means"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Montre ce que ça veut dire"
           }
         }
       }

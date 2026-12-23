@@ -8,6 +8,23 @@ enum StudyShelf: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
+    /// The place this shelf stands for; the table of kana is always there.
+    var place: InterfacePlace? {
+        switch self {
+        case .kana: nil
+        case .vocabulary: .words
+        case .grammar: .grammar
+        case .text: .texts
+        case .sakura: .sakura
+        case .compose: .compose
+        }
+    }
+
+    init?(_ place: InterfacePlace) {
+        guard let shelf = Self.allCases.first(where: { $0.place == place }) else { return nil }
+        self = shelf
+    }
+
     /// The shelf worth opening first. A text shared from another app is the
     /// only thing that jumps the queue: the learner has just put it there.
     static func featured(for stage: NextStep.Stage?, hasSharedText: Bool) -> StudyShelf {
@@ -21,6 +38,17 @@ enum StudyShelf: String, CaseIterable, Identifiable {
         case .readingListening: .text
         case .converseWithSakura: .sakura
         }
+    }
+}
+
+/// The shelf another screen asked to open, until the study tab takes it.
+@MainActor
+enum StudyDoor {
+    static var asked: StudyShelf?
+
+    static func take() -> StudyShelf? {
+        defer { asked = nil }
+        return asked
     }
 }
 
@@ -54,7 +82,12 @@ final class StudyShelvesViewModel {
         .featured(for: nextStep?.stage, hasSharedText: hasSharedText)
     }
 
-    var others: [StudyShelf] { StudyShelf.allCases.filter { $0 != featured } }
+    /// The shelves that stand in the room, the most useful one first.
+    func standing(among open: Set<InterfacePlace>) -> (top: StudyShelf, others: [StudyShelf]) {
+        let shelves = StudyShelf.allCases.filter { $0.place.map(open.contains) ?? true }
+        let top = shelves.contains(featured) ? featured : .kana
+        return (top, shelves.filter { $0 != top })
+    }
 
     func load(now: Date = Date()) async {
         let cards = await CardRepository(modelContainer: container).allCards()

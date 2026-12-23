@@ -134,6 +134,13 @@ public enum TestFixtures {
         let profile = UserProfile(displayName: AppEnvironment.stringArg("mockName") ?? placeholderDisplayName)
         context.insert(profile)
 
+        // The days are played once the course can be read, see `JourneyFixture`.
+        if AppEnvironment.intArg("mockJourney") != nil {
+            try? context.save()
+            profileVM.loadProfile()
+            return true
+        }
+
         populate(
             context: context,
             profile: profile,
@@ -253,6 +260,7 @@ public enum TestFixtures {
             logger.error("wipeAll save failed: \(error.localizedDescription)")
         }
         UserDefaults.standard.removeObject(forKey: ActiveProfileResolver.activeProfileIDKey)
+        GuideMemoryStore().clearAll()
         profileVM.loadProfile()
         logger.info("wipeAll: cleared all persisted state")
     }

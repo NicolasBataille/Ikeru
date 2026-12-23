@@ -70,6 +70,8 @@ struct SRSCardView: View {
     @Binding var isRevealed: Bool
     /// A grade given with a button: the ink answers before the sheet leaves.
     var verdict: Grade?
+    /// Two answers only: left or right.
+    var isSimple = false
     let onSwipe: (SwipeDirection) -> Void
 
     @State private var offset: CGSize = .zero
@@ -92,12 +94,13 @@ struct SRSCardView: View {
 
     init(
         card: CardDTO, upcomingCards: [CardDTO], isRevealed: Binding<Bool>,
-        verdict: Grade? = nil, onSwipe: @escaping (SwipeDirection) -> Void
+        verdict: Grade? = nil, isSimple: Bool = false, onSwipe: @escaping (SwipeDirection) -> Void
     ) {
         self.card = card
         self.upcomingCards = upcomingCards
         _isRevealed = isRevealed
         self.verdict = verdict
+        self.isSimple = isSimple
         self.onSwipe = onSwipe
     }
 
@@ -205,11 +208,14 @@ struct SRSCardView: View {
             .onChanged { value in
                 guard flying == nil else { return }
                 isDragging = true
-                offset = CGSize(width: stretch(value.translation.width), height: stretch(value.translation.height))
+                offset = CGSize(
+                    width: stretch(value.translation.width),
+                    height: isSimple ? 0 : stretch(value.translation.height)
+                )
             }
             .onEnded { value in
                 isDragging = false
-                let far = max(abs(value.translation.width), abs(value.translation.height))
+                let far = max(abs(value.translation.width), isSimple ? 0 : abs(value.translation.height))
                 guard flying == nil, far >= Self.commit, let direction else {
                     withAnimation(.spring(response: 0.35, dampingFraction: 0.7)) { offset = .zero }
                     return
@@ -274,6 +280,7 @@ private struct CardSheet: View {
     /// Other readings and the meaning of a kanji, once found in the bundle.
     @State private var kanji: Kanji?
     @State private var reading = ""
+    @Environment(\.wordDress) private var dress
     @Environment(\.locale) private var locale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -281,6 +288,8 @@ private struct CardSheet: View {
 
     private var language: ContentLanguage { ContentLanguage(locale: locale) }
     private var isKanji: Bool { card.type == .kanji && !card.isKana }
+    /// In kana until its kanji have been met.
+    private var printed: String { card.type == .vocabulary && !card.isKana ? dress.shown(card.front) : card.front }
 
     /// Never less than what can be read at a glance: this is a test of memory,
     /// not of eyesight.
@@ -341,15 +350,15 @@ private struct CardSheet: View {
         switch card.type {
         case .kanji, .vocabulary:
             let room = min(space.width - 56, 420)
-            let count = CGFloat(max(1, card.front.count))
+            let count = CGFloat(max(1, printed.count))
             let tall = min(count > 1 ? 150 : 236, space.height * 0.52, room / count)
             InkCharacter(
-                text: card.front, size: isRevealed ? min(tall, space.height * 0.30) : tall,
+                text: printed, size: isRevealed ? min(tall, space.height * 0.30) : tall,
                 strength: strength, ghost: 0.34, grain: count > 1 ? 1.34 : 2
             )
             .accessibilityHidden(false)
             .accessibilityElement()
-            .accessibilityLabel(Text(verbatim: card.front))
+            .accessibilityLabel(Text(verbatim: printed))
             .accessibilityAddTraits(.isButton)
             .accessibilityHint(isRevealed ? Text(verbatim: "") : Text("Session.Reveal"))
         case .grammar:
@@ -383,7 +392,9 @@ private struct CardSheet: View {
                     .minimumScaleFactor(0.5)
                 if let spoken { ListenButton(text: spoken, diameter: 44, glyphSize: 16) }
             }
-            if !reading.isEmpty, reading != card.front, reading != card.back {
+            if printed != card.front {
+                Text(verbatim: card.front).font(.ikeruBodyLarge).foregroundStyle(Color.ikeruTextSecondary)
+            } else if !reading.isEmpty, reading != card.front, reading != card.back {
                 Text(verbatim: reading).font(.ikeruBodyLarge).foregroundStyle(Color.ikeruTextSecondary)
             }
             if let kanji { readings(kanji) }

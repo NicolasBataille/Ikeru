@@ -168,6 +168,9 @@ public final class HomeViewModel {
     /// The first characters of the next session, most faded first.
     public private(set) var todayCharacters: [TodayCharacter] = []
 
+    /// Cards the next session will show for the first time.
+    public private(set) var newCards: [CardDTO] = []
+
     /// Why this session, today.
     public private(set) var reason: TodayReason = .firstSteps
 
@@ -607,8 +610,7 @@ public final class HomeViewModel {
     /// caused three different numbers to be displayed simultaneously.
     private func composeSessionPreview() async {
         let cards = await cardRepository.allCards()
-        let durationMinutes = UserDefaults.standard.integer(forKey: "ikeru.session.defaultDurationMinutes")
-        let effectiveDuration = durationMinutes > 0 ? durationMinutes : 15
+        let effectiveDuration = SessionLength.minutes()
 
         // L'aperçu construit désormais le MÊME instantané que la séance réelle,
         // et le même ensemble déverrouillé.
@@ -650,7 +652,8 @@ public final class HomeViewModel {
             durationMinutes: effectiveDuration,
             profile: snapshot,
             unlockedTypes: unlockedTypes,
-            availableCards: cards
+            availableCards: cards,
+            isGuided: SessionComposer.isGuided
         )
         let plan = await sessionPlanner.compose(inputs: inputs)
 
@@ -682,6 +685,10 @@ public final class HomeViewModel {
         sessionPreviewNewCount = newCount
         sessionPreviewReviewCount = reviewCount
         let now = Date()
+        newCards = srsItems.compactMap { item in
+            guard case .srsReview(let card) = item, card.fsrsState.reps == 0 else { return nil }
+            return card
+        }
         todayCharacters = srsItems.compactMap { item -> TodayCharacter? in
             guard case .srsReview(let card) = item else { return nil }
             let isNew = card.fsrsState.reps == 0

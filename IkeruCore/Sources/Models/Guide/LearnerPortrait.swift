@@ -123,6 +123,8 @@ public struct StudyRhythm: Sendable, Equatable {
     }
 
     public var sittings: [Sitting]
+    /// Sittings long enough to be a session: the first lesson asks one thing.
+    public var sessions: Int { sittings.count { $0.answers >= 3 } }
     /// Different days with at least one answer.
     public var days: Int
     public var last: Date?

@@ -26,6 +26,27 @@ private enum DailyTermSheet: Identifiable {
     }
 }
 
+/// A page of the guide over Home, one at a time.
+private enum GuideMoment: Identifiable {
+    case arrival(InterfacePlace)
+    case lesson(BasicsLesson)
+    case plan, settings
+    case twins(LearnerPortrait.Twins)
+    /// A card met again as if for the first time.
+    case again(CardDTO)
+
+    var id: String {
+        switch self {
+        case .arrival(let place): "arrival.\(place.rawValue)"
+        case .lesson(let lesson): "lesson.\(lesson.rawValue)"
+        case .plan: "plan"
+        case .settings: "settings"
+        case .twins(let pair): "twins.\(pair.first)\(pair.second)"
+        case .again(let card): "again.\(card.id)"
+        }
+    }
+}
+
 // MARK: - HomeView
 //
 // One picture (what the learner knows), one sentence (why today), one button.
@@ -55,6 +76,14 @@ struct HomeView: View {
     @State private var showFirstSessionDailyTermPrompt = false
     @State private var isSeeingSakura = false
 
+    // The guide: what is there today, and the moments it is allowed to speak.
+    @Environment(GuideModel.self) private var guide: GuideModel?
+    @State private var moment: GuideMoment?
+    /// What to do once the page of `moment` has left the screen: UIKit drops a
+    /// cover presented while another one is leaving.
+    @State private var afterMoment: (() -> Void)?
+    @State private var showsEverything = false
+
     var body: some View {
         ZStack {
             IkeruScreenBackground()
@@ -65,6 +94,11 @@ struct HomeView: View {
         }
         .toolbar(.hidden, for: .navigationBar)
         .sakuraCover(isPresented: $isSeeingSakura)
+        .fullScreenCover(item: $moment, onDismiss: {
+            let next = afterMoment
+            afterMoment = nil
+            next?()
+        }) { moment in page(moment) }
         .fullScreenCover(isPresented: $showSession) {
             if let svm = sessionViewModel {
                 ActiveSessionView(viewModel: svm)
@@ -72,8 +106,10 @@ struct HomeView: View {
                         if !isActive {
                             showSession = false
                             Task {
-                                await viewModel?.refreshAfterSession()
+                                await refresh()
                                 evaluateFirstSessionDailyTermPrompt()
+                                try? await Task.sleep(for: .milliseconds(700))
+                                showArrival()
                             }
                         }
                     }
@@ -104,7 +140,7 @@ struct HomeView: View {
                     // session cover presents — presenting mid-dismissal gets
                     // silently dropped by UIKit.
                     Task {
-                        await viewModel?.loadData()
+                        await refresh()
                         try? await Task.sleep(for: .milliseconds(500))
                         startSession()
                     }
@@ -114,17 +150,18 @@ struct HomeView: View {
         }
         .task {
             initializeViewModels()
-            await viewModel?.loadData()
+            await refresh()
             await dailyTermViewModel?.load()
             await viewModel?.refreshRestDay()
-            answerShortcut()
             if AppEnvironment.hasFlag("autoStartSession") {
                 startSession()
+            } else if !answerShortcut() {
+                showArrival()
             }
         }
         .onAppear {
             if viewModel != nil {
-                Task { await viewModel?.loadData() }
+                Task { await refresh() }
                 Task { await dailyTermViewModel?.reloadIfDayChanged() }
             }
         }
@@ -149,9 +186,7 @@ struct HomeView: View {
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: .ikeruActiveProfileDidChange)) { _ in
-            Task {
-                await viewModel?.loadData()
-            }
+            Task { await refresh() }
         }
         #if canImport(UIKit)
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
@@ -212,10 +247,7 @@ struct HomeView: View {
                             TodayCharacters(characters: vm.todayCharacters)
                         }
                         action(vm)
-                        gardenStrip(vm)
-                        sakuraInvitation(vm)
-                        dailyTermSection
-                        nextStepSection(vm)
+                        rest(vm)
                     }
                     .padding(.horizontal, IkeruTheme.Spacing.lg)
                     .transition(.opacity)
@@ -225,8 +257,177 @@ struct HomeView: View {
             .containerRelativeFrame(.horizontal)
         }
         .ignoresSafeArea(edges: .top) }
+        .overlay(alignment: .topTrailing) { corner }
         .animation(.easeOut(duration: 0.25), value: vm.hasLoaded)
         .sheet(isPresented: $showPrintLegend) { PrintLegend(garden: vm.garden) }
+    }
+
+    // MARK: - The rest of the page
+
+    /// Everything under the one action: only what is open, and nothing at all
+    /// the day the learner comes back from a long absence.
+    @ViewBuilder
+    private func rest(_ vm: HomeViewModel) -> some View {
+        let view = guide?.view ?? .all
+        if view.isQuiet, !showsEverything {
+            Button("Home.ShowAll") {
+                withAnimation(.easeOut(duration: 0.3)) { showsEverything = true }
+            }
+            .ikeruButtonStyle(.ghost)
+            .frame(maxWidth: .infinity)
+        } else {
+            if let offer = view.offer {
+                GuideOfferCard(offer: offer, onAccept: { accept(offer) }, onDecline: {
+                    withAnimation(.easeOut(duration: 0.3)) { guide?.decline(offer) }
+                })
+            }
+            if let guide, let sentence = guide.memory.sentence {
+                SentenceCard(sentence: sentence, kanji: Set(guide.learner.kanji.keys)).id(sentence.japanese)
+            }
+            if !view.pins.isEmpty { shortcuts(view.pins) }
+            if view.open.contains(.garden) { gardenStrip(vm) }
+            if view.open.contains(.sakura), !view.hushed.contains(.sakura) { sakuraInvitation(vm) }
+            dailyTermSection
+            // Who lets the app lead has nothing to look up here.
+            if !(guide?.memory.leads ?? false) { nextStepSection(vm) }
+        }
+    }
+
+    private func shortcuts(_ places: [InterfacePlace]) -> some View {
+        let layout = places.count > 1
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 16))
+        return HStack(spacing: 12) {
+            ForEach(places) { place in
+                Button { go(to: place) } label: {
+                    layout {
+                        PlacePrint(place: place).frame(height: 48).frame(maxWidth: places.count > 1 ? .infinity : 130)
+                        shortcutName(place)
+                            .font(.ikeruBody.weight(.semibold))
+                            .foregroundStyle(Color.ikeruTextPrimary)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .tatamiRoom(padding: 14)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("home.pin.\(place.rawValue)")
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func shortcutName(_ place: InterfacePlace) -> some View {
+        if let word = place.word { LivingLabel(word, place.name, alignment: .leading) } else { Text(place.name) }
+    }
+
+    /// The map while there is something left on it, and the settings as long
+    /// as no tab leads to them.
+    @ViewBuilder
+    private var corner: some View {
+        if let guide {
+            HStack(spacing: 8) {
+                if guide.isGrowing || (guide.hasNews && guide.readCount >= 0) {
+                    CornerButton(symbol: "map", label: "Plan.Title", hasNews: guide.hasNews) { moment = .plan }
+                        .accessibilityIdentifier("home.plan")
+                }
+                if !guide.tabs.contains(.settings) {
+                    CornerButton(symbol: "gearshape", label: "Tab.Settings") { moment = .settings }
+                        .accessibilityIdentifier("home.settings")
+                }
+            }
+            .padding(.trailing, IkeruTheme.Spacing.md)
+            .padding(.top, 4)
+        }
+    }
+
+    // MARK: - Moments of the guide
+
+    @ViewBuilder
+    private func page(_ moment: GuideMoment) -> some View {
+        switch moment {
+        case .arrival(let place):
+            ArrivalView(
+                place: place,
+                onGo: { close { arrive(at: place) } },
+                onLater: { close() }
+            )
+            .onAppear { guide?.present(place) }
+        case .lesson(let lesson):
+            BasicsView(lesson: lesson) {
+                guide?.learn(lesson)
+                close { startSession() }
+            }
+        case .plan:
+            ClosablePage(onClose: { close() }) { PlanView { place in close { go(to: place) } } }
+        case .settings:
+            ClosablePage(onClose: { close { Task { await refresh() } } }) { NavigationStack { SettingsView() } }
+        case .twins(let pair):
+            TwinsView(pair: pair) { close() }
+        case .again(let card):
+            ZStack {
+                IkeruScreenBackground()
+                MeetCardView(card: card) { close() }
+            }
+        }
+    }
+
+    private func close(then next: (() -> Void)? = nil) {
+        afterMoment = next
+        moment = nil
+    }
+
+    private func showArrival() {
+        guard !showSession, moment == nil, let place = guide?.view.arrival else { return }
+        moment = .arrival(place)
+    }
+
+    /// First visit of a place that has just opened.
+    private func arrive(at place: InterfacePlace) {
+        if place == .daily { enableDailyTermFromPrompt() } else { go(to: place) }
+    }
+
+    private func go(to place: InterfacePlace) {
+        switch place {
+        case .garden, .time: NotificationCenter.default.post(name: .openGarden, object: nil)
+        case .sakura:
+            guide?.visit(.sakura)
+            isSeeingSakura = true
+        case .daily:
+            if !dailyTermEnabled {
+                enableDailyTermFromPrompt()
+            } else if let term = dailyTermViewModel?.today {
+                dailyTermSheet = .reveal(term)
+            }
+        case .study, .words, .grammar, .texts, .compose:
+            StudyDoor.asked = StudyShelf(place)
+            NotificationCenter.default.post(name: .openStudy, object: nil)
+        }
+    }
+
+    private func accept(_ offer: GuideOffer) {
+        switch offer {
+        case .twins(let pair):
+            guide?.decline(offer)
+            moment = .twins(pair)
+        case .stubborn(let front):
+            guide?.decline(offer)
+            Task {
+                let cards = await CardRepository(modelContainer: modelContext.container).allCards()
+                if let card = cards.first(where: { $0.front == front }) { moment = .again(card) }
+            }
+        case .taste(let place): go(to: place)
+        case .lead:
+            Task {
+                await guide?.setLeads(true, in: modelContext.container)
+                await viewModel?.loadData()
+            }
+        case .speak: Task { await guide?.setSpeaksJapanese(true, in: modelContext.container) }
+        }
+    }
+
+    /// The guide first: it may prepare what Home is about to announce.
+    private func refresh() async {
+        await guide?.refresh(in: modelContext.container)
+        await viewModel?.loadData()
     }
 
     // MARK: - The one action
@@ -247,7 +448,7 @@ struct HomeView: View {
         } else {
             Button { startSession() } label: {
                 HStack(spacing: 10) {
-                    Text(vm.todayKind == .allNew ? "Home.Action.Plant" : "Home.Action.Revive")
+                    LivingLabel(.begin, vm.todayKind == .allNew ? "Home.Action.Plant" : "Home.Action.Revive")
                     Text(verbatim: "·").opacity(0.6)
                     Text("Home.Action.Minutes \(Int(max(1, vm.sessionPreviewMinutes)))")
                         .fontWeight(.regular)
@@ -265,7 +466,7 @@ struct HomeView: View {
     /// extra — a session that fills itself without saying so would be a lie.
     private func caughtUp(_ vm: HomeViewModel) -> some View {
         VStack(spacing: IkeruTheme.Spacing.sm) {
-            if vm.caughtUpOffers.contains(.discover) {
+            if vm.caughtUpOffers.contains(.discover) || (guide?.memory.leads == true && guide?.hasMore == true) {
                 caughtUpOffer(.discover, symbol: "leaf", title: "Discover something new",
                               subtitle: "Meet content you haven't seen yet")
             }
@@ -314,7 +515,8 @@ struct HomeView: View {
         Button { NotificationCenter.default.post(name: .openGarden, object: nil) } label: {
             GardenStrip(
                 kana: vm.kanaProgress.total + vm.kanaProgress.learningTotal,
-                kanji: vm.garden.known(.kanji), words: vm.garden.known(.word)
+                kanji: vm.garden.known(.kanji), words: vm.garden.known(.word),
+                hidesNothing: guide?.memory.start != .fromZero
             )
         }
         .buttonStyle(.plain)
@@ -326,9 +528,9 @@ struct HomeView: View {
     /// The next encounter, once enough kana are known to read what she says.
     @ViewBuilder
     private func sakuraInvitation(_ vm: HomeViewModel) -> some View {
-        if vm.kanaProgress.total + vm.kanaProgress.learningTotal >= 20,
+        if vm.kanaProgress.total + vm.kanaProgress.learningTotal >= 20 || guide?.memory.start == .fromZero,
            let talk = GuidedTalk.library.first(where: { !GuidedTalkJournal.done.contains($0.id) }) {
-            Button { isSeeingSakura = true } label: { SakuraInvitation(talk: talk) }
+            Button { go(to: .sakura) } label: { SakuraInvitation(talk: talk) }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("home.sakura")
         }
@@ -452,17 +654,26 @@ struct HomeView: View {
         BundledContent.makeRepository()
     }
 
-    /// Siri or a shortcut asked for something, perhaps before this screen existed.
-    private func answerShortcut() {
+    /// Siri or a shortcut asked for something, perhaps before this screen
+    /// existed. Returns whether one did.
+    @discardableResult
+    private func answerShortcut() -> Bool {
         switch ShortcutRequest.take() {
         case .session: startSession()
         case .sakura: isSeeingSakura = true
-        case nil: break
+        case nil: return false
         }
+        return true
     }
 
     private func startSession() {
         guard let svm = sessionViewModel else { return }
+        // What has to be known first is shown first, once.
+        if let guide, moment == nil,
+           let lesson = BasicsLesson.due(for: viewModel?.newCards ?? [], learner: guide.learner, memory: guide.memory) {
+            moment = .lesson(lesson)
+            return
+        }
         reviewsBeforeSession = viewModel?.totalReviewsCompleted ?? 0
         Task {
             // Beginner content is seeded in HomeViewModel.loadData() before the
@@ -493,6 +704,13 @@ struct HomeView: View {
         guard let svm = sessionViewModel else { return }
         reviewsBeforeSession = viewModel?.totalReviewsCompleted ?? 0
         Task {
+            // The course hands over its next few things, then a session like
+            // any other meets them.
+            if offer == .discover, let guide, guide.memory.leads {
+                await guide.plantMore(in: modelContext.container)
+                await viewModel?.loadData()
+                if viewModel?.newCards.isEmpty == false { return startSession() }
+            }
             let started = await svm.startCaughtUpSession(offer: offer)
             showSession = started
             if !started {
@@ -513,7 +731,8 @@ struct HomeView: View {
     /// (`@AppStorage`) — the daily term is a device-level habit shared across
     /// profiles, so enabling it once answers the question for everyone.
     private func evaluateFirstSessionDailyTermPrompt() {
-        guard reviewsBeforeSession == 0,
+        // Someone who starts from nothing gets it later, with its own page.
+        guard guide?.memory.start != .fromZero, reviewsBeforeSession == 0,
               let vm = viewModel,
               vm.totalReviewsCompleted > 0,
               !dailyTermEnabled,

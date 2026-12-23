@@ -7,15 +7,23 @@ struct GradeButtonsView: View {
     let onGrade: (Grade) -> Void
     /// What the scheduler will really do with each answer, for this card.
     var predictedIntervals: [Grade: String]?
+    /// Two answers for someone who starts: it came back, or not.
+    var isSimple = false
 
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.locale) private var locale
 
     private static let slugs: [Grade: String] = [.again: "again", .hard: "hard", .good: "good", .easy: "easy"]
+    private static let words: [Grade: InterfaceWord] = [.again: .again, .hard: .hard, .good: .good, .easy: .easy]
     private let grades: [Grade] = [.again, .hard, .good, .easy]
 
     var body: some View {
-        if typeSize.isAccessibilitySize {
+        if isSimple {
+            HStack(spacing: 8) {
+                button(.again)
+                button(.good)
+            }
+        } else if typeSize.isAccessibilitySize {
             Grid(horizontalSpacing: 8, verticalSpacing: 8) {
                 GridRow { button(grades[0]); button(grades[1]) }
                 GridRow { button(grades[2]); button(grades[3]) }
@@ -28,12 +36,12 @@ struct GradeButtonsView: View {
     private func button(_ grade: Grade) -> some View {
         Button { onGrade(grade) } label: {
             VStack(spacing: 5) {
-                Text(grade.label)
+                name(grade)
                     .font(.ikeruBody.weight(.semibold))
                     .foregroundStyle(grade.color)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                if let interval = predictedIntervals?[grade] {
+                if !isSimple, let interval = predictedIntervals?[grade] {
                     Text(verbatim: interval)
                         .font(.ikeruCaption)
                         .foregroundStyle(Color.ikeruTextSecondary)
@@ -50,6 +58,15 @@ struct GradeButtonsView: View {
         // Each its own identifier: which grade is tapped changes what the
         // scheduler does next, so a test must be able to say which.
         .accessibilityIdentifier("session.gradeButton.\(Self.slugs[grade] ?? "")")
+    }
+}
+
+private extension GradeButtonsView {
+    @ViewBuilder
+    func name(_ grade: Grade) -> some View {
+        if let word = Self.words[grade] {
+            LivingLabel(word, isSimple && grade == .good ? "Session.GotIt" : grade.label, helpSize: 10)
+        }
     }
 }
 

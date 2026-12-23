@@ -197,6 +197,12 @@ public final class ContentRepository: Sendable {
         await actor.exampleSentences(for: word, limit: limit)
     }
 
+    /// Every sentence of the bundle that has a translation in the learner's
+    /// language.
+    public func sentences() async -> [SentenceExample] {
+        await actor.exampleSentences(for: nil, limit: .max)
+    }
+
     /// Fetch vocabulary items for a given JLPT level.
     /// - Parameter level: The JLPT level to filter by.
     /// - Returns: Array of Vocabulary structs for that level.
@@ -851,7 +857,8 @@ actor ContentDatabaseActor {
     /// Ordered by `id` so a word's examples are stable across launches — the
     /// view shows only the first few, and a set that reshuffled every time
     /// would read as a bug.
-    func exampleSentences(for word: String, limit: Int) -> [SentenceExample] {
+    /// Without a word, every sentence.
+    func exampleSentences(for word: String?, limit: Int) -> [SentenceExample] {
         guard openIfNeeded() else { return [] }
         guard limit > 0 else { return [] }
 
@@ -865,10 +872,10 @@ actor ContentDatabaseActor {
         let furiganaColumn = hasFurigana ? "COALESCE(furigana, '')" : "''"
         let sql = """
             SELECT japanese, \(translationColumn), \(furiganaColumn) FROM sentences
-            WHERE vocabulary_word = ?
+            WHERE (?1 IS NULL OR vocabulary_word = ?1)
               AND TRIM(COALESCE(\(translationColumn), '')) NOT IN ('', '[]')
             ORDER BY id
-            LIMIT ?
+            LIMIT ?2
             """
         var stmt: OpaquePointer?
         guard sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK else {
@@ -877,8 +884,12 @@ actor ContentDatabaseActor {
         }
         defer { sqlite3_finalize(stmt) }
 
-        sqlite3_bind_text(stmt, 1, word, -1, SQLITE_TRANSIENT)
-        sqlite3_bind_int(stmt, 2, Int32(limit))
+        if let word {
+            sqlite3_bind_text(stmt, 1, word, -1, SQLITE_TRANSIENT)
+        } else {
+            sqlite3_bind_null(stmt, 1)
+        }
+        sqlite3_bind_int64(stmt, 2, Int64(limit))
 
         var examples: [SentenceExample] = []
         while sqlite3_step(stmt) == SQLITE_ROW {

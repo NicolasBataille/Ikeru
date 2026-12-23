@@ -45,7 +45,7 @@ public enum Guide {
         openPlaces(for: learner, &memory, now, calendar)
         fitSession(&memory, now)
         placeShortcuts(learner, &memory, now, calendar)
-        let reading = read(learner, &memory, now)
+        let reading = read(learner, &memory, now, calendar)
         let pace = pace(for: learner)
         note(pace, learner, &memory, now, calendar)
         let away = daysAway(learner, now, calendar)
@@ -146,18 +146,33 @@ public enum Guide {
 
     // MARK: - Language
 
-    private static func read(_ learner: LearnerPortrait, _ memory: inout GuideMemory, _ now: Date) -> InterfaceReading {
+    /// Words of the interface that may turn in one day: a screen where
+    /// everything changed overnight is another app.
+    static let turnsPerDay = 3
+
+    private static func read(
+        _ learner: LearnerPortrait, _ memory: inout GuideMemory, _ now: Date, _ calendar: Calendar
+    ) -> InterfaceReading {
         guard memory.speaksJapanese else {
             memory.turned = []
+            memory.reading = .native
             return .native
         }
         let kept = Set(InterfaceWord.allCases.filter { memory.vetoes.contains("word.\($0.rawValue)") })
         let reading = InterfaceReading(learner: learner, before: memory.turned, kept: kept)
-        let new = reading.japanese.subtracting(memory.turned), gone = memory.turned.subtracting(reading.japanese).subtracting(kept)
-        if !new.isEmpty { memory.write(.turned(InterfaceWord.allCases.filter(new.contains)), on: now) }
-        if !gone.isEmpty { memory.write(.faded(InterfaceWord.allCases.filter(gone.contains)), on: now) }
-        memory.turned = reading.japanese
-        return reading
+        let today = memory.journal.reduce(0) { count, change in
+            guard case .turned(let words) = change.kind, calendar.isDate(change.date, inSameDayAs: now) else { return count }
+            return count + words.count
+        }
+        let ready = InterfaceWord.allCases.filter { reading.japanese.contains($0) && !memory.turned.contains($0) }
+        let new = ready.prefix(max(0, turnsPerDay - today))
+        let gone = InterfaceWord.allCases.filter { memory.turned.contains($0) && !reading.japanese.contains($0) && !kept.contains($0) }
+        if !new.isEmpty { memory.write(.turned(Array(new)), on: now) }
+        if !gone.isEmpty { memory.write(.faded(gone), on: now) }
+        let shown = reading.leaving(ready.dropFirst(new.count))
+        memory.turned = shown.japanese
+        memory.reading = shown
+        return shown
     }
 
     // MARK: - Pace
@@ -192,7 +207,7 @@ public enum Guide {
             default: false
             }
         }
-        if let last, daysBetween(last.date, now, calendar) < 7, sameTopic(last.kind, kind) { return }
+        if let last, daysBetween(last.date, now, calendar) < 60, sameTopic(last.kind, kind) { return }
         memory.write(kind, on: now)
     }
 
@@ -210,8 +225,12 @@ public enum Guide {
         for learner: LearnerPortrait, _ memory: GuideMemory, _ now: Date, _ calendar: Calendar
     ) -> GuideOffer? {
         guard learner.rhythm.days >= 2 else { return nil }
+        var offers: [GuideOffer] = []
+        if !memory.speaksJapanese, memory.start == .before, !InterfaceReading(learner: learner).japanese.isEmpty {
+            offers.append(.speak)
+        }
         // Nothing left to meet and nobody to say what comes next.
-        var offers: [GuideOffer] = memory.leads || learner.waiting > 0 ? [] : [.lead]
+        if !memory.leads, learner.waiting == 0 { offers.append(.lead) }
         offers += learner.rhythm.twins.map(GuideOffer.twins) + learner.rhythm.stubborn.map(GuideOffer.stubborn)
         if daysAway(learner, now, calendar) <= 3 {
             offers += [InterfacePlace.sakura, .grammar, .texts].filter { place in
@@ -221,7 +240,9 @@ public enum Guide {
         }
         return offers.first { offer in
             guard let refused = memory.declined[offer.id] else { return true }
-            return daysBetween(refused, now, calendar) >= 14
+            // A refused exercise may be useful in two weeks; a refused way of
+            // working is an answer.
+            return daysBetween(refused, now, calendar) >= (offer == .lead || offer == .speak ? 90 : 14)
         }
     }
 

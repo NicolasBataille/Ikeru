@@ -160,6 +160,9 @@ public final class SessionViewModel {
     /// separate and unaffected, so legitimate same-day requeues still re-grade.
     var nonSRSGradedCardIDs: Set<UUID> = []
 
+    /// Whether the learner left this session before its end.
+    public internal(set) var wasCutShort = false
+
     /// Whether the session is complete (all exercises finished).
     ///
     /// Gated on the exercise list, NOT the SRS card queue. Once non-SRS
@@ -403,12 +406,6 @@ public final class SessionViewModel {
     /// updated after every grade.
     public internal(set) var skillContribution: SessionSkillContribution = .zero
 
-    /// User-tunable target session duration (minutes). Read from `@AppStorage`
-    /// so changes in Settings reflect immediately without rebuilding the VM.
-    @ObservationIgnored
-    @AppStorage("ikeru.session.defaultDurationMinutes")
-    var defaultDurationMinutes: Int = 15
-
     // MARK: - Init
 
     public init(
@@ -518,6 +515,7 @@ public final class SessionViewModel {
     /// The one production call site (`ActiveSessionView`'s "End Session"
     /// button) now wraps this in `Task { await ... }` itself.
     public func endSession() async {
+        wasCutShort = true
         Logger.ui.info(
             "Session ended early: \(self.reviewedCount)/\(self.sessionQueue.count) reviewed, \(self.xpEarned) XP"
         )

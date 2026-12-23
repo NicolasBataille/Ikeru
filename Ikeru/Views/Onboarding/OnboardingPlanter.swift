@@ -9,6 +9,16 @@ struct OnboardingPlanter {
 
     private var cards: CardRepository { CardRepository(modelContainer: modelContainer) }
 
+    /// Tells the guide where this learner starts from. The first row counts as
+    /// today's share of the course.
+    private func remember(_ start: GuideMemory.Start) {
+        guard let profile = ActiveProfileResolver.activeProfileID() else { return }
+        var memory = GuideMemory(start: start)
+        memory.planted = 1
+        memory.plantedOn = Date()
+        GuideMemoryStore().save(memory, for: profile)
+    }
+
     /// The first character of the first lesson.
     static let firstCharacter = "あ"
 
@@ -17,6 +27,7 @@ struct OnboardingPlanter {
         let cards = cards
         await KanaCardRepository(cardRepository: cards).seed(groups: [.hVowels])
         StudySetStore.choose([.hVowels])
+        remember(.fromZero)
         guard outcome != .skipped,
               let card = await cards.allCards().first(where: { $0.front == Self.firstCharacter && $0.isKana })
         else { return }
@@ -36,6 +47,7 @@ struct OnboardingPlanter {
         let cards = cards
         await KanaCardRepository(cardRepository: cards).seed(groups: set)
         StudySetStore.choose(set)
+        remember(.reader)
 
         let known = Set(groups.flatMap { $0.characters.map(\.character) })
         let now = Date()

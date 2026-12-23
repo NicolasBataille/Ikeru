@@ -188,8 +188,11 @@ struct GuideHabitTests {
 
     @Test("Someone who was here before is asked whether the app may lead")
     func lead() {
-        let before = GuideMemory(start: .before, now: today)
+        var before = GuideMemory(start: .before, now: today)
         #expect(Guide.look(at: learner(), memory: before, now: today).view.offer == .lead)
+        before.declined["lead"] = today
+        #expect(Guide.look(at: learner(last: day(40)), memory: before, now: day(40)).view.offer != .lead)
+        #expect(Guide.look(at: learner(last: day(90)), memory: before, now: day(90)).view.offer == .lead)
         #expect(Guide.look(at: learner(waiting: 3), memory: before, now: today).view.offer != .lead)
     }
 
@@ -265,7 +268,7 @@ struct InterfaceReadingTests {
     @Test("A word the learner wants in their language stays there")
     func kept() throws {
         let portrait = LearnerPortrait(kana: ["に": fresh, "わ": fresh])
-        var memory = Guide.look(at: portrait, memory: GuideMemory(start: .before, now: today), now: today).memory
+        var memory = Guide.look(at: portrait, memory: GuideMemory(start: .reader, now: today), now: today).memory
         #expect(memory.turned.contains(.garden))
         memory.undo(try #require(memory.journal.last { if case .turned = $0.kind { true } else { false } }))
         let look = Guide.look(at: portrait, memory: memory, now: today)
@@ -273,6 +276,21 @@ struct InterfaceReadingTests {
         #expect(!look.memory.journal.contains { if case .faded = $0.kind { true } else { false } })
         memory.speaksJapanese = false
         #expect(Guide.look(at: portrait, memory: memory, now: today).view.reading == .native)
+    }
+
+    @Test("Someone used to this interface is asked before it changes, and a new one sees three words a day")
+    func gently() {
+        let reads = learner(signs: 46)
+        let before = Guide.look(at: reads, memory: GuideMemory(start: .before, now: today), now: today)
+        #expect(before.view.reading == .native && before.view.offer == .speak)
+
+        var memory = GuideMemory(start: .reader, now: today), counts: [Int] = []
+        for offset in [0.0, 0.01, 1, 2] {
+            let look = Guide.look(at: reads, memory: memory, now: day(offset))
+            memory = look.memory
+            counts.append(look.view.reading.japanese.count)
+        }
+        #expect(counts == [3, 3, 6, 9])
     }
 
     @Test("Every word can be read with the forty-six, their marks and their pairs")
@@ -327,17 +345,17 @@ struct LearnerPortraitTests {
 
     @Test("Signs taken for each other are found, said or guessed")
     func twins() {
-        let ne = UUID(), re = UUID(), a = UUID()
-        let fronts = [ne: "ね", re: "れ", a: "あ"]
+        let ne = UUID(), re = UUID(), other = UUID()
+        let fronts = [ne: "ね", re: "れ", other: "あ"]
         let said = StudyRhythm(
             reviews: [answer(ne, today, .again, given: "れ"), answer(ne, day(1), .again, given: "れ")], fronts: fronts, now: day(2)
         )
         #expect(said.twins == [.init("れ", "ね")])
         let guessed = StudyRhythm(
-            reviews: [ne, re, ne, re, a].enumerated().map { answer($1, day(Double($0) / 10), .again) }, fronts: fronts, now: day(2)
+            reviews: [ne, re, ne, re, other].enumerated().map { answer($1, day(Double($0) / 10), .again) }, fronts: fronts, now: day(2)
         )
         #expect(guessed.twins == [.init("ね", "れ")])
-        #expect(StudyRhythm(reviews: said.twins.isEmpty ? [] : [answer(a, today, .again)], fronts: fronts, now: day(2)).twins.isEmpty)
+        #expect(StudyRhythm(reviews: said.twins.isEmpty ? [] : [answer(other, today, .again)], fronts: fronts, now: day(2)).twins.isEmpty)
     }
 
     @Test("Three misses in two weeks make a stubborn card, not three in a year")
