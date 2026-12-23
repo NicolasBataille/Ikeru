@@ -31,6 +31,7 @@ public final class VocabularyDrillViewModel {
 
     public private(set) var correctCount: Int = 0
     public private(set) var wrongCount: Int = 0
+    public private(set) var results: [DrillResult] = []
     public private(set) var startedAt: Date = Date()
     public private(set) var entryStartedAt: Date = Date()
     public private(set) var sessionEnded: Bool = false
@@ -121,6 +122,7 @@ public final class VocabularyDrillViewModel {
         } else {
             correctCount += 1
         }
+        results.append(DrillResult(id: entry.id, front: entry.word, back: entry.meaning, isCorrect: grade != .again))
         advance()
     }
 
@@ -170,6 +172,7 @@ public final class VocabularyDrillViewModel {
         } else {
             wrongCount += 1
         }
+        results.append(DrillResult(id: entry.id, front: entry.word, back: entry.meaning, isCorrect: isCorrect))
     }
 
     // MARK: - Navigation
@@ -202,6 +205,7 @@ public final class VocabularyDrillViewModel {
         currentIndex = 0
         correctCount = 0
         wrongCount = 0
+        results = []
         isRevealed = false
         isAnswered = false
         selectedOption = nil

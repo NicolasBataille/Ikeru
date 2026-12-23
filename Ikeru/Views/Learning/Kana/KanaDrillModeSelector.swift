@@ -9,7 +9,9 @@ import IkeruCore
 struct KanaDrillModeSelector: View {
 
     @Environment(\.modelContext) private var modelContext
-    let mode: KanaDrillMode
+    /// Starts as the mode asked for; an empty « due » or « weak » set offers the
+    /// whole selection instead of a dead end.
+    @State private var mode: KanaDrillMode
     let groups: Set<KanaGroup>
     /// Restricts every card refresh to these fronts within `groups`. Used by
     /// the confusion-pair drills (chantier #24b): repository queries are
@@ -30,6 +32,8 @@ struct KanaDrillModeSelector: View {
     /// keeps re-offering cards the user already graded.
     @State private var cards: [CardDTO]
 
+    @State private var hasRefreshed = false
+
     @State private var goFlashcard = false
     @State private var goQuiz = false
     /// Refreshed on each drill launch so SwiftUI rebuilds the destination
@@ -45,7 +49,7 @@ struct KanaDrillModeSelector: View {
         characterFilter: Set<String>? = nil,
         sessionLabel: LocalizedStringKey? = nil
     ) {
-        self.mode = mode
+        _mode = State(initialValue: mode)
         self.groups = groups
         self.characterFilter = characterFilter
         self.sessionLabel = sessionLabel
@@ -63,38 +67,28 @@ struct KanaDrillModeSelector: View {
     var body: some View {
         ZStack {
             IkeruScreenBackground()
-
-            VStack(alignment: .leading, spacing: IkeruTheme.Spacing.lg) {
-                header
-                modeCard(
-                    title: "Flashcard",
-                    subtitle: "Classic SRS review",
-                    description: "Tap to reveal the answer, then grade your recall. Ideal for long-term retention.",
-                    icon: "rectangle.on.rectangle.angled",
-                    accessibilityID: "kanaDrillMode.flashcard",
-                    action: {
+            if cards.isEmpty, hasRefreshed {
+                nothing
+            } else {
+                DrillModePicker(
+                    title: title,
+                    samples: cards.map { .init(text: $0.front, memory: ItemMemory(card: $0, now: Date())) },
+                    quizHint: "Kana.Drill.QuizHint",
+                    isReady: !cards.isEmpty,
+                    cardsIdentifier: "kanaDrillMode.flashcard",
+                    quizIdentifier: "kanaDrillMode.quiz",
+                    onCards: {
                         runId = UUID()
                         goFlashcard = true
-                    }
-                )
-                modeCard(
-                    title: "Quiz",
-                    subtitle: "4 quick choices",
-                    description: "Recognise the romaji among 4 options. Bonus for quick correct answers.",
-                    icon: "checkmark.circle.badge.questionmark",
-                    accessibilityID: "kanaDrillMode.quiz",
-                    action: {
+                    },
+                    onQuiz: {
                         runId = UUID()
                         goQuiz = true
                     }
                 )
-                Spacer()
             }
-            .padding(IkeruTheme.Spacing.lg)
-            .padding(.bottom, 88) // Floating tab bar clearance
         }
         .navigationBarTitleDisplayMode(.inline)
-        .navigationTitle("Mode")
         .onAppear {
             // Runs on first appear and on every pop-back from a finished drill,
             // so the count and queue reflect the live SRS state rather than the
@@ -123,20 +117,41 @@ struct KanaDrillModeSelector: View {
         }
     }
 
-    private var header: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("TRAINING MODE")
-                .font(.ikeruMicro)
-                .ikeruTracking(.micro)
-                .foregroundStyle(Color.ikeruTextTertiary)
-            Text(sessionLabel ?? LocalizedStringKey(mode.displayName))
-                .font(.ikeruDisplaySmall)
-                .ikeruTracking(.display)
-                .foregroundStyle(Color.ikeruTextPrimary)
-            Text("\(cards.count) cards ready")
-                .font(.ikeruCaption)
-                .foregroundStyle(Color.ikeruTextSecondary)
+    private var title: LocalizedStringKey {
+        if sessionLabel != nil {
+            return "Kana.Drill.Tell \(cards.map(\.front).joined(separator: " "))"
         }
+        return switch mode {
+        case .dueReview:
+            cards.contains { $0.fsrsState.reps > 0 }
+                ? "Kana.Drill.Review \(cards.count)" : "Kana.Drill.Discover \(cards.count)"
+        case .freePractice: "Kana.Drill.Practise \(cards.count)"
+        case .weakReinforcement: "Kana.Drill.WeakCount \(cards.count)"
+        }
+    }
+
+    private var nothing: some View {
+        VStack(alignment: .leading, spacing: IkeruTheme.Spacing.md) {
+            Text(mode == .weakReinforcement ? "Kana.Drill.NoWeak" : "Kana.Drill.NoDue")
+                .font(.ikeruHeading1)
+                .foregroundStyle(Color.ikeruTextPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+            Text("Kana.Drill.Nothing.Body")
+                .font(.ikeruBodyLarge)
+                .foregroundStyle(Color.ikeruTextSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer()
+            Button {
+                mode = .freePractice
+                Task { await refreshCards() }
+            } label: {
+                Text("Kana.Drill.Free").frame(maxWidth: .infinity)
+            }
+            .ikeruButtonStyle(.primary)
+        }
+        .padding(.horizontal, IkeruTheme.Spacing.lg)
+        .padding(.top, IkeruTheme.Spacing.sm)
+        .ikeruTabBarClearance()
     }
 
     private func refreshCards() async {
@@ -153,49 +168,11 @@ struct KanaDrillModeSelector: View {
         if let characterFilter {
             result = result.filter { characterFilter.contains($0.front) }
         }
-        cards = result
-    }
-
-    @ViewBuilder
-    private func modeCard(
-        title: LocalizedStringKey,
-        subtitle: LocalizedStringKey,
-        description: LocalizedStringKey,
-        icon: String,
-        accessibilityID: String,
-        action: @escaping () -> Void
-    ) -> some View {
-        Button(action: action) {
-            HStack(alignment: .top, spacing: IkeruTheme.Spacing.md) {
-                Image(systemName: icon)
-                    .font(.system(size: 28, weight: .light))
-                    .foregroundStyle(Color.ikeruPrimaryAccent)
-                    .frame(width: 44)
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(title)
-                        .font(.ikeruHeading2)
-                        .ikeruTracking(.heading)
-                        .foregroundStyle(Color.ikeruTextPrimary)
-                    Text(subtitle)
-                        .font(.ikeruMicro)
-                        .ikeruTracking(.micro)
-                        .foregroundStyle(Color.ikeruPrimaryAccent)
-                    Text(description)
-                        .font(.ikeruCaption)
-                        .foregroundStyle(Color.ikeruTextSecondary)
-                        .multilineTextAlignment(.leading)
-                }
-                Spacer(minLength: 0)
-            }
-        }
-        .buttonStyle(.plain)
-        .tatamiRoom(.standard)
-        .disabled(cards.isEmpty)
-        .opacity(cards.isEmpty ? 0.5 : 1.0)
-        // GAP-01 two-client merge test: this "Mode" screen sits between
-        // `KanaPoolSelectorView`'s drill buttons and the actual
-        // `KanaQuizView`/`KanaFlashcardView` — measured, not assumed to be
-        // a direct navigation.
-        .accessibilityIdentifier(accessibilityID)
+        // In the order of the syllabary; the drill itself shuffles.
+        let order = Dictionary(
+            KanaGroup.allCases.flatMap(\.characters).enumerated().map { ($1.character, $0) }, uniquingKeysWith: { a, _ in a }
+        )
+        cards = result.sorted { (order[$0.front] ?? 0) < (order[$1.front] ?? 0) }
+        hasRefreshed = true
     }
 }

@@ -16,9 +16,8 @@ struct KanaFlashcardView: View {
             IkeruScreenBackground()
 
             if viewModel.sessionEnded {
-                KanaDrillSessionSummary(
-                    correct: viewModel.correctCount,
-                    wrong: viewModel.wrongCount,
+                DrillSummary(
+                    results: viewModel.results,
                     duration: Date().timeIntervalSince(viewModel.startedAt),
                     onContinue: { dismiss() },
                     onRestart: { viewModel.restart() }
@@ -28,16 +27,7 @@ struct KanaFlashcardView: View {
                 content
             }
         }
-        .navigationBarTitleDisplayMode(.inline)
-        .navigationTitle("Flashcard")
-        .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                Button { dismiss() } label: {
-                    Image(systemName: "xmark")
-                        .foregroundStyle(Color.ikeruTextSecondary)
-                }
-            }
-        }
+        .drillChrome("Study.Kana", dismiss: dismiss)
         .sensoryFeedback(.success, trigger: feedbackTrigger)
         .sensoryFeedback(.error, trigger: errorTrigger)
         .animation(.spring(response: 0.4, dampingFraction: 0.85), value: viewModel.isRevealed)
@@ -56,7 +46,8 @@ struct KanaFlashcardView: View {
     @ViewBuilder
     private var content: some View {
         VStack(spacing: 0) {
-            topBar
+            DrillProgress(index: viewModel.currentIndex, total: viewModel.queue.count)
+                .padding(.top, IkeruTheme.Spacing.sm)
             hiraganaBridgeHint
             Spacer(minLength: 0)
             if let card = viewModel.currentCard {
@@ -76,18 +67,15 @@ struct KanaFlashcardView: View {
                 )
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             } else {
-                Text("Tap card to reveal", comment: "Hint below the flashcard before reveal — mirrors the session's hint")
-                    .ikeruScaledFont(11, weight: .semibold, relativeTo: .caption2)
-                    .tracking(2)
-                    .textCase(.uppercase)
-                    .foregroundStyle(TatamiTokens.paperGhost)
-                    .frame(maxWidth: .infinity)
+                Text("Drill.Cards.Turn")
+                    .font(.ikeruBody)
+                    .foregroundStyle(Color.ikeruTextSecondary)
+                    .frame(maxWidth: .infinity, minHeight: 44)
                     .transition(.opacity)
             }
-            sessionFooter
         }
         .padding(.horizontal, IkeruTheme.Spacing.lg)
-        .padding(.bottom, 88) // Floating tab bar clearance
+        .ikeruTabBarClearance()
     }
 
     /// SRSCardView owns reveal via a Binding, but the drill VM computes
@@ -117,31 +105,6 @@ struct KanaFlashcardView: View {
         }
     }
 
-    // MARK: Top bar
-
-    private var topBar: some View {
-        HStack {
-            Text("\(viewModel.currentIndex + 1) / \(viewModel.queue.count)")
-                .font(.ikeruCaption)
-                .foregroundStyle(Color.ikeruTextSecondary)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .background(Color.ikeruSurface.opacity(0.6))
-                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.5), lineWidth: 1))
-            Spacer()
-            Text(viewModel.sessionLabel ?? LocalizedStringKey(viewModel.mode.displayName))
-                .textCase(.uppercase)
-                .font(.ikeruMicro)
-                .ikeruTracking(.micro)
-                .foregroundStyle(Color.ikeruPrimaryAccent)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .background(Color.ikeruPrimaryAccent.opacity(0.10))
-                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.5), lineWidth: 1))
-        }
-        .padding(.top, IkeruTheme.Spacing.sm)
-    }
-
     // MARK: Hiragana bridge hint (chantier #24a)
     //
     // "Même son, nouvelle forme": the first time a katakana card is seen
@@ -153,30 +116,14 @@ struct KanaFlashcardView: View {
     private var hiraganaBridgeHint: some View {
         if let bridge = viewModel.hiraganaBridgeCharacter {
             HStack(spacing: 8) {
-                Text(bridge.character)
-                    .font(.system(size: 26, weight: .light, design: .serif))
-                    .foregroundStyle(Color.ikeruTextTertiary.opacity(0.6))
+                InkCharacter(text: bridge.character, size: 30, strength: 0.6, ghost: 0.3)
+                    .fixedSize(horizontal: true, vertical: false)
                 Text("Kana.HiraganaBridge.Caption")
-                    .font(.ikeruMicro)
-                    .foregroundStyle(Color.ikeruTextTertiary)
+                    .font(.ikeruBody)
+                    .foregroundStyle(Color.ikeruTextSecondary)
             }
             .padding(.top, IkeruTheme.Spacing.sm)
             .transition(.opacity)
         }
-    }
-
-    // MARK: Session footer
-
-    private var sessionFooter: some View {
-        HStack(spacing: 6) {
-            Image(systemName: "checkmark.seal.fill")
-                .font(.system(size: 11))
-                .foregroundStyle(Color.ikeruPrimaryAccent)
-            Text("\(viewModel.correctCount) correct · \(viewModel.wrongCount) missed")
-                .font(.ikeruMicro)
-                .ikeruTracking(.micro)
-                .foregroundStyle(Color.ikeruTextTertiary)
-        }
-        .padding(.top, IkeruTheme.Spacing.sm)
     }
 }

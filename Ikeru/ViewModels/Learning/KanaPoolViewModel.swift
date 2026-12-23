@@ -113,6 +113,41 @@ public enum KanaDrillMode: String, Sendable {
     }
 }
 
+// MARK: - ItemMemory
+
+/// Where one kana or one word stands right now, as the screens draw it.
+public struct ItemMemory: Sendable, Equatable {
+    /// Ink left, 0...1.
+    public let strength: Double
+    /// Reviewed at least once.
+    public let isMet: Bool
+    public let isDue: Bool
+
+    public static let unmet = ItemMemory(strength: 0, isMet: false, isDue: false)
+
+    public init(strength: Double, isMet: Bool, isDue: Bool) {
+        self.strength = strength
+        self.isMet = isMet
+        self.isDue = isDue
+    }
+
+    public init(state: FSRSState, dueDate: Date, now: Date) {
+        isMet = state.reps > 0 && state.lastReview != nil
+        isDue = dueDate <= now
+        strength = isMet
+            ? Double(GrainMemory.strength(retrievability: FSRSService.retrievability(for: state, now: now)))
+            : 0
+    }
+
+    public init(card: CardDTO, now: Date) {
+        self.init(state: card.fsrsState, dueDate: card.dueDate, now: now)
+    }
+
+    public init(entry: VocabularyEntryDTO, now: Date) {
+        self.init(state: entry.fsrsState, dueDate: entry.dueDate, now: now)
+    }
+}
+
 // MARK: - KanaPoolViewModel
 
 @MainActor
@@ -128,6 +163,10 @@ public final class KanaPoolViewModel {
     public private(set) var masteries: [KanaGroup: GroupMastery] = [:]
     /// Per-character mastery level, keyed by the kana character itself.
     public private(set) var characterMastery: [String: MasteryLevel] = [:]
+    /// Per-character state, for the characters that have a card.
+    public private(set) var memories: [String: ItemMemory] = [:]
+    /// Fronts the « weak spots » drill would pick, among the ones already met.
+    private var weakFronts: Set<String> = []
     public private(set) var loadingState: LoadingState<Void> = .idle
 
     // MARK: Dependencies
@@ -191,6 +230,13 @@ public final class KanaPoolViewModel {
         }
         masteries = result
         characterMastery = charMap
+        let now = Date()
+        memories = Dictionary(
+            allCards.map { ($0.front, ItemMemory(card: $0, now: now)) }, uniquingKeysWith: { first, _ in first }
+        )
+        weakFronts = Set(
+            await repository.weakCardsForGroups(allGroups).filter { $0.fsrsState.reps > 0 }.map(\.front)
+        )
         loadingState = .loaded(())
         Logger.content.info("KanaPool: loaded mastery for \(result.count) groups")
     }
@@ -237,6 +283,27 @@ public final class KanaPoolViewModel {
     public var selectedCharacterCount: Int {
         selectedGroups.reduce(0) { $0 + $1.characters.count }
     }
+
+    // MARK: What the selection holds
+
+    private var selectedFronts: [String] {
+        selectedGroups.flatMap { $0.characters.map(\.character) }
+    }
+
+    /// Cards the « due » drill would serve. A character without a card yet gets
+    /// one, due at once, when the drill starts: it counts too.
+    public var dueCount: Int {
+        guard case .loaded = loadingState else { return 0 }
+        return selectedFronts.filter { memories[$0]?.isDue ?? true }.count
+    }
+
+    /// Whether everything due is still to be met: the drill then teaches, it
+    /// does not review.
+    public var isDueAllNew: Bool {
+        !selectedFronts.contains { memories[$0].map { $0.isDue && $0.isMet } ?? false }
+    }
+
+    public var weakCount: Int { selectedFronts.filter(weakFronts.contains).count }
 
     // MARK: Sequencing guard (chantier #24c)
     //
