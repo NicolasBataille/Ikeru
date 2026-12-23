@@ -1385,7 +1385,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "That's enough for now"
+            "value" : "That’s enough for now"
           }
         },
         "fr" : {
@@ -1561,7 +1561,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "That's it, written."
+            "value" : "That’s it, written."
           }
         },
         "fr" : {
@@ -1689,7 +1689,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You can't read Japanese yet. First lesson right now."
+            "value" : "You can’t read Japanese yet. First lesson right now."
           }
         },
         "fr" : {
@@ -2390,7 +2390,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On'yomi"
+            "value" : "On’yomi"
           }
         },
         "fr" : {
@@ -2407,7 +2407,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kun'yomi"
+            "value" : "Kun’yomi"
           }
         },
         "fr" : {
@@ -3449,7 +3449,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couldn't reach the server. Check your connection and try again."
+            "value" : "Couldn’t reach the server. Check your connection and try again."
           }
         },
         "fr" : {
@@ -3466,7 +3466,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couldn't save your review — it may not count."
+            "value" : "Couldn’t save your review — it may not count."
           }
         },
         "fr" : {
@@ -3980,7 +3980,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Let's get\nstarted"
+            "value" : "Let’s get\nstarted"
           }
         },
         "fr" : {
@@ -3998,7 +3998,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meet content you haven't seen yet"
+            "value" : "Meet content you haven’t seen yet"
           }
         },
         "fr" : {
@@ -4014,7 +4014,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No backup was found for that Apple account — let's set up your profile."
+            "value" : "No backup was found for that Apple account — let’s set up your profile."
           }
         },
         "fr" : {
@@ -4224,7 +4224,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Text saved. You kept no word this time — that's a fine way to read."
+            "value" : "Text saved. You kept no word this time — that’s a fine way to read."
           }
         },
         "fr" : {
@@ -4653,7 +4653,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Text saved. You kept no word this time — that's a fine way to read."
+            "value" : "Text saved. You kept no word this time — that’s a fine way to read."
           }
         },
         "fr" : {
@@ -4870,7 +4870,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You already know every word here. Nothing to add — that's a good read."
+            "value" : "You already know every word here. Nothing to add — that’s a good read."
           }
         },
         "fr" : {
@@ -4934,7 +4934,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The vocabulary meanings and grammar notes in Ikeru's lessons are written for Ikeru. The definitions shown for the texts you import come from JMdict."
+            "value" : "The vocabulary meanings and grammar notes in Ikeru’s lessons are written for Ikeru. The definitions shown for the texts you import come from JMdict."
           }
         },
         "fr" : {
@@ -5016,7 +5016,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We couldn't reach the server to check for a backup. Starting fresh from here will create a new, separate profile — check your connection and try restoring again first."
+            "value" : "We couldn’t reach the server to check for a backup. Starting fresh from here will create a new, separate profile — check your connection and try restoring again first."
           }
         },
         "fr" : {
@@ -5050,7 +5050,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The JLPT N5 word list and its readings come from Jonathan Waller's JLPT resources. The meanings shown in Ikeru are written for Ikeru, not taken from there."
+            "value" : "The JLPT N5 word list and its readings come from Jonathan Waller’s JLPT resources. The meanings shown in Ikeru are written for Ikeru, not taken from there."
           }
         },
         "fr" : {
@@ -5082,7 +5082,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your Apple sign-in couldn't be verified. Please try again."
+            "value" : "Your Apple sign-in couldn’t be verified. Please try again."
           }
         },
         "fr" : {
@@ -5278,7 +5278,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "How's your Japanese journey going? Take a moment to reflect."
+            "value" : "How’s your Japanese journey going? Take a moment to reflect."
           }
         },
         "fr" : {
@@ -5329,7 +5329,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Today's term is ready to discover — tap to reveal it."
+            "value" : "Today’s term is ready to discover — tap to reveal it."
           }
         },
         "fr" : {
@@ -5346,7 +5346,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tomorrow's reviews are pre-warmed and waiting."
+            "value" : "Tomorrow’s reviews are pre-warmed and waiting."
           }
         },
         "fr" : {
@@ -5380,7 +5380,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You didn't know it — we'll bring it back very soon."
+            "value" : "You didn’t know it — we’ll bring it back very soon."
           }
         },
         "fr" : {
@@ -5431,7 +5431,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Too easy — we'll wait much longer before asking again."
+            "value" : "Too easy — we’ll wait much longer before asking again."
           }
         },
         "fr" : {
@@ -5567,7 +5567,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To answer a card, swipe it in a direction. Each way tells me how easy it was for you — that's how I plan your reviews."
+            "value" : "To answer a card, swipe it in a direction. Each way tells me how easy it was for you — that’s how I plan your reviews."
           }
         },
         "fr" : {
@@ -6790,7 +6790,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This profile's cards, review history, level, active days, personal dictionary and imported texts will be permanently erased."
+            "value" : "This profile’s cards, review history, level, active days, personal dictionary and imported texts will be permanently erased."
           }
         },
         "fr" : {
@@ -7835,7 +7835,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add a meaning — without it, this word can't be quizzed."
+            "value" : "Add a meaning — without it, this word can’t be quizzed."
           }
         },
         "fr" : {
@@ -8035,7 +8035,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You're reading Japanese with ease now."
+            "value" : "You’re reading Japanese with ease now."
           }
         },
         "fr" : {
@@ -8997,7 +8997,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You're balanced and reviews are clear. Honor the rest."
+            "value" : "You’re balanced and reviews are clear. Honor the rest."
           }
         },
         "fr" : {
@@ -9218,7 +9218,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Review Due — today's due cards, the ones your memory is about to let go."
+            "value" : "Review Due — today’s due cards, the ones your memory is about to let go."
           }
         },
         "fr" : {
@@ -11018,7 +11018,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You've completed %1$lld of %2$lld exercises"
+            "value" : "You’ve completed %1$lld of %2$lld exercises"
           }
         },
         "fr" : {
@@ -12472,7 +12472,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You'll start with hiragana — the first writing system. Let's begin your Japanese adventure."
+            "value" : "You’ll start with hiragana — the first writing system. Let’s begin your Japanese adventure."
           }
         },
         "fr" : {
@@ -13700,7 +13700,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I'm just starting"
+            "value" : "I’m just starting"
           }
         },
         "fr" : {
@@ -15675,7 +15675,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voice input isn't available."
+            "value" : "Voice input isn’t available."
           }
         },
         "fr" : {
@@ -15743,7 +15743,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pick the kana you'd like to start with."
+            "value" : "Pick the kana you’d like to start with."
           }
         },
         "fr" : {
@@ -15845,7 +15845,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hiragana's done — start the angular syllabary."
+            "value" : "Hiragana’s done — start the angular syllabary."
           }
         },
         "fr" : {
@@ -16015,7 +16015,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You've got the foundations — try a conversation."
+            "value" : "You’ve got the foundations — try a conversation."
           }
         },
         "fr" : {
@@ -16338,7 +16338,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This exercise isn't available right now"
+            "value" : "This exercise isn’t available right now"
           }
         },
         "fr" : {
@@ -17271,7 +17271,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I've seen it"
+            "value" : "I’ve seen it"
           }
         },
         "fr" : {
@@ -17427,7 +17427,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couldn't delete your data from the server. Nothing was deleted — check your connection and try again."
+            "value" : "Couldn’t delete your data from the server. Nothing was deleted — check your connection and try again."
           }
         },
         "fr" : {
@@ -17677,7 +17677,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You're signed out. Your progress is safe on this device and on your account. To back up again, sign in and turn Cloud backup back on."
+            "value" : "You’re signed out. Your progress is safe on this device and on your account. To back up again, sign in and turn Cloud backup back on."
           }
         },
         "fr" : {
@@ -17695,7 +17695,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couldn't sign out on this device. Try again."
+            "value" : "Couldn’t sign out on this device. Try again."
           }
         },
         "fr" : {
@@ -17749,7 +17749,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We couldn't verify your account connection. Nothing was changed — please try again."
+            "value" : "We couldn’t verify your account connection. Nothing was changed — please try again."
           }
         },
         "fr" : {
@@ -17767,7 +17767,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This Apple ID is already linked to another account. You're now signed in as that account — this device's earlier backup is no longer reachable."
+            "value" : "This Apple ID is already linked to another account. You’re now signed in as that account — this device’s earlier backup is no longer reachable."
           }
         },
         "fr" : {
@@ -17785,7 +17785,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couldn't sign in with Apple. Check your connection and try again."
+            "value" : "Couldn’t sign in with Apple. Check your connection and try again."
           }
         },
         "fr" : {
@@ -17820,7 +17820,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permanently deletes your account and everything backed up to it — profiles, cards, review history, vocabulary, and the texts you imported. If you're signed in with Apple, that connection is removed too. This cannot be undone. Data on this device stays untouched."
+            "value" : "Permanently deletes your account and everything backed up to it — profiles, cards, review history, vocabulary, and the texts you imported. If you’re signed in with Apple, that connection is removed too. This cannot be undone. Data on this device stays untouched."
           }
         },
         "fr" : {
@@ -17923,7 +17923,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kana, kanji, grammar, and conversation — a complete beginner's foundation, one step at a time, at your own pace."
+            "value" : "Kana, kanji, grammar, and conversation — a complete beginner’s foundation, one step at a time, at your own pace."
           }
         },
         "fr" : {
@@ -19363,7 +19363,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Here, Sakura's answers come from an AI. What you write goes to %@, then the answer comes back to your phone."
+            "value" : "Here, Sakura’s answers come from an AI. What you write goes to %@, then the answer comes back to your phone."
           }
         },
         "fr" : {
@@ -20060,7 +20060,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "There is no encounter in what you pasted. Copy the AI's whole answer, from the first { to the last }."
+            "value" : "There is no encounter in what you pasted. Copy the AI’s whole answer, from the first { to the last }."
           }
         },
         "fr" : {
@@ -20230,7 +20230,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Copy the text, then paste it here. Ikeru splits it into words and points out the ones you don't know."
+            "value" : "Copy the text, then paste it here. Ikeru splits it into words and points out the ones you don’t know."
           }
         },
         "fr" : {
@@ -20417,7 +20417,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opens Ikeru on today's session."
+            "value" : "Opens Ikeru on today’s session."
           }
         },
         "fr" : {
@@ -20451,7 +20451,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opens Ikeru and starts today's session."
+            "value" : "Opens Ikeru and starts today’s session."
           }
         },
         "fr" : {
@@ -20832,7 +20832,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Takes an AI's answer to Ikeru's request, checks it and keeps it with the encounters."
+            "value" : "Takes an AI’s answer to Ikeru’s request, checks it and keeps it with the encounters."
           }
         },
         "fr" : {
@@ -20849,7 +20849,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The AI's answer"
+            "value" : "The AI’s answer"
           }
         },
         "fr" : {
@@ -25143,13 +25143,13 @@
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg piece of text that wasn't the subject of the photo was"
+                      "value" : "%arg piece of text that wasn’t the subject of the photo was"
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg pieces of text that weren't the subject of the photo were"
+                      "value" : "%arg pieces of text that weren’t the subject of the photo were"
                     }
                   }
                 }

@@ -15,6 +15,8 @@ struct WelcomeStep: View {
     @FocusState private var isNameFieldFocused: Bool
     @Environment(\.dynamicTypeSize) private var typeSize
 
+    private static let continueID = "welcome.continue"
+
     private var isNameValid: Bool {
         !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
@@ -25,27 +27,37 @@ struct WelcomeStep: View {
             // Scrollable, and a tap anywhere outside the field puts the
             // keyboard away: the Apple button at the foot must stay reachable.
             GeometryReader { screen in
-                ScrollView(showsIndicators: false) {
-                    VStack(alignment: .leading, spacing: 0) {
-                        print(screen)
-                        VStack(alignment: .leading, spacing: IkeruTheme.Spacing.lg) {
-                            words
-                            nameField
-                            continueButton
-                            Spacer(minLength: 0)
-                            restoreSection
+                ScrollViewReader { scroll in
+                    ScrollView(showsIndicators: false) {
+                        VStack(alignment: .leading, spacing: 0) {
+                            print(screen)
+                            VStack(alignment: .leading, spacing: IkeruTheme.Spacing.lg) {
+                                words
+                                nameField
+                                continueButton.id(Self.continueID)
+                                Spacer(minLength: 0)
+                                restoreSection
+                            }
+                            .padding(.horizontal, IkeruTheme.Spacing.lg)
+                            .padding(.top, IkeruTheme.Spacing.md)
+                            .padding(.bottom, screen.safeAreaInsets.bottom + IkeruTheme.Spacing.md)
                         }
-                        .padding(.horizontal, IkeruTheme.Spacing.lg)
-                        .padding(.top, IkeruTheme.Spacing.md)
-                        .padding(.bottom, screen.safeAreaInsets.bottom + IkeruTheme.Spacing.md)
+                        .frame(minHeight: screen.size.height + screen.safeAreaInsets.top + screen.safeAreaInsets.bottom)
+                        .contentShape(Rectangle())
+                        .onTapGesture { isNameFieldFocused = false }
                     }
-                    .frame(minHeight: screen.size.height + screen.safeAreaInsets.top + screen.safeAreaInsets.bottom)
-                    .contentShape(Rectangle())
-                    .onTapGesture { isNameFieldFocused = false }
+                    .ignoresSafeArea(.container)
+                    .scrollDismissesKeyboard(.interactively)
+                    .scrollBounceBehavior(.basedOnSize)
+                    // On a small iPhone the keyboard covered the button: the page
+                    // moves up just enough to show what comes after the name.
+                    .onChange(of: screen.size.height) {
+                        guard isNameFieldFocused else { return }
+                        withAnimation(.easeOut(duration: 0.25)) {
+                            scroll.scrollTo(Self.continueID, anchor: UnitPoint(x: 0.5, y: 0.97))
+                        }
+                    }
                 }
-                .ignoresSafeArea(.container)
-                .scrollDismissesKeyboard(.interactively)
-                .scrollBounceBehavior(.basedOnSize)
             }
         }
     }

@@ -123,17 +123,21 @@ struct AssistedReadingView: View {
 
     // MARK: - Le texte
 
+    private typealias Counted = [Int: [InflectedReading.Piece]]
+
     private var textBody: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        // 三匹 se lit さんびき, pas さん puis ひき.
+        let counted = showFurigana ? CounterReading.pieces(in: analysis.tokens) : [:]
+        return VStack(alignment: .leading, spacing: 10) {
             ForEach(lines) { line in
-                lineView(line)
+                lineView(line, counted)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     @ViewBuilder
-    private func lineView(_ line: ReadingLine) -> some View {
+    private func lineView(_ line: ReadingLine, _ counted: Counted) -> some View {
         if line.segments.isEmpty {
             // Une ligne vide du texte source reste une ligne vide. Un
             // `IkeruFlowLayout` sans enfant a une hauteur nulle : sans ce
@@ -145,19 +149,19 @@ struct AssistedReadingView: View {
         } else {
             IkeruFlowLayout(spacing: 0) {
                 ForEach(line.segments) { segment in
-                    segmentView(segment)
+                    segmentView(segment, counted)
                 }
             }
         }
     }
 
     @ViewBuilder
-    private func segmentView(_ segment: ReadingSegment) -> some View {
+    private func segmentView(_ segment: ReadingSegment, _ counted: Counted) -> some View {
         if let token = segment.token {
             Button {
                 tappedToken = token
             } label: {
-                wordLabel(token)
+                wordLabel(token, counted)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text(verbatim: token.surface))
@@ -169,16 +173,20 @@ struct AssistedReadingView: View {
         }
     }
 
-    private func wordLabel(_ token: AnalyzedToken) -> some View {
-        VStack(spacing: 1) {
-            if showFurigana { rubyRow(for: token) }
-            Text(verbatim: token.surface)
-                .font(baseFont)
-                .foregroundStyle(Color.ikeruTextPrimary)
-                // Le soulignement ne court que sous la ligne de base : sur la
-                // pile entière il passerait sous les furigana.
-                .overlay(alignment: .bottom) { unknownUnderline(token) }
+    private func wordLabel(_ token: AnalyzedToken, _ counted: Counted) -> some View {
+        HStack(alignment: .bottom, spacing: 0) {
+            ForEach(Array(pieces(of: token, counted).enumerated()), id: \.offset) { _, piece in
+                VStack(spacing: 1) {
+                    if showFurigana { rubyRow(piece.reading) }
+                    Text(verbatim: piece.text)
+                        .font(baseFont)
+                        .foregroundStyle(Color.ikeruTextPrimary)
+                }
+            }
         }
+        // Le soulignement ne court que sous la ligne de base : il est posé
+        // sous le mot entier, jamais sous les furigana.
+        .overlay(alignment: .bottom) { unknownUnderline(token) }
         .padding(.horizontal, 0.5)
         .padding(.vertical, 6)
         .contentShape(Rectangle())
@@ -195,8 +203,8 @@ struct AssistedReadingView: View {
     }
 
     @ViewBuilder
-    private func rubyRow(for token: AnalyzedToken) -> some View {
-        if let reading = furigana(for: token) {
+    private func rubyRow(_ reading: String?) -> some View {
+        if let reading {
             Text(verbatim: reading)
                 .font(rubyFont)
                 .foregroundStyle(Color.ikeruPrimaryAccent)
@@ -220,19 +228,17 @@ struct AssistedReadingView: View {
 
     // MARK: - Décisions par token
 
-    /// La lecture posée au-dessus est celle de la FORME DU DICTIONNAIRE
-    /// (ふる pour 降っています), pas celle de la surface fléchie. C'est une
-    /// limite des données — JMdict ne porte pas la lecture des conjugaisons —
-    /// et non un oubli : la fiche ouverte au tap montre les deux formes côte
-    /// à côte, ce qui rend l'écart lisible plutôt que trompeur.
+    /// JMdict ne donne que la lecture de la forme du dictionnaire (いく pour
+    /// 行きました) : `InflectedReading` en garde ce qui reste vrai dans le
+    /// texte (い, au-dessus de 行 seulement).
     ///
     /// Furigana sur les kanji seulement : jamais de kana au-dessus de kana,
     /// jamais de romaji.
-    private func furigana(for token: AnalyzedToken) -> String? {
-        guard let reading = token.entry?.reading, !reading.isEmpty,
-              reading != token.surface,
-              token.surface.contains(where: { $0.isCJK }) else { return nil }
-        return reading
+    private func pieces(of token: AnalyzedToken, _ counted: Counted) -> [InflectedReading.Piece] {
+        guard showFurigana else { return [.init(token.surface)] }
+        if let counted = counted[token.id] { return counted }
+        guard let reading = token.entry?.reading else { return [.init(token.surface)] }
+        return InflectedReading.pieces(of: token.surface, form: token.dictionaryForm, reading: reading)
     }
 
     @ViewBuilder

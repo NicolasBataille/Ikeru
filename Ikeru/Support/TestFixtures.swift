@@ -69,6 +69,8 @@ import os
 /// xcrun simctl launch booted com.ikeru.app \
 ///   -mockProfile -mockLevel=15 -mockDue=25 -mockMastered=120
 ///
+/// # `-mockName=Camille` for pictures of the app.
+///
 /// # ...or the one shape the sliders cannot express — nothing due at all:
 /// xcrun simctl launch booted com.ikeru.app -mockProfile -mockNothingDue
 /// ```
@@ -129,7 +131,7 @@ public enum TestFixtures {
             "Seeding fixture profile: level=\(level) due=\(dueCount) mastered=\(masteredCount) nothingDue=\(nothingDue)"
         )
 
-        let profile = UserProfile(displayName: placeholderDisplayName)
+        let profile = UserProfile(displayName: AppEnvironment.stringArg("mockName") ?? placeholderDisplayName)
         context.insert(profile)
 
         populate(
