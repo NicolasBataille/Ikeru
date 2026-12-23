@@ -11,6 +11,7 @@ struct GrammarListView: View {
     @State private var hasLoaded = false
 
     @Environment(\.locale) private var locale
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         ZStack {
@@ -91,7 +92,11 @@ struct GrammarListView: View {
             GrammarReader(points: ordered, start: point)
         } label: {
             VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .center, spacing: 14) {
+                // Beside a large character, a large word would break in the middle.
+                let heading = typeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+                    : AnyLayout(HStackLayout(alignment: .center, spacing: 14))
+                heading {
                     InkCharacter(text: point.pattern, size: 46, tint: .action)
                         .fixedSize(horizontal: point.pattern.count < 5, vertical: false)
                     Text(verbatim: point.role)
@@ -101,10 +106,8 @@ struct GrammarListView: View {
                     Spacer(minLength: 0)
                 }
                 if let example = point.samples.first {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(point.highlighted(example.japanese))
-                            .font(.kanjiInline)
-                            .foregroundStyle(Color.ikeruTextPrimary)
+                    VStack(alignment: .leading, spacing: 5) {
+                        DrillLine(units: example.units, size: 21, accent: point.accent(in: example.japanese))
                         Text(verbatim: example.translation.printed(in: locale))
                             .font(.ikeruBody)
                             .foregroundStyle(Color.ikeruTextSecondary)

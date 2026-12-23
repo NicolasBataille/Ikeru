@@ -71,7 +71,8 @@ import SQLite3
 ///     explanation TEXT,
 ///     explanation_fr TEXT,
 ///     examples TEXT,          -- JSON array
-///     examples_fr TEXT        -- JSON array
+///     examples_fr TEXT,       -- JSON array
+///     examples_furigana TEXT  -- JSON array, Japanese only — scripts/furigana/
 /// );
 /// ```
 ///
@@ -645,8 +646,10 @@ actor ContentDatabaseActor {
         let examples = localizedColumn(
             english: "examples", french: "examples_fr", table: "grammar_points"
         )
+        // Older bundles have no readings: the examples then show bare.
+        let readings = columnNames(of: "grammar_points").contains("examples_furigana") ? "examples_furigana" : "'[]'"
         let sql = """
-            SELECT id, jlpt_level, \(title), \(explanation), \(examples)
+            SELECT id, jlpt_level, \(title), \(explanation), \(examples), \(readings)
             FROM grammar_points WHERE jlpt_level = ?
             """
 
@@ -666,7 +669,8 @@ actor ContentDatabaseActor {
                 jlptLevel: JLPTLevel(rawValue: columnText(stmt, 1)) ?? .n5,
                 title: columnText(stmt, 2),
                 explanation: columnText(stmt, 3),
-                examples: decodeJSONArray(columnText(stmt, 4))
+                examples: decodeJSONArray(columnText(stmt, 4)),
+                annotatedExamples: decodeJSONArray(columnText(stmt, 5))
             )
             results.append(grammar)
         }

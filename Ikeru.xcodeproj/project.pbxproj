@@ -374,6 +374,7 @@
 		A925EBE42B3291FE9464033E /* DrillComebackTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F53A950413204BC61C1F05EB /* DrillComebackTests.swift */; };
 		FA7ADD21B98D1E06BDA5797A /* StrokeCaptureLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8CF203CF507A1D60F579608 /* StrokeCaptureLog.swift */; };
 		E994B9368ABAC6ADBE2F0B9B /* RigSettingsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69BDFCA5EDC795A99E53EB01 /* RigSettingsViewModel.swift */; };
+		664B5F2BA9FC359413ED0754 /* GrammarReadingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FFC9D26D20DB7C72B667C13 /* GrammarReadingsTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -785,6 +786,7 @@
 		F53A950413204BC61C1F05EB /* DrillComebackTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrillComebackTests.swift; sourceTree = "<group>"; };
 		E8CF203CF507A1D60F579608 /* StrokeCaptureLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StrokeCaptureLog.swift; sourceTree = "<group>"; };
 		69BDFCA5EDC795A99E53EB01 /* RigSettingsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RigSettingsViewModel.swift; sourceTree = "<group>"; };
+		6FFC9D26D20DB7C72B667C13 /* GrammarReadingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrammarReadingsTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -1080,6 +1082,7 @@
 		7344ECA701F647E161A3F97A /* IkeruTests */ = {
 			isa = PBXGroup;
 			children = (
+				6FFC9D26D20DB7C72B667C13 /* GrammarReadingsTests.swift */,
 				F53A950413204BC61C1F05EB /* DrillComebackTests.swift */,
 				0F0B26B81DCE54D028ED5DE9 /* GrammarInSessionTests.swift */,
 				2B5A10CF1919C84CDA98C53D /* CompanionSnapshotTests.swift */,
@@ -1917,6 +1920,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				664B5F2BA9FC359413ED0754 /* GrammarReadingsTests.swift in Sources */,
 				A925EBE42B3291FE9464033E /* DrillComebackTests.swift in Sources */,
 				E9BBF353E74DF37D4649707F /* GrammarInSessionTests.swift in Sources */,
 				0502FB0A09A6492056EB2C96 /* CompanionSnapshotTests.swift in Sources */,

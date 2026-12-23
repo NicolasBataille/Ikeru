@@ -168,9 +168,9 @@ struct GrammarPointView: View {
     private func example(_ sample: GrammarPoint.Sample) -> some View {
         HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 5) {
-                Text(grammarPoint.highlighted(sample.japanese))
-                    .font(.kanjiInline)
-                    .foregroundStyle(Color.ikeruTextPrimary)
+                DrillLine(units: sample.units, size: 21, accent: grammarPoint.accent(in: sample.japanese))
+                    .accessibilityElement()
+                    .accessibilityLabel(Text(verbatim: sample.japanese))
                 if !sample.translation.isEmpty {
                     Text(verbatim: sample.translation.printed(in: locale))
                         .font(.ikeruBody)
@@ -194,6 +194,8 @@ extension GrammarPoint {
     struct Sample {
         let japanese: String
         let translation: String
+        /// The sentence, with the reading of its kanji when the bundle has it.
+        let units: [RubyUnit]
     }
 
     /// « は (particule de thème) » → « は ».
@@ -222,10 +224,28 @@ extension GrammarPoint {
 
     /// Examples are written « 日本語。 — Traduction. »
     var samples: [Sample] {
-        examples.map { line in
-            guard let dash = line.range(of: " — ") else { return Sample(japanese: line, translation: "") }
-            return Sample(japanese: String(line[..<dash.lowerBound]), translation: String(line[dash.upperBound...]))
+        examples.enumerated().map { offset, line in
+            let dash = line.range(of: " — ")
+            let japanese = dash.map { String(line[..<$0.lowerBound]) } ?? line
+            let units = annotatedExamples.indices.contains(offset) ? RubyUnit.parse(annotatedExamples[offset]) : []
+            return Sample(
+                japanese: japanese,
+                translation: dash.map { String(line[$0.upperBound...]) } ?? "",
+                // A reading over another sentence would teach a mistake.
+                units: RubyUnit.plain(units) == japanese ? units : RubyUnit.parse(japanese)
+            )
         }
+    }
+
+    /// Places of the characters `highlighted` puts in the colour of action.
+    func accent(in sentence: String) -> IndexSet {
+        let text = highlighted(sentence)
+        var places = IndexSet()
+        for run in text.runs where run.foregroundColor != nil {
+            let start = text.characters.distance(from: text.startIndex, to: run.range.lowerBound)
+            places.insert(integersIn: start..<start + text[run.range].characters.count)
+        }
+        return places
     }
 
     /// The sentence, with the pattern it illustrates in the colour of action.

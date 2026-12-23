@@ -15828,13 +15828,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Build the first syllabary, character by character."
+            "value" : "Build the first syllabary. A character counts once you have recalled it twice."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Construis le premier syllabaire, caractère après caractère."
+            "value" : "Construis le premier syllabaire. Un caractère compte quand tu l’as retrouvé deux fois."
           }
         }
       }
