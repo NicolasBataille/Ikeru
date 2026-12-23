@@ -370,3 +370,208 @@ struct TextRecognitionServiceTests {
         #expect(recognized.text == "一行目\n二行目")
     }
 }
+
+// MARK: - Ce que la photo visait
+
+/// Rejoue la capture réelle du 2026-08-20 : un panneau japonais photographié
+/// **sur un écran**, donc entouré du chrome du navigateur, du titre de
+/// l'article en anglais, des boutons de partage et de trois vignettes.
+///
+/// Vision avait tout ramassé — douze lignes, dont les deux voulues. Fidèle, et
+/// inutilisable : il fallait en effacer onze à la main, sur un téléphone.
+@Suite("OCR — ne garder que le sujet de la photo")
+struct TextRecognitionSubjectTests {
+
+    /// Un fragment placé dans le cadre, en convention Vision (origine en bas).
+    ///
+    /// `x` et `width` comptent autant que la hauteur : ce sont eux qui disent
+    /// si deux morceaux sont dans la même colonne. Une première version les
+    /// figeait, et trois boutons d'une barre d'outils — côte à côte dans la
+    /// réalité — se retrouvaient empilés dans un même bloc.
+    private func fragment(_ text: String, height: Double, y: Double = 0.5,
+                          x: Double = 0.1, width: Double = 0.5)
+        -> RecognizedTextFragment {
+        RecognizedTextFragment(text: text,
+                               boundingBox: CGRect(x: x, y: y, width: width, height: height),
+                               confidence: 0.9)
+    }
+
+    /// L'écran réel, reconstitué : le panneau en grand, tout le reste petit.
+    private var screenshotFragments: [RecognizedTextFragment] {
+        [
+            fragment("Enregistrements", height: 0.02, y: 0.96, x: 0.70, width: 0.25),
+            fragment("Kanji characters", height: 0.02, y: 0.92, x: 0.15, width: 0.25),
+            fragment("Traffic signs", height: 0.02, y: 0.92, x: 0.55, width: 0.20),
+            fragment("JapanesePod101", height: 0.02, y: 0.84, x: 0.12, width: 0.25),
+            fragment("：", height: 0.015, y: 0.83, x: 0.85, width: 0.02),
+            fragment("自転車を除く", height: 0.055, y: 0.66),
+            fragment("一方通行", height: 0.055, y: 0.60),
+            fragment("Learn Japanese Kanji — Everyday Kanji", height: 0.018, y: 0.36,
+                     x: 0.08, width: 0.55),
+            fragment("Partager", height: 0.015, y: 0.31, x: 0.15, width: 0.15),
+            fragment("Enregistrer", height: 0.015, y: 0.31, x: 0.60, width: 0.15),
+            fragment("止まれ", height: 0.012, y: 0.18, x: 0.40, width: 0.10),
+            fragment("歩行者", height: 0.012, y: 0.16, x: 0.12, width: 0.12),
+        ]
+    }
+
+    @Test("Le panneau survit, l'interface autour disparaît")
+    func onlyTheSignSurvives() {
+        let kept = TextRecognitionService.subject(of: screenshotFragments).map(\.text)
+        #expect(kept == ["自転車を除く", "一方通行"], "gardé : \(kept)")
+    }
+
+    /// Un bloc SÉPARÉ, sans un mot de japonais, n'est pas ce qu'un apprenant de
+    /// japonais a visé — même s'il occupe plus de place.
+    @Test("Un bloc sans japonais est écarté, même volumineux")
+    func latinOnlyBlocksAreRefusedWhateverTheirSize() {
+        let kept = TextRecognitionService.subject(of: [
+            fragment("BREAKING NEWS", height: 0.10, y: 0.85),
+            fragment("Subscribe today", height: 0.10, y: 0.72),
+            fragment("お知らせ", height: 0.08, y: 0.30),
+        ]).map(\.text)
+        #expect(kept == ["お知らせ"], "gardé : \(kept)")
+    }
+
+    /// Le pendant, et c'est le gain du passage aux blocs : un titre bilingue
+    /// est UN texte. L'ancien filtre, qui jugeait fragment par fragment,
+    /// l'aurait coupé en deux.
+    @Test("Un bloc bilingue reste entier")
+    func aBilingualBlockStaysWhole() {
+        let kept = TextRecognitionService.subject(of: [
+            fragment("Bicycle", height: 0.05, y: 0.70),
+            fragment("自転車", height: 0.05, y: 0.64),
+        ]).map(\.text)
+        #expect(kept.count == 2, "gardé : \(kept)")
+    }
+
+    /// Le cas où le filtre par écriture était aveugle, et où la mise en page
+    /// tranche : le décor autour de la photo est LUI AUSSI en japonais.
+    @Test("Une interface en japonais autour du sujet est quand même écartée")
+    func aJapaneseInterfaceAroundTheSubjectIsStillDropped() {
+        let kept = TextRecognitionService.subject(of: [
+            // Barre d'application, en japonais, en haut et en petit.
+            fragment("設定", height: 0.018, y: 0.96, x: 0.05, width: 0.10),
+            fragment("共有", height: 0.018, y: 0.96, x: 0.45, width: 0.10),
+            fragment("保存", height: 0.018, y: 0.96, x: 0.80, width: 0.10),
+            // Le panneau visé.
+            fragment("自転車を除く", height: 0.055, y: 0.66),
+            fragment("一方通行", height: 0.055, y: 0.60),
+            // Légende d'une vignette, en japonais elle aussi.
+            fragment("駐車禁止の標識", height: 0.012, y: 0.16, x: 0.60, width: 0.25),
+        ]).map(\.text)
+        #expect(kept == ["自転車を除く", "一方通行"], "gardé : \(kept)")
+    }
+
+    /// La règle ne peut pas être « écarter tout ce qui contient du latin » :
+    /// un vrai texte japonais porte des URL, des noms, des mots empruntés.
+    @Test("Un japonais mêlé de latin reste intact")
+    func mixedScriptSurvives() {
+        let kept = TextRecognitionService.subject(of: [
+            fragment("今日のライブ最高だった🎉 https://example.com", height: 0.05),
+            fragment("@friend_jp またね〜", height: 0.05),
+        ]).map(\.text)
+        #expect(kept.count == 2)
+    }
+
+    /// Le seuil de proéminence ne doit mordre QUE quand un texte domine
+    /// vraiment. Sur une page de texte courant, toutes les lignes se valent.
+    @Test("Une page de texte uniforme ne perd aucune ligne")
+    func uniformPagesKeepEveryLine() {
+        let page = (0..<20).map { fragment("行\($0)です。", height: 0.028 + Double($0 % 3) * 0.002) }
+        #expect(TextRecognitionService.subject(of: page).count == 20)
+    }
+
+    /// Le cas que la vision nomme explicitement — « un menu photographié à
+    /// Kyōto ». Les plats font environ la moitié du titre et doivent rester.
+    @Test("Sur un menu, les plats survivent au titre")
+    func menuItemsSurviveTheTitle() {
+        let kept = TextRecognitionService.subject(of: [
+            fragment("本日のおすすめ", height: 0.08, y: 0.80),
+            fragment("鶏の唐揚げ定食", height: 0.042, y: 0.70),
+            fragment("季節の野菜天ぷら", height: 0.040, y: 0.64),
+            fragment("冷やし中華", height: 0.038, y: 0.58),
+        ]).map(\.text)
+        #expect(kept.count == 4, "gardé : \(kept)")
+    }
+
+    /// Le défaut constaté sur device le 2026-08-20, deuxième passe : Vision a
+    /// lu une icône de partage comme 「山」, et ce seul caractère cautionnait
+    /// tout un bloc d'interface anglaise. Tester la PRÉSENCE de japonais ne
+    /// suffit pas ; il faut sa PROPORTION.
+    @Test("Un idéogramme parasite ne cautionne pas un bloc d'interface")
+    func oneStrayGlyphDoesNotVouchForAnEnglishBlock() {
+        let kept = TextRecognitionService.subject(of: [
+            fragment("自転車を除く", height: 0.055, y: 0.66),
+            fragment("一方通行", height: 0.055, y: 0.60),
+            // Le titre de l'article et la barre de partage, fusionnés en un
+            // bloc par leur disposition — et 山 est une icône mal lue.
+            fragment("Learn Japanese Kanji — Everyday Kanji（Traffic", height: 0.018,
+                     y: 0.38, x: 0.08, width: 0.60),
+            fragment("Signs pt. 1) - JapanesePod101.com Blog", height: 0.018,
+                     y: 0.35, x: 0.08, width: 0.60),
+            fragment("山 Partager", height: 0.016, y: 0.32, x: 0.10, width: 0.20),
+        ]).map(\.text)
+        #expect(kept == ["自転車を除く", "一方通行"], "gardé : \(kept)")
+    }
+
+    /// Le seuil doit rester bas : ce sont exactement les textes que la feature
+    /// existe pour lire.
+    @Test("Un japonais minoritaire mais réel passe quand même")
+    func genuineJapaneseSurvivesEvenWhenOutnumbered() {
+        // Un panneau bilingue : trois kanji pour sept lettres.
+        #expect(TextRecognitionService.isJapaneseBlock([
+            fragment("Bicycle", height: 0.05, y: 0.70),
+            fragment("自転車", height: 0.05, y: 0.64),
+        ]))
+        // Un tweet avec une mention et un lien.
+        #expect(TextRecognitionService.isJapaneseBlock([
+            fragment("@friend_jp 今日のライブ最高だった", height: 0.03),
+        ]))
+    }
+
+    @Test("Un bloc purement latin n'est jamais japonais")
+    func latinBlocksAreNeverJapanese() {
+        #expect(!TextRecognitionService.isJapaneseBlock([
+            fragment("Learn Japanese Kanji — Everyday Kanji", height: 0.02),
+        ]))
+        #expect(!TextRecognitionService.isJapaneseBlock([]))
+    }
+
+    @Test("La ponctuation seule ne compte pas comme du japonais")
+    func punctuationIsNotJapanese() {
+        #expect(!TextRecognitionService.carriesJapanese("：〜「」…"))
+        #expect(!TextRecognitionService.carriesJapanese("■ □ ●"))
+        #expect(!TextRecognitionService.carriesJapanese("Traffic signs"))
+        #expect(TextRecognitionService.carriesJapanese("あ"))
+        #expect(TextRecognitionService.carriesJapanese("ア"))
+        #expect(TextRecognitionService.carriesJapanese("山"))
+    }
+
+    /// Un filtre invisible est un filtre incorrigible : l'apprenant
+    /// rephotographierait le même panneau sans jamais comprendre qu'on a
+    /// écarté la légende en dessous.
+    @Test("Ce qui a été mis de côté est compté, pour pouvoir le dire")
+    func discardedFragmentsAreCounted() async throws {
+        let image = try #require(makeStubImage())
+        let service = TextRecognitionService(
+            provider: FakeTextRecognitionProvider(fragments: screenshotFragments))
+        let recognized = try await service.recognizeText(in: image)
+        #expect(recognized.text == "自転車を除く\n一方通行")
+        #expect(recognized.discardedFragmentCount == 10)
+    }
+
+    /// Une photo où rien n'est japonais est la même impasse qu'une photo
+    /// illisible : on le dit, on ne rend pas un résultat vide.
+    @Test("Une image sans un mot de japonais lève l'erreur nommée")
+    func aPhotoWithNoJapaneseIsNamedAsSuch() async throws {
+        let image = try #require(makeStubImage())
+        let service = TextRecognitionService(provider: FakeTextRecognitionProvider(fragments: [
+            fragment("BREAKING NEWS", height: 0.3),
+            fragment("Subscribe now", height: 0.2),
+        ]))
+        await #expect(throws: TextRecognitionError.noHorizontalTextFound) {
+            _ = try await service.recognizeText(in: image)
+        }
+    }
+}

@@ -45,8 +45,10 @@ final class ComposeSessionViewModel: Identifiable {
         cardRepository: CardRepository,
         modelContainer: ModelContainer,
         contentRepository: ContentRepository? = nil,
-        unlockService: any ExerciseUnlockService = DefaultExerciseUnlockService()
+        unlockService: any ExerciseUnlockService = DefaultExerciseUnlockService(),
+        preselected: Set<ExerciseType> = []
     ) {
+        selectedTypes = preselected
         self.composer = SessionComposer(
             plannerService: PlannerService(cardRepository: cardRepository),
             sessionPlanner: DefaultSessionPlanner(),

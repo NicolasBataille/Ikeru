@@ -3,19 +3,13 @@ import IkeruCore
 
 // MARK: - ComposeSessionSheet
 //
-// Étude → « Composer une séance » : the explicit opt-in door.
-//
-// `DefaultSessionPlanner.untaughtContentTypes` keeps listening, speaking and
-// vocabulary quizzes out of the HOME session because their generators quiz
-// raw content the learner never met (owner decision, 2026-07-19). The same
-// decision said « Étude custom sessions keep every type — there the learner
-// opts in explicitly ». That sheet did not exist: `startStudyCustomSession`
-// had no caller from 2026-07-19 to 2026-09-09. This is it.
-//
-// What it does NOT offer, on purpose: a JLPT level (the planner ignores it
-// today and says so in its logs), Sakura (her own row), kana (its own drill),
-// and the two retired types. See `ExerciseType.composableInStudySession`.
+// The explicit opt-in door: Home chooses for the learner, here they choose.
+// Not offered, on purpose: a JLPT level (the planner ignores it), Sakura and
+// kana (they have their own shelves), the two retired types. See
+// `ExerciseType.composableInStudySession`.
 
+/// A session put together like a lunch box: each exercise picked fills a
+/// compartment with its own pattern.
 struct ComposeSessionSheet: View {
 
     @Bindable var viewModel: ComposeSessionViewModel
@@ -27,170 +21,226 @@ struct ComposeSessionSheet: View {
     @State private var isStarting = false
     @State private var composedNothing = false
 
+    private var open: [ComposeSessionViewModel.Offer] { viewModel.offers.filter(\.isUnlocked) }
+    private var locked: [ComposeSessionViewModel.Offer] { viewModel.offers.filter { !$0.isUnlocked } }
+
     var body: some View {
         NavigationStack {
             ZStack {
                 IkeruScreenBackground()
-                ScrollView {
-                    VStack(alignment: .leading, spacing: IkeruTheme.Spacing.lg) {
-                        intro
-                        typesCard
-                        durationCard
-                        if composedNothing {
-                            composedNothingCard
+                VStack(spacing: 0) {
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: IkeruTheme.Spacing.lg) {
+                            box
+                            if viewModel.hasLoaded {
+                                offers
+                                if !locked.isEmpty { later }
+                            } else {
+                                ProgressView().frame(maxWidth: .infinity)
+                            }
                         }
-                        startButton
-                        Spacer(minLength: IkeruTheme.Spacing.xl)
+                        .padding(.horizontal, IkeruTheme.Spacing.lg)
+                        .padding(.bottom, IkeruTheme.Spacing.lg)
                     }
-                    .padding(.horizontal, IkeruTheme.Spacing.lg)
-                    .padding(.top, IkeruTheme.Spacing.lg)
+                    footer
                 }
             }
-            .navigationTitle("Compose a session")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("Cancel") { dismiss() }
+                    Button { dismiss() } label: {
+                        Image(systemName: "xmark").font(.system(size: 15, weight: .semibold))
+                    }
+                    .accessibilityLabel("Close")
                 }
             }
         }
         .presentationDetents([.large])
-        .presentationDragIndicator(.visible)
         .task { await viewModel.load() }
     }
 
-    // MARK: - Sections
+    // MARK: - The box
 
-    private var intro: some View {
-        Text("Pick what you want to practice. The home session chooses for you; here, you choose.")
-            .font(.ikeruCaption)
-            .foregroundStyle(Color.ikeruTextSecondary)
-    }
-
-    private var typesCard: some View {
+    private var box: some View {
         VStack(alignment: .leading, spacing: IkeruTheme.Spacing.md) {
-            IkeruSectionHeader(title: "Exercises", eyebrow: "Choose one or more")
-            if !viewModel.hasLoaded {
-                ProgressView().tint(Color.ikeruTextSecondary)
-            }
+            Text("Compose.Title")
+                .font(.ikeruHeading1)
+                .foregroundStyle(Color.ikeruTextPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
             VStack(spacing: 0) {
-                ForEach(Array(viewModel.offers.enumerated()), id: \.element.id) { index, offer in
-                    offerRow(offer)
-                    if index < viewModel.offers.count - 1 { IkeruDivider() }
-                }
+                ShelfPrint(motif: .bento(viewModel.offers.filter { viewModel.isSelected($0.type) }.map { Self.pattern(for: $0.type) }))
+                    .frame(height: 92)
+                ShelfPlank().padding(.horizontal, -IkeruTheme.Spacing.lg)
             }
         }
-        .tatamiRoom(.standard)
     }
 
-    private func offerRow(_ offer: ComposeSessionViewModel.Offer) -> some View {
-        Button {
+    // MARK: - Exercises
+
+    private var offers: some View {
+        VStack(spacing: 0) {
+            ForEach(open) { offer in
+                if offer != open.first { IkeruDivider() }
+                row(offer)
+            }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .sheetSurface()
+        .sensoryFeedback(.selection, trigger: viewModel.selectedTypes)
+    }
+
+    private func row(_ offer: ComposeSessionViewModel.Offer) -> some View {
+        let isSelected = viewModel.isSelected(offer.type)
+        return Button {
             viewModel.toggle(offer.type)
+            composedNothing = false
         } label: {
-            HStack(spacing: IkeruTheme.Spacing.md) {
-                Image(systemName: viewModel.isSelected(offer.type) ? "checkmark.square.fill" : "square")
-                    .font(.system(size: 20, weight: .regular))
-                    .foregroundStyle(offer.isUnlocked ? Color.ikeruPrimaryAccent : Color.ikeruTextTertiary)
+            HStack(spacing: 14) {
+                ShelfPrint(motif: .swatch(Self.pattern(for: offer.type)), grain: 1)
+                    .frame(width: 30, height: 30)
+                    .opacity(isSelected ? 1 : 0.55)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(Self.title(for: offer.type))
+                        .font(.ikeruBodyLarge.weight(.semibold))
+                        .foregroundStyle(Color.ikeruTextPrimary)
+                    Text(Self.subtitle(for: offer.type))
                         .font(.ikeruBody)
-                        .foregroundStyle(offer.isUnlocked ? Color.ikeruTextPrimary : Color.ikeruTextTertiary)
-                    Text(offer.isUnlocked ? Self.subtitle(for: offer.type) : Self.lockText(for: offer.unlockState))
-                        .font(.ikeruCaption)
                         .foregroundStyle(Color.ikeruTextSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                Spacer()
-                if !offer.isUnlocked {
-                    Image(systemName: "lock")
-                        .font(.system(size: 13))
-                        .foregroundStyle(Color.ikeruTextTertiary)
-                }
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                TickMark(isOn: isSelected)
             }
-            .padding(.vertical, IkeruTheme.Spacing.sm)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 12)
+            .background(isSelected ? Color.ikeruPrimaryAccent.opacity(0.09) : .clear)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .disabled(!offer.isUnlocked)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
         .accessibilityIdentifier("compose.type.\(offer.type.rawValue)")
     }
 
-    private var durationCard: some View {
-        VStack(alignment: .leading, spacing: IkeruTheme.Spacing.md) {
-            IkeruSectionHeader(title: "Duration", eyebrow: "Minutes")
-            Picker("Duration", selection: $viewModel.durationMinutes) {
-                ForEach(ComposeSessionViewModel.durationChoices, id: \.self) { minutes in
-                    Text(verbatim: "\(minutes)").tag(minutes)
+    /// What is not open yet, and what opens it.
+    private var later: some View {
+        VStack(alignment: .leading, spacing: IkeruTheme.Spacing.sm) {
+            Text("Compose.Later")
+                .font(.ikeruHeading3)
+                .foregroundStyle(Color.ikeruTextPrimary)
+                .accessibilityAddTraits(.isHeader)
+            ForEach(locked) { offer in
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(Self.title(for: offer.type))
+                        .font(.ikeruBodyLarge)
+                        .foregroundStyle(Color.ikeruTextSecondary)
+                    Text(Self.lockText(for: offer.unlockState))
+                        .font(.ikeruBody)
+                        .foregroundStyle(Color.ikeruTextTertiary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
+                .padding(.vertical, 4)
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("compose.type.\(offer.type.rawValue)")
             }
-            .pickerStyle(.segmented)
         }
-        .tatamiRoom(.standard)
     }
 
-    /// Shown instead of dismissing when the selection composed nothing —
-    /// a card-backed drill with no card behind it, typically. The learner
-    /// changes the selection; nothing opened, nothing was graded.
-    private var composedNothingCard: some View {
-        Text("Nothing could be composed from this selection — writing and kanji drills need kanji cards you have already started. Try another mix.")
-            .font(.ikeruCaption)
-            .foregroundStyle(Color.ikeruDanger)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .tatamiRoom(.standard)
+    // MARK: - Footer
+
+    private var footer: some View {
+        VStack(spacing: IkeruTheme.Spacing.sm) {
+            if composedNothing {
+                Text("Compose.Nothing")
+                    .font(.ikeruBody)
+                    .foregroundStyle(Color.ikeruDanger)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            HStack(spacing: 8) {
+                ForEach(ComposeSessionViewModel.durationChoices, id: \.self, content: durationChoice)
+            }
+            Button(action: start) {
+                Text(viewModel.canStart ? "Compose.Start \(viewModel.durationMinutes)" : "Compose.PickFirst")
+                    .multilineTextAlignment(.center)
+                    .padding(.vertical, 6)
+                    .frame(maxWidth: .infinity)
+            }
+            .ikeruButtonStyle(.primary)
+            .disabled(!viewModel.canStart || isStarting)
+            .accessibilityIdentifier("compose.start")
+        }
+        .padding(.horizontal, IkeruTheme.Spacing.lg)
+        .padding(.vertical, IkeruTheme.Spacing.sm)
+        .background(Color.ikeruBackground.ignoresSafeArea(edges: .bottom))
+        .overlay(alignment: .top) { IkeruDivider() }
     }
 
-    private var startButton: some View {
-        Button {
-            guard !isStarting else { return }
-            isStarting = true
-            composedNothing = false
-            Task {
-                let started = await onStart()
-                isStarting = false
-                if started {
-                    dismiss()
-                } else {
-                    composedNothing = true
-                }
-            }
-        } label: {
-            Text("Start")
-                .frame(maxWidth: .infinity)
+    private func durationChoice(_ minutes: Int) -> some View {
+        let isCurrent = viewModel.durationMinutes == minutes
+        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+        return Button { viewModel.durationMinutes = minutes } label: {
+            Text("Compose.Minutes \(minutes)")
+                .font(.ikeruBody.weight(isCurrent ? .semibold : .regular))
+                .foregroundStyle(isCurrent ? Color.ikeruPrimaryAccent : .ikeruTextSecondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .padding(.horizontal, 7)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .overlay(shape.strokeBorder(isCurrent ? Color.ikeruPrimaryAccent : .ikeruHairline, lineWidth: isCurrent ? 2 : 1))
+                .contentShape(shape)
         }
-        .ikeruButtonStyle(.primary)
-        .disabled(!viewModel.canStart || isStarting)
-        .accessibilityIdentifier("compose.start")
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isCurrent ? .isSelected : [])
+        .accessibilityIdentifier("compose.duration.\(minutes)")
+    }
+
+    private func start() {
+        guard !isStarting else { return }
+        isStarting = true
+        composedNothing = false
+        Task {
+            let started = await onStart()
+            isStarting = false
+            if started { dismiss() } else { composedNothing = true }
+        }
     }
 
     // MARK: - Labels
 
-    /// Catalogue keys, one per offered type. `LocalizedStringKey`, never
-    /// `String` (OBS2-050).
+    static func pattern(for type: ExerciseType) -> ShelfPattern {
+        let index = ExerciseType.composableInStudySession.firstIndex(of: type) ?? 0
+        return ShelfPattern(rawValue: index % ShelfPattern.allCases.count) ?? .plum
+    }
+
     static func title(for type: ExerciseType) -> LocalizedStringKey {
         switch type {
-        case .kanjiStudy: "Kanji"
-        case .vocabularyStudy: "Vocabulary"
-        case .grammarExercise: "Grammar"
-        case .sentenceConstruction: "Sentence building"
-        case .writingPractice: "Writing"
-        case .listeningSubtitled, .listeningUnsubtitled: "Listening"
-        case .speakingPractice: "Speaking"
-        case .kanaStudy: "Kana"
-        case .sakuraConversation: "Talk with Sakura"
+        case .kanjiStudy: "Compose.Kanji"
+        case .vocabularyStudy: "Study.Words"
+        case .grammarExercise: "Study.Grammar"
+        case .sentenceConstruction: "Compose.Sentences"
+        case .writingPractice: "Compose.Writing"
+        case .listeningSubtitled, .listeningUnsubtitled: "Compose.Listening"
+        case .speakingPractice: "Compose.Speaking"
+        case .kanaStudy: "Study.Kana"
+        case .sakuraConversation: "Study.Sakura"
         case .fillInBlank, .readingPassage: "Retired"
         }
     }
 
     static func subtitle(for type: ExerciseType) -> LocalizedStringKey {
         switch type {
-        case .kanjiStudy: "Trace a kanji from your deck"
-        case .vocabularyStudy: "Multiple-choice recall of N5 words"
-        case .grammarExercise: "Fill the gap in an N5 sentence pattern"
-        case .sentenceConstruction: "Put the words of a sentence in order"
-        case .writingPractice: "Handwriting drill on a kanji you started"
-        case .listeningSubtitled, .listeningUnsubtitled: "Hear a word, pick its meaning"
-        case .speakingPractice: "Shadow a word out loud"
+        case .kanjiStudy: "Compose.Kanji.Hint"
+        case .vocabularyStudy: "Compose.Words.Hint"
+        case .grammarExercise: "Compose.Grammar.Hint"
+        case .sentenceConstruction: "Compose.Sentences.Hint"
+        case .writingPractice: "Compose.Writing.Hint"
+        case .listeningSubtitled, .listeningUnsubtitled: "Compose.Listening.Hint"
+        case .speakingPractice: "Compose.Speaking.Hint"
         case .kanaStudy: "Hiragana & katakana"
-        case .sakuraConversation: "AI conversation partner"
+        case .sakuraConversation: "Study.Sakura.Hint"
         case .fillInBlank, .readingPassage: "Retired"
         }
     }
@@ -200,20 +250,18 @@ struct ComposeSessionSheet: View {
         guard case .locked(let reason) = state else { return "" }
         switch reason {
         case .vocabularyMastered(let required, let current):
-            return "Unlocks at \(required) familiar words — you have \(current)"
+            return "Compose.Opens.Words \(required) \(current)"
         case .kanjiMastered(let required, let current):
-            return "Unlocks at \(required) familiar kanji — you have \(current)"
+            return "Compose.Opens.Kanji \(required) \(current)"
         case .kanaMastered(let syllabary):
-            return syllabary == .hiragana ? "Unlocks once the hiragana are familiar" : "Unlocks once the katakana are familiar"
+            return syllabary == .hiragana ? "Compose.Opens.Hiragana" : "Compose.Opens.Katakana"
         case .grammarPointsMastered(let required, let current):
-            return "Unlocks at \(required) familiar grammar points — you have \(current)"
+            return "Compose.Opens.Grammar \(required) \(current)"
         // The percentage is formatted as a `String` first (`%@`), never
         // interpolated next to a literal « % » — that would put a stray
         // format specifier in the catalogue key.
-        case .listeningAccuracyOver(let required, _, _):
-            return "Unlocks at \(Self.percent(required)) listening accuracy"
-        case .listeningRecallOver(let required, _, _):
-            return "Unlocks at \(Self.percent(required)) listening recall"
+        case .listeningAccuracyOver(let required, _, _), .listeningRecallOver(let required, _, _):
+            return "Compose.Opens.Listening \(Self.percent(required))"
         case .jlptLevelReached(let required, _):
             return "Unlocks at JLPT \(required.rawValue.uppercased())"
         case .retired:

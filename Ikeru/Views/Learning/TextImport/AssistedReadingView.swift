@@ -56,16 +56,18 @@ struct AssistedReadingView: View {
     /// retenu le mot et découvre le contraire à la fin de l'import.
     var onLearn: ((AnalyzedToken) -> Void)? = nil
 
-    /// Tailles fixes, comme `KanaRubyText` : la ligne de ruby et la ligne de
-    /// base doivent garder un rapport constant pour que le flow s'aligne.
-    var baseFont: Font = .system(size: 19, weight: .regular)
-    var rubyFont: Font = .system(size: 10.5, weight: .medium, design: .rounded)
+    /// Both grow with the reader's text size, by the same amount: the flow
+    /// layout only lines up while their ratio holds.
+    @ScaledMetric(relativeTo: .title3) private var baseSize: CGFloat = 23
+    private var baseFont: Font { .custom(IkeruTheme.Typography.FontFamily.kanjiSerif, fixedSize: baseSize) }
+    private var rubyFont: Font { .system(size: baseSize * 0.47, weight: .medium, design: .rounded) }
 
     /// Furigana masqués au départ : la vision les veut « à la demande, pas
     /// imposés ». Un lecteur qui les voit toujours ne lit plus les kanji.
     @State private var showFurigana = false
 
     @State private var tappedToken: AnalyzedToken?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var lines: [ReadingLine] { ReadingLine.build(from: analysis.tokens) }
 
@@ -75,7 +77,7 @@ struct AssistedReadingView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: IkeruTheme.Spacing.md) {
-            furiganaToggle
+            tools
             textBody
             if hasUnknownWords { legend }
         }
@@ -90,43 +92,39 @@ struct AssistedReadingView: View {
         }
     }
 
-    // MARK: - Furigana toggle
+    // MARK: - Tools
 
-    private var furiganaToggle: some View {
-        HStack {
-            Spacer(minLength: 0)
+    private var tools: some View {
+        HStack(spacing: 12) {
+            ListenButton(text: analysis.source, diameter: 44)
+                .accessibilityLabel(Text("Text.Reading.ListenAll"))
+            let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
             Button {
-                withAnimation(.easeInOut(duration: IkeruTheme.Animation.quickDuration)) {
-                    showFurigana.toggle()
-                }
+                withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { showFurigana.toggle() }
             } label: {
-                HStack(spacing: IkeruTheme.Spacing.xs) {
-                    Image(systemName: showFurigana ? "eye.fill" : "eye.slash")
-                        .font(.system(size: 11, weight: .semibold))
-                    Text("Furigana")
-                        .ikeruScaledFont(12, weight: .medium, relativeTo: .caption)
+                HStack(spacing: 8) {
+                    Text("Text.Reading.Furigana")
+                        .font(.ikeruBody.weight(.semibold))
+                    TickMark(isOn: showFurigana)
                 }
-                .foregroundStyle(showFurigana ? Color.ikeruPrimaryAccent : Color.ikeruTextTertiary)
-                .padding(.horizontal, IkeruTheme.Spacing.sm)
-                .padding(.vertical, IkeruTheme.Spacing.xs)
-                .overlay(
-                    Capsule().strokeBorder(
-                        (showFurigana ? Color.ikeruPrimaryAccent : TatamiTokens.goldDim).opacity(0.5),
-                        lineWidth: 1
-                    )
-                )
+                .foregroundStyle(Color.ikeruPrimaryAccent)
+                .padding(.horizontal, 14)
+                .frame(minHeight: 44)
+                .background(Color.ikeruPrimaryAccent.opacity(0.09), in: shape)
+                .contentShape(shape)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(Text("Furigana"))
             .accessibilityHint(Text("Show or hide the readings above the kanji"))
-            .accessibilityAddTraits(showFurigana ? [.isSelected] : [])
+            .accessibilityAddTraits(showFurigana ? .isSelected : [])
+            .accessibilityIdentifier("textImport.furigana")
+            Spacer(minLength: 0)
         }
     }
 
     // MARK: - Le texte
 
     private var textBody: some View {
-        VStack(alignment: .leading, spacing: IkeruTheme.Spacing.xs) {
+        VStack(alignment: .leading, spacing: 10) {
             ForEach(lines) { line in
                 lineView(line)
             }
@@ -176,12 +174,13 @@ struct AssistedReadingView: View {
             if showFurigana { rubyRow(for: token) }
             Text(verbatim: token.surface)
                 .font(baseFont)
-                .foregroundStyle(Color.ikeruKanjiText)
+                .foregroundStyle(Color.ikeruTextPrimary)
                 // Le soulignement ne court que sous la ligne de base : sur la
                 // pile entière il passerait sous les furigana.
                 .overlay(alignment: .bottom) { unknownUnderline(token) }
         }
         .padding(.horizontal, 0.5)
+        .padding(.vertical, 6)
         .contentShape(Rectangle())
     }
 
@@ -192,6 +191,7 @@ struct AssistedReadingView: View {
                 .font(baseFont)
                 .foregroundStyle(color)
         }
+        .padding(.vertical, 6)
     }
 
     @ViewBuilder
@@ -199,7 +199,7 @@ struct AssistedReadingView: View {
         if let reading = furigana(for: token) {
             Text(verbatim: reading)
                 .font(rubyFont)
-                .foregroundStyle(Color.ikeruPrimaryAccent.opacity(0.9))
+                .foregroundStyle(Color.ikeruPrimaryAccent)
                 .lineLimit(1)
                 .fixedSize()
                 // Le mot entier porte déjà son label VoiceOver ; la lecture
@@ -239,9 +239,9 @@ struct AssistedReadingView: View {
     private func unknownUnderline(_ token: AnalyzedToken) -> some View {
         if isUnknown(token) {
             Rectangle()
-                .fill(Color.ikeruPrimaryAccent.opacity(0.55))
-                .frame(height: 1.5)
-                .offset(y: 1)
+                .fill(Color.ikeruPrimaryAccent)
+                .frame(height: 2)
+                .offset(y: 2)
         }
     }
 
@@ -272,11 +272,12 @@ struct AssistedReadingView: View {
     private var legend: some View {
         HStack(spacing: IkeruTheme.Spacing.xs) {
             Rectangle()
-                .fill(Color.ikeruPrimaryAccent.opacity(0.55))
-                .frame(width: 14, height: 1.5)
-            Text("Underlined: a word you have not learned yet")
-                .ikeruScaledFont(11, relativeTo: .caption2)
-                .foregroundStyle(Color.ikeruTextTertiary)
+                .fill(Color.ikeruPrimaryAccent)
+                .frame(width: 18, height: 2)
+            Text("Text.Reading.Legend")
+                .font(.ikeruBody)
+                .foregroundStyle(Color.ikeruTextSecondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)
     }

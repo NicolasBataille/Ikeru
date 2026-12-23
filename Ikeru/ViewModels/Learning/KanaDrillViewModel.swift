@@ -2,6 +2,16 @@ import Foundation
 import IkeruCore
 import SwiftUI
 
+// MARK: - DrillResult
+
+/// One answered card, kept for the end of a drill.
+public struct DrillResult: Sendable, Equatable, Identifiable {
+    public let id: UUID
+    public let front: String
+    public let back: String
+    public let isCorrect: Bool
+}
+
 // MARK: - KanaDrillViewModel
 
 /// Shared view model that drives both the flashcard and the 4-choice quiz
@@ -40,6 +50,7 @@ public final class KanaDrillViewModel {
 
     public private(set) var correctCount: Int = 0
     public private(set) var wrongCount: Int = 0
+    public private(set) var results: [DrillResult] = []
     public private(set) var startedAt: Date = Date()
     public private(set) var cardStartedAt: Date = Date()
     public private(set) var sessionEnded: Bool = false
@@ -170,6 +181,7 @@ public final class KanaDrillViewModel {
         } else {
             correctCount += 1
         }
+        results.append(DrillResult(id: card.id, front: card.front, back: card.back, isCorrect: grade != .again))
         await logKanaEncounter(card)
         advance()
     }
@@ -232,6 +244,7 @@ public final class KanaDrillViewModel {
         } else {
             wrongCount += 1
         }
+        results.append(DrillResult(id: card.id, front: card.front, back: correctOption, isCorrect: isCorrect))
     }
 
     // MARK: - Navigation
@@ -266,6 +279,7 @@ public final class KanaDrillViewModel {
         currentIndex = 0
         correctCount = 0
         wrongCount = 0
+        results = []
         isRevealed = false
         isAnswered = false
         selectedOption = nil

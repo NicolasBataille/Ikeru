@@ -3,34 +3,19 @@ import IkeruCore
 import SwiftData
 import os
 
-// MARK: - ExploreView
-//
-// The "Explore" tab (学習). Replaces the old Étude practice-ground grid (11
-// tiles, 9 of which led to placeholder exercises) with a short, honest list of
-// the surfaces that actually work today: the kana drill, the N5 vocabulary
-// dictionary, and the Sakura AI conversation partner. No grid, no locked tiles,
-// no JLPT hero that reads 0% on day one.
-//
 // (File is still named EtudeView.swift for pbxproj continuity; the struct is
-// ExploreView. A pure file rename can follow later.)
+// ExploreView.)
 
+/// The Étude tab: a bookcase. What helps most right now stands on the top
+/// shelf, in large; everything else waits below, each thing with a print of
+/// what the learner has really put there.
 struct ExploreView: View {
 
     @Environment(\.modelContext) private var modelContext
-    @Environment(\.aiRouterService) private var aiRouterService
-    @Environment(\.profileViewModel) private var profileViewModel
 
-    /// Presenting this (non-nil) drives the chat cover via `.fullScreenCover(item:)`.
-    @State private var conversationViewModel: ConversationViewModel?
+    @State private var isSeeingSakura = false
 
-    // Calm progress signals (replace the old gamified XP chrome): how much
-    // kana is learned, and how many words you've collected. Nil until loaded.
-    @State private var kanaProgress: KanaProgress?
-    @State private var vocabSavedCount: Int?
-    @State private var grammarCount: Int?
-    @State private var importCount: Int?
-    /// Un texte est arrivé par l'extension de partage et attend.
-    @State private var hasSharedText = false
+    @State private var shelves: StudyShelvesViewModel?
 
     // « Composer une séance » — the opt-in door (see `ComposeSessionSheet`).
     // The session view model is built the way `HomeView` builds its own, and
@@ -50,22 +35,27 @@ struct ExploreView: View {
         ZStack {
             IkeruScreenBackground()
             ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
-                    header
-                    composeRow
-                    kanaRow
-                    vocabularyRow
-                    grammarRow
-                    textImportRow
-                    sakuraRow
+                VStack(alignment: .leading, spacing: IkeruTheme.Spacing.lg) {
+                    Text("Study.Title")
+                        .font(.ikeruHeading1)
+                        .foregroundStyle(Color.ikeruTextPrimary)
+                        .accessibilityAddTraits(.isHeader)
+                        .padding(.horizontal, IkeruTheme.Spacing.lg)
+                        .padding(.top, IkeruTheme.Spacing.md)
+                    if let shelves {
+                        bookcase(shelves)
+                            .opacity(shelves.hasLoaded ? 1 : 0)
+                            .animation(.easeOut(duration: 0.25), value: shelves.hasLoaded)
+                    }
                 }
-                .padding(.horizontal, 22)
-                .padding(.top, 14)
-                .padding(.bottom, 140)
+                .padding(.bottom, 120)
+                .containerRelativeFrame(.horizontal)
             }
         }
         .toolbar(.hidden, for: .navigationBar)
-        .task { await loadProgress() }
+        // `onAppear` as well as the profile signal: coming back from a shelf is
+        // exactly when its print has changed.
+        .onAppear { Task { await loadProgress() } }
         // The dictionary and the imports are per-profile since IkeruSchemaV6,
         // and this tab stays mounted across a profile switch: without a
         // reload, the counts below would keep showing the PREVIOUS profile's
@@ -75,8 +65,7 @@ struct ExploreView: View {
             Task { await loadProgress() }
         }
         // `item:`, not `isPresented:` + `if let` — that pair raced and
-        // presented an EMPTY sheet (measured on simulator 2026-09-10, the same
-        // trap the conversation cover below had already hit). Assigning the
+        // presented an EMPTY sheet (measured on simulator 2026-09-10). Assigning the
         // view model IS the presentation, so the content is never handed nil.
         .sheet(item: $composeViewModel, onDismiss: {
             if sessionPendingAfterCompose, let svm = sessionViewModel {
@@ -101,193 +90,69 @@ struct ExploreView: View {
                     }
                 }
         }
-        .fullScreenCover(item: $conversationViewModel) { cvm in
-            ZStack(alignment: .topLeading) {
-                // `item:` guarantees `cvm` is non-nil here (the old isPresented +
-                // optional `if let` raced and presented an empty black screen).
-                // NavigationStack so the in-view "Configure AI" link works.
-                NavigationStack {
-                    ConversationView(viewModel: cvm)
+        .sakuraCover(isPresented: $isSeeingSakura)
+    }
+
+    // MARK: - Shelves
+
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private func bookcase(_ shelves: StudyShelvesViewModel) -> some View {
+        let others = shelves.others
+        return VStack(alignment: .leading, spacing: IkeruTheme.Spacing.lg) {
+            door(shelves.featured) {
+                FeaturedShelf(shelf: shelves.featured, shelves: shelves)
+            }
+            if typeSize.isAccessibilitySize {
+                ForEach(others) { shelf in
+                    door(shelf) { CompactShelf(shelf: shelf, shelves: shelves, place: .alone) }
                 }
-
-                // Explicit close button — an overlay that does NOT depend on the
-                // navigation bar rendering, so there is always a visible way out.
-                Button {
-                    conversationViewModel = nil
-                } label: {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 15, weight: .bold))
-                        .foregroundStyle(Color.ikeruTextPrimary)
-                        .frame(width: 38, height: 38)
-                        .background(Color.ikeruSurface, in: Circle())
-                        .overlay(
-                            Circle().strokeBorder(TatamiTokens.goldDim.opacity(0.5), lineWidth: 1)
-                        )
+            } else {
+                ForEach([0, 2], id: \.self) { row in
+                    HStack(alignment: .top, spacing: 0) {
+                        door(others[row]) { CompactShelf(shelf: others[row], shelves: shelves, place: .left) }
+                        door(others[row + 1]) { CompactShelf(shelf: others[row + 1], shelves: shelves, place: .right) }
+                    }
                 }
-                .accessibilityLabel("Close")
-                .padding(.leading, 16)
-                .padding(.top, 10)
+                door(others[4]) { LastShelf(shelf: others[4], shelves: shelves) }
             }
         }
     }
 
-    // MARK: - Header
-
-    private var header: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            BilingualLabel(japanese: "\u{5B66}\u{7FD2}", chrome: "Explore")
-            Text("Choose what to practice")
-                .ikeruScaledFont(24, weight: .light, design: .serif, relativeTo: .title)
-                .foregroundStyle(Color.ikeruTextPrimary)
-        }
-        .padding(.bottom, 4)
-    }
-
-    // MARK: - Rows
-
-    /// The opt-in door. Every other row is a surface; this one is a session
-    /// the learner assembles — the counterpart of the home session, which
-    /// chooses for them.
-    private var composeRow: some View {
-        Button {
-            presentCompose()
-        } label: {
-            exploreRow(kanji: "\u{81EA}\u{7531}", title: "Compose a session",
-                       subtitle: "Choose your exercises and duration")
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("explore.composeRow")
-    }
-
-    private var kanaRow: some View {
-        NavigationLink {
-            KanaPoolSelectorView()
-        } label: {
-            exploreRow(kanji: "\u{304B}\u{306A}", title: "Kana",
-                       subtitle: "Hiragana & katakana",
-                       stat: kanaProgress.map { "\($0.total)/\(KanaProgress.grandTotal)" })
-        }
-        .buttonStyle(.plain)
-        // GAP-01 two-client merge test: the only reachable path from Explore
-        // into `KanaPoolSelectorView`, where a specific kana group can be
-        // selected and drilled deterministically (see `KanaGroupCard`'s and
-        // `KanaPoolSelectorView.drillButton`'s identifiers, added for the
-        // same effort).
-        .accessibilityIdentifier("explore.kanaRow")
-    }
-
-    private var vocabularyRow: some View {
-        NavigationLink {
-            VocabularyDictionaryView()
-        } label: {
-            exploreRow(kanji: "\u{8A9E}\u{5F59}", title: "Vocabulary",
-                       subtitle: "Your saved words",
-                       stat: vocabSavedCount.flatMap { $0 > 0 ? "\($0)" : nil })
-        }
-        .buttonStyle(.plain)
-    }
-
-    /// Grammaire — la surface qui manquait. Les 51 points existaient dans le
-    /// bundle sans qu'aucune vue ne les affiche (verifie 2026-08-19).
-    private var grammarRow: some View {
-        NavigationLink {
-            GrammarListView()
-        } label: {
-            exploreRow(kanji: "\u{6587}\u{6CD5}", title: "Grammar",
-                       subtitle: "Sentence patterns",
-                       stat: grammarCount.flatMap { $0 > 0 ? "\($0)" : nil })
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("explore.grammarRow")
-    }
-
-    /// « Apporte ton propre texte » — la porte par laquelle le japonais
-    /// rencontré dehors entre dans l'app. Placée juste avant Sakura : les deux
-    /// lignes du bas sont celles où l'apprenant amène quelque chose à lui,
-    /// plutôt que de consommer du contenu curaté.
-    private var textImportRow: some View {
-        NavigationLink {
-            TextImportFlowView()
-        } label: {
-            // Le sous-titre change quand un texte partagé attend : c'est la
-            // seule trace visible du partage, puisqu'une extension ne peut pas
-            // ouvrir l'app elle-même (voir `SharedTextInbox`).
-            exploreRow(kanji: "\u{8AAD}\u{89E3}", title: "Your own text",
-                       subtitle: hasSharedText
-                           ? "A shared text is waiting"
-                           : "Paste or photograph Japanese",
-                       stat: importCount.flatMap { $0 > 0 ? "\($0)" : nil })
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("explore.textImportRow")
-    }
-
-    private var sakuraRow: some View {
-        Button {
-            presentConversation()
-        } label: {
-            exploreRow(kanji: "\u{5BFE}\u{8A71}", title: "Talk with Sakura",
-                       subtitle: "AI conversation partner")
-        }
-        .buttonStyle(.plain)
-    }
-
-    /// Shared row chrome: serif kanji eyebrow, bilingual title, subtitle,
-    /// an optional progress stat (e.g. "46/92"), and a chevron.
-    private func exploreRow(kanji: String, title: LocalizedStringKey,
-                            subtitle: LocalizedStringKey,
-                            stat: String? = nil) -> some View {
-        HStack(spacing: IkeruTheme.Spacing.md) {
-            Text(kanji)
-                .font(.system(size: 24, weight: .light, design: .serif))
-                .foregroundStyle(Color.ikeruPrimaryAccent)
-                .frame(width: 44)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .ikeruScaledFont(16, weight: .regular, relativeTo: .body)
-                    .foregroundStyle(Color.ikeruTextPrimary)
-                Text(subtitle)
-                    .ikeruScaledFont(12, relativeTo: .caption2)
-                    .foregroundStyle(Color.ikeruTextSecondary)
+    /// What opens when a shelf is touched. Identifiers belong here, on the
+    /// button itself: that is where the UI tests look for them.
+    @ViewBuilder
+    private func door<Label: View>(_ shelf: StudyShelf, @ViewBuilder label: () -> Label) -> some View {
+        Group {
+            switch shelf {
+            case .kana:
+                NavigationLink(destination: { KanaPoolSelectorView() }, label: label)
+            case .vocabulary:
+                NavigationLink(destination: {
+                    VocabularyDictionaryView { presentCompose(preselected: [.vocabularyStudy]) }
+                }, label: label)
+            case .grammar:
+                NavigationLink(destination: { GrammarListView() }, label: label)
+            case .text:
+                NavigationLink(destination: { TextImportFlowView() }, label: label)
+            case .sakura:
+                Button(action: { isSeeingSakura = true }, label: label)
+            case .compose:
+                Button(action: { presentCompose() }, label: label)
             }
-            Spacer()
-            if let stat {
-                Text(stat)
-                    .ikeruScaledFont(13, design: .serif, relativeTo: .caption)
-                    .monospacedDigit()
-                    .foregroundStyle(Color.ikeruPrimaryAccent)
-            }
-            Image(systemName: "chevron.right")
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(TatamiTokens.goldDim)
         }
-        .padding(.vertical, IkeruTheme.Spacing.sm)
-        .contentShape(Rectangle())
-        .tatamiRoom(.standard, padding: 16)
+        .buttonStyle(ShelfButtonStyle())
+        .accessibilityIdentifier(shelf.identifier)
     }
 
-    // MARK: - Progress
-
-    /// Loads calm progress counts from the card + vocabulary stores. Kana
-    /// mastery powers "X/92"; the vocabulary collection size powers the saved-
-    /// words stat. Both stay nil (no stat shown) until the first load lands.
     private func loadProgress() async {
-        let container = modelContext.container
-        let cards = await CardRepository(modelContainer: container).allCards()
-        let vocab = await VocabularyRepository(modelContainer: container).allEntries()
-        kanaProgress = KanaProgress.from(cards: cards)
-        vocabSavedCount = vocab.count
-        // Compte lu depuis le bundle, pas code en dur : si le contenu s'enrichit
-        // la ligne suit, et s'il manque la ligne s'affiche sans chiffre.
-        grammarCount = await Self.makeContentRepository()?
-            .grammarPointsByLevel(.n5).count
-        importCount = await TextImportRepository(modelContainer: container).all().count
-        hasSharedText = SharedTextInbox().hasPending
+        if shelves == nil { shelves = StudyShelvesViewModel(container: modelContext.container) }
+        await shelves?.load()
     }
 
     // MARK: - Compose
 
-    private func presentCompose() {
+    private func presentCompose(preselected: Set<ExerciseType> = []) {
         let container = modelContext.container
         let repo = CardRepository(modelContainer: container)
         if sessionViewModel == nil {
@@ -303,7 +168,8 @@ struct ExploreView: View {
         composeViewModel = ComposeSessionViewModel(
             cardRepository: repo,
             modelContainer: container,
-            contentRepository: Self.makeContentRepository()
+            contentRepository: Self.makeContentRepository(),
+            preselected: preselected
         )
     }
 
@@ -321,31 +187,9 @@ struct ExploreView: View {
         return started
     }
 
-    // MARK: - Conversation
-
-    private func presentConversation() {
-        // Build the view model and assign it — with `.fullScreenCover(item:)`
-        // that assignment IS what presents the cover, so the content can never
-        // be handed a nil model.
-        let router = aiRouterService ?? AIRouterService()
-        let service = ConversationService(aiRouter: router)
-        let vocabRepo = VocabularyRepository(modelContainer: modelContext.container)
-        conversationViewModel = ConversationViewModel(
-            conversationService: service,
-            jlptLevel: .n5,
-            vocabularyRepository: vocabRepo,
-            contentRepository: Self.makeContentRepository(),
-            // Le prénom demandé au premier écran de l'onboarding, enfin
-            // transmis à Sakura (OBS2-028). Vide si aucun profil n'est
-            // résolu — le prompt est alors inchangé.
-            learnerName: profileViewModel?.displayName ?? ""
-        )
-    }
-
     /// Resolves the bundled `n5-content.sqlite` and builds a read-only
-    /// `ContentRepository` so Sakura can validate the furigana she suggests
-    /// against curated readings (remediation 6.7). Fail-safe: a missing
-    /// resource logs and returns nil, and reading-validation simply no-ops.
+    /// `ContentRepository` so a composed session can draw its exercises.
+    /// Fail-safe: a missing resource logs and returns nil.
     private static func makeContentRepository() -> ContentRepository? {
         BundledContent.makeRepository()
     }
@@ -357,4 +201,307 @@ struct ExploreView: View {
 private struct ComposedSessionPresentation: Identifiable {
     let id = UUID()
     let viewModel: SessionViewModel
+}
+
+// MARK: - Shelf views
+
+private extension StudyShelf {
+    var identifier: String {
+        switch self {
+        case .kana: "explore.kanaRow"
+        case .vocabulary: "explore.vocabularyRow"
+        case .grammar: "explore.grammarRow"
+        case .text: "explore.textImportRow"
+        case .sakura: "explore.sakuraRow"
+        case .compose: "explore.composeRow"
+        }
+    }
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .kana: "Study.Kana"
+        case .vocabulary: "Study.Words"
+        case .grammar: "Study.Grammar"
+        case .text: "Study.Text"
+        case .sakura: "Study.Sakura"
+        case .compose: "Study.Compose"
+        }
+    }
+
+    /// Where the learner stands on this shelf, in a few words.
+    @MainActor
+    func status(_ shelves: StudyShelvesViewModel) -> (text: LocalizedStringKey, isWaiting: Bool) {
+        switch self {
+        case .kana:
+            let due = shelves.dueKana(now: Date())
+            if due > 0 { return ("Study.Kana.Due \(due)", true) }
+            guard let group = shelves.nextKanaGroup else { return ("Study.Kana.AllMet", false) }
+            return ("Study.Kana.Next \(group.characters.map(\.character).joined(separator: " "))", false)
+        case .vocabulary:
+            if shelves.dueWords > 0 { return ("Study.Words.Due \(shelves.dueWords)", true) }
+            let words = shelves.wordStrengths.count
+            return words > 0 ? ("Study.Words.Count \(words)", false) : ("Study.Words.Empty", false)
+        case .grammar:
+            return shelves.grammarRead > 0
+                ? ("Study.Grammar.Read \(shelves.grammarRead) \(shelves.grammarPoints)", false)
+                : ("Study.Grammar.Unread \(shelves.grammarPoints)", false)
+        case .text:
+            if shelves.hasSharedText { return ("Study.Text.Waiting", true) }
+            return shelves.savedTexts > 0
+                ? ("Study.Text.Count \(shelves.savedTexts)", false) : ("Study.Text.Empty", false)
+        case .sakura: return ("Study.Sakura.Hint", false)
+        case .compose: return ("Study.Compose.Hint", false)
+        }
+    }
+}
+
+/// What stands on the shelf.
+private struct ShelfPicture: View {
+    let shelf: StudyShelf
+    let shelves: StudyShelvesViewModel
+
+    var body: some View {
+        switch shelf {
+        case .kana: KanaSample(shelves: shelves)
+        case .vocabulary: ShelfPrint(motif: .books(shelves.wordStrengths))
+        case .grammar: ShelfPrint(motif: .joinery(["は", "を", "に", "で"]))
+        case .text: ShelfPrint(motif: .page)
+        case .sakura: ShelfPrint(motif: .blossoms)
+        case .compose: ShelfPrint(motif: .bento(ShelfPattern.sampler))
+        }
+    }
+}
+
+private struct ShelfStatus: View {
+    let shelf: StudyShelf
+    let shelves: StudyShelvesViewModel
+
+    var body: some View {
+        let status = shelf.status(shelves)
+        Text(status.text)
+            .font(status.isWaiting ? .ikeruBody.weight(.semibold) : .ikeruBody)
+            .foregroundStyle(status.isWaiting ? Color.ikeruPrimaryAccent : .ikeruTextSecondary)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// The top shelf.
+private struct FeaturedShelf: View {
+    let shelf: StudyShelf
+    let shelves: StudyShelvesViewModel
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Group {
+                if shelf == .kana {
+                    KanaTable(shelves: shelves)
+                } else {
+                    ShelfPicture(shelf: shelf, shelves: shelves).frame(height: 128)
+                }
+            }
+            .padding(.horizontal, IkeruTheme.Spacing.lg)
+            ShelfPlank()
+            VStack(alignment: .leading, spacing: 6) {
+                // Side by side, or one above the other when the text is too
+                // large: a name is never cut in two.
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        name
+                        Spacer(minLength: 0)
+                        tally
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundStyle(Color.ikeruTextTertiary)
+                            .accessibilityHidden(true)
+                    }
+                    VStack(alignment: .leading, spacing: 4) {
+                        name
+                        tally
+                    }
+                }
+                ShelfStatus(shelf: shelf, shelves: shelves)
+                if shelf != .kana, let count {
+                    GrainProgressBar(value: Double(count.current) / Double(max(1, count.total)))
+                        .padding(.top, 4)
+                        .accessibilityHidden(true)
+                }
+            }
+            .padding(.horizontal, IkeruTheme.Spacing.lg)
+            .padding(.top, 10)
+        }
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+
+    private var name: some View {
+        Text(shelf.title)
+            .font(.ikeruHeading2)
+            .foregroundStyle(Color.ikeruTextPrimary)
+            .lineLimit(1)
+    }
+
+    @ViewBuilder
+    private var tally: some View {
+        if let count {
+            Text(verbatim: "\(count.current) / \(count.total)")
+                .font(.ikeruStats)
+                .foregroundStyle(Color.ikeruTextSecondary)
+                .lineLimit(1)
+        }
+    }
+
+    /// Progress towards the rung that put this shelf on top.
+    private var count: (current: Int, total: Int)? {
+        switch shelf {
+        case .kana:
+            let table = shelves.kanaGroups.flatMap(\.characters)
+            return (table.filter { shelves.plant($0.character)?.isKnown ?? false }.count, table.count)
+        case .grammar:
+            return shelves.grammarPoints > 0 ? (shelves.grammarRead, shelves.grammarPoints) : nil
+        case .vocabulary, .compose, .text:
+            guard let step = shelves.nextStep, step.required > 0,
+                  [.buildVocabulary, .learnKanji, .readingListening].contains(step.stage) else { return nil }
+            return (step.current, step.required)
+        case .sakura: return nil
+        }
+    }
+}
+
+private struct CompactShelf: View {
+    enum Place { case left, right, alone }
+
+    let shelf: StudyShelf
+    let shelves: StudyShelvesViewModel
+    let place: Place
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ShelfPicture(shelf: shelf, shelves: shelves)
+                .frame(height: 76)
+                .padding(.leading, leading)
+                .padding(.trailing, trailing)
+            ShelfPlank()
+            VStack(alignment: .leading, spacing: 2) {
+                Text(shelf.title)
+                    .font(.ikeruHeading3)
+                    .foregroundStyle(Color.ikeruTextPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                ShelfStatus(shelf: shelf, shelves: shelves)
+            }
+            .multilineTextAlignment(.leading)
+            .padding(.top, 8)
+            .padding(.leading, leading)
+            .padding(.trailing, trailing)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+
+    private var leading: CGFloat { place == .right ? 10 : IkeruTheme.Spacing.lg }
+    private var trailing: CGFloat { place == .left ? 10 : IkeruTheme.Spacing.lg }
+}
+
+/// The bottom shelf holds one thing, with its name beside it.
+private struct LastShelf: View {
+    let shelf: StudyShelf
+    let shelves: StudyShelvesViewModel
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .center, spacing: 20) {
+                ShelfPicture(shelf: shelf, shelves: shelves)
+                    .frame(height: 76)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(shelf.title)
+                        .font(.ikeruHeading3)
+                        .foregroundStyle(Color.ikeruTextPrimary)
+                    ShelfStatus(shelf: shelf, shelves: shelves)
+                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(.horizontal, IkeruTheme.Spacing.lg)
+            ShelfPlank()
+        }
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// The syllabary being learned, laid out as the table every textbook prints:
+/// a column per consonant, a line per vowel. What is not met yet keeps its
+/// place in pale grains; the next row to learn is in the colour of action.
+private struct KanaTable: View {
+    let shelves: StudyShelvesViewModel
+
+    var body: some View {
+        let groups = shelves.kanaGroups
+        let next = shelves.nextKanaGroup
+        HStack(alignment: .top, spacing: 0) {
+            ForEach(groups) { group in
+                VStack(spacing: 7) {
+                    ForEach(0..<5, id: \.self) { line in
+                        cell(group.character(onLine: line), isNext: group == next)
+                    }
+                }
+                .frame(maxWidth: .infinity)
+            }
+        }
+        .padding(.bottom, 10)
+        .accessibilityHidden(true)
+    }
+
+    @ViewBuilder
+    private func cell(_ kana: KanaCharacter?, isNext: Bool) -> some View {
+        if let kana {
+            let plant = shelves.plant(kana.character)
+            let isKnown = plant?.isKnown ?? false
+            InkCharacter(
+                text: kana.character, size: 23,
+                strength: isKnown ? Double(plant?.strength(at: Date()) ?? 0) : (isNext ? 1 : 0),
+                tint: isNext && !isKnown ? .action : .ink, ghost: isKnown ? 0.16 : 0.55, grain: 1
+            )
+        } else {
+            Color.clear.frame(height: 23)
+        }
+    }
+}
+
+/// A few kana for the small shelf: the ones that need attention first.
+private struct KanaSample: View {
+    let shelves: StudyShelvesViewModel
+
+    var body: some View {
+        let known = shelves.garden.kana.filter(\.isKnown)
+            .sorted { $0.strength(at: Date()) < $1.strength(at: Date()) }
+        HStack(alignment: .bottom, spacing: 6) {
+            ForEach(known.prefix(3)) { plant in
+                InkCharacter(text: plant.front, size: 38, strength: Double(plant.strength(at: Date())), ghost: 0.2)
+            }
+        }
+        .padding(.bottom, 6)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+    }
+}
+
+/// Pressing a shelf inks it a little less, like a hand laid on the paper.
+private struct ShelfButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .opacity(configuration.isPressed ? 0.6 : 1)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+    }
+}
+
+extension KanaGroup {
+    /// The character on a line of the table (a, i, u, e, o). や and わ rows
+    /// have holes; ん belongs to no line and takes the middle one.
+    func character(onLine line: Int) -> KanaCharacter? {
+        let vowels = ["a", "i", "u", "e", "o"]
+        return characters.first { kana in
+            kana.romaji == "n" ? line == 2 : kana.romaji.hasSuffix(vowels[line])
+        }
+    }
 }

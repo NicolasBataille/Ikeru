@@ -31,6 +31,7 @@ public final class VocabularyDrillViewModel {
 
     public private(set) var correctCount: Int = 0
     public private(set) var wrongCount: Int = 0
+    public private(set) var results: [DrillResult] = []
     public private(set) var startedAt: Date = Date()
     public private(set) var entryStartedAt: Date = Date()
     public private(set) var sessionEnded: Bool = false
@@ -47,6 +48,9 @@ public final class VocabularyDrillViewModel {
 
     private let vocabularyRepository: VocabularyRepository
     private let allEntries: [VocabularyEntryDTO]
+    /// Meanings from outside the learner's words, for a list too short to hide
+    /// an answer in.
+    private let fillers: [String]
     private let now: @Sendable () -> Date
 
     // MARK: - Init
@@ -55,9 +59,11 @@ public final class VocabularyDrillViewModel {
         queue: [VocabularyEntryDTO],
         allEntries: [VocabularyEntryDTO],
         vocabularyRepository: VocabularyRepository,
+        fillers: [String] = [],
         now: @Sendable @escaping () -> Date = { Date() }
     ) {
         self.allEntries = allEntries
+        self.fillers = fillers
         self.vocabularyRepository = vocabularyRepository
         self.now = now
         self.queue = queue.shuffled()
@@ -121,6 +127,7 @@ public final class VocabularyDrillViewModel {
         } else {
             correctCount += 1
         }
+        results.append(DrillResult(id: entry.id, front: entry.word, back: entry.meaning, isCorrect: grade != .again))
         advance()
     }
 
@@ -170,6 +177,7 @@ public final class VocabularyDrillViewModel {
         } else {
             wrongCount += 1
         }
+        results.append(DrillResult(id: entry.id, front: entry.word, back: entry.meaning, isCorrect: isCorrect))
     }
 
     // MARK: - Navigation
@@ -202,6 +210,7 @@ public final class VocabularyDrillViewModel {
         currentIndex = 0
         correctCount = 0
         wrongCount = 0
+        results = []
         isRevealed = false
         isAnswered = false
         selectedOption = nil
@@ -256,6 +265,10 @@ public final class VocabularyDrillViewModel {
         if distractors.count < 3 {
             distractors += otherLanguage.shuffled().prefix(3 - distractors.count)
         }
+        if distractors.count < 3 {
+            let taken = Set(distractors + [correctMeaning])
+            distractors += fillers.filter { !taken.contains($0) }.shuffled().prefix(3 - distractors.count)
+        }
         while distractors.count < 3 {
             distractors.append("—")
         }
@@ -295,4 +308,12 @@ public final class VocabularyDrillViewModel {
         return false
     }
 
+}
+
+enum DrillFillers {
+    /// Everyday meanings from the bundle, in the learner's language.
+    static func load() async -> [String] {
+        let words = await BundledContent.makeRepository()?.vocabularyByLevel(.n5) ?? []
+        return Array(Set(words.map(\.meaning).filter { !$0.isEmpty }))
+    }
 }

@@ -1,222 +1,96 @@
-import SwiftUI
 import IkeruCore
+import SwiftUI
 
-// MARK: - VocabularyFlashcardView
-
-/// Tap-to-reveal flashcard drill for personal dictionary words.
+/// One word at a time: recall it, turn the card, say how well it came.
 struct VocabularyFlashcardView: View {
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State var viewModel: VocabularyDrillViewModel
+    /// Where « Done » leads; back one screen when nothing is said.
+    var onFinished: (() -> Void)?
     @State private var feedbackTrigger: Int = 0
     @State private var errorTrigger: Int = 0
 
     var body: some View {
         ZStack {
             IkeruScreenBackground()
-
             if viewModel.sessionEnded {
-                drillSummary
-                    .transition(.opacity)
+                DrillSummary(
+                    results: viewModel.results,
+                    duration: Date().timeIntervalSince(viewModel.startedAt),
+                    onContinue: { if let onFinished { onFinished() } else { dismiss() } },
+                    onRestart: { viewModel.restart() }
+                )
             } else {
                 content
             }
         }
-        .navigationBarTitleDisplayMode(.inline)
-        .navigationTitle("Flashcard")
-        .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                Button { dismiss() } label: {
-                    Image(systemName: "xmark")
-                        .foregroundStyle(Color.ikeruTextSecondary)
-                }
-            }
-        }
+        .drillChrome("Study.Words", dismiss: dismiss)
         .sensoryFeedback(.success, trigger: feedbackTrigger)
         .sensoryFeedback(.error, trigger: errorTrigger)
-        .animation(.spring(response: 0.4, dampingFraction: 0.85), value: viewModel.isRevealed)
-        .animation(.spring(response: 0.4, dampingFraction: 0.85), value: viewModel.currentIndex)
-        .animation(.easeInOut(duration: 0.25), value: viewModel.sessionEnded)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: viewModel.isRevealed)
     }
 
-    // MARK: - Content
-
-    @ViewBuilder
     private var content: some View {
-        VStack(spacing: 0) {
-            topBar
-            Spacer(minLength: 0)
-            cardArea
-            Spacer(minLength: 0)
-            if viewModel.isRevealed {
-                gradeButtons
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
-            } else {
-                revealCallToAction
-                    .transition(.opacity)
+        VStack(spacing: IkeruTheme.Spacing.md) {
+            DrillProgress(index: viewModel.currentIndex, total: viewModel.queue.count)
+                .padding(.top, IkeruTheme.Spacing.sm)
+            if let entry = viewModel.currentEntry {
+                card(entry).id(entry.id)
             }
-            sessionFooter
+            if viewModel.isRevealed {
+                GradeButtonsView(onGrade: grade, predictedIntervals: viewModel.predictedIntervals)
+            } else {
+                Button { viewModel.reveal() } label: {
+                    Text("Drill.Cards.Reveal").frame(maxWidth: .infinity)
+                }
+                .ikeruButtonStyle(.primary)
+            }
         }
         .padding(.horizontal, IkeruTheme.Spacing.lg)
-        .padding(.bottom, 88)
+        .ikeruTabBarClearance()
     }
 
-    // MARK: - Top Bar
-
-    private var topBar: some View {
-        HStack {
-            Text("\(viewModel.currentIndex + 1) / \(viewModel.queue.count)")
-                .font(.ikeruCaption)
-                .foregroundStyle(Color.ikeruTextSecondary)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .background {
-                    Rectangle()
-                        .fill(Color.ikeruSurface)
-                        .overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.5), lineWidth: 0.5) }
-                }
-            Spacer()
-            Text("VOCABULARY")
-                .font(.ikeruMicro)
-                .ikeruTracking(.micro)
-                .foregroundStyle(Color.ikeruPrimaryAccent)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .background {
-                    Rectangle()
-                        .fill(Color.ikeruPrimaryAccent.opacity(0.10))
-                        .overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.4), lineWidth: 0.5) }
-                }
-        }
-        .padding(.top, IkeruTheme.Spacing.sm)
-    }
-
-    // MARK: - Card Area
-
-    @ViewBuilder
-    private var cardArea: some View {
-        if let entry = viewModel.currentEntry {
-            VStack(spacing: IkeruTheme.Spacing.lg) {
-                Text(entry.word)
-                    .font(.system(
-                        size: viewModel.isRevealed ? 72 : 96,
-                        weight: .regular,
-                        design: .serif
-                    ))
-                    .foregroundStyle(Color.ikeruTextPrimary)
-                    .contentTransition(.numericText())
-
-                if viewModel.isRevealed {
-                    VStack(spacing: IkeruTheme.Spacing.sm) {
-                        Text(entry.reading)
-                            .ikeruScaledFont(28, weight: .medium, design: .rounded, relativeTo: .title2)
-                            .foregroundStyle(Color.ikeruPrimaryAccent)
-
-                        Text(entry.meaning)
-                            .font(.ikeruBody)
-                            .foregroundStyle(Color.ikeruTextSecondary)
+    private func card(_ entry: VocabularyEntryDTO) -> some View {
+        GeometryReader { room in
+            ScrollView {
+                VStack(spacing: IkeruTheme.Spacing.md) {
+                    InkCharacter(text: entry.word, size: 84, grain: 1.5)
+                        .accessibilityHidden(false)
+                        .accessibilityLabel(Text(verbatim: entry.word))
+                    if viewModel.isRevealed {
+                        VStack(spacing: 6) {
+                            if entry.reading != entry.word {
+                                Text(verbatim: entry.reading)
+                                    .font(.ikeruHeading3)
+                                    .foregroundStyle(Color.ikeruPrimaryAccent)
+                            }
+                            Text(verbatim: Gloss.bare(entry.meaning))
+                                .font(.ikeruHeading2)
+                                .foregroundStyle(Color.ikeruTextPrimary)
+                            ListenButton(text: entry.reading, diameter: 44)
+                                .padding(.top, 6)
+                        }
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
                     }
-                    .transition(.opacity.combined(with: .scale))
                 }
+                .padding(IkeruTheme.Spacing.lg)
+                .frame(maxWidth: .infinity, minHeight: room.size.height)
+                .contentShape(Rectangle())
+                .onTapGesture { viewModel.reveal() }
             }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, IkeruTheme.Spacing.xl)
-            .contentShape(Rectangle())
-            .onTapGesture {
-                if !viewModel.isRevealed {
-                    viewModel.reveal()
-                }
-            }
+            .scrollBounceBehavior(.basedOnSize)
+            .scrollIndicators(.hidden)
         }
+        .sheetSurface()
     }
 
-    // MARK: - Reveal CTA
-
-    private var revealCallToAction: some View {
-        VStack(spacing: IkeruTheme.Spacing.sm) {
-            Text("Tap to reveal")
-                .font(.ikeruCaption)
-                .foregroundStyle(Color.ikeruTextTertiary)
-            Button {
-                viewModel.reveal()
-            } label: {
-                Text("Show answer")
-                    .frame(maxWidth: .infinity)
-            }
-            .ikeruButtonStyle(.primary)
+    private func grade(_ grade: Grade) {
+        Task {
+            if grade == .again { errorTrigger &+= 1 } else { feedbackTrigger &+= 1 }
+            await viewModel.grade(grade)
         }
-    }
-
-    // MARK: - Grade Buttons
-
-    private var gradeButtons: some View {
-        HStack(spacing: 8) {
-            gradeButton(.again, label: "Again", tint: Color.ikeruDanger)
-            gradeButton(.hard, label: "Hard", tint: TatamiTokens.goldDim)
-            gradeButton(.good, label: "Good", tint: Color.ikeruPrimaryAccent)
-            gradeButton(.easy, label: "Easy", tint: Color.ikeruPrimaryAccent)
-        }
-        .padding(.top, IkeruTheme.Spacing.md)
-    }
-
-    @ViewBuilder
-    private func gradeButton(_ grade: Grade, label: LocalizedStringKey, tint: Color) -> some View {
-        Button {
-            Task {
-                if grade == .again {
-                    errorTrigger &+= 1
-                } else {
-                    feedbackTrigger &+= 1
-                }
-                await viewModel.grade(grade)
-            }
-        } label: {
-            VStack(spacing: 4) {
-                Text(label)
-                    .ikeruScaledFont(13, weight: .semibold, relativeTo: .caption)
-                    .foregroundStyle(Color.ikeruTextPrimary)
-                Text(viewModel.predictedIntervals[grade] ?? "—")
-                    .ikeruScaledFont(11, weight: .regular, relativeTo: .caption2)
-                    .foregroundStyle(Color.ikeruTextSecondary)
-            }
-            .frame(maxWidth: .infinity, minHeight: 64)
-            .background {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.ikeruSurface)
-                    Rectangle().fill(tint.opacity(0.14))
-                }
-            }
-            .overlay {
-                RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(tint.opacity(0.5), lineWidth: 0.8)
-            }
-        }
-        .buttonStyle(.plain)
-    }
-
-    // MARK: - Session Footer
-
-    private var sessionFooter: some View {
-        HStack(spacing: 6) {
-            Image(systemName: "checkmark.seal.fill")
-                .font(.system(size: 11))
-                .foregroundStyle(Color.ikeruPrimaryAccent)
-            Text("\(viewModel.correctCount) correct · \(viewModel.wrongCount) missed")
-                .font(.ikeruMicro)
-                .ikeruTracking(.micro)
-                .foregroundStyle(Color.ikeruTextTertiary)
-        }
-        .padding(.top, IkeruTheme.Spacing.sm)
-    }
-
-    // MARK: - Summary
-
-    private var drillSummary: some View {
-        VocabularyDrillSummary(
-            correct: viewModel.correctCount,
-            wrong: viewModel.wrongCount,
-            duration: Date().timeIntervalSince(viewModel.startedAt),
-            onContinue: { dismiss() },
-            onRestart: { viewModel.restart() }
-        )
     }
 }

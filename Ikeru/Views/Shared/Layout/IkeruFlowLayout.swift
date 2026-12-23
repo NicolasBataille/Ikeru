@@ -77,7 +77,7 @@ struct IkeruFlowLayout: Layout {
             positions.append(CGPoint(x: currentX, y: currentY))
             currentX += size.width + spacing
             lineHeight = max(lineHeight, size.height)
-            totalWidth = max(totalWidth, currentX)
+            totalWidth = max(totalWidth, currentX - spacing)
         }
 
         return LayoutResult(

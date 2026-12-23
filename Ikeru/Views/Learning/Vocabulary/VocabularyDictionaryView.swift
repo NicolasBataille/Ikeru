@@ -2,535 +2,407 @@ import SwiftUI
 import SwiftData
 import IkeruCore
 
-// MARK: - VocabularyDictionaryView
-
-/// Personal vocabulary dictionary showing all saved words with mastery badges,
-/// encounter counts, and access to vocabulary drills.
+/// Every word the learner has met, printed as firmly as they know it, sorted
+/// by what is worth doing about it.
 struct VocabularyDictionaryView: View {
+
+    /// Opens a session made of words. `nil` where no session can be started.
+    var onReviewInSession: (() -> Void)?
 
     @Environment(\.modelContext) private var modelContext
     @Environment(\.locale) private var locale
     @State private var viewModel: VocabularyDictionaryViewModel?
-    @State private var selectedEntry: VocabularyEntryDTO?
-    @State private var showAddWord = false
+    @State private var opened: WordItem?
+    @State private var isAdding = false
+    @State private var isDrilling = false
 
     var body: some View {
         ZStack {
             IkeruScreenBackground()
-
             if let vm = viewModel, vm.hasLoaded {
-                if vm.entries.isEmpty {
-                    emptyState
-                } else {
-                    dictionaryContent(vm)
-                }
+                if vm.words.isEmpty { emptyShelf(vm) } else { lexicon(vm) }
             }
         }
         .navigationBarTitleDisplayMode(.inline)
-        .navigationTitle("Vocabulary")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button { showAddWord = true } label: {
-                    Image(systemName: "plus")
-                        .foregroundStyle(Color.ikeruPrimaryAccent)
-                }
-                .accessibilityLabel("Vocabulary.Add")
+                Button { isAdding = true } label: { Image(systemName: "plus") }
+                    .accessibilityLabel("Vocabulary.Add")
+                    .accessibilityIdentifier("words.add")
             }
         }
-        .task {
-            initializeViewModel()
-            await viewModel?.loadData()
-        }
-        .onAppear {
-            if viewModel != nil {
-                Task { await viewModel?.loadData() }
-            }
-        }
-        // OBS2-041 : l'onglet garde sa pile pendant un détour par Réglages ;
-        // sans ceci, la bascule de langue laisse les gloses dans l'ancienne
-        // langue jusqu'à ce que la vue soit recréée.
-        .onChange(of: locale) { _, newLocale in
-            viewModel?.glossLocale = newLocale
-            Task { await viewModel?.loadData() }
-        }
-        // Per-profile since IkeruSchemaV6 — see `ExploreView` for why a
-        // profile switch must reload a still-mounted list.
+        // Coming back from a drill is when the list has changed.
+        .onAppear { Task { await load() } }
+        // The tab keeps its stack while the learner changes the language in
+        // Settings: without this the glosses stay in the previous one.
+        .onChange(of: locale) { Task { await load() } }
+        // Per-profile since IkeruSchemaV6: see `ExploreView`.
         .onReceive(NotificationCenter.default.publisher(for: .ikeruActiveProfileDidChange)) { _ in
-            Task { await viewModel?.loadData() }
+            Task { await load() }
         }
-        .sheet(item: $selectedEntry) { entry in
-            VocabularyEntryDetailView(
-                entryId: entry.id,
-                modelContainer: modelContext.container
-            ) {
-                Task { await viewModel?.loadData() }
+        .navigationDestination(isPresented: $isDrilling) {
+            VocabularyDrillModeSelector(modelContainer: modelContext.container) { isDrilling = false }
+        }
+        .sheet(item: $opened) { item in
+            if let entryID = item.entryID {
+                VocabularyEntryDetailView(entryId: entryID, modelContainer: modelContext.container) {
+                    Task { await load() }
+                }
+            } else {
+                SessionWordSheet(item: item)
             }
         }
-        .sheet(isPresented: $showAddWord) {
+        .sheet(isPresented: $isAdding) {
             VocabularyWordFormView(modelContainer: modelContext.container) {
-                Task { await viewModel?.loadData() }
+                Task { await load() }
             }
         }
     }
 
-    // MARK: - Empty State
+    private func load() async {
+        if viewModel == nil { viewModel = VocabularyDictionaryViewModel(modelContainer: modelContext.container) }
+        viewModel?.glossLocale = locale
+        await viewModel?.loadData()
+    }
 
-    private var emptyState: some View {
-        VStack(spacing: IkeruTheme.Spacing.lg) {
-            Image(systemName: "book.closed")
-                .font(.system(size: 48, weight: .ultraLight))
-                .foregroundStyle(Color.ikeruTextTertiary)
+    // MARK: - The list
 
-            VStack(spacing: IkeruTheme.Spacing.sm) {
-                Text("No words yet")
-                    .font(.ikeruHeading2)
-                    .foregroundStyle(Color.ikeruTextPrimary)
-
-                // Honest copy: words flow in from Sakura chat, but that needs an
-                // AI provider — so we always offer a manual path too, otherwise
-                // an offline learner is dead-ended with no way to add a word.
-                Text("Vocabulary.Empty.Body")
-                    .font(.ikeruCaption)
-                    .foregroundStyle(Color.ikeruTextSecondary)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, IkeruTheme.Spacing.xl)
-            }
-
-            Button { showAddWord = true } label: {
-                HStack(spacing: 6) {
-                    Image(systemName: "plus")
-                        .font(.system(size: 13, weight: .semibold))
-                    Text("Vocabulary.Add")
-                        .font(.ikeruCaption)
+    private func lexicon(_ vm: VocabularyDictionaryViewModel) -> some View {
+        VStack(spacing: 0) {
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    header(vm)
+                    ForEach(vm.sections) { section in
+                        if let shelf = section.shelf { sectionTitle(shelf, count: section.words.count) }
+                        ForEach(section.words, id: \.rowID) { item in
+                            WordRow(item: item) { opened = item }
+                            if item.id != section.words.last?.id { IkeruDivider() }
+                        }
+                    }
+                    if vm.sections.isEmpty {
+                        Text("Words.NoMatch \(vm.searchText)")
+                            .font(.ikeruBodyLarge)
+                            .foregroundStyle(Color.ikeruTextSecondary)
+                            .padding(.top, IkeruTheme.Spacing.lg)
+                    }
                 }
-                .foregroundStyle(Color.ikeruPrimaryAccent)
-                .padding(.horizontal, 18)
-                .padding(.vertical, 10)
-                .background(Rectangle().fill(Color.ikeruPrimaryAccent.opacity(0.10)))
-                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.5), lineWidth: 1))
+                .padding(.horizontal, IkeruTheme.Spacing.lg)
+                .padding(.bottom, hasAction(vm) ? IkeruTheme.Spacing.lg : 120)
             }
-            .buttonStyle(.plain)
+            .scrollDismissesKeyboard(.interactively)
+            if hasAction(vm) { actionBar(vm) }
         }
     }
 
-    // MARK: - Content
-
-    @ViewBuilder
-    private func dictionaryContent(_ vm: VocabularyDictionaryViewModel) -> some View {
-        ScrollView {
-            VStack(spacing: IkeruTheme.Spacing.md) {
-                headerSection(vm)
-                searchBar(vm)
-                filterChips(vm)
-
-                if vm.dueCount > 0 {
-                    drillBanner(vm)
-                }
-
-                wordList(vm)
-
-                Spacer(minLength: 200)
-            }
-            .padding(.horizontal, IkeruTheme.Spacing.md)
-            .padding(.top, IkeruTheme.Spacing.md)
-        }
-    }
-
-    // MARK: - Header
-
-    private func headerSection(_ vm: VocabularyDictionaryViewModel) -> some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("MY DICTIONARY")
-                    .font(.ikeruMicro)
-                    .ikeruTracking(.micro)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .foregroundStyle(Color.ikeruTextTertiary)
-                Text("\(vm.totalCount) words")
-                    .font(.ikeruHeading2)
+    private func header(_ vm: VocabularyDictionaryViewModel) -> some View {
+        VStack(alignment: .leading, spacing: IkeruTheme.Spacing.md) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Study.Words")
+                    .font(.ikeruHeading1)
                     .foregroundStyle(Color.ikeruTextPrimary)
-            }
-            Spacer()
-            sortMenu(vm)
-        }
-    }
-
-    // MARK: - Sort
-
-    private func sortMenu(_ vm: VocabularyDictionaryViewModel) -> some View {
-        Menu {
-            ForEach(VocabSortOrder.allCases) { order in
-                Button {
-                    vm.sortOrder = order
-                } label: {
+                    .accessibilityAddTraits(.isHeader)
+                ViewThatFits(in: .horizontal) {
                     HStack {
-                        Text(order.label)
-                        if vm.sortOrder == order {
-                            Image(systemName: "checkmark")
-                        }
+                        count(vm)
+                        Spacer(minLength: IkeruTheme.Spacing.sm)
+                        orderMenu(vm)
+                    }
+                    VStack(alignment: .leading, spacing: 0) {
+                        count(vm)
+                        orderMenu(vm)
                     }
                 }
             }
-        } label: {
-            HStack(spacing: 4) {
-                Image(systemName: "arrow.up.arrow.down")
-                    .font(.system(size: 11))
-                Text(vm.sortOrder.label)
-                    .font(.ikeruCaption)
-            }
-            .foregroundStyle(Color.ikeruPrimaryAccent)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 6)
-            .background {
-                Rectangle()
-                    .fill(Color.ikeruPrimaryAccent.opacity(0.10))
-                    .overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.4), lineWidth: 0.5) }
-            }
+            SearchField(text: Binding(get: { vm.searchText }, set: { vm.searchText = $0 }))
         }
+        .padding(.bottom, IkeruTheme.Spacing.sm)
     }
 
-    // MARK: - Search
-
-    private func searchBar(_ vm: VocabularyDictionaryViewModel) -> some View {
-        HStack(spacing: IkeruTheme.Spacing.sm) {
-            Image(systemName: "magnifyingglass")
-                .foregroundStyle(Color.ikeruTextTertiary)
-            TextField("Search words...", text: Binding(
-                get: { vm.searchText },
-                set: { vm.searchText = $0 }
-            ))
+    private func count(_ vm: VocabularyDictionaryViewModel) -> some View {
+        let label: LocalizedStringKey = "Study.Words.Count \(vm.words.count)"
+        return Text(label)
             .font(.ikeruBody)
-            .foregroundStyle(Color.ikeruTextPrimary)
-            .autocorrectionDisabled()
+            .foregroundStyle(Color.ikeruTextSecondary)
+    }
 
-            if !vm.searchText.isEmpty {
-                Button {
-                    vm.searchText = ""
-                } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .foregroundStyle(Color.ikeruTextTertiary)
+    private func orderMenu(_ vm: VocabularyDictionaryViewModel) -> some View {
+        Menu {
+            Picker("Words.Order", selection: Binding(get: { vm.order }, set: { vm.order = $0 })) {
+                ForEach(WordOrder.allCases) { Text($0.title).tag($0) }
+            }
+        } label: {
+            HStack(spacing: 5) {
+                Text(vm.order.title)
+                Image(systemName: "chevron.down").font(.system(size: 11, weight: .semibold))
+            }
+            .font(.ikeruBody)
+            .foregroundStyle(Color.ikeruPrimaryAccent)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .accessibilityIdentifier("words.order")
+    }
+
+    private func sectionTitle(_ shelf: WordShelf, count: Int) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(shelf.title)
+                .font(.ikeruHeading3)
+                .foregroundStyle(Color.ikeruTextPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: IkeruTheme.Spacing.sm)
+            Text(verbatim: "\(count)")
+                .font(.ikeruStats)
+                .foregroundStyle(Color.ikeruTextSecondary)
+        }
+        .padding(.top, IkeruTheme.Spacing.lg)
+        .padding(.bottom, 4)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+
+    // MARK: - The action
+
+    private func hasAction(_ vm: VocabularyDictionaryViewModel) -> Bool {
+        !vm.entries.isEmpty || (vm.dueInSession > 0 && onReviewInSession != nil)
+    }
+
+    /// Saved words have their own drill; the others come back in a session.
+    private func actionBar(_ vm: VocabularyDictionaryViewModel) -> some View {
+        VStack(spacing: 2) {
+            if !vm.entries.isEmpty {
+                Button { isDrilling = true } label: {
+                    Text(reviewLabel(vm))
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
                 }
+                .ikeruButtonStyle(.primary)
+                .accessibilityIdentifier("words.review")
+            }
+            if vm.dueInSession > 0, let onReviewInSession {
+                Button(action: onReviewInSession) {
+                    Text("Words.ReviewInSession")
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
+                }
+                .ikeruButtonStyle(vm.entries.isEmpty ? .primary : .ghost)
+                .accessibilityIdentifier("words.session")
             }
         }
-        .padding(IkeruTheme.Spacing.sm)
-        .background {
-            Rectangle()
-                .fill(Color.ikeruTextPrimary.opacity(0.06))
-                .overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.3), lineWidth: 0.5) }
-        }
+        .padding(.horizontal, IkeruTheme.Spacing.lg)
+        .padding(.vertical, IkeruTheme.Spacing.sm)
+        .ikeruTabBarClearance()
+        .background(Color.ikeruBackground.ignoresSafeArea(edges: .bottom))
+        .overlay(alignment: .top) { IkeruDivider() }
     }
 
-    // MARK: - Filter Chips
-
-    private func filterChips(_ vm: VocabularyDictionaryViewModel) -> some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: IkeruTheme.Spacing.xs) {
-                ForEach(VocabMasteryFilter.allCases) { filter in
-                    filterChip(filter, vm: vm)
-                }
-            }
-        }
+    private func reviewLabel(_ vm: VocabularyDictionaryViewModel) -> LocalizedStringKey {
+        guard vm.dueCount > 0 else { return "Study.Words.Practise \(vm.entries.count)" }
+        // Nothing to review in a word never seen: it is practised.
+        return vm.isDueAllNew ? "Study.Words.Practise \(vm.dueCount)" : "Study.Words.Review \(vm.dueCount)"
     }
 
-    private func filterChip(_ filter: VocabMasteryFilter, vm: VocabularyDictionaryViewModel) -> some View {
-        let isSelected = vm.masteryFilter == filter
-        return Button {
-            vm.masteryFilter = filter
-        } label: {
-            Text(filter.label)
-                .font(.ikeruCaption)
-                .foregroundStyle(isSelected ? Color.ikeruBackground : Color.ikeruTextPrimary)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .background {
-                    Rectangle()
-                        .fill(isSelected ? Color.ikeruPrimaryAccent : Color.ikeruTextPrimary.opacity(0.08))
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(
-                                isSelected ? Color.ikeruPrimaryAccent : TatamiTokens.goldDim.opacity(0.4),
-                                lineWidth: 0.5
-                            )
-                        }
-                }
-        }
-        .buttonStyle(.plain)
-    }
+    // MARK: - Nothing yet
 
-    // MARK: - Drill Banner
-
-    private func drillBanner(_ vm: VocabularyDictionaryViewModel) -> some View {
-        NavigationLink {
-            VocabularyDrillModeSelector(modelContainer: modelContext.container)
-        } label: {
-            HStack(spacing: IkeruTheme.Spacing.md) {
-                Image(systemName: "bolt.fill")
-                    .font(.system(size: 16, weight: .light))
-                    .foregroundStyle(Color.ikeruPrimaryAccent)
-                    .frame(width: 38, height: 38)
-                    .background {
-                        Rectangle()
-                            .fill(Color.ikeruPrimaryAccent.opacity(0.12))
-                            .overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.4), lineWidth: 0.5) }
-                    }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Drill Due Words")
-                        .font(.ikeruHeading3)
+    private func emptyShelf(_ vm: VocabularyDictionaryViewModel) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: IkeruTheme.Spacing.lg) {
+                VStack(alignment: .leading, spacing: IkeruTheme.Spacing.sm) {
+                    Text("Words.Empty.Title")
+                        .font(.ikeruHeading1)
                         .foregroundStyle(Color.ikeruTextPrimary)
-                    Text("\(vm.dueCount) words ready for review")
-                        .font(.ikeruCaption)
+                        .accessibilityAddTraits(.isHeader)
+                    Text("Words.Empty.Body")
+                        .font(.ikeruBodyLarge)
                         .foregroundStyle(Color.ikeruTextSecondary)
                 }
-                Spacer()
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(Color.ikeruTextTertiary)
-            }
-            .tatamiRoom(.standard)
-        }
-        .buttonStyle(.plain)
-    }
-
-    // MARK: - Word List
-
-    @ViewBuilder
-    private func wordList(_ vm: VocabularyDictionaryViewModel) -> some View {
-        LazyVStack(spacing: IkeruTheme.Spacing.sm) {
-            ForEach(vm.filteredEntries) { entry in
-                wordRow(entry)
-            }
-        }
-    }
-
-    private func wordRow(_ entry: VocabularyEntryDTO) -> some View {
-        Button {
-            selectedEntry = entry
-        } label: {
-            HStack(spacing: IkeruTheme.Spacing.md) {
-                // Mastery badge
-                Text(entry.mastery.emoji)
-                    .font(.system(size: 20))
-                    .frame(width: 32)
-
-                // Word info
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: IkeruTheme.Spacing.xs) {
-                        Text(entry.word)
-                            .font(.ikeruHeading3)
-                            .foregroundStyle(Color.ikeruTextPrimary)
-                        Text(entry.reading)
-                            .font(.ikeruCaption)
-                            .foregroundStyle(Color.ikeruPrimaryAccent)
-                    }
-                    Text(entry.meaning)
-                        .font(.ikeruCaption)
-                        .foregroundStyle(Color.ikeruTextSecondary)
-                        .lineLimit(1)
+                .fixedSize(horizontal: false, vertical: true)
+                VStack(spacing: 0) {
+                    ShelfPrint(motif: .books([])).frame(height: 84)
+                    ShelfPlank().padding(.horizontal, -IkeruTheme.Spacing.lg)
                 }
-
-                Spacer()
-
-                // Stats
-                VStack(alignment: .trailing, spacing: 2) {
-                    if let level = entry.jlptLevel {
-                        Text(level.displayLabel)
-                            .ikeruScaledFont(10, weight: .semibold, relativeTo: .caption2)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                            .foregroundStyle(Color.ikeruPrimaryAccent)
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
-                            .background {
-                                Rectangle()
-                                    .fill(Color.ikeruPrimaryAccent.opacity(0.12))
-                                    .overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.4), lineWidth: 0.5) }
+                if !vm.starters.isEmpty {
+                    WordSection("Words.Empty.Starters") {
+                        VStack(spacing: 0) {
+                            ForEach(vm.starters) { word in
+                                if word != vm.starters.first { IkeruDivider() }
+                                StarterRow(word: word) { Task { await vm.keep(word) } }
                             }
+                        }
+                        .sheetSurface()
                     }
-
-                    HStack(spacing: 4) {
-                        Image(systemName: "eye")
-                            .font(.system(size: 9))
-                        Text("\(entry.encounterCount)")
-                            .font(.system(size: 11, design: .monospaced))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
+                }
+                VStack(spacing: IkeruTheme.Spacing.xs) {
+                    Button { isAdding = true } label: {
+                        Text("Words.Empty.Add").frame(maxWidth: .infinity)
                     }
-                    .foregroundStyle(Color.ikeruTextTertiary)
+                    .ikeruButtonStyle(.primary)
+                    NavigationLink { TextImportFlowView() } label: {
+                        Text("Words.Empty.Text").frame(maxWidth: .infinity)
+                    }
+                    .ikeruButtonStyle(.ghost)
                 }
             }
-            .padding(IkeruTheme.Spacing.md)
-            .background {
-                Rectangle()
-                    .fill(Color.ikeruTextPrimary.opacity(0.04))
-                    .overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.18), lineWidth: 0.5) }
-            }
+            .padding(.horizontal, IkeruTheme.Spacing.lg)
+            .padding(.bottom, 120)
         }
-        .buttonStyle(.plain)
-    }
-
-    // MARK: - Helpers
-
-    private func initializeViewModel() {
-        guard viewModel == nil else { return }
-        let created = VocabularyDictionaryViewModel(modelContainer: modelContext.container)
-        created.glossLocale = locale
-        viewModel = created
     }
 }
 
-// MARK: - VocabularyWordFormView
+// MARK: - Rows
 
-/// Saisie manuelle d'un mot — création ET correction (OBS2-007/013).
-///
-/// `editing` non nil bascule la feuille en mode correction : mêmes champs,
-/// mêmes règles de validation, `updateEntry` au lieu d'`addEntry`. Un seul
-/// formulaire pour les deux, parce que deux formulaires divergent toujours —
-/// et c'est justement l'absence de chemin de correction qui laissait vivre des
-/// entrées inétudiables.
-struct VocabularyWordFormView: View {
+/// A word in its ink, what it means, and its sound one touch away.
+private struct WordRow: View {
+    let item: WordItem
+    let onOpen: () -> Void
 
-    let modelContainer: ModelContainer
-    var editing: VocabularyEntryDTO? = nil
-    let onSaved: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .body) private var glyphSize: CGFloat = 36
+
+    var body: some View {
+        let memory = item.memory(at: Date())
+        HStack(spacing: 8) {
+            Button(action: onOpen) {
+                VStack(alignment: .leading, spacing: 5) {
+                    InkCharacter(
+                        text: item.word, size: min(glyphSize, 60),
+                        // However faded, a word in a list has to be read: it
+                        // keeps a third of its ink, and the grains it lost
+                        // stay, pale.
+                        strength: memory.isMet ? 0.35 + 0.65 * memory.strength : 0,
+                        ghost: memory.isMet ? 0.75 : 0.9, grain: 1
+                    )
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    line
+                        .multilineTextAlignment(.leading)
+                        .lineLimit(typeSize.isAccessibilitySize ? 4 : 2)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.vertical, 12)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .ignore)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityLabel(Text(verbatim: "\(item.word), \(Gloss.bare(item.meaning))"))
+            .accessibilityIdentifier("words.row")
+            ListenButton(text: item.reading.isEmpty ? item.word : item.reading, diameter: 38)
+        }
+    }
+
+    private var line: some View {
+        var meaning = AttributedString(Gloss.bare(item.meaning))
+        meaning.foregroundColor = Color.ikeruTextPrimary
+        guard !item.reading.isEmpty, item.reading != item.word else { return Text(meaning).font(.ikeruBody) }
+        // In large text the two would break in the middle of the meaning.
+        var reading = AttributedString(item.reading + (typeSize.isAccessibilitySize ? "\n" : "\u{2002}"))
+        reading.foregroundColor = Color.ikeruTextSecondary
+        return Text(reading + meaning).font(.ikeruBody)
+    }
+}
+
+private struct StarterRow: View {
+    let word: Vocabulary
+    let onKeep: () -> Void
+
+    @ScaledMetric(relativeTo: .body) private var glyphSize: CGFloat = 36
+
+    var body: some View {
+        HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 4) {
+                InkCharacter(text: word.word, size: min(glyphSize, 60), grain: 1)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text(verbatim: (word.reading == word.word ? "" : word.reading + "\u{2002}") + Gloss.bare(word.meaning))
+                    .font(.ikeruBody)
+                    .foregroundStyle(Color.ikeruTextSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: "\(word.word), \(word.meaning)"))
+            ListenButton(text: word.reading, diameter: 38)
+            Button(action: onKeep) {
+                Image(systemName: "plus")
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(Color.ikeruPrimaryAccent)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("Words.Keep \(word.word)"))
+            .accessibilityIdentifier("words.keep")
+        }
+        .padding(.leading, 16)
+        .padding(.trailing, 6)
+        .padding(.vertical, 12)
+    }
+}
+
+private struct SearchField: View {
+    @Binding var text: String
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "magnifyingglass")
+                .foregroundStyle(Color.ikeruTextSecondary)
+                .accessibilityHidden(true)
+            TextField("Words.Search", text: $text, prompt: Text("Words.Search").foregroundStyle(Color.ikeruTextSecondary))
+                .font(.ikeruBodyLarge)
+                .foregroundStyle(Color.ikeruTextPrimary)
+                .autocorrectionDisabled()
+                .textInputAutocapitalization(.never)
+                .submitLabel(.search)
+                .accessibilityIdentifier("words.search")
+            if !text.isEmpty {
+                Button { text = "" } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundStyle(Color.ikeruTextSecondary)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Words.Search.Clear")
+            }
+        }
+        .padding(.leading, 14)
+        .padding(.trailing, text.isEmpty ? 14 : 2)
+        .frame(minHeight: 46)
+        .background(Color.ikeruSunken, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+}
+
+/// A word that only lives in sessions: nothing to edit, everything to see.
+private struct SessionWordSheet: View {
+    let item: WordItem
 
     @Environment(\.dismiss) private var dismiss
-    @State private var word = ""
-    @State private var reading = ""
-    @State private var meaning = ""
-    @State private var isSaving = false
-    @State private var didPrefill = false
-
-    private var trimmedWord: String { word.trimmingCharacters(in: .whitespacesAndNewlines) }
-    private var trimmedReading: String { reading.trimmingCharacters(in: .whitespacesAndNewlines) }
-    private var trimmedMeaning: String { meaning.trimmingCharacters(in: .whitespacesAndNewlines) }
-
-    /// Vrai quand le mot contient au moins un kanji. Un mot tout en kana EST sa
-    /// propre lecture — lui réclamer une lecture séparée serait du bruit.
-    private var needsExplicitReading: Bool {
-        trimmedWord.unicodeScalars.contains { scalar in
-            (0x4E00...0x9FFF).contains(scalar.value)   // idéogrammes unifiés
-                || (0x3400...0x4DBF).contains(scalar.value)  // extension A
-        }
-    }
-
-    /// Ce qui manque encore, ou `nil` si l'entrée est étudiable (OBS2-007/013).
-    ///
-    /// Seul le MOT était requis. On pouvait donc enregistrer une entrée sans
-    /// sens et sans lecture — une carte que le SRS sert ensuite et que personne
-    /// ne peut réviser : le quiz de vocabulaire n'a aucune bonne réponse à
-    /// afficher et dégénère en deux cases dont une vide. Et rien ne permet de
-    /// la réparer après coup.
-    ///
-    /// La règle est minimale et pédagogique : il faut de quoi POSER la question
-    /// (le mot), de quoi y RÉPONDRE (le sens), et de quoi la LIRE (la lecture,
-    /// seulement si le mot porte un kanji).
-    private var missingRequirement: LocalizedStringKey? {
-        if trimmedWord.isEmpty { return "Vocabulary.Validation.WordRequired" }
-        if trimmedMeaning.isEmpty { return "Vocabulary.Validation.MeaningRequired" }
-        if needsExplicitReading, trimmedReading.isEmpty {
-            return "Vocabulary.Validation.ReadingRequired"
-        }
-        return nil
-    }
-
-    private var canSave: Bool {
-        missingRequirement == nil && !isSaving
-    }
+    @State private var details = WordDetails()
 
     var body: some View {
         NavigationStack {
-            ZStack {
-                IkeruScreenBackground()
-                ScrollView {
-                    VStack(alignment: .leading, spacing: IkeruTheme.Spacing.lg) {
-                        field("Vocabulary.Field.Word", jp: "\u{8A00}\u{8449}", text: $word)
-                        field("Vocabulary.Field.Reading", jp: "\u{8AAD}\u{307F}", text: $reading)
-                        field("Vocabulary.Field.Meaning", jp: "\u{610F}\u{5473}", text: $meaning)
-
-                        // Dire CE QUI manque, plutôt que de laisser un bouton
-                        // « Enregistrer » grisé sans explication : un contrôle
-                        // inerte et muet est une impasse.
-                        if let missingRequirement {
-                            Text(missingRequirement)
-                                .font(.ikeruCaption)
-                                .foregroundStyle(Color.ikeruTextTertiary)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                    }
-                    .padding(IkeruTheme.Spacing.lg)
-                }
+            ScrollView {
+                WordPage(
+                    word: item.word, reading: item.reading, meaning: item.meaning,
+                    state: item.state, dueDate: item.dueDate, details: details
+                )
             }
-            .navigationTitle(editing == nil ? "Vocabulary.Add" : "Vocabulary.Edit")
+            .background(IkeruScreenBackground())
             .navigationBarTitleDisplayMode(.inline)
-            // `.task`, pas `.onAppear` avec un garde muet : le préremplissage
-            // ne doit se faire qu'une fois, sinon une réévaluation du corps
-            // écraserait ce que l'utilisateur vient de taper.
-            .task {
-                guard !didPrefill, let editing else { return }
-                didPrefill = true
-                word = editing.word
-                reading = editing.reading
-                meaning = editing.meaning
-            }
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") { save() }
-                        .disabled(!canSave)
-                }
+                ToolbarItem(placement: .topBarLeading) { CloseButton { dismiss() } }
             }
+            .task { details = await WordDetails.load(word: item.word) }
         }
+        .presentationDetents([.large])
+        .presentationDragIndicator(.visible)
     }
+}
 
-    private func field(_ label: LocalizedStringKey, jp: String, text: Binding<String>) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 6) {
-                Text(jp)
-                    .font(.system(size: 13, weight: .regular, design: .serif))
-                    .foregroundStyle(Color.ikeruPrimaryAccent)
-                Text(label)
-                    .font(.ikeruCaption)
-                    .foregroundStyle(Color.ikeruTextSecondary)
-            }
-            TextField("", text: text)
-                .font(.ikeruBody)
-                .foregroundStyle(Color.ikeruTextPrimary)
-                .padding(IkeruTheme.Spacing.sm)
-                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.ikeruSurface))
-                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.5), lineWidth: 1))
-                .autocorrectionDisabled()
-        }
-    }
+struct CloseButton: View {
+    let action: () -> Void
 
-    private func save() {
-        // Même garde que `canSave` : le bouton peut être désactivé, `save()`
-        // reste appelable depuis un autre chemin.
-        guard missingRequirement == nil else { return }
-        isSaving = true
-        let finalWord = trimmedWord
-        let finalReading = trimmedReading
-        let finalMeaning = trimmedMeaning
-        Task {
-            let repo = VocabularyRepository(modelContainer: modelContainer)
-            if let editing {
-                await repo.updateEntry(
-                    id: editing.id,
-                    word: finalWord,
-                    reading: finalReading,
-                    meaning: finalMeaning
-                )
-            } else {
-                _ = await repo.addEntry(
-                    word: finalWord,
-                    reading: finalReading,
-                    meaning: finalMeaning,
-                    jlptLevel: nil
-                )
-            }
-            onSaved()
-            dismiss()
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "xmark").font(.system(size: 15, weight: .semibold))
         }
+        .accessibilityLabel("Close")
     }
 }

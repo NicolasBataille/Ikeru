@@ -2,10 +2,9 @@ import SwiftUI
 import SwiftData
 import IkeruCore
 
-// MARK: - KanaPoolSelectorView
-
-/// Screen where the user picks which kana groups to study, sees per-character
-/// and per-group mastery, and launches one of three drill modes.
+/// The syllabary as a table: every row the learner can study, each character as
+/// firmly as they know it. Touching a row adds it to the study set; the button
+/// below starts what that set needs most.
 struct KanaPoolSelectorView: View {
 
     @Environment(\.modelContext) private var modelContext
@@ -20,6 +19,7 @@ struct KanaPoolSelectorView: View {
     @State private var pendingSessionLabel: LocalizedStringKey?
     @State private var showDrill = false
     @State private var showDrillModesExplainer = false
+    @State private var script: KanaScript = .hiragana
 
     // MARK: Sequencing guard (chantier #24c)
 
@@ -33,30 +33,17 @@ struct KanaPoolSelectorView: View {
     /// nil (the default) preserves the normal Explore behaviour.
     var onStudySetConfirmed: (() -> Void)? = nil
 
-    private let columns: [GridItem] = [
-        GridItem(.flexible(), spacing: IkeruTheme.Spacing.sm),
-        GridItem(.flexible(), spacing: IkeruTheme.Spacing.sm)
-    ]
-
     var body: some View {
-        ZStack(alignment: .bottom) {
+        ZStack {
             IkeruScreenBackground()
-
             if let vm = viewModel {
-                content(vm)
-                bottomBar(vm)
-            }
-
-            // One-time Sakura explainer for the three drill modes — the
-            // bottom-bar buttons are three unexplained labels to a first-time
-            // visitor (owner request, device pass 2026-07-19). Étude context
-            // only: the first-run chooser sheet has a single confirm button.
-            if showDrillModesExplainer {
-                drillModesExplainerOverlay
-                    .zIndex(10)
-                    .transition(.opacity)
+                VStack(spacing: 0) {
+                    content(vm)
+                    bottomBar(vm)
+                }
             }
         }
+        .navigationBarTitleDisplayMode(.inline)
         // Masquee UNIQUEMENT pour le selecteur de premier lancement presente
         // depuis Home, qui est un passage oblige : en sortir sans choisir n'a
         // pas de sens. Depuis Etude c'est une navigation ordinaire, et la
@@ -75,7 +62,8 @@ struct KanaPoolSelectorView: View {
                     groups: pendingGroups,
                     cards: pendingCards,
                     characterFilter: pendingCharacterFilter,
-                    sessionLabel: pendingSessionLabel
+                    sessionLabel: pendingSessionLabel,
+                    onFinished: { showDrill = false }
                 )
             }
         }
@@ -86,9 +74,7 @@ struct KanaPoolSelectorView: View {
         ) {
             Button {
                 if let vm = viewModel {
-                    withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) {
-                        vm.applyPreset(.hiraganaBase)
-                    }
+                    apply(.hiraganaBase, to: vm)
                 }
                 pendingSequencingPreset = nil
             } label: {
@@ -96,9 +82,7 @@ struct KanaPoolSelectorView: View {
             }
             Button {
                 if let vm = viewModel, let preset = pendingSequencingPreset {
-                    withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) {
-                        vm.applyPreset(preset)
-                    }
+                    apply(preset, to: vm)
                 }
                 pendingSequencingPreset = nil
             } label: {
@@ -131,63 +115,21 @@ struct KanaPoolSelectorView: View {
         }
     }
 
-    private var drillModesExplainerOverlay: some View {
-        ZStack {
-            Color.black.opacity(0.72)
-                .ignoresSafeArea()
-                .contentShape(Rectangle())
-                .onTapGesture { dismissDrillModesExplainer() }
-
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(alignment: .center, spacing: 10) {
-                    SakuraMark(size: 30)
-                    Text(verbatim: "Sakura")
-                        .ikeruScaledFont(12, weight: .bold, relativeTo: .caption2)
-                        .tracking(1.5)
-                        .foregroundStyle(Color.ikeruPrimaryAccent)
-                    Spacer()
-                }
-
-                Text("KanaDrill.Modes.Title")
-                    .ikeruScaledFont(20, weight: .semibold, relativeTo: .title3)
-                    .foregroundStyle(Color.ikeruTextPrimary)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("KanaDrill.Modes.Review")
-                    Text("KanaDrill.Modes.Free")
-                    Text("KanaDrill.Modes.Weak")
-                }
-                .ikeruScaledFont(15, relativeTo: .body)
-                .foregroundStyle(Color.ikeruTextSecondary)
-                .lineSpacing(3)
+    /// Shown once, in the page rather than over it: nothing here is urgent
+    /// enough to stand between the learner and the table.
+    private var drillModesExplainer: some View {
+        VStack(alignment: .leading, spacing: IkeruTheme.Spacing.sm) {
+            Text("Kana.Pool.Guide")
+                .font(.ikeruBody)
+                .foregroundStyle(Color.ikeruTextPrimary)
                 .fixedSize(horizontal: false, vertical: true)
-
-                Button {
-                    dismissDrillModesExplainer()
-                } label: {
-                    Text("Sakura.CaughtUp.Dismiss")
-                        .frame(maxWidth: .infinity)
-                }
-                .ikeruButtonStyle(.primary)
-                // GAP-01 two-client merge test: this one-time explainer
-                // otherwise covers `KanaGroupCard`/the drill buttons on the
-                // FIRST visit for a brand-new profile, exactly the case
-                // every phase of that test hits.
+            Button("Kana.Pool.Guide.Dismiss", action: dismissDrillModesExplainer)
+                .font(.ikeruBody.weight(.semibold))
+                .foregroundStyle(Color.ikeruPrimaryAccent)
+                .frame(minHeight: 44, alignment: .leading)
                 .accessibilityIdentifier("kanaPool.explainerDismiss")
-            }
-            .padding(20)
-            .background(
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .fill(Color.ikeruSurface)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .strokeBorder(Color.ikeruPrimaryAccent.opacity(0.35), lineWidth: 1)
-            )
-            .shadow(color: .black.opacity(0.45), radius: 24, y: 8)
-            .padding(.horizontal, 28)
         }
+        .tatamiRoom(padding: EdgeInsets(top: 14, leading: 16, bottom: 4, trailing: 16))
     }
 
     // MARK: Init
@@ -196,107 +138,113 @@ struct KanaPoolSelectorView: View {
         guard viewModel == nil else { return }
         let cardRepo = CardRepository(modelContainer: modelContext.container)
         let kanaRepo = KanaCardRepository(cardRepository: cardRepo)
-        viewModel = KanaPoolViewModel(repository: kanaRepo)
+        let vm = KanaPoolViewModel(repository: kanaRepo)
+        // Open on the syllabary being studied.
+        if !vm.selectedGroups.isEmpty, vm.selectedGroups.allSatisfy({ $0.script == .katakana }) {
+            script = .katakana
+        }
+        viewModel = vm
     }
 
     // MARK: Content
 
-    @ViewBuilder
+    private var isFirstChoice: Bool { onStudySetConfirmed != nil }
+
     private func content(_ vm: KanaPoolViewModel) -> some View {
-        ScrollView(showsIndicators: false) {
+        ScrollView {
             VStack(alignment: .leading, spacing: IkeruTheme.Spacing.lg) {
-                header
-                presetBar(vm)
-                scriptSection(vm, script: .hiragana, title: "Hiragana")
-                scriptSection(vm, script: .katakana, title: "Katakana")
-                confusionPairsSection(vm)
-                Spacer(minLength: 200)
+                VStack(alignment: .leading, spacing: IkeruTheme.Spacing.sm) {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(isFirstChoice ? "Kana.Pool.FirstTitle" : "Study.Kana")
+                            .font(.ikeruHeading1)
+                            .foregroundStyle(Color.ikeruTextPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityAddTraits(.isHeader)
+                        Spacer(minLength: IkeruTheme.Spacing.sm)
+                        quickChoice(vm)
+                    }
+                    if isFirstChoice {
+                        Text("Kana.Pool.FirstHint")
+                            .font(.ikeruBody)
+                            .foregroundStyle(Color.ikeruTextSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                if showDrillModesExplainer { drillModesExplainer }
+                scriptPicker(vm)
+                section(vm, .base, title: "Kana.Section.Base", note: nil)
+                section(vm, .dakuten, title: "Kana.Section.Marked", note: script == .hiragana ? "Kana.Section.Marked.Note" : "Kana.Section.Marked.NoteKatakana")
+                section(vm, .combined, title: "Kana.Section.Joined", note: script == .hiragana ? "Kana.Section.Joined.Note" : "Kana.Section.Joined.NoteKatakana")
+                if script == .katakana, !isFirstChoice { confusionPairs(vm) }
             }
             .padding(.horizontal, IkeruTheme.Spacing.lg)
-            .padding(.top, IkeruTheme.Spacing.md)
+            .padding(.top, isFirstChoice ? IkeruTheme.Spacing.xl : 0)
+            .padding(.bottom, IkeruTheme.Spacing.lg)
         }
     }
 
-    // MARK: Header
+    // MARK: Script
 
-    private var header: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("LEARNING")
-                .font(.ikeruMicro)
-                .ikeruTracking(.micro)
-                .foregroundStyle(Color.ikeruTextTertiary)
-            Text("Kana Training")
-                .font(.ikeruDisplaySmall)
-                .ikeruTracking(.display)
-                .foregroundStyle(Color.ikeruTextPrimary)
-            Text("Select groups to study")
-                .font(.ikeruCaption)
-                .foregroundStyle(Color.ikeruTextSecondary)
+    private func scriptPicker(_ vm: KanaPoolViewModel) -> some View {
+        HStack(spacing: 0) {
+            scriptTab(vm, .hiragana, title: "Hiragana")
+            scriptTab(vm, .katakana, title: "Katakana")
         }
+        .overlay(alignment: .bottom) { IkeruDivider() }
     }
 
-    // MARK: Presets
-    //
-    // This row is presets (quick selections), not tabs — a real trap for a
-    // first-time visitor because a scrollable chip row that ends flush with
-    // the screen edge reads as complete. An expert playtest spent five
-    // minutes convinced this was a broken segmented control before
-    // discovering "All"/"Clear" only by accidentally scrolling (chantier
-    // #24 affordance fix). Two independent, low-risk cues instead of a
-    // full relayout: the native scroll indicator (previously hidden) plus a
-    // trailing fade that visibly cuts the last chip whenever more content
-    // sits off-screen to the right.
-
-    @ViewBuilder
-    private func presetBar(_ vm: KanaPoolViewModel) -> some View {
-        ScrollView(.horizontal, showsIndicators: true) {
-            HStack(spacing: 8) {
-                ForEach(KanaPreset.allCases) { preset in
-                    Button {
-                        applyPresetRespectingSequencing(vm, preset: preset)
-                    } label: {
-                        Text(LocalizedStringKey(preset.displayName))
-                            .font(.ikeruCaption)
-                            .foregroundStyle(Color.ikeruTextPrimary)
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 8)
-                            .background(Color.ikeruSurface)
-                            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.5), lineWidth: 1))
+    private func scriptTab(_ vm: KanaPoolViewModel, _ value: KanaScript, title: LocalizedStringKey) -> some View {
+        let isCurrent = script == value
+        let chosen = vm.selectedGroups.filter { $0.script == value }.reduce(0) { $0 + $1.characters.count }
+        return Button { script = value } label: {
+            VStack(spacing: 9) {
+                HStack(spacing: 6) {
+                    Text(title)
+                        .font(.ikeruBodyLarge.weight(isCurrent ? .semibold : .regular))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                    if chosen > 0 {
+                        Text(verbatim: "\(chosen)")
+                            .font(.ikeruCaption.weight(.semibold))
+                            .monospacedDigit()
+                            .foregroundStyle(Color.ikeruPrimaryAccent)
                     }
-                    .buttonStyle(.plain)
                 }
-
-                Button {
-                    withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) {
-                        vm.clearSelection()
-                    }
-                } label: {
-                    Text("Clear")
-                        .font(.ikeruCaption)
-                        .foregroundStyle(Color.ikeruTextSecondary)
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 8)
-                        .background(Color.ikeruSurface.opacity(0.3))
-                        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.25), lineWidth: 0.8))
-                }
-                .buttonStyle(.plain)
+                .foregroundStyle(isCurrent ? Color.ikeruTextPrimary : .ikeruTextSecondary)
+                Rectangle()
+                    .fill(isCurrent ? Color.ikeruPrimaryAccent : .clear)
+                    .frame(height: 3)
             }
-            .padding(.vertical, 2)
-            // Trailing padding must be ≥ the fade's width below (28pt) so
-            // "Clear" fully clears the gradient once the row is scrolled all
-            // the way — otherwise the fade would still be dimming the last
-            // chip at rest, standing in as a false "more content" cue.
-            .padding(.trailing, 32)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .bottom)
+            .contentShape(Rectangle())
         }
-        .overlay(alignment: .trailing) {
-            LinearGradient(
-                colors: [Color.ikeruBackground.opacity(0), Color.ikeruBackground.opacity(0.85)],
-                startPoint: .leading,
-                endPoint: .trailing
-            )
-            .frame(width: 28)
-            .allowsHitTesting(false)
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isCurrent ? .isSelected : [])
+        .accessibilityIdentifier("kanaPool.script.\(value == .hiragana ? "hiragana" : "katakana")")
+    }
+
+    // MARK: Quick choice
+
+    private func quickChoice(_ vm: KanaPoolViewModel) -> some View {
+        Menu {
+            ForEach(KanaPreset.allCases) { preset in
+                Button(preset.title) {
+                    applyPresetRespectingSequencing(vm, preset: preset)
+                }
+            }
+            Divider()
+            Button("Kana.Pool.ClearAll", role: .destructive) { vm.clearSelection() }
+        } label: {
+            HStack(spacing: 5) {
+                Text("Kana.Pool.Quick")
+                Image(systemName: "chevron.down").font(.system(size: 11, weight: .bold))
+            }
+            .font(.ikeruBody.weight(.semibold))
+            .foregroundStyle(Color.ikeruPrimaryAccent)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
+        .accessibilityIdentifier("kanaPool.quickChoice")
     }
 
     /// Applies `preset` directly, unless it would introduce katakana before
@@ -304,185 +252,126 @@ struct KanaPoolSelectorView: View {
     /// preset and asks first (chantier #24c).
     private func applyPresetRespectingSequencing(_ vm: KanaPoolViewModel, preset: KanaPreset) {
         guard vm.presetNeedsSequencingConfirmation(preset) else {
-            withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) {
-                vm.applyPreset(preset)
-            }
+            apply(preset, to: vm)
             return
         }
         pendingSequencingPreset = preset
         showSequencingConfirmation = true
     }
 
-    // MARK: Script Sections
-
-    @ViewBuilder
-    private func scriptSection(_ vm: KanaPoolViewModel, script: KanaScript, title: LocalizedStringKey) -> some View {
-        VStack(alignment: .leading, spacing: IkeruTheme.Spacing.md) {
-            IkeruSectionHeader(title: title, eyebrow: scriptEyebrow(script))
-            subSection(
-                vm, script: script, section: .base,
-                title: "Base (gojūon)",
-                description: "The 46 core sounds in the classic table: five vowels, then consonant + vowel rows."
-            )
-            subSection(
-                vm, script: script, section: .dakuten,
-                title: "Dakuten (voiced)",
-                description: "Same signs, softened by a mark: ゛voices the consonant (か ka → が ga), ゜turns h into p (は ha → ぱ pa)."
-            )
-            subSection(
-                vm, script: script, section: .combined,
-                title: "Combined (yōon)",
-                description: "A consonant kana + small ゃ・ゅ・ょ merge into one syllable: き + ゃ = きゃ kya."
-            )
+    /// Shows the syllabary the preset is about, so its effect is visible.
+    private func apply(_ preset: KanaPreset, to vm: KanaPoolViewModel) {
+        vm.applyPreset(preset)
+        switch preset {
+        case .hiraganaBase, .hiraganaAll, .all: script = .hiragana
+        case .katakanaBase, .katakanaAll: script = .katakana
         }
     }
 
-    /// `LocalizedStringKey` depuis qu'`IkeruSectionHeader` en prend une
-    /// (OBS2-050). Renvoyer un `String(localized:)` ici puis le réenvelopper
-    /// côté composant ferait chercher la traduction FRANÇAISE comme clé — ça
-    /// « marcherait » par accident, en retombant sur le texte d'origine.
-    private func scriptEyebrow(_ script: KanaScript) -> LocalizedStringKey {
-        script == .hiragana ? "Fluid syllabary" : "Angular syllabary"
-    }
+    // MARK: Sections
 
-    @ViewBuilder
-    private func subSection(
-        _ vm: KanaPoolViewModel,
-        script: KanaScript,
-        section: KanaSection,
-        title: LocalizedStringKey,
-        description: LocalizedStringKey
+    private func section(
+        _ vm: KanaPoolViewModel, _ section: KanaSection, title: LocalizedStringKey, note: LocalizedStringKey?
     ) -> some View {
         let groups = KanaGroup.allCases.filter { $0.script == script && $0.section == section }
-        if !groups.isEmpty {
-            VStack(alignment: .leading, spacing: IkeruTheme.Spacing.sm) {
-                HStack {
-                    Text(title)
-                        .font(.ikeruCaption)
-                        .foregroundStyle(Color.ikeruTextSecondary)
-                    Spacer()
-                    Button {
-                        withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
-                            vm.toggleAllInSection(section, script: script)
-                        }
-                    } label: {
-                        Text(vm.isSectionFullySelected(section, script: script)
-                             ? LocalizedStringKey("Deselect all") : LocalizedStringKey("Select all"))
-                            .font(.ikeruMicro)
-                            .ikeruTracking(.micro)
-                            .foregroundStyle(Color.ikeruPrimaryAccent)
-                    }
-                    .buttonStyle(.plain)
+        let isFull = vm.isSectionFullySelected(section, script: script)
+        return VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(title)
+                    .font(.ikeruHeading3)
+                    .foregroundStyle(Color.ikeruTextPrimary)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: IkeruTheme.Spacing.sm)
+                Button(isFull ? "Kana.Pool.UntickAll" : "Kana.Pool.TickAll") {
+                    toggleAll(vm, section, isFull: isFull)
                 }
-
-                // One-line primer on what this slice of the syllabary IS —
-                // gojūon/dakuten/yōon are jargon to the beginners this screen
-                // exists for (owner request, 2026-07-19).
-                Text(description)
-                    .font(.ikeruMicro)
-                    .foregroundStyle(Color.ikeruTextTertiary)
+                .font(.ikeruBody)
+                .foregroundStyle(Color.ikeruPrimaryAccent)
+                .frame(minHeight: 44)
+            }
+            if let note {
+                Text(note)
+                    .font(.ikeruBody)
+                    .foregroundStyle(Color.ikeruTextSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, -4)
-
-                LazyVGrid(columns: columns, spacing: IkeruTheme.Spacing.sm) {
-                    ForEach(groups) { group in
-                        KanaGroupCard(
-                            group: group,
-                            isSelected: vm.selectedGroups.contains(group),
-                            mastery: vm.masteries[group],
-                            charMastery: vm.characterMastery
-                        ) {
-                            withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
-                                vm.toggleGroup(group)
-                            }
-                        }
-                    }
+                    .padding(.bottom, 6)
+            }
+            VStack(spacing: 0) {
+                ForEach(groups) { group in
+                    if group != groups.first { IkeruDivider() }
+                    KanaGroupCard(
+                        group: group, isSelected: vm.selectedGroups.contains(group), memories: vm.memories
+                    ) { vm.toggleGroup(group) }
                 }
             }
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .sheetSurface()
+            .sensoryFeedback(.selection, trigger: vm.selectedGroups)
         }
+    }
+
+    /// Ticking a whole katakana section is the same leap as the preset: it asks
+    /// the same question first.
+    private func toggleAll(_ vm: KanaPoolViewModel, _ section: KanaSection, isFull: Bool) {
+        if !isFull, script == .katakana, section == .base, vm.presetNeedsSequencingConfirmation(.katakanaBase) {
+            pendingSequencingPreset = .katakanaBase
+            showSequencingConfirmation = true
+            return
+        }
+        vm.toggleAllInSection(section, script: script)
     }
 
     // MARK: Bottom bar
 
-    /// Vertical clearance reserved for the floating Liquid Glass tab bar so
-    /// the action buttons stay above the tab bar's hit-zone.
-    /// 88 = les 76,33 pt **mesures** de `IkeruTabBar` (voir le commentaire qui
-    /// porte la mesure, prise au GeometryReader sur iPhone 14 Pro) plus ~12 pt
-    /// de respiration. La valeur precedente, 120, laissait ~44 pt de vide entre
-    /// les boutons et la barre — « un peu trop grand en hauteur », signale sur
-    /// device le 2026-08-19.
-    ///
-    /// Les 140 pt qu'utilisent Home/Etude/Reglages ne sont PAS comparables :
-    /// ils degagent du contenu **defilant** sous une barre flottante, pas une
-    /// barre d'action deja epinglee au-dessus d'elle.
-    private static let floatingTabBarClearance: CGFloat = 88
-
-    @ViewBuilder
+    /// One clear action, chosen from what the selection holds; the others stay
+    /// one touch away, in plain words.
     private func bottomBar(_ vm: KanaPoolViewModel) -> some View {
-        VStack(spacing: 10) {
-            Text("\(vm.selectedCharacterCount) characters selected")
-                .font(.ikeruCaption)
-                .foregroundStyle(Color.ikeruTextSecondary)
-
-            if onStudySetConfirmed != nil {
+        VStack(spacing: 2) {
+            if isFirstChoice {
                 confirmStudySetButton(vm)
             } else {
-                HStack(spacing: 8) {
-                    drillButton(vm, mode: .dueReview, label: "Review Due", primary: true)
-                    drillButton(vm, mode: .freePractice, label: "Free Practice", primary: false)
-                    drillButton(vm, mode: .weakReinforcement, label: "Weak Spots", primary: false)
+                let isReviewing = vm.dueCount > 0
+                if isReviewing {
+                    drillButton(
+                        vm, mode: .dueReview,
+                        label: vm.isDueAllNew ? "Kana.Drill.Discover \(vm.dueCount)" : "Kana.Drill.Review \(vm.dueCount)",
+                        isPrimary: true
+                    )
+                } else {
+                    drillButton(
+                        vm, mode: .freePractice,
+                        label: vm.selectedGroups.isEmpty ? "Kana.Drill.PickFirst" : "Kana.Drill.Practise \(vm.selectedCharacterCount)",
+                        isPrimary: true
+                    )
+                }
+                HStack(spacing: 0) {
+                    if isReviewing {
+                        drillButton(vm, mode: .freePractice, label: "Kana.Drill.Free", isPrimary: false)
+                    }
+                    if vm.weakCount > 0 {
+                        drillButton(vm, mode: .weakReinforcement, label: "Kana.Drill.Weak", isPrimary: false)
+                    }
                 }
             }
         }
         .padding(.horizontal, IkeruTheme.Spacing.lg)
-        .padding(.top, IkeruTheme.Spacing.md)
-        // The 120pt clearance exists for the floating tab bar in the Étude
-        // context only. As a sheet (first-run chooser from Home) there is no
-        // tab bar — the full clearance left a huge dead band under the CTA.
-        .padding(.bottom, onStudySetConfirmed != nil
-                 ? IkeruTheme.Spacing.md
-                 : Self.floatingTabBarClearance)
-        .frame(maxWidth: .infinity)
-        .background {
-            Rectangle()
-                .fill(Color.ikeruSurface)
-                .overlay(
-                    LinearGradient(
-                        colors: [Color.ikeruBackground.opacity(0.0), Color.ikeruBackground.opacity(0.6)],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                )
-                .ignoresSafeArea(edges: .bottom)
-        }
+        .padding(.top, IkeruTheme.Spacing.sm)
+        .padding(.bottom, isFirstChoice ? IkeruTheme.Spacing.md : 0)
+        .modifier(PoolBarClearance(isInTab: !isFirstChoice))
+        .background(Color.ikeruBackground.ignoresSafeArea(edges: .bottom))
+        .overlay(alignment: .top) { IkeruDivider() }
     }
 
-    @ViewBuilder
     private func drillButton(
-        _ vm: KanaPoolViewModel,
-        mode: KanaDrillMode,
-        label: LocalizedStringKey,
-        primary: Bool
+        _ vm: KanaPoolViewModel, mode: KanaDrillMode, label: LocalizedStringKey, isPrimary: Bool
     ) -> some View {
-        Button {
-            launchDrill(vm, mode: mode)
-        } label: {
+        Button { launchDrill(vm, mode: mode) } label: {
             Text(label)
-                .font(.ikeruCaption)
-                // Une seule ligne : « Pratique libre » et « Points faibles »
-                // passaient a deux en francais, ce qui rendait les TROIS
-                // boutons deux fois plus hauts pour un seul libelle long.
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
+                .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
         }
-        .ikeruButtonStyle(primary ? .primary : .secondary)
+        .ikeruButtonStyle(isPrimary ? .primary : .ghost)
         .disabled(vm.selectedGroups.isEmpty)
-        .opacity(vm.selectedGroups.isEmpty ? 0.5 : 1.0)
-        // GAP-01 two-client merge test: `.freePractice` is the mode that
-        // does not depend on `dueDate`, which is exactly what makes it
-        // reachable deterministically right after a fresh group selection
-        // (`KanaGroupCard`'s identifier, same effort).
         .accessibilityIdentifier("kanaPool.drill.\(mode.rawValue)")
     }
 
@@ -500,55 +389,40 @@ struct KanaPoolSelectorView: View {
         }
     }
 
-    // MARK: Confusable pairs (chantier #24b)
+    // MARK: Look-alikes
     //
-    // The classic katakana interference pairs (シ/ツ, ソ/ン, ...) otherwise
-    // only ever surface at random, mixed in among an entire group's cards.
-    // This section drills each cluster on its own — the queue IS the
-    // cluster, so the quiz distractors are guaranteed to include the
-    // actual look-alike (see `KanaDrillViewModel.buildQuiz`'s queue-first
-    // distractor priority).
+    // シ and ツ, ソ and ン only ever meet by chance in an ordinary drill. Each of
+    // these runs on the look-alikes alone, so the wrong answer on offer is
+    // always the one that matters.
 
-    @ViewBuilder
-    private func confusionPairsSection(_ vm: KanaPoolViewModel) -> some View {
+    private func confusionPairs(_ vm: KanaPoolViewModel) -> some View {
         VStack(alignment: .leading, spacing: IkeruTheme.Spacing.sm) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Kana.ConfusionPairs.Title")
-                    .font(.ikeruMicro)
-                    .ikeruTracking(.micro)
-                    .foregroundStyle(Color.ikeruTextTertiary)
-                Text("Kana.ConfusionPairs.Description")
-                    .font(.ikeruMicro)
-                    .foregroundStyle(Color.ikeruTextTertiary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-
-            LazyVGrid(columns: columns, spacing: IkeruTheme.Spacing.sm) {
+            Text("Kana.LookAlikes")
+                .font(.ikeruHeading3)
+                .foregroundStyle(Color.ikeruTextPrimary)
+                .accessibilityAddTraits(.isHeader)
+            Text("Kana.LookAlikes.Note")
+                .font(.ikeruBody)
+                .foregroundStyle(Color.ikeruTextSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 10)], spacing: 10) {
                 ForEach(KanaConfusionClusters.all) { cluster in
-                    confusionClusterCard(vm, cluster: cluster)
+                    Button { launchConfusionCluster(vm, cluster: cluster) } label: {
+                        HStack(spacing: 6) {
+                            ForEach(cluster.characters, id: \.self) { character in
+                                InkCharacter(text: character, size: cluster.characters.count > 2 ? 26 : 32)
+                                    .fixedSize(horizontal: true, vertical: false)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 62)
+                        .sheetSurface()
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text("Kana.LookAlikes.Train \(cluster.displayLabel)"))
                 }
             }
         }
-    }
-
-    @ViewBuilder
-    private func confusionClusterCard(_ vm: KanaPoolViewModel, cluster: KanaConfusionCluster) -> some View {
-        Button {
-            launchConfusionCluster(vm, cluster: cluster)
-        } label: {
-            VStack(spacing: 6) {
-                Text(cluster.displayLabel)
-                    .font(.system(size: 22, weight: .regular, design: .serif))
-                    .foregroundStyle(Color.ikeruTextPrimary)
-                Text("Kana.ConfusionPairs.PracticeLabel")
-                    .font(.ikeruMicro)
-                    .ikeruTracking(.micro)
-                    .foregroundStyle(Color.ikeruPrimaryAccent)
-            }
-            .frame(maxWidth: .infinity)
-            .tatamiRoom(.standard, padding: CGFloat(IkeruTheme.Spacing.md))
-        }
-        .buttonStyle(.plain)
     }
 
     private func launchConfusionCluster(_ vm: KanaPoolViewModel, cluster: KanaConfusionCluster) {
@@ -563,9 +437,8 @@ struct KanaPoolSelectorView: View {
         }
     }
 
-    // MARK: Study-set confirm (first-run chooser)
+    // MARK: First choice
 
-    @ViewBuilder
     private func confirmStudySetButton(_ vm: KanaPoolViewModel) -> some View {
         Button {
             Task { @MainActor in
@@ -573,71 +446,33 @@ struct KanaPoolSelectorView: View {
                 onStudySetConfirmed?()
             }
         } label: {
-            Text("Kana.StudySet.Start")
-                .font(.ikeruCaption)
+            Text(vm.selectedGroups.isEmpty ? "Kana.Drill.PickFirst" : "Kana.Pool.FirstStart \(vm.selectedCharacterCount)")
                 .frame(maxWidth: .infinity)
         }
         .ikeruButtonStyle(.primary)
         .disabled(vm.selectedGroups.isEmpty)
-        .opacity(vm.selectedGroups.isEmpty ? 0.5 : 1.0)
+        .accessibilityIdentifier("kanaPool.confirmStudySet")
     }
 }
 
-// MARK: - KanaDrillPlaceholderView
+/// The bar sits above the floating tab bar in Étude; the first choice is a
+/// sheet, with no tab bar under it.
+private struct PoolBarClearance: ViewModifier {
+    let isInTab: Bool
 
-/// Temporary destination while Crew C builds the real drill views.
-struct KanaDrillPlaceholderView: View {
-    let mode: KanaDrillMode
-    let cards: [CardDTO]
+    func body(content: Content) -> some View {
+        if isInTab { content.ikeruTabBarClearance() } else { content }
+    }
+}
 
-    var body: some View {
-        ZStack {
-            IkeruScreenBackground()
-
-            ScrollView {
-                VStack(alignment: .leading, spacing: IkeruTheme.Spacing.md) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("MODE")
-                            .font(.ikeruMicro)
-                            .ikeruTracking(.micro)
-                            .foregroundStyle(Color.ikeruTextTertiary)
-                        Text(mode.displayName)
-                            .font(.ikeruDisplaySmall)
-                            .ikeruTracking(.display)
-                            .foregroundStyle(Color.ikeruTextPrimary)
-                        Text("\(cards.count) cards")
-                            .font(.ikeruCaption)
-                            .foregroundStyle(Color.ikeruTextSecondary)
-                    }
-                    .padding(.bottom, IkeruTheme.Spacing.sm)
-
-                    if cards.isEmpty {
-                        Text("No cards available for this mode.")
-                            .font(.ikeruCaption)
-                            .foregroundStyle(Color.ikeruTextTertiary)
-                            .tatamiRoom(.standard)
-                    } else {
-                        LazyVGrid(
-                            columns: [
-                                GridItem(.adaptive(minimum: 56), spacing: 8)
-                            ],
-                            spacing: 8
-                        ) {
-                            ForEach(cards) { card in
-                                Text(card.front)
-                                    .font(.system(size: 28, weight: .regular, design: .serif))
-                                    .foregroundStyle(Color.ikeruTextPrimary)
-                                    .frame(width: 56, height: 56)
-                                    .background(Color.ikeruSurface)
-                                    .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.4), lineWidth: 0.8))
-                            }
-                        }
-                    }
-                }
-                .padding(IkeruTheme.Spacing.lg)
-            }
+private extension KanaPreset {
+    var title: LocalizedStringKey {
+        switch self {
+        case .hiraganaBase: "Kana.Preset.HiraganaBase"
+        case .hiraganaAll: "Kana.Preset.HiraganaAll"
+        case .katakanaBase: "Kana.Preset.KatakanaBase"
+        case .katakanaAll: "Kana.Preset.KatakanaAll"
+        case .all: "Kana.Preset.All"
         }
-        .navigationTitle(mode.displayName)
-        .navigationBarTitleDisplayMode(.inline)
     }
 }

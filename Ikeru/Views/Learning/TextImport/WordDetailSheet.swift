@@ -1,329 +1,174 @@
 import SwiftUI
 import IkeruCore
 
-// MARK: - WordDetailSheet
-//
-// La fiche qui s'ouvre au tap d'un mot dans `AssistedReadingView`.
-//
-// Elle suit la mise en page de `VocabularyDetailSheet` (NavigationStack,
-// detents, salles tatami, bouton collé en bas) pour qu'un mot de SON texte se
-// consulte exactement comme un mot d'une conversation Sakura. Ce qu'elle ne
-// partage pas avec elle, c'est la source : ici tout vient de l'analyse hors
-// ligne, avec ses trous — et les trous se disent.
-
-/// Fiche d'un token analysé : graphie, forme du dictionnaire, lecture,
-/// définition, autres sens, et le geste « apprendre ».
+/// A word touched in the learner's own text. The same page as everywhere else;
+/// what differs is the source, an offline dictionary with holes in it, and the
+/// holes are said.
 struct WordDetailSheet: View {
 
     let token: AnalyzedToken
-
-    /// Le mot est déjà dans le dictionnaire de l'apprenant.
     var isKnown: Bool = false
-
-    /// Le mot est déjà retenu pour cet import.
+    /// Already kept for this import.
     var isSelected: Bool = false
 
-    /// Appelé par « Apprendre ce mot ». Côté `TextImportViewModel` c'est
-    /// `toggle(_:)`, donc le bouton bascule au lieu d'empiler.
-    ///
-    /// `nil` = fiche en lecture seule : aucun bouton n'est rendu. Un écran qui
-    /// ne sait pas quoi faire du mot ne doit pas promettre de l'apprendre.
+    /// « Learn this word ». `nil` makes the sheet read-only: a button that does
+    /// not know what to do with the word must not promise to teach it.
     let onLearn: (() -> Void)?
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
-    @State private var alternativesExpanded = false
+    @State private var details = WordDetails()
 
     var body: some View {
         NavigationStack {
-            ZStack {
-                Color.ikeruBackground.ignoresSafeArea()
-
+            VStack(spacing: 0) {
                 ScrollView {
-                    VStack(spacing: IkeruTheme.Spacing.lg) {
-                        header
-                        if let entry = token.entry {
-                            definitionSection(entry)
-                            if !token.alternatives.isEmpty { alternativesSection }
-                            if !token.isLearnable { grammarNote }
-                        } else {
-                            // « rien d'autre » : pas de définition inventée,
-                            // pas de bouton d'écoute sur une lecture qu'on
-                            // n'a pas, pas de carte à créer.
-                            unavailableSection
-                        }
-                        // 100, comme `VocabularyDetailSheet` : le dégradé du
-                        // bouton collé fait 80 pt, une réserve plus courte
-                        // laisse la dernière ligne passer dessous.
-                        Spacer(minLength: 100)
-                    }
-                    .padding(.horizontal, IkeruTheme.Spacing.lg)
-                    .padding(.top, IkeruTheme.Spacing.lg)
-                }
-
-                if token.isLearnable, onLearn != nil {
-                    VStack {
-                        Spacer()
-                        actionSection
-                            .padding(.horizontal, IkeruTheme.Spacing.lg)
-                            .padding(.bottom, IkeruTheme.Spacing.lg)
-                            .background(
-                                LinearGradient(
-                                    colors: [Color.ikeruBackground.opacity(0), Color.ikeruBackground],
-                                    startPoint: .top,
-                                    endPoint: .bottom
-                                )
-                                .frame(height: 80)
-                                .allowsHitTesting(false),
-                                alignment: .top
-                            )
+                    if let entry = token.entry {
+                        page(entry)
+                    } else {
+                        unknown
                     }
                 }
+                if token.isLearnable, isKnown || onLearn != nil { footer }
             }
-            .navigationTitle("Word")
+            .background(IkeruScreenBackground())
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Done") { dismiss() }
-                        .foregroundStyle(Color.ikeruPrimaryAccent)
-                }
+                ToolbarItem(placement: .topBarLeading) { CloseButton { dismiss() } }
             }
+            .task { details = await WordDetails.load(word: token.dictionaryForm ?? token.surface) }
         }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
     }
 
-    // MARK: - En-tête
-
-    private var header: some View {
-        VStack(spacing: IkeruTheme.Spacing.sm) {
-            // La graphie TELLE QU'ÉCRITE dans le texte de l'apprenant.
-            Text(verbatim: token.surface)
-                .font(.system(size: 48, weight: .regular, design: .serif))
-                .foregroundStyle(Color.ikeruTextPrimary)
-                .multilineTextAlignment(.center)
-
-            // Montrée seulement quand elle diffère : sur 雨 « forme du
-            // dictionnaire : 雨 » n'apprend rien, sur 降っています si.
+    private func page(_ entry: DictionaryEntry) -> some View {
+        WordPage(
+            word: token.dictionaryForm ?? token.surface, reading: entry.reading, meaning: gloss(entry),
+            wordClass: WordClass.title(for: entry.partsOfSpeech), details: details
+        ) {
+            // 降る is the page's title; 降っています is what the text says.
             if let form = token.dictionaryForm, form != token.surface {
-                HStack(spacing: IkeruTheme.Spacing.xs) {
-                    Text("Dictionary form")
-                        .font(.ikeruMicro)
-                        .ikeruTracking(.micro)
-                        .textCase(.uppercase)
-                        .foregroundStyle(Color.ikeruTextTertiary)
-                    Text(verbatim: form)
-                        .ikeruScaledFont(16, weight: .medium, relativeTo: .body)
-                        .foregroundStyle(Color.ikeruTextSecondary)
-                }
-                .accessibilityElement(children: .combine)
-            }
-
-            if let entry = token.entry, !entry.reading.isEmpty {
-                HStack(spacing: IkeruTheme.Spacing.sm) {
-                    Text(verbatim: entry.reading)
-                        .ikeruScaledFont(24, weight: .medium, design: .rounded, relativeTo: .title2)
-                        .foregroundStyle(Color.ikeruPrimaryAccent)
-                    // La LECTURE, pas la graphie — voir la doc de `ListenButton`.
-                    ListenButton(text: entry.reading)
+                WordSection("Text.Word.InText") {
+                    Text(verbatim: token.surface)
+                        .font(.kanjiInline)
+                        .foregroundStyle(Color.ikeruTextPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, IkeruTheme.Spacing.md)
-    }
-
-    // MARK: - Définition
-
-    private func definitionSection(_ entry: DictionaryEntry) -> some View {
-        VStack(alignment: .leading, spacing: IkeruTheme.Spacing.sm) {
-            sectionLabel("Meaning")
-            glossRow(entry, font: .ikeruBody, color: Color.ikeruTextPrimary)
-
-            if !entry.partsOfSpeech.isEmpty {
-                Text(verbatim: entry.partsOfSpeech.joined(separator: " · "))
-                    .ikeruScaledFont(11, relativeTo: .caption2)
-                    .foregroundStyle(Color.ikeruTextTertiary)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .tatamiRoom(.standard)
-    }
-
-    /// La gloss, avec son étiquette de langue quand elle est anglaise.
-    ///
-    /// Règle produit ferme : `glossFR == nil` est le cas COURANT (7 % des
-    /// entrées de JMdict portent du français, 43 % parmi les communes), donc
-    /// afficher l'anglais en silence ferait passer de l'anglais pour de la
-    /// traduction sur un mot sur quatre d'un texte réel. L'étiquette est le
-    /// prix de l'honnêteté du lookup.
-    @ViewBuilder
-    private func glossRow(_ entry: DictionaryEntry, font: Font, color: Color) -> some View {
-        let gloss = Self.gloss(entry, language: GlossLanguage(locale: locale))
-        VStack(alignment: .leading, spacing: IkeruTheme.Spacing.xs) {
-            if gloss.isEnglish { englishBadge }
-            Text(verbatim: gloss.text)
-                .font(font)
-                .foregroundStyle(color)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private var englishBadge: some View {
-        // `verbatim` : « EN » est un code de langue, pas une phrase d'UI. Le
-        // traduire n'aurait pas de sens ; VoiceOver, lui, entend la version
-        // longue plutôt que « eu-enne ».
-        Text(verbatim: "EN")
-            .ikeruScaledFont(9, weight: .bold, relativeTo: .caption2)
-            .foregroundStyle(Color.ikeruBackground)
-            .padding(.horizontal, 5)
-            .padding(.vertical, 2)
-            .background(Capsule().fill(Color.ikeruPrimaryAccent.opacity(0.85)))
-            .accessibilityLabel(Text("Definition in English"))
-    }
-
-    private var unavailableSection: some View {
-        VStack(alignment: .leading, spacing: IkeruTheme.Spacing.sm) {
-            sectionLabel("Meaning")
-            Text("Definition unavailable offline")
-                .font(.ikeruBody)
-                .foregroundStyle(Color.ikeruTextSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .tatamiRoom(.standard)
-    }
-
-    private var grammarNote: some View {
-        Text("Grammar word — nothing to add to your dictionary here.")
-            .ikeruScaledFont(12, relativeTo: .caption)
-            .foregroundStyle(Color.ikeruTextTertiary)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    // MARK: - Autres lectures
-
-    /// Une graphie est souvent plusieurs mots — 生 en compte onze. L'analyseur
-    /// en choisit un ; le taire reviendrait à deviner en silence. La section
-    /// annonce donc leur nombre même repliée.
-    private var alternativesSection: some View {
-        VStack(alignment: .leading, spacing: IkeruTheme.Spacing.sm) {
-            Button {
-                withAnimation(.easeInOut(duration: IkeruTheme.Animation.quickDuration)) {
-                    alternativesExpanded.toggle()
-                }
-            } label: {
-                HStack(spacing: IkeruTheme.Spacing.xs) {
-                    sectionLabel("Other readings and meanings")
-                    Spacer(minLength: 0)
-                    Text(verbatim: "\(token.alternatives.count)")
-                        .ikeruScaledFont(11, weight: .semibold, relativeTo: .caption2)
-                        .foregroundStyle(Color.ikeruTextTertiary)
-                    Image(systemName: alternativesExpanded ? "chevron.up" : "chevron.down")
-                        .font(.system(size: 10, weight: .semibold))
-                        .foregroundStyle(Color.ikeruTextTertiary)
-                }
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(Text("Other readings and meanings"))
-            .accessibilityHint(Text("One spelling is often several words"))
-            .accessibilityAddTraits(alternativesExpanded ? [.isSelected] : [])
-
-            if alternativesExpanded {
-                ForEach(token.alternatives) { alternative in
-                    alternativeRow(alternative)
-                }
-            } else {
-                Text("One spelling is often several words")
-                    .ikeruScaledFont(11, relativeTo: .caption2)
-                    .foregroundStyle(Color.ikeruTextTertiary)
+            if !token.isLearnable {
+                Text("Text.Word.Grammar")
+                    .font(.ikeruBody)
+                    .foregroundStyle(Color.ikeruTextSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            if !token.alternatives.isEmpty { alternatives }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .tatamiRoom(.standard)
     }
 
-    private func alternativeRow(_ entry: DictionaryEntry) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            HStack(spacing: IkeruTheme.Spacing.xs) {
-                Text(verbatim: entry.reading)
-                    .ikeruScaledFont(15, weight: .medium, design: .rounded, relativeTo: .body)
-                    .foregroundStyle(Color.ikeruPrimaryAccent)
-                Spacer(minLength: 0)
-            }
-            // Même règle que la définition principale : l'étiquette « EN »
-            // suit la gloss anglaise partout, y compris ici.
-            glossRow(entry, font: .ikeruCaption, color: Color.ikeruTextSecondary)
+    /// No invented definition, no voice for a reading nobody knows, no card.
+    private var unknown: some View {
+        VStack(spacing: IkeruTheme.Spacing.md) {
+            WritableGlyph(text: token.surface, size: token.surface.count > 2 ? 72 : 120)
+                .frame(maxWidth: .infinity)
+            Text("Text.Word.Unknown")
+                .font(.ikeruBodyLarge)
+                .foregroundStyle(Color.ikeruTextSecondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, 4)
-        .accessibilityElement(children: .combine)
+        .padding(.horizontal, IkeruTheme.Spacing.lg)
+        .padding(.bottom, IkeruTheme.Spacing.xl)
+    }
+
+    /// One spelling is often several words: 生 has eleven. The analyser picks
+    /// one, and the others are shown rather than silently ruled out.
+    private var alternatives: some View {
+        WordSection("Text.Word.Others") {
+            VStack(spacing: 0) {
+                ForEach(token.alternatives) { other in
+                    if other != token.alternatives.first { IkeruDivider() }
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(verbatim: other.reading)
+                            .font(.ikeruBodyLarge)
+                            .foregroundStyle(Color.ikeruPrimaryAccent)
+                        Text(verbatim: Gloss.bare(gloss(other)))
+                            .font(.ikeruBody)
+                            .foregroundStyle(Color.ikeruTextPrimary)
+                        if Gloss.isEnglish(gloss(other)) {
+                            Text("Definition in English")
+                                .font(.ikeruCaption)
+                                .foregroundStyle(Color.ikeruTextSecondary)
+                        }
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 12)
+                    .accessibilityElement(children: .combine)
+                }
+            }
+            .sheetSurface()
+        }
     }
 
     // MARK: - Action
 
-    /// Rendue seulement quand `token.isLearnable`.
-    ///
-    /// Pas par prudence esthétique : `TextImportViewModel.save()` ne parcourt
-    /// que `analysis.learnableWords`, donc une forme non apprenable cochée ici
-    /// serait acceptée par l'UI puis abandonnée en silence à l'enregistrement.
-    /// Un bouton qui ne tient pas sa promesse est pire que pas de bouton.
-    @ViewBuilder
-    private var actionSection: some View {
-        if isKnown {
-            HStack(spacing: IkeruTheme.Spacing.sm) {
-                Image(systemName: "checkmark.circle.fill")
-                    .foregroundStyle(Color.ikeruPrimaryAccent)
-                Text("Already in your dictionary")
-                    .font(.ikeruCaption)
-                    .foregroundStyle(Color.ikeruTextSecondary)
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, IkeruTheme.Spacing.md)
-            .accessibilityElement(children: .combine)
-        } else {
-            Button {
-                onLearn?()
-                dismiss()
-            } label: {
-                HStack(spacing: IkeruTheme.Spacing.sm) {
-                    Image(systemName: isSelected ? "checkmark" : "plus")
-                    Text(isSelected ? LocalizedStringKey("Kept for this import")
-                                    : LocalizedStringKey("Learn this word"))
+    /// Only for a learnable word: `save()` walks the learnable ones alone, so
+    /// anything else ticked here would be dropped without a word.
+    private var footer: some View {
+        Group {
+            if isKnown || isSelected {
+                Label(isKnown ? "Text.Word.Known" : "Kept for this import", systemImage: "checkmark")
+                    .font(.ikeruBody)
+                    .foregroundStyle(Color.ikeruSuccess)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+            } else {
+                Button {
+                    onLearn?()
+                    dismiss()
+                } label: {
+                    Text("Learn this word").frame(maxWidth: .infinity)
                 }
-                .frame(maxWidth: .infinity)
+                .ikeruButtonStyle(.primary)
             }
-            .ikeruButtonStyle(isSelected ? .secondary : .primary)
         }
+        .padding(.horizontal, IkeruTheme.Spacing.lg)
+        .padding(.vertical, IkeruTheme.Spacing.sm)
+        .overlay(alignment: .top) { IkeruDivider() }
     }
 
-    // MARK: - Helpers
-
-    private func sectionLabel(_ key: LocalizedStringKey) -> some View {
-        Text(key)
-            .font(.ikeruMicro)
-            .ikeruTracking(.micro)
-            .textCase(.uppercase)
-            .foregroundStyle(Color.ikeruTextTertiary)
+    private func gloss(_ entry: DictionaryEntry) -> String {
+        GlossResolver.gloss(for: entry, in: GlossLanguage(locale: locale))
     }
+}
 
-    /// La gloss à montrer, et si c'est de l'anglais. Une chaîne française vide
-    /// compte comme absente : elle n'apprendrait rien et masquerait l'anglais.
-    private static func gloss(_ entry: DictionaryEntry, language: GlossLanguage) -> (text: String, isEnglish: Bool) {
-        // Même règle qu'à la capture (`GlossResolver.gloss`) : en anglais,
-        // l'anglaise nue n'est pas un repli, donc pas de badge (OBS2-041).
-        if language == .english { return (entry.glossEN, false) }
-        if let french = entry.glossFR, !french.isEmpty { return (french, false) }
-        return (entry.glossEN, true)
+/// JMdict's codes (« v5r », « adj-na »), in the words of a textbook.
+enum WordClass {
+    static func title(for codes: [String]) -> LocalizedStringKey? {
+        for code in codes {
+            if code.hasPrefix("v") { return code == "vs" ? "Text.Class.VerbSuru" : "Text.Class.Verb" }
+            switch code {
+            case "adj-i", "adj-ix": return "Text.Class.AdjectiveI"
+            case "adj-na": return "Text.Class.AdjectiveNa"
+            case "adv", "adv-to": return "Text.Class.Adverb"
+            case "n", "n-suf", "n-pref": return "Text.Class.Noun"
+            case "pn": return "Text.Class.Pronoun"
+            case "prt": return "Text.Class.Particle"
+            case "exp": return "Text.Class.Expression"
+            case "int": return "Text.Class.Interjection"
+            case "ctr": return "Text.Class.Counter"
+            case "conj": return "Text.Class.Conjunction"
+            default: continue
+            }
+        }
+        return nil
     }
 }
 
 // MARK: - Preview
 
-#Preview("WordDetailSheet — gloss anglaise + alternatives") {
+#Preview("English gloss, other meanings") {
     let rain = DictionaryEntry(id: 1, reading: "ふる", partsOfSpeech: ["v5r", "vi"],
                                glossFR: nil, glossEN: "to fall (rain, snow, etc.)",
                                isCommon: true)
@@ -331,15 +176,5 @@ struct WordDetailSheet: View {
                                 glossFR: "descendre", glossEN: "to descend", isCommon: true)
     let token = AnalyzedToken(id: 0, surface: "降っています", isWord: true,
                               dictionaryForm: "降る", entry: rain, alternatives: [other])
-
     WordDetailSheet(token: token, onLearn: {})
-        .preferredColorScheme(.dark)
-}
-
-#Preview("WordDetailSheet — hors dictionnaire") {
-    WordDetailSheet(
-        token: AnalyzedToken(id: 0, surface: "ぴえん", isWord: true),
-        onLearn: {}
-    )
-    .preferredColorScheme(.dark)
 }

@@ -42,7 +42,11 @@ struct TextImportCaptureView: View {
     /// Isolée sur le `MainActor` parce que l'appelant l'est : la fermeture peut
     /// capturer aussi bien un service `MainActor` qu'un acteur de fond, sans
     /// contrainte `Sendable` sur le site d'appel.
-    var onRecognizeImage: @MainActor (Data) async throws -> String = TextImportCaptureView.recognizeOnDevice
+    /// Rend le texte retenu **et** le nombre de fragments écartés, pour que
+    /// l'écran puisse dire qu'il n'a pas tout pris. Un filtre invisible est un
+    /// filtre incorrigible.
+    var onRecognizeImage: @MainActor (Data) async throws -> (text: String, discarded: Int)
+        = TextImportCaptureView.recognizeOnDevice
 
     @State private var photoItem: PhotosPickerItem?
     @State private var showLibrary = false
@@ -52,12 +56,19 @@ struct TextImportCaptureView: View {
     /// C'est `TextRecognitionError.messageKey` qui la fournit : le message sur
     /// le texte vertical appartient au service qui l'a mesuré, pas à l'écran.
     @State private var recognitionErrorKey: String?
+
+    /// Combien de morceaux de texte la reconnaissance a écartés parce qu'ils
+    /// n'étaient pas le sujet de la photo — chrome d'une app, légendes,
+    /// vignettes. Zéro tant qu'aucune photo n'a été lue.
+    @State private var discardedFragmentCount = 0
     @State private var pasteboardWasEmpty = false
     /// Vrai quand l'accès à l'appareil photo a été refusé (ou est restreint).
     /// `UIImagePickerController` ne prévient de rien dans ce cas : il se
     /// présente et affiche un aperçu noir. On l'intercepte avant.
     @State private var cameraAccessDenied = false
     @FocusState private var isEditing: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var trimmedDraft: String {
         viewModel.draft.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -68,25 +79,22 @@ struct TextImportCaptureView: View {
     }
 
     var body: some View {
-        ZStack {
-            IkeruScreenBackground()
-
-            ScrollView {
-                VStack(alignment: .leading, spacing: IkeruTheme.Spacing.lg) {
-                    header
+        ScrollView {
+            VStack(alignment: .leading, spacing: IkeruTheme.Spacing.lg) {
+                header
+                VStack(alignment: .leading, spacing: 12) {
                     editor
+                    if !trimmedDraft.isEmpty { analyzeButton }
                     sourceButtons
                     statusMessages
-                    analyzeButton
-                    Spacer(minLength: IkeruTheme.Spacing.xxl)
                 }
-                .padding(.horizontal, IkeruTheme.Spacing.md)
-                .padding(.top, IkeruTheme.Spacing.md)
+                if trimmedDraft.isEmpty { samples }
             }
-            .scrollDismissesKeyboard(.interactively)
+            .padding(.horizontal, IkeruTheme.Spacing.lg)
+            .padding(.bottom, 120)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: trimmedDraft.isEmpty)
         }
-        .navigationTitle("TextImport.Capture.Title")
-        .navigationBarTitleDisplayMode(.inline)
+        .scrollDismissesKeyboard(.interactively)
         .photosPicker(isPresented: $showLibrary, selection: $photoItem, matching: .images)
         .onChange(of: photoItem) { _, item in
             guard let item else { return }
@@ -108,104 +116,133 @@ struct TextImportCaptureView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: IkeruTheme.Spacing.xs) {
-            Text("TextImport.Capture.Kicker")
-                .font(.ikeruMicro)
-                .ikeruTracking(.micro)
-                .foregroundStyle(Color.ikeruTextTertiary)
-            Text("TextImport.Capture.Subtitle")
-                .font(.ikeruCaption)
+            Text("Study.Text")
+                .font(.ikeruHeading1)
+                .foregroundStyle(Color.ikeruTextPrimary)
+                .accessibilityAddTraits(.isHeader)
+            Text("Text.Capture.Intro")
+                .font(.ikeruBody)
                 .foregroundStyle(Color.ikeruTextSecondary)
-                .fixedSize(horizontal: false, vertical: true)
         }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     // MARK: - Editor
 
-    /// Le champ est la source de vérité du brouillon : rien ne le réécrit dans
-    /// le dos de l'utilisateur, et le texte reconnu s'y **ajoute** au lieu de
-    /// l'effacer.
+    /// The field is the draft's only truth: nothing rewrites it behind the
+    /// learner's back, and recognised text is added to it, never swapped in.
     private var editor: some View {
-        ZStack(alignment: .topLeading) {
+        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
+        return ZStack(alignment: .topLeading) {
             TextEditor(text: $viewModel.draft)
                 .font(.ikeruBodyLarge)
+                .lineSpacing(5)
                 .foregroundStyle(Color.ikeruTextPrimary)
                 .scrollContentBackground(.hidden)
-                // `maxHeight` autant que `minHeight` (OBS2-072). Le champ
-                // n'avait qu'un plancher : un `TextEditor` grandit avec son
-                // contenu, donc à 3 000 caractères il repoussait le bouton
-                // « Lire ce texte » loin sous le bas de l'écran. Le bouton
-                // restait atteignable au prix d'un défilement inhabituel —
-                // c'est un défaut d'agencement, pas une impasse, et le
-                // rapport a corrigé sa propre formulation sur ce point.
-                //
-                // 320 points laissent voir une dizaine de lignes ; au-delà
-                // c'est le champ qui défile, plus la page.
-                .frame(minHeight: 180, maxHeight: 320)
-                .padding(IkeruTheme.Spacing.sm)
+                // A ceiling as well as a floor: the field grows with its
+                // content, and three thousand characters would push the way
+                // forward far below the screen, or under the keyboard.
+                .frame(minHeight: 118, maxHeight: isEditing ? 118 : 300)
+                .padding(12)
                 .focused($isEditing)
                 .autocorrectionDisabled()
                 .accessibilityLabel("TextImport.Capture.Field")
-
             if viewModel.draft.isEmpty {
                 Text("TextImport.Capture.Placeholder")
-                    .font(.ikeruBody)
-                    .foregroundStyle(Color.ikeruTextTertiary)
-                    .padding(.horizontal, IkeruTheme.Spacing.sm + 5)
-                    .padding(.vertical, IkeruTheme.Spacing.sm + 8)
+                    .font(.ikeruBodyLarge)
+                    .foregroundStyle(Color.ikeruTextSecondary)
+                    .padding(.horizontal, 17)
+                    .padding(.vertical, 20)
                     .allowsHitTesting(false)
+                    .accessibilityHidden(true)
             }
         }
-        .background {
-            Rectangle()
-                .fill(Color.ikeruTextPrimary.opacity(0.05))
-                .overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.35), lineWidth: 0.5) }
-        }
+        .background(Color.ikeruSurface, in: shape)
+        .overlay(shape.strokeBorder(isEditing ? Color.ikeruPrimaryAccent : .ikeruHairline, lineWidth: isEditing ? 2 : 1))
     }
 
-    // MARK: - Source buttons
+    // MARK: - Where the text comes from
 
     private var sourceButtons: some View {
-        HStack(spacing: IkeruTheme.Spacing.sm) {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+        return layout {
             sourceButton(icon: "doc.on.clipboard", label: "TextImport.Capture.Paste") {
                 pasteFromClipboard()
             }
-            sourceButton(icon: "photo.on.rectangle", label: "TextImport.Capture.Library") {
+            sourceButton(icon: "photo", label: "Text.Capture.Photo") {
                 showLibrary = true
             }
-            // Le simulateur n'a pas d'appareil photo : sans ce garde, le bouton
-            // existerait et ne ferait rien. Attention, ce test porte sur le
-            // MATÉRIEL, pas sur l'autorisation — d'où le contrôle séparé au tap.
+            // This tests the hardware, not the permission: see
+            // `presentCameraIfAllowed`.
             if UIImagePickerController.isSourceTypeAvailable(.camera) {
-                sourceButton(icon: "camera", label: "TextImport.Capture.Camera") {
+                sourceButton(icon: "camera", label: "Text.Capture.Camera") {
                     Task { await presentCameraIfAllowed() }
                 }
             }
         }
+        .disabled(isRecognizing)
+        .opacity(isRecognizing ? 0.5 : 1)
     }
 
-    private func sourceButton(icon: String,
-                              label: LocalizedStringKey,
-                              action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            VStack(spacing: 5) {
-                Image(systemName: icon)
-                    .font(.system(size: 15, weight: .light))
+    private func sourceButton(
+        icon: String, label: LocalizedStringKey, action: @escaping () -> Void
+    ) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+        return Button(action: action) {
+            HStack(spacing: 8) {
+                Image(systemName: icon).font(.system(size: 15, weight: .medium))
                 Text(label)
-                    .ikeruScaledFont(11, weight: .medium, relativeTo: .caption2)
+                    .font(.ikeruBody.weight(.semibold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }
             .foregroundStyle(Color.ikeruPrimaryAccent)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, IkeruTheme.Spacing.sm)
-            .background {
-                Rectangle()
-                    .fill(Color.ikeruPrimaryAccent.opacity(0.10))
-                    .overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.45), lineWidth: 0.5) }
-            }
+            .padding(.horizontal, 8)
+            .frame(maxWidth: .infinity, minHeight: 46)
+            .background(Color.ikeruPrimaryAccent.opacity(0.09), in: shape)
+            .contentShape(shape)
         }
         .buttonStyle(.plain)
-        .disabled(isRecognizing)
+    }
+
+    // MARK: - Texts to try
+
+    /// Someone who came to look, with nothing to paste, still gets to read.
+    private var samples: some View {
+        WordSection("Text.Samples") {
+            VStack(spacing: 0) {
+                ForEach(SampleText.all) { sample in
+                    if sample.id != SampleText.all.first?.id { IkeruDivider() }
+                    Button { viewModel.begin(with: sample.japanese, source: .paste) } label: {
+                        HStack(spacing: 12) {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(sample.title)
+                                    .font(.ikeruBodyLarge.weight(.semibold))
+                                    .foregroundStyle(Color.ikeruTextPrimary)
+                                Text(verbatim: sample.japanese)
+                                    .font(.ikeruBody)
+                                    .foregroundStyle(Color.ikeruTextSecondary)
+                                    .lineLimit(1)
+                            }
+                            .multilineTextAlignment(.leading)
+                            Spacer(minLength: 0)
+                            Image(systemName: "arrow.up.left")
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundStyle(Color.ikeruTextTertiary)
+                        }
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 12)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityHint(Text("Text.Samples.Hint"))
+                    .accessibilityIdentifier("textImport.sample")
+                }
+            }
+            .sheetSurface()
+        }
     }
 
     // MARK: - Status
@@ -213,78 +250,54 @@ struct TextImportCaptureView: View {
     @ViewBuilder
     private var statusMessages: some View {
         if isRecognizing {
-            noticeRow(icon: "text.viewfinder",
-                      tint: Color.ikeruTextSecondary,
-                      message: "TextImport.Capture.Recognizing",
-                      showsSpinner: true)
+            notice("TextImport.Capture.Recognizing", icon: "text.viewfinder", showsSpinner: true)
         }
-
-        // On ne dit pas « échec » : la reconnaissance sur l'appareil lit
-        // l'imprimé horizontal et rend zéro caractère sur le vertical des
-        // bulles de manga — c'est mesuré, et c'est ce que dit
-        // `import.photo.error.verticalNotSupported`. Nommer la vraie limite,
-        // c'est ce qui permet de décider quoi faire ensuite : taper le texte.
+        // Names the real limit (no vertical text) rather than « failed »: that
+        // is what lets the learner decide to type it instead.
         if let recognitionErrorKey {
-            noticeRow(icon: "character.textbox",
-                      tint: Color.ikeruWarning,
-                      message: LocalizedStringKey(recognitionErrorKey))
+            notice(LocalizedStringKey(recognitionErrorKey), icon: "character.textbox", tint: .ikeruWarning)
         }
-
-        // Refus d'accès : `UIImagePickerController` présenté sans autorisation
-        // affiche un aperçu noir muet. On dit ce qui manque, et où le réparer.
+        // Without permission the camera shows a black preview and says nothing.
         if cameraAccessDenied {
-            VStack(alignment: .leading, spacing: IkeruTheme.Spacing.xs) {
-                noticeRow(icon: "camera",
-                          tint: Color.ikeruWarning,
-                          message: "TextImport.Capture.CameraDenied")
+            VStack(alignment: .leading, spacing: 0) {
+                notice("Text.Capture.CameraDenied", icon: "camera", tint: .ikeruWarning)
                 Button("Open Settings") { openSettings() }
-                    .font(.ikeruCaption)
+                    .font(.ikeruBody.weight(.semibold))
                     .foregroundStyle(Color.ikeruPrimaryAccent)
+                    .frame(minHeight: 44)
             }
         }
-
-        if pasteboardWasEmpty {
-            noticeRow(icon: "doc.on.clipboard",
-                      tint: Color.ikeruTextSecondary,
-                      message: "TextImport.Capture.ClipboardEmpty")
+        // What was left out is said, so the learner can tell an interface that
+        // was rightly dropped from a line that is missing.
+        if discardedFragmentCount > 0 {
+            notice("Text.Capture.Filtered \(discardedFragmentCount)", icon: "scissors")
         }
-
-        // `dictionaryAvailable` ne passe à faux qu'après une tentative : c'est
-        // `analyzeDraft()` qui interroge le dictionnaire. On rend l'état quand
-        // il est faux, sans inventer une pré-vérification qui n'existe pas.
+        if pasteboardWasEmpty {
+            notice("Text.Capture.ClipboardEmpty", icon: "doc.on.clipboard")
+        }
+        // Only known after a try: `analyzeDraft()` is what asks the dictionary.
         if !viewModel.dictionaryAvailable {
-            noticeRow(icon: "exclamationmark.triangle",
-                      tint: Color.ikeruDanger,
-                      message: "TextImport.Capture.DictionaryUnavailable")
+            notice("Text.Capture.NoDictionary", icon: "exclamationmark.triangle", tint: .ikeruDanger)
         }
     }
 
-    private func noticeRow(icon: String,
-                           tint: Color,
-                           message: LocalizedStringKey,
-                           showsSpinner: Bool = false) -> some View {
-        HStack(alignment: .top, spacing: IkeruTheme.Spacing.sm) {
+    private func notice(
+        _ message: LocalizedStringKey, icon: String, tint: Color = .ikeruTextSecondary, showsSpinner: Bool = false
+    ) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
             if showsSpinner {
-                ProgressView()
-                    .controlSize(.small)
-                    .tint(tint)
+                ProgressView().controlSize(.small).tint(tint)
             } else {
-                Image(systemName: icon)
-                    .font(.system(size: 13, weight: .light))
-                    .foregroundStyle(tint)
+                Image(systemName: icon).font(.system(size: 14, weight: .medium)).foregroundStyle(tint)
             }
             Text(message)
-                .font(.ikeruCaption)
+                .font(.ikeruBody)
                 .foregroundStyle(Color.ikeruTextSecondary)
                 .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
         }
-        .padding(IkeruTheme.Spacing.sm)
-        .background {
-            Rectangle()
-                .fill(tint.opacity(0.08))
-                .overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(tint.opacity(0.35), lineWidth: 0.5) }
-        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, 4)
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: - Analyze
@@ -294,20 +307,14 @@ struct TextImportCaptureView: View {
             isEditing = false
             Task { await viewModel.analyzeDraft() }
         } label: {
-            HStack(spacing: IkeruTheme.Spacing.xs) {
-                if viewModel.isAnalyzing {
-                    ProgressView()
-                        .controlSize(.small)
-                        .tint(Color.ikeruBackground)
-                    Text("TextImport.Capture.Analyzing")
-                } else {
-                    Text("TextImport.Capture.Analyze")
-                }
+            HStack(spacing: 8) {
+                if viewModel.isAnalyzing { ProgressView().controlSize(.small).tint(Color.ikeruOnAccent) }
+                Text(viewModel.isAnalyzing ? "TextImport.Capture.Analyzing" : "TextImport.Capture.Analyze")
             }
+            .frame(maxWidth: .infinity)
         }
         .ikeruButtonStyle(.primary)
         .disabled(!canAnalyze)
-        .opacity(canAnalyze ? 1 : 0.45)
         .accessibilityIdentifier("textImport.analyze")
     }
 
@@ -373,18 +380,20 @@ struct TextImportCaptureView: View {
         pasteboardWasEmpty = false
         recognitionErrorKey = nil
         cameraAccessDenied = false
+        discardedFragmentCount = 0
         isRecognizing = true
         defer { isRecognizing = false }
 
         do {
-            let recognized = try await onRecognizeImage(data)
-                .trimmingCharacters(in: .whitespacesAndNewlines)
+            let outcome = try await onRecognizeImage(data)
+            let recognized = outcome.text.trimmingCharacters(in: .whitespacesAndNewlines)
             // Un résultat vide est la même chose que « rien reconnu » vue de
             // l'écran : on ne montre jamais un « résultat » vide.
             guard !recognized.isEmpty else {
                 recognitionErrorKey = TextRecognitionError.noHorizontalTextFound.messageKey
                 return
             }
+            discardedFragmentCount = outcome.discarded
             viewModel.begin(with: merged(with: recognized), source: .photo)
         } catch let error as TextRecognitionError {
             recognitionErrorKey = error.messageKey
@@ -407,8 +416,9 @@ struct TextImportCaptureView: View {
     /// `recognizeText(in: Data)` prend en charge, en lisant le tag sur la
     /// source ImageIO. Passer par elle plutôt que de redresser ici évite en
     /// prime de redessiner une image de 12 Mpx sur le `MainActor`.
-    static func recognizeOnDevice(_ data: Data) async throws -> String {
-        try await TextRecognitionService().recognizeText(in: data).text
+    static func recognizeOnDevice(_ data: Data) async throws -> (text: String, discarded: Int) {
+        let recognized = try await TextRecognitionService().recognizeText(in: data)
+        return (recognized.text, recognized.discardedFragmentCount)
     }
 
     /// Passer par `begin(with:source:)` plutôt que d'écrire `draft` directement :
@@ -417,6 +427,20 @@ struct TextImportCaptureView: View {
     private func merged(with addition: String) -> String {
         trimmedDraft.isEmpty ? addition : viewModel.draft + "\n" + addition
     }
+}
+
+// MARK: - Texts to try
+
+private struct SampleText: Identifiable {
+    let id: Int
+    let title: LocalizedStringKey
+    let japanese: String
+
+    static var all: [SampleText] { [
+        SampleText(id: 0, title: "Text.Sample.Park", japanese: "今日はいい天気です。朝、公園へ行きました。犬が三匹いました。とてもかわいかったです。"),
+        SampleText(id: 1, title: "Text.Sample.Station", japanese: "すみません、駅はどこですか。まっすぐ行って、右に曲がってください。"),
+        SampleText(id: 2, title: "Text.Sample.Door", japanese: "本日はお休みです。明日は九時に開きます。"),
+    ] }
 }
 
 // MARK: - TextImportCameraPicker
