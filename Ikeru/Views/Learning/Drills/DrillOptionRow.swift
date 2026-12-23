@@ -36,29 +36,13 @@ struct DrillOptionRow: View {
 
     var body: some View {
         Button(action: pick) {
-            HStack(spacing: 10) {
-                if isCentered { Spacer(minLength: 0) }
-                Text(verbatim: text.typeset)
-                    .font(.ikeruBodyLarge.weight(state == .right ? .semibold : .regular))
-                    .foregroundStyle(state == .missed || state == .faded ? Color.ikeruTextSecondary : Color.ikeruTextPrimary)
-                    .strikethrough(state == .missed, color: .ikeruDanger)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                if let reading {
-                    Text(verbatim: reading)
-                        .font(.ikeruBody)
-                        .foregroundStyle(Color.ikeruTextSecondary)
-                }
-                Spacer(minLength: 0)
-                mark
-            }
-            .modifier(GrainDissolve(amount: state == .faded ? 0.56 : 1))
-            .padding(.horizontal, 16)
-            .padding(.vertical, 12)
-            .frame(maxWidth: .infinity, minHeight: 54)
-            .background(state == .held ? Color.ikeruSunken : Color.ikeruSurface, in: shape)
-            .overlay(shape.strokeBorder(outline, lineWidth: state == .open || state == .faded ? 1 : 2))
-            .contentShape(shape)
+            strip
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
+                .frame(maxWidth: .infinity, minHeight: 54)
+                .background(state == .held ? Color.ikeruSunken : Color.ikeruSurface, in: shape)
+                .overlay(shape.strokeBorder(outline, lineWidth: isPlain ? 1 : 2))
+                .contentShape(shape)
         }
         .buttonStyle(.plain)
         // Not `disabled`: the right answer must not go grey.
@@ -67,8 +51,32 @@ struct DrillOptionRow: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: text))
         .accessibilityValue(spoken)
-        .accessibilityAddTraits(state == .held ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAddTraits(traits)
         .accessibilityIdentifier(identifier)
+    }
+
+    private var isPlain: Bool { state == .open || state == .faded }
+    private var isDim: Bool { state == .missed || state == .faded }
+    private var traits: AccessibilityTraits { state == .held ? [.isButton, .isSelected] : .isButton }
+
+    private var strip: some View {
+        HStack(spacing: 10) {
+            if isCentered { Spacer(minLength: 0) }
+            Text(verbatim: text.typeset)
+                .font(.ikeruBodyLarge.weight(state == .right ? .semibold : .regular))
+                .foregroundStyle(isDim ? Color.ikeruTextSecondary : Color.ikeruTextPrimary)
+                .strikethrough(state == .missed, color: .ikeruDanger)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+            if let reading {
+                Text(verbatim: reading)
+                    .font(.ikeruBody)
+                    .foregroundStyle(Color.ikeruTextSecondary)
+            }
+            Spacer(minLength: 0)
+            mark
+        }
+        .modifier(GrainDissolve(amount: state == .faded ? 0.56 : 1))
     }
 
     private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: 14, style: .continuous) }

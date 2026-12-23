@@ -106,17 +106,20 @@ struct EstampeTree: Sendable {
 
         // Stable shuffle: the first characters learnt spread over the whole
         // tree instead of filling one branch.
-        var kept = raw.filter {
-            $0.x > 3 && $0.y > 3 && $0.x < corner.x - 2 && $0.y < corner.y * 0.93
+        let farthest = SIMD2<Float>(corner.x - 2, corner.y * 0.93)
+        func isVisible(_ place: SIMD2<Float>) -> Bool {
+            guard place.x > 3, place.y > 3 else { return false }
+            return place.x < farthest.x && place.y < farthest.y
         }
+        var kept = raw.filter(isVisible)
         for i in stride(from: kept.count - 1, to: 0, by: -1) {
             kept.swapAt(i, Int(random.next() % UInt64(i + 1)))
         }
-        let first = Self.firstPlaces.map { corner + $0 * unit }.filter {
-            $0.x > 3 && $0.y > 3 && $0.x < corner.x - 2 && $0.y < corner.y * 0.93
-        }
-        slots = (first + kept).prefix(EstampeScene.capacity).map {
-            Slot(x: Int($0.x), y: Int($0.y), variant: Int(random.next() % 3), phase: random.unit())
+        let first: [SIMD2<Float>] = Self.firstPlaces.map { place in corner + place * unit }
+        let places: [SIMD2<Float>] = first.filter(isVisible) + kept
+        slots = places.prefix(EstampeScene.capacity).map { place -> Slot in
+            let variant = Int(random.next() % 3)
+            return Slot(x: Int(place.x), y: Int(place.y), variant: variant, phase: random.unit())
         }
     }
 

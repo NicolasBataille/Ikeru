@@ -61,7 +61,9 @@ enum BundledContent {
             logger.error("jmdict.sqlite not found in bundle — text import unavailable")
             return nil
         }
-        return DictionaryRepository(bundleURL: url)
+        return DictionaryRepository(
+            bundleURL: url, courseURL: Bundle.main.url(forResource: "n5-content", withExtension: "sqlite")
+        )
     }
 
     /// Opens the bundled content database in the learner's language.

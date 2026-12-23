@@ -158,8 +158,10 @@ public final class DictionaryRepository: Sendable {
 
     private let actor: DictionaryDatabaseActor
 
-    public init(bundleURL: URL) {
-        self.actor = DictionaryDatabaseActor(bundleURL: bundleURL)
+    /// - Parameter courseURL: the content bundle, whose word list settles which
+    ///   homonym a beginner's text means. See `CourseVocabulary`.
+    public init(bundleURL: URL, courseURL: URL? = nil) {
+        self.actor = DictionaryDatabaseActor(bundleURL: bundleURL, courseURL: courseURL)
     }
 
     /// Entries for each requested spelling. Absent spellings are simply not in
@@ -189,9 +191,12 @@ actor DictionaryDatabaseActor {
     private let bundleURL: URL
     nonisolated(unsafe) private var db: OpaquePointer?
     private var didAttemptOpen = false
+    private let courseURL: URL?
+    private lazy var course = courseURL.map(CourseVocabulary.load(from:))
 
-    init(bundleURL: URL) {
+    init(bundleURL: URL, courseURL: URL?) {
         self.bundleURL = bundleURL
+        self.courseURL = courseURL
     }
 
     nonisolated deinit {
@@ -265,6 +270,7 @@ actor DictionaryDatabaseActor {
         }
         for key in result.keys {
             result[key]?.sort { DictionaryEntry.rank($0) < DictionaryEntry.rank($1) }
+            if let course, let entries = result[key] { result[key] = course.settle(entries, for: key) }
         }
         return result
     }

@@ -2513,9 +2513,9 @@
       "list_source": "tanos"
     },
     {
-      "word": "より、ほう",
-      "reading": "より、ほう",
-      "meaning": "more than (comparison pattern)",
+      "word": "より",
+      "reading": "より",
+      "meaning": "more than; than (comparison)",
       "kanji_character": null,
       "jlpt_level": "n5",
       "list_source": "tanos"
@@ -3066,7 +3066,7 @@
     },
     {
       "word": "一月",
-      "reading": "いちげつ",
+      "reading": "ひとつき",
       "meaning": "one month",
       "kanji_character": "一",
       "jlpt_level": "n5",
@@ -5065,10 +5065,10 @@
       "list_source": "tanos"
     },
     {
-      "word": "見る  観る",
+      "word": "観る",
       "reading": "みる",
-      "meaning": "to see; to watch",
-      "kanji_character": "見",
+      "meaning": "to watch (a film, a show)",
+      "kanji_character": null,
       "jlpt_level": "n5",
       "list_source": "tanos"
     },
