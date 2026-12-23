@@ -188,7 +188,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Encre restante : %lld pour cent"
+            "value" : "Encre restante : %lld pour cent"
           }
         }
       }
@@ -388,7 +388,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Et si tu arrêtais de réviser ?"
+            "value" : "Et si tu arrêtais de réviser ?"
           }
         }
       }
@@ -627,13 +627,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Chacune est un caractère appris : %lld pour l’instant. Quand tu commences à l’oublier, elle se referme. Une révision la rouvre."
+                  "value" : "Chacune est un caractère appris : %lld pour l’instant. Quand tu commences à l’oublier, elle se referme. Une révision la rouvre."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Chacune est un caractère appris : %lld pour l’instant. Quand tu commences à l’oublier, elle se referme. Une révision la rouvre."
+                  "value" : "Chacune est un caractère appris : %lld pour l’instant. Quand tu commences à l’oublier, elle se referme. Une révision la rouvre."
                 }
               }
             }
@@ -700,7 +700,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce sont les tiens, maintenant : l’aube quand tu te lèves, la neige en janvier, les cerisiers en avril. L’étiquette du coin donne la date du jour en japonais."
+            "value" : "Ce sont les tiens, maintenant : l’aube quand tu te lèves, la neige en janvier, les cerisiers en avril. L’étiquette du coin donne la date du jour en japonais."
           }
         }
       }
@@ -763,13 +763,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Un village grandit sur l’autre rive : une fenêtre pour trois mots connus. Tu en connais %lld."
+                  "value" : "Un village grandit sur l’autre rive : une fenêtre pour trois mots connus. Tu en connais %lld."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Un village grandit sur l’autre rive : une fenêtre pour trois mots connus. Tu en connais %lld."
+                  "value" : "Un village grandit sur l’autre rive : une fenêtre pour trois mots connus. Tu en connais %lld."
                 }
               }
             }
@@ -828,7 +828,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rien n’est perdu : ce qui a été appris une fois revient plus vite."
+            "value" : "Rien n’est perdu : ce qui a été appris une fois revient plus vite."
           }
         }
       }
@@ -940,7 +940,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "C’est le meilleur moment pour les revoir : juste avant qu’ils s’effacent."
+            "value" : "C’est le meilleur moment pour les revoir : juste avant qu’ils s’effacent."
           }
         }
       }
@@ -1044,7 +1044,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prochaine révision %@. D’ici là, seulement si tu en as envie :"
+            "value" : "Prochaine révision %@. D’ici là, seulement si tu en as envie :"
           }
         }
       }
@@ -1093,7 +1093,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Noté « %1$@ » · revient dans %2$@"
+            "value" : "Noté « %1$@ » · revient dans %2$@"
           }
         }
       }
@@ -1110,7 +1110,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Première fois que tu le vois · noté « %1$@ » · revient dans %2$@"
+            "value" : "Première fois que tu le vois · noté « %1$@ » · revient dans %2$@"
           }
         }
       }
@@ -1127,7 +1127,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Répondu en %1$@ s · noté « %2$@ » · revient dans %3$@"
+            "value" : "Répondu en %1$@ s · noté « %2$@ » · revient dans %3$@"
           }
         }
       }
@@ -2287,7 +2287,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Échec de l'enregistrement : vérifie l'URL et le jeton"
+            "value" : "Échec de l'enregistrement : vérifie l'URL et le jeton"
           }
         }
       }
@@ -2389,7 +2389,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Échec de l'export : %@"
+            "value" : "Échec de l'export : %@"
           }
         }
       }
@@ -2406,7 +2406,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Préchauffage indisponible : le cache n'est pas prêt"
+            "value" : "Préchauffage indisponible : le cache n'est pas prêt"
           }
         }
       }
@@ -2457,7 +2457,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Échec du préchauffage : %@"
+            "value" : "Échec du préchauffage : %@"
           }
         }
       }
@@ -2576,7 +2576,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Clé API Anthropic : facturée à l'usage, PAS couverte par ton abonnement Pro/Max"
+            "value" : "Clé API Anthropic : facturée à l'usage, PAS couverte par ton abonnement Pro/Max"
           }
         }
       }
@@ -2627,7 +2627,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choisis ce que tu veux travailler. La séance de l'accueil décide pour toi ; ici, c'est toi qui décides."
+            "value" : "Choisis ce que tu veux travailler. La séance de l'accueil décide pour toi ; ici, c'est toi qui décides."
           }
         }
       }
@@ -2695,7 +2695,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rien à composer avec cette sélection — l'écriture et le kanji demandent des cartes kanji déjà commencées. Essaie un autre mélange."
+            "value" : "Rien à composer avec cette sélection : l'écriture et le kanji demandent des cartes kanji déjà commencées. Essaie un autre mélange."
           }
         }
       }
@@ -2865,7 +2865,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se débloque à %lld mots familiers — tu en as %lld"
+            "value" : "Se débloque à %lld mots familiers (tu en as %lld)"
           }
         }
       }
@@ -2882,7 +2882,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se débloque à %lld kanji familiers — tu en as %lld"
+            "value" : "Se débloque à %lld kanji familiers (tu en as %lld)"
           }
         }
       }
@@ -2933,7 +2933,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se débloque à %lld points de grammaire familiers — tu en as %lld"
+            "value" : "Se débloque à %lld points de grammaire familiers (tu en as %lld)"
           }
         }
       }
@@ -3048,7 +3048,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu as déjà utilisé Ikeru ?"
+            "value" : "Tu as déjà utilisé Ikeru ?"
           }
         }
       }
@@ -3113,7 +3113,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible d'enregistrer ta révision — elle pourrait ne pas compter."
+            "value" : "Impossible d'enregistrer ta révision, elle pourrait ne pas compter."
           }
         }
       }
@@ -3561,7 +3561,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mot grammatical — rien à ajouter à ton dictionnaire ici."
+            "value" : "Mot grammatical : rien à ajouter à ton dictionnaire ici."
           }
         }
       }
@@ -3611,7 +3611,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les lectures des kanji viennent de KANJIDIC, la liste de mots N5 de Tanos, la plupart des phrases d'exemple de Tatoeba — tout est crédité ci-dessous."
+            "value" : "Les lectures des kanji viennent de KANJIDIC, la liste de mots N5 de Tanos, la plupart des phrases d'exemple de Tatoeba. Tout est crédité ci-dessous."
           }
         }
       }
@@ -3627,7 +3627,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prêt(e) à\ncommencer ?"
+            "value" : "Prêt(e) à\ncommencer ?"
           }
         }
       }
@@ -3661,7 +3661,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucune sauvegarde trouvée pour ce compte Apple — configurons ton profil."
+            "value" : "Aucune sauvegarde trouvée pour ce compte Apple. Configurons ton profil."
           }
         }
       }
@@ -3855,7 +3855,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Encore en cours — patiente un instant puis réessaie."
+            "value" : "Encore en cours, patiente un instant puis réessaie."
           }
         }
       }
@@ -3871,7 +3871,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Texte enregistré. Tu n'as gardé aucun mot cette fois — c'est une façon parfaitement valable de lire."
+            "value" : "Texte enregistré. Tu n'as gardé aucun mot cette fois : c'est une façon parfaitement valable de lire."
           }
         }
       }
@@ -3936,7 +3936,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'accès à l'appareil photo est refusé, l'aperçu reste noir. Autorise-le dans les réglages — ou colle le texte à la place."
+            "value" : "L'accès à l'appareil photo est refusé, l'aperçu reste noir. Autorise-le dans les réglages, ou colle le texte à la place."
           }
         }
       }
@@ -3952,7 +3952,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rien à coller — ton presse-papiers est vide."
+            "value" : "Rien à coller : ton presse-papiers est vide."
           }
         }
       }
@@ -3968,7 +3968,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le dictionnaire est indisponible : ce texte ne peut pas être analysé."
+            "value" : "Le dictionnaire est indisponible : ce texte ne peut pas être analysé."
           }
         }
       }
@@ -4112,7 +4112,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le dictionnaire est indisponible : impossible d'analyser un texte pour le moment."
+            "value" : "Le dictionnaire est indisponible : impossible d'analyser un texte pour le moment."
           }
         }
       }
@@ -4192,7 +4192,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Supprimer ce texte ?"
+            "value" : "Supprimer ce texte ?"
           }
         }
       }
@@ -4208,7 +4208,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rien d'importé pour l'instant. Colle ou photographie du japonais que tu croises : ses mots arrivent ici avec la phrase où tu les as trouvés."
+            "value" : "Rien d'importé pour l'instant. Colle ou photographie du japonais que tu croises : ses mots arrivent ici avec la phrase où tu les as trouvés."
           }
         }
       }
@@ -4300,7 +4300,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Texte enregistré. Tu n'as gardé aucun mot cette fois — c'est une façon parfaitement valable de lire."
+            "value" : "Texte enregistré. Tu n'as gardé aucun mot cette fois : c'est une façon parfaitement valable de lire."
           }
         }
       }
@@ -4424,7 +4424,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choisis ce que tu veux garder. Les premiers sont déjà cochés ; tout le reste est là si tu en veux."
+            "value" : "Choisis ce que tu veux garder. Les premiers sont déjà cochés ; tout le reste est là si tu en veux."
           }
         }
       }
@@ -4517,7 +4517,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu connais déjà tous les mots d'ici. Rien à ajouter — c'est une belle lecture."
+            "value" : "Tu connais déjà tous les mots d'ici. Rien à ajouter : c'est une belle lecture."
           }
         }
       }
@@ -4565,7 +4565,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le dictionnaire est indisponible : impossible d'analyser un texte pour le moment."
+            "value" : "Le dictionnaire est indisponible : impossible d'analyser un texte pour le moment."
           }
         }
       }
@@ -4629,7 +4629,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Souligné : un mot que tu n'as pas encore appris"
+            "value" : "Souligné : un mot que tu n'as pas encore appris"
           }
         }
       }
@@ -4647,7 +4647,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Envie de continuer ? Rien n'est dû, donc c'est du bonus."
+            "value" : "Envie de continuer ? Rien n'est dû, donc c'est du bonus."
           }
         }
       }
@@ -4663,7 +4663,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible de joindre le serveur pour vérifier une sauvegarde. Repartir de zéro ici créera un second profil séparé — vérifie ta connexion et réessaie d'abord de restaurer."
+            "value" : "Impossible de joindre le serveur pour vérifier une sauvegarde. Repartir de zéro ici créera un second profil séparé. Vérifie ta connexion et réessaie d'abord de restaurer."
           }
         }
       }
@@ -4793,7 +4793,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucun texte horizontal trouvé. Le japonais vertical — bulles de manga, certains panneaux — n'est pas encore pris en charge ; tu peux le taper à la main."
+            "value" : "Aucun texte horizontal trouvé. Le japonais vertical (bulles de manga, certains panneaux) n'est pas encore pris en charge ; tu peux le taper à la main."
           }
         }
       }
@@ -4925,7 +4925,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comment se passe ton voyage avec le japonais ? Prends un moment pour faire le point."
+            "value" : "Comment se passe ton voyage avec le japonais ? Prends un moment pour faire le point."
           }
         }
       }
@@ -4942,7 +4942,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Continue ta série — tes cartes t'attendent !"
+            "value" : "Continue ta série, tes cartes t'attendent !"
           }
         }
       }
@@ -4959,7 +4959,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prêt à étudier ?"
+            "value" : "Prêt à étudier ?"
           }
         }
       }
@@ -4976,7 +4976,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le terme du jour est prêt — touche pour le découvrir."
+            "value" : "Le terme du jour est prêt : touche pour le découvrir."
           }
         }
       }
@@ -5027,7 +5027,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu ne savais pas — on la revoit très vite."
+            "value" : "Tu ne savais pas : on la revoit très vite."
           }
         }
       }
@@ -5061,7 +5061,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas envie de glisser ? Les quatre mêmes boutons sont aussi en bas de l'écran."
+            "value" : "Pas envie de glisser ? Les quatre mêmes boutons sont aussi en bas de l'écran."
           }
         }
       }
@@ -5078,7 +5078,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trop facile — on attendra bien plus longtemps avant de la redemander."
+            "value" : "Trop facile : on attendra bien plus longtemps avant de la redemander."
           }
         }
       }
@@ -5197,7 +5197,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Regarde — chaque direction veut dire quelque chose de différent."
+            "value" : "Regarde : chaque direction veut dire quelque chose de différent."
           }
         }
       }
@@ -5214,7 +5214,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pour répondre à une carte, fais-la glisser dans une direction. Chaque sens m'indique à quel point c'était facile — c'est comme ça que je planifie tes révisions."
+            "value" : "Pour répondre à une carte, fais-la glisser dans une direction. Chaque sens m'indique à quel point c'était facile : c'est comme ça que je planifie tes révisions."
           }
         }
       }
@@ -5299,7 +5299,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce petit rond doré, c'est moi ! Touche-le depuis n'importe quel écran pour poser une question — je réponds en français dès que tu bloques."
+            "value" : "Ce petit rond doré, c'est moi ! Touche-le depuis n'importe quel écran pour poser une question. Je réponds en français dès que tu bloques."
           }
         }
       }
@@ -5333,7 +5333,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voilà l'essentiel ! Choisis tes kana et lance-toi quand tu te sens prêt — je ne suis jamais loin. 頑張って (ganbatte) veut dire « bon courage »."
+            "value" : "Voilà l'essentiel ! Choisis tes kana et lance-toi quand tu te sens prêt, je ne suis jamais loin. 頑張って (ganbatte) veut dire « bon courage »."
           }
         }
       }
@@ -5350,7 +5350,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "À toi de jouer !"
+            "value" : "À toi de jouer !"
           }
         }
       }
@@ -5367,7 +5367,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ton tableau de bord. D'un coup d'œil : ta session du jour (ta petite révision quotidienne) et ta progression."
+            "value" : "Ton tableau de bord. D'un coup d'œil : ta session du jour (ta petite révision quotidienne) et ta progression."
           }
         }
       }
@@ -5401,7 +5401,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ton profil de jeu : gagne de l'expérience, monte de niveau (段 « dan » — des rangs, comme aux arts martiaux) et débloque des récompenses en apprenant."
+            "value" : "Ton profil de jeu : gagne de l'expérience, monte de niveau (段 « dan » : des rangs, comme aux arts martiaux) et débloque des récompenses en apprenant."
           }
         }
       }
@@ -5435,7 +5435,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tout commence ici. Choisis d'abord tes kana (仮名を選ぶ), puis ta session quotidienne se lance depuis ce bouton. On débute en douceur avec les hiragana — environ 46 sons de base."
+            "value" : "Tout commence ici. Choisis d'abord tes kana (仮名を選ぶ), puis ta session quotidienne se lance depuis ce bouton. On débute en douceur avec les hiragana, environ 46 sons de base."
           }
         }
       }
@@ -5469,7 +5469,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Langue, rappels, et l'IA qui me fait parler. Astuce : tu peux relancer cette visite d'ici quand tu veux."
+            "value" : "Langue, rappels, et l'IA qui me fait parler. Astuce : tu peux relancer cette visite d'ici quand tu veux."
           }
         }
       }
@@ -5520,7 +5520,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ici, tous tes exercices : écriture, vocabulaire, écoute, kanji (les caractères venus du chinois)… Ils se débloquent petit à petit, à ton rythme."
+            "value" : "Ici, tous tes exercices : écriture, vocabulaire, écoute, kanji (les caractères venus du chinois)… Ils se débloquent petit à petit, à ton rythme."
           }
         }
       }
@@ -5554,7 +5554,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Je vais t'accompagner dans ton apprentissage du japonais — aucune connaissance requise. Laisse-moi te faire visiter en 30 secondes. Prêt ?"
+            "value" : "Je vais t'accompagner dans ton apprentissage du japonais, sans aucune connaissance requise. Laisse-moi te faire visiter en 30 secondes. Prêt ?"
           }
         }
       }
@@ -5571,7 +5571,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enchantée, je suis Sakura !"
+            "value" : "Enchantée, je suis Sakura !"
           }
         }
       }
@@ -6285,7 +6285,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un kana consonne + petit ゃ・ゅ・ょ fusionnent en une seule syllabe : き + ゃ = きゃ kya."
+            "value" : "Un kana consonne + petit ゃ・ゅ・ょ fusionnent en une seule syllabe : き + ゃ = きゃ kya."
           }
         }
       }
@@ -6336,7 +6336,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Position de l'accent : %@"
+            "value" : "Position de l'accent : %@"
           }
         }
       }
@@ -6660,7 +6660,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tout est à jour — savoure le calme"
+            "value" : "Tout est à jour, savoure le calme"
           }
         }
       }
@@ -6670,7 +6670,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tout est à jour !"
+            "value" : "Tout est à jour !"
           }
         },
         "en" : {
@@ -6774,7 +6774,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pose-moi toutes tes questions sur le japonais !"
+            "value" : "Pose-moi toutes tes questions sur le japonais !"
           }
         }
       }
@@ -7307,7 +7307,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bonne réponse :"
+            "value" : "Bonne réponse :"
           }
         },
         "en" : {
@@ -7323,7 +7323,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Correct : %@"
+            "value" : "Correct : %@"
           }
         },
         "en" : {
@@ -7339,7 +7339,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Correct !"
+            "value" : "Correct !"
           }
         },
         "en" : {
@@ -7635,7 +7635,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entraînement d'accent terminé !"
+            "value" : "Entraînement d'accent terminé !"
           }
         }
       }
@@ -7686,7 +7686,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bien joué !"
+            "value" : "Bien joué !"
           }
         }
       }
@@ -7754,7 +7754,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajoute un sens — sans lui, ce mot ne peut pas être interrogé."
+            "value" : "Ajoute un sens : sans lui, ce mot ne peut pas être interrogé."
           }
         }
       }
@@ -7771,7 +7771,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce mot contient un kanji — ajoute sa lecture pour pouvoir l'étudier."
+            "value" : "Ce mot contient un kanji : ajoute sa lecture pour pouvoir l'étudier."
           }
         }
       }
@@ -7847,7 +7847,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Détail : %@"
+            "value" : "Détail : %@"
           }
         },
         "en" : {
@@ -7863,7 +7863,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Détecté : %@型"
+            "value" : "Détecté : %@型"
           }
         },
         "en" : {
@@ -7920,7 +7920,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Active l'interface Tatami — kanji partout, romaji et traductions masqués par défaut. Un mode pour les apprenants confirmés. Ajustable à tout moment dans Réglages."
+            "value" : "Active l'interface Tatami : kanji partout, romaji et traductions masqués par défaut. Un mode pour les apprenants confirmés. Ajustable à tout moment dans Réglages."
           }
         }
       }
@@ -8829,7 +8829,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bon travail ! Reviens plus tard pour d'autres révisions."
+            "value" : "Bon travail ! Reviens plus tard pour d'autres révisions."
           }
         }
       }
@@ -9120,7 +9120,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pratique libre — toute ta sélection, sans pression. Tes réponses comptent quand même pour le planning."
+            "value" : "Pratique libre : toute ta sélection, sans pression. Tes réponses comptent quand même pour le planning."
           }
         }
       }
@@ -9137,7 +9137,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Réviser — les cartes dues aujourd'hui, celles que ta mémoire s'apprête à lâcher."
+            "value" : "Réviser : les cartes dues aujourd'hui, celles que ta mémoire s'apprête à lâcher."
           }
         }
       }
@@ -9171,7 +9171,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Points faibles — cible d'abord tes kana les moins maîtrisés."
+            "value" : "Points faibles : cible d'abord tes kana les moins maîtrisés."
           }
         }
       }
@@ -9305,7 +9305,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quitter cette séance ?"
+            "value" : "Quitter cette séance ?"
           }
         }
       }
@@ -9353,7 +9353,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NIVEAU SUIVANT !"
+            "value" : "NIVEAU SUIVANT !"
           }
         }
       }
@@ -9363,7 +9363,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Niveau : %@"
+            "value" : "Niveau : %@"
           }
         },
         "en" : {
@@ -9429,7 +9429,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chargement des cartes..."
+            "value" : "Chargement des cartes…"
           }
         },
         "en" : {
@@ -9543,7 +9543,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Maîtrise : %@"
+            "value" : "Maîtrise : %@"
           }
         },
         "en" : {
@@ -9972,7 +9972,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Total : %@"
+            "value" : "Total : %@"
           }
         },
         "en" : {
@@ -10045,7 +10045,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Patiente. Spécialité : keigo"
+            "value" : "Patiente. Spécialité : keigo"
           }
         }
       }
@@ -10842,7 +10842,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les mêmes signes, adoucis d'un accent : ゛voise la consonne (か ka → が ga), ゜transforme le h en p (は ha → ぱ pa)."
+            "value" : "Les mêmes signes, adoucis d'un accent : ゛voise la consonne (か ka → が ga), ゜transforme le h en p (は ha → ぱ pa)."
           }
         }
       }
@@ -10890,7 +10890,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Score : %lld/%lld"
+            "value" : "Score : %lld/%lld"
           }
         }
       }
@@ -11777,7 +11777,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touche la bonne réponse !"
+            "value" : "Touche la bonne réponse !"
           }
         }
       }
@@ -12011,7 +12011,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les 46 sons de base dans la table classique : cinq voyelles, puis des rangées consonne + voyelle."
+            "value" : "Les 46 sons de base dans la table classique : cinq voyelles, puis des rangées consonne + voyelle."
           }
         }
       }
@@ -12021,7 +12021,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La réponse est : %@"
+            "value" : "La réponse est : %@"
           }
         },
         "en" : {
@@ -12407,7 +12407,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comment\nveux-tu être appelé(e) ?"
+            "value" : "Comment\nveux-tu être appelé(e) ?"
           }
         }
       }
@@ -12510,7 +12510,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu commenceras par les hiragana — le premier système d'écriture. Lance ton aventure japonaise."
+            "value" : "Tu commenceras par les hiragana, le premier système d'écriture. Lance ton aventure japonaise."
           }
         }
       }
@@ -13333,7 +13333,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Écris en japonais..."
+            "value" : "Écris en japonais…"
           }
         }
       }
@@ -13350,7 +13350,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pose ta question..."
+            "value" : "Pose ta question…"
           }
         }
       }
@@ -13739,7 +13739,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "As-tu déjà étudié\nle japonais ?"
+            "value" : "As-tu déjà étudié\nle japonais ?"
           }
         }
       }
@@ -13931,7 +13931,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les kana, ton vocabulaire enregistré, et Sakura — ta partenaire de conversation IA. À ton rythme."
+            "value" : "Les kana, ton vocabulaire enregistré, et Sakura, ta partenaire de conversation IA. À ton rythme."
           }
         }
       }
@@ -14123,7 +14123,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une fois, une rencontre — chéris chaque instant."
+            "value" : "Une fois, une rencontre : chéris chaque instant."
           }
         }
       }
@@ -14155,7 +14155,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un seul esprit, sans dispersion — pleine concentration."
+            "value" : "Un seul esprit, sans dispersion : pleine concentration."
           }
         }
       }
@@ -14914,7 +14914,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les mots enregistrés en discutant avec Sakura apparaissent ici — tu peux aussi en ajouter un toi-même."
+            "value" : "Les mots enregistrés en discutant avec Sakura apparaissent ici. Tu peux aussi en ajouter un toi-même."
           }
         }
       }
@@ -15458,7 +15458,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hiragana — base"
+            "value" : "Hiragana (base)"
           }
         }
       }
@@ -15475,7 +15475,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hiragana — complet"
+            "value" : "Hiragana (complet)"
           }
         }
       }
@@ -15492,7 +15492,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Katakana — base"
+            "value" : "Katakana (base)"
           }
         }
       }
@@ -15509,7 +15509,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Katakana — complet"
+            "value" : "Katakana (complet)"
           }
         }
       }
@@ -15543,7 +15543,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trop de requêtes — patientez un instant, puis réessayez."
+            "value" : "Trop de requêtes, patientez un instant puis réessayez."
           }
         }
       }
@@ -15713,7 +15713,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu as entamé tous les kana que tu avais choisis — beau travail. Je te les ramènerai en révision exactement quand ta mémoire en aura besoin : ces écarts qui grandissent, c'est comme ça qu'on retient. D'ici là, ajoute une nouvelle rangée de kana dans Étude → Kana, ou découvre le mot du jour juste en dessous."
+            "value" : "Tu as entamé tous les kana que tu avais choisis. Beau travail. Je te les ramènerai en révision exactement quand ta mémoire en aura besoin : ces écarts qui grandissent, c'est comme ça qu'on retient. D'ici là, ajoute une nouvelle rangée de kana dans Étude → Kana, ou découvre le mot du jour juste en dessous."
           }
         }
       }
@@ -15730,7 +15730,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tout est à jour — et maintenant ?"
+            "value" : "Tout est à jour, et maintenant ?"
           }
         }
       }
@@ -15951,7 +15951,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les hiragana sont acquis — commence le syllabaire anguleux."
+            "value" : "Les hiragana sont acquis : commence le syllabaire anguleux."
           }
         }
       }
@@ -16019,7 +16019,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une base de mots solide — place à tes premiers kanji."
+            "value" : "Une base de mots solide : place à tes premiers kanji."
           }
         }
       }
@@ -16121,7 +16121,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu as les bases — tente une conversation."
+            "value" : "Tu as les bases : tente une conversation."
           }
         }
       }
@@ -16291,7 +16291,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reconnaissance indisponible — évalue-toi"
+            "value" : "Reconnaissance indisponible : évalue-toi"
           }
         }
       }
@@ -16308,7 +16308,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Compare ton écriture ci-dessus avec le modèle. As-tu réussi ?"
+            "value" : "Compare ton écriture ci-dessus avec le modèle. As-tu réussi ?"
           }
         }
       }
@@ -16342,7 +16342,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Que signifie ce mot ?"
+            "value" : "Que signifie ce mot ?"
           }
         }
       }
@@ -16495,7 +16495,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Retirer du dictionnaire ?"
+            "value" : "Retirer du dictionnaire ?"
           }
         }
       }
@@ -16685,7 +16685,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'audio de prononciation pour les kana, le vocabulaire et les phrases d'exemple est pré-généré avec le moteur vocal gratuit VOICEVOX (voix : 四国めたん) et embarqué pour une lecture hors ligne — aucune configuration requise."
+            "value" : "L'audio de prononciation pour les kana, le vocabulaire et les phrases d'exemple est pré-généré avec le moteur vocal gratuit VOICEVOX (voix : 四国めたん) et embarqué pour une lecture hors ligne, sans aucune configuration."
           }
         }
       }
@@ -16736,7 +16736,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Essayer le mot du jour ?"
+            "value" : "Essayer le mot du jour ?"
           }
         }
       }
@@ -16753,7 +16753,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un nouveau mot japonais chaque matin — discret, et facile à désactiver."
+            "value" : "Un nouveau mot japonais chaque matin, discret et facile à désactiver."
           }
         }
       }
@@ -16804,7 +16804,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sakura fonctionne avec une clé IA gratuite — environ 2 minutes."
+            "value" : "Sakura fonctionne avec une clé IA gratuite, environ 2 minutes."
           }
         }
       }
@@ -16821,7 +16821,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu es hors ligne — Sakura reviendra une fois connecté(e)."
+            "value" : "Tu es hors ligne : Sakura reviendra une fois connecté(e)."
           }
         }
       }
@@ -17241,7 +17241,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Terminer les hiragana d'abord ?"
+            "value" : "Terminer les hiragana d'abord ?"
           }
         }
       }
@@ -17446,7 +17446,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sauvegarde ta progression sur un serveur situé en Europe — y compris les textes que tu importes toi-même. Aucun compte n'est nécessaire. Les conversations avec Sakura ne sont pas incluses. La restauration sur un nouvel appareil demande de te connecter avec Apple."
+            "value" : "Sauvegarde ta progression sur un serveur situé en Europe, y compris les textes que tu importes toi-même. Aucun compte n'est nécessaire. Les conversations avec Sakura ne sont pas incluses. La restauration sur un nouvel appareil demande de te connecter avec Apple."
           }
         }
       }
@@ -17533,7 +17533,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible de supprimer tes données du serveur. Rien n'a été supprimé — vérifie ta connexion et réessaie."
+            "value" : "Impossible de supprimer tes données du serveur. Rien n'a été supprimé. Vérifie ta connexion et réessaie."
           }
         }
       }
@@ -17568,7 +17568,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Supprimer ton compte et tes données ?"
+            "value" : "Supprimer ton compte et tes données ?"
           }
         }
       }
@@ -17729,7 +17729,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se déconnecter d'Apple ?"
+            "value" : "Se déconnecter d'Apple ?"
           }
         }
       }
@@ -17837,7 +17837,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ta progression t'attend — reconnecte-toi pour la retrouver"
+            "value" : "Ta progression t'attend : reconnecte-toi pour la retrouver"
           }
         }
       }
@@ -17855,7 +17855,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible de vérifier la connexion de ton compte. Rien n'a été modifié — réessaie."
+            "value" : "Impossible de vérifier la connexion de ton compte. Rien n'a été modifié. Réessaie."
           }
         }
       }
@@ -17873,7 +17873,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cet identifiant Apple est déjà lié à un autre compte. Tu es maintenant connecté(e) à ce compte — l'ancienne sauvegarde de cet appareil n'est plus accessible."
+            "value" : "Cet identifiant Apple est déjà lié à un autre compte. Tu es maintenant connecté(e) à ce compte : l'ancienne sauvegarde de cet appareil n'est plus accessible."
           }
         }
       }
@@ -17926,7 +17926,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Supprime définitivement ton compte et tout ce qui y est sauvegardé — profils, cartes, historique de révisions, vocabulaire, et les textes que tu as importés. Si tu es connecté(e) avec Apple, cette connexion est également supprimée. Action irréversible. Les données sur cet appareil ne sont pas concernées."
+            "value" : "Supprime définitivement ton compte et tout ce qui y est sauvegardé : profils, cartes, historique de révisions, vocabulaire, et les textes que tu as importés. Si tu es connecté(e) avec Apple, cette connexion est également supprimée. Action irréversible. Les données sur cet appareil ne sont pas concernées."
           }
         }
       }
@@ -18029,7 +18029,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kana, kanji, grammaire et conversation — des bases de débutant complètes, un pas à la fois, à ton rythme."
+            "value" : "Kana, kanji, grammaire et conversation : des bases de débutant complètes, un pas à la fois, à ton rythme."
           }
         }
       }
@@ -18047,7 +18047,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les phrases d'exemple japonaises sont reproduites telles quelles depuis Tatoeba ; le français est légèrement normalisé (espaces, apostrophes). Son audio est sous licence distincte, par contributeur, non utilisé."
+            "value" : "Les phrases d'exemple japonaises sont reproduites telles quelles depuis Tatoeba ; le français est légèrement normalisé (espaces, apostrophes). Son audio est sous licence distincte, par contributeur, non utilisé."
           }
         }
       }
@@ -18083,7 +18083,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les définitions et les notes de grammaire sont écrites pour Ikeru. Les lectures des kanji viennent de KANJIDIC, la liste de mots N5 de Tanos, la plupart des phrases d'exemple de Tatoeba — tous sont crédités ci-dessous."
+            "value" : "Les définitions et les notes de grammaire sont écrites pour Ikeru. Les lectures des kanji viennent de KANJIDIC, la liste de mots N5 de Tanos, la plupart des phrases d'exemple de Tatoeba. Tous sont crédités ci-dessous."
           }
         }
       }
