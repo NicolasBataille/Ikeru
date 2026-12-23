@@ -52,7 +52,8 @@ struct KanaQuizView: View {
                     options: viewModel.quizOptions, picked: viewModel.selectedOption, right: viewModel.correctOption,
                     isAnswered: viewModel.isAnswered, isLarge: true, identifier: "kanaQuiz.optionButton"
                 ) { viewModel.selectOption($0) }
-                feedback
+                // The room is kept empty before the answer, so that nothing jumps.
+                ZStack(alignment: .topLeading) { feedback }
                     .frame(maxWidth: .infinity, minHeight: 58, alignment: .topLeading)
             }
         } action: {

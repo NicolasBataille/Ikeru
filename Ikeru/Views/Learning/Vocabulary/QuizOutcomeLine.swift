@@ -29,7 +29,8 @@ struct QuizOutcomeLine: View {
         if outcome.isFirstEncounter {
             return "First time you see it · marked \(grade) · back in \(back)"
         }
-        let seconds = String(format: "%.1f", Double(outcome.responseTimeMs) / 1000)
+        let seconds = (Double(outcome.responseTimeMs) / 1000)
+            .formatted(.number.precision(.fractionLength(1)).locale(locale))
         return "Answered in \(seconds) s · marked \(grade) · back in \(back)"
     }
 

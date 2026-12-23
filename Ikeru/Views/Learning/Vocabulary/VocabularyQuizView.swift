@@ -62,7 +62,8 @@ struct VocabularyQuizView: View {
                     right: viewModel.correctOption, isAnswered: viewModel.isAnswered,
                     spelling: Gloss.short
                 ) { viewModel.selectOption($0) }
-                Group {
+                // The room is kept empty before the answer, so that nothing jumps.
+                ZStack(alignment: .topLeading) {
                     if viewModel.isAnswered {
                         DrillFeedback(
                             isCorrect: isRight, correction: "Kana.Quiz.Was \(Gloss.short(viewModel.correctOption))",
