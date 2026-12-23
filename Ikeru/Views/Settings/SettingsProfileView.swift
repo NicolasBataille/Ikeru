@@ -85,11 +85,13 @@ struct SettingsProfileView: View {
     // MARK: Profiles
 
     private var profilesGroup: some View {
-        SettingsGroup(
+        let profiles = profileViewModel?.allProfiles ?? []
+        // A single profile has no row, so no bin to explain.
+        return SettingsGroup(
             title: "Settings.Profile.OnDevice", japanese: "プロフィール",
-            footer: "Settings.Profile.DeleteNote"
+            footer: profiles.count > 1 ? "Settings.Profile.DeleteNote" : nil
         ) {
-            if let profiles = profileViewModel?.allProfiles, profiles.count > 1 {
+            if profiles.count > 1 {
                 ForEach(profiles, id: \.id) { profile in
                     profileRow(profile)
                 }
