@@ -22,15 +22,14 @@ struct HomeLandscape: View {
     }
 }
 
-/// 十二月二十三日 in a column, sealed: the title slip of the print of the day.
-struct DateSlip: View {
-    var date = Date()
-    @Environment(\.locale) private var locale
+/// The paper slip that carries the title of a print, in a column, sealed.
+struct TitleSlip: View {
+    let title: String
 
     var body: some View {
         VStack(spacing: 5) {
             VStack(spacing: 0) {
-                ForEach(Array(Self.japanese(date).enumerated()), id: \.offset) { _, character in
+                ForEach(Array(title.enumerated()), id: \.offset) { _, character in
                     Text(verbatim: String(character))
                 }
             }
@@ -44,10 +43,20 @@ struct DateSlip: View {
         .background(Color.ikeruSurface, in: RoundedRectangle(cornerRadius: 3))
         .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(Color.ikeruTextPrimary.opacity(0.35), lineWidth: 1))
         .frame(minWidth: 44, alignment: .leading)
-        .contentShape(Rectangle())
-        .accessibilityElement()
-        .accessibilityLabel(Text(date, format: .dateTime.weekday(.wide).day().month(.wide).locale(locale)))
-        .accessibilityAddTraits(.isButton)
+    }
+}
+
+/// 十二月二十三日: the slip of the print of the day.
+struct DateSlip: View {
+    var date = Date()
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        TitleSlip(title: Self.japanese(date))
+            .contentShape(Rectangle())
+            .accessibilityElement()
+            .accessibilityLabel(Text(date, format: .dateTime.weekday(.wide).day().month(.wide).locale(locale)))
+            .accessibilityAddTraits(.isButton)
     }
 
     /// 十二月二十三日, in kanji numerals.

@@ -420,6 +420,13 @@ enum StudySetStore {
         return decoded
     }
 
+    /// Sets the study set outside the chooser (onboarding).
+    static func choose(_ groups: Set<KanaGroup>) {
+        guard let data = try? JSONEncoder().encode(groups) else { return }
+        UserDefaults.standard.set(data, forKey: groupsKey)
+        markChosen()
+    }
+
     /// Mark that the learner has made an explicit study-set choice.
     static func markChosen() {
         UserDefaults.standard.set(true, forKey: chosenKey)

@@ -6,13 +6,11 @@ import os
 
 // MARK: - NameEntryView (onboarding coordinator)
 //
-// A single full-screen onboarding flow. Previously each step presented the
-// next via a nested `fullScreenCover`, so finishing peeled them away one slow
-// dismissal at a time. Now all steps live inside ONE cover (the one presented
-// by `IkeruApp`) and are swapped with a calm cross-fade; finishing calls
-// `dismiss()` exactly once, so the app drops straight to Home in a single
-// transition. The feature tour then fires from `IkeruApp`'s `showOnboarding`
-// change, as before.
+// One cover, four short moments: a name, where the learner starts from, then
+// either a first real lesson or the kana they already read. Steps cross-fade
+// inside that single cover and `finish()` dismisses it once, so the app drops
+// straight onto Home. There is no tour: the lesson shows what the app does by
+// doing it, and leaves a first blossom in the garden.
 //
 // ### The restore path (2026-08, cloud-sync lot 3 gap)
 //
@@ -22,7 +20,7 @@ import os
 // away. The fix does NOT cost the default path a screen: `.name` is still
 // the very first thing a new learner sees, exactly as before this lot. "I
 // already have an account" lives as a small, standard CTA at the FOOT of
-// that same `.name` screen (see `NameEntryStep.restoreSection`) — visible,
+// that same `.name` screen (see `WelcomeStep.restoreSection`) — visible,
 // but not in the way. Tapping it drives Apple sign-in → consent → a full
 // `syncNow()` pull before this view decides anything. See `restoreAccount()`
 // and `performRestoreSync()` below for the full sequencing, and
@@ -39,18 +37,6 @@ struct NameEntryView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.profileViewModel) private var profileViewModel
     @Environment(\.modelContext) private var modelContext
-
-    /// Set to `true` right before `dismiss()` on the restore-success path
-    /// ONLY — `IkeruApp` reads it (and resets it) to skip posting
-    /// `.requestFeatureTour`, which its `onChange(of: showOnboarding)`
-    /// otherwise fires on every onboarding dismissal. Belt-and-suspenders
-    /// with the explicit `FeatureTourController.markSeen(profileID:)` call
-    /// in `performRestoreSync()` below — that call is what actually stops
-    /// `MainTabView.onAppear`'s OWN `tourController.startIfNeeded` from
-    /// firing the tour, regardless of whether this flag's consumer runs.
-    /// Defaults to a no-op binding so previews and any other caller that
-    /// doesn't care about this distinction don't need to supply one.
-    var finishedViaRestore: Binding<Bool> = .constant(false)
 
     @State private var step: Step = .name
     /// Shown on `.name`, next to the restore CTA, after a failed restore
@@ -74,7 +60,7 @@ struct NameEntryView: View {
     // for a Gemini key before the user has even seen the app was premature.
     // The BYO-key CTA inside Sakura's chat (ConversationView) now carries that
     // moment — it appears exactly when the user first needs AI.
-    private enum Step: Hashable { case restoring, name, placement, tour }
+    private enum Step: Hashable { case restoring, name, placement, knownKana, lesson }
 
     var body: some View {
         ZStack {
@@ -90,7 +76,7 @@ struct NameEntryView: View {
             RestoringStep(onCancel: { cancelRestore() })
                 .transition(.opacity)
         case .name:
-            NameEntryStep(
+            WelcomeStep(
                 onContinue: { name in
                     profileViewModel?.createProfile(name: name)
                     advance(to: .placement)
@@ -102,11 +88,49 @@ struct NameEntryView: View {
             )
             .transition(.opacity)
         case .placement:
-            PlacementStep(onContinue: { advance(to: .tour) })
-                .transition(.opacity)
-        case .tour:
-            OnboardingTourView(onFinish: { dismiss() })
-                .transition(.opacity)
+            PlacementStep(
+                onBeginner: { advance(to: .lesson) },
+                onReadsKana: { advance(to: .knownKana) }
+            )
+            .transition(.opacity)
+        case .knownKana:
+            KnownKanaStep(
+                onBack: { advance(to: .placement) },
+                onDone: { groups in
+                    Task {
+                        await planter.plantKnown(groups)
+                        finish(startSession: false)
+                    }
+                }
+            )
+            .transition(.opacity)
+        case .lesson:
+            FirstLessonView(onFinish: { outcome in
+                Task {
+                    await planter.plantFirst(outcome)
+                    finish(startSession: outcome == .learntAndWantsMore)
+                }
+            })
+            .transition(.opacity)
+        }
+    }
+
+    private var planter: OnboardingPlanter { OnboardingPlanter(modelContainer: modelContext.container) }
+
+    /// Leaves for Home with the learner's name, garden and kana in place.
+    private func finish(startSession: Bool) {
+        if let id = profileViewModel?.currentProfile?.id {
+            // The first lesson has shown what the tour used to tell. It stays
+            // available from Settings.
+            FeatureTourController.markSeen(profileID: id)
+        }
+        NotificationCenter.default.post(name: .ikeruActiveProfileDidChange, object: profileViewModel?.currentProfile?.id)
+        dismiss()
+        guard startSession else { return }
+        Task { @MainActor in
+            // UIKit drops a cover presented while another one is leaving.
+            try? await Task.sleep(for: .milliseconds(900))
+            NotificationCenter.default.post(name: .startReviewFromShortcut, object: nil)
         }
     }
 
@@ -117,7 +141,7 @@ struct NameEntryView: View {
     // MARK: - Restore an existing account
 
     /// Entry point for the restore CTA at the foot of `.name`
-    /// (`NameEntryStep.restoreSection`). Runs the native Apple sign-in sheet
+    /// (`WelcomeStep.restoreSection`). Runs the native Apple sign-in sheet
     /// first; only once THAT succeeds does this hand off to
     /// `performRestoreSync()`. Consent is deliberately left untouched until
     /// sign-in has actually succeeded — a cancel or an auth failure must
@@ -239,28 +263,9 @@ struct NameEntryView: View {
         switch decision {
         case .profileRestored:
             Logger.ui.info("Onboarding restore: profile found — skipping name/placement/tour")
-            // Important #2 fix (2026-08-14 remediation round): two explicit
-            // effects, neither left to an assumption about whether
-            // dismissing a `fullScreenCover` re-fires the presenter's
-            // `onAppear` — both answers to that question were wrong here.
-            // 1. Tell HomeView to reload NOW. `.ikeruActiveProfileDidChange`
-            //    is exactly what `ProfileViewModel.switchProfile` already
-            //    posts for this same purpose — `HomeView`'s own
-            //    `onReceive` calls `viewModel?.loadData()` on it — and
-            //    `.displayModeDidChange` so `MainTabView` re-reads this
-            //    profile's display mode instead of keeping its
-            //    default-beginner cache. Without this, IF the cover dismiss
-            //    does not re-fire `onAppear`, the learner lands on an
-            //    empty-looking Home with their real name showing — reads as
-            //    data loss.
-            // 2. Mark this profile's tour as already seen, directly via
-            //    UserDefaults rather than relying solely on
-            //    `onboardingFinishedViaRestore` (see that flag's doc
-            //    comment) — `MainTabView.onAppear` runs its OWN
-            //    `tourController.startIfNeeded` independent of that flag,
-            //    and IF the cover dismiss DOES re-fire `onAppear`, a
-            //    returning learner would otherwise sit through the
-            //    brand-new-user feature tour.
+            // Home and the tab bar are already on screen behind this cover:
+            // without these two posts a returning learner lands on an empty
+            // garden that looks like lost data.
             if let profileID = profileViewModel?.currentProfile?.id {
                 FeatureTourController.markSeen(profileID: profileID)
             } else {
@@ -268,7 +273,6 @@ struct NameEntryView: View {
             }
             NotificationCenter.default.post(name: .ikeruActiveProfileDidChange, object: profileViewModel?.currentProfile?.id)
             NotificationCenter.default.post(name: .displayModeDidChange, object: nil)
-            finishedViaRestore.wrappedValue = true
             dismiss()
         case .noBackupFound:
             Logger.ui.info("Onboarding restore: signed in, but no backup was found on the server")
@@ -401,412 +405,6 @@ private struct RestoringStep: View {
                 .padding(.top, IkeruTheme.Spacing.sm)
             }
         }
-    }
-}
-
-// MARK: - NameEntryStep
-
-private struct NameEntryStep: View {
-
-    let onContinue: (String) -> Void
-    /// Set only when this screen was reached via a failed "no backup found"
-    /// restore attempt (see `NameEntryView.performRestoreSync()`) — shows a
-    /// small, honest notice above the usual hero, then behaves exactly like
-    /// ordinary first-time name entry otherwise. `false` (no notice) for
-    /// every other entry into this step.
-    var noBackupFoundNotice: Bool = false
-    /// Set after a failed restore attempt — shown next to `restoreSection`
-    /// below. `nil` the rest of the time.
-    var restoreErrorMessage: String? = nil
-    var isRestoringSignIn: Bool = false
-    var onRestoreAccount: () -> Void = {}
-
-    @State private var name: String = ""
-    @State private var contentAppeared = false
-    @FocusState private var isNameFieldFocused: Bool
-
-    private var isNameValid: Bool {
-        !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-    }
-
-    var body: some View {
-        ZStack {
-            IkeruScreenBackground()
-
-            // Scrollable, and the keyboard goes away on a tap anywhere
-            // outside the field. Measured on a fresh install (iPhone 14 Pro,
-            // 2026-09-18): the field takes focus on its own, the keyboard
-            // covered the Sign in with Apple button at the foot, and nothing
-            // dismissed it — a returning learner could not restore at all.
-            GeometryReader { proxy in
-            ScrollView(showsIndicators: false) {
-            VStack(spacing: 0) {
-                Spacer()
-
-                if noBackupFoundNotice {
-                    noBackupFoundBanner
-                        .opacity(contentAppeared ? 1 : 0)
-                        .padding(.bottom, IkeruTheme.Spacing.md)
-                }
-
-                heroBlock
-                    .opacity(contentAppeared ? 1 : 0)
-                    .offset(y: contentAppeared ? 0 : 16)
-
-                Spacer().frame(height: IkeruTheme.Spacing.xxl)
-
-                nameInputSection
-                    .opacity(contentAppeared ? 1 : 0)
-                    .offset(y: contentAppeared ? 0 : 16)
-
-                Spacer().frame(height: IkeruTheme.Spacing.xl)
-
-                continueButton
-                    .opacity(contentAppeared ? 1 : 0)
-                    .offset(y: contentAppeared ? 0 : 16)
-
-                Spacer().frame(height: IkeruTheme.Spacing.lg)
-
-                // Restore CTA (2026-08-14 remediation round): lives at the
-                // FOOT of the default path's own first screen instead of a
-                // separate step in front of it — see this file's top doc
-                // comment for why an earlier pass got this wrong. Discrete
-                // by design: a new learner's eye lands on the hero and the
-                // name field above, not here.
-                restoreSection
-                    .opacity(contentAppeared ? 1 : 0)
-                    .offset(y: contentAppeared ? 0 : 16)
-
-                Spacer()
-            }
-            .padding(.horizontal, IkeruTheme.Spacing.xl)
-            .frame(minHeight: proxy.size.height)
-            .contentShape(Rectangle())
-            .onTapGesture { isNameFieldFocused = false }
-            }
-            .scrollDismissesKeyboard(.interactively)
-            .scrollBounceBehavior(.basedOnSize)
-            }
-        }
-        .onAppear {
-            withAnimation(.spring(response: 0.6, dampingFraction: 0.86).delay(0.1)) {
-                contentAppeared = true
-            }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                isNameFieldFocused = true
-            }
-        }
-    }
-
-    // MARK: - Hero block
-
-    private var heroBlock: some View {
-        VStack(spacing: IkeruTheme.Spacing.md) {
-            // Japanese kanji ornament
-            Text("\u{4E2D}")
-                .font(.kanjiHero)
-                .foregroundStyle(
-                    LinearGradient(
-                        colors: [
-                            Color(hex: 0xF5DBB6),
-                            Color(hex: 0xD4A574),
-                            Color(hex: 0xB88A5C)
-                        ],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
-                .shadow(color: Color(hex: 0xD4A574, opacity: 0.4), radius: 32)
-
-            VStack(spacing: 8) {
-                Text("YOUR JOURNEY BEGINS")
-                    .font(.ikeruMicro)
-                    .ikeruTracking(.micro)
-                    .foregroundStyle(Color.ikeruTextTertiary)
-
-                Text("What should\nwe call you?")
-                    .ikeruScaledFont(36, weight: .light, relativeTo: .title)
-                    .ikeruTracking(.display)
-                    .foregroundStyle(Color.ikeruTextPrimary)
-                    .multilineTextAlignment(.center)
-                    .lineSpacing(4)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-    }
-
-    // MARK: - No-backup notice
-
-    private var noBackupFoundBanner: some View {
-        Text("No backup was found for that Apple account — let's set up your profile.")
-            .ikeruScaledFont(12, relativeTo: .caption)
-            .foregroundStyle(Color.ikeruTextSecondary)
-            .multilineTextAlignment(.center)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, IkeruTheme.Spacing.lg)
-    }
-
-    // MARK: - Name Input
-
-    private var nameInputSection: some View {
-        TextField(
-            "",
-            text: $name,
-            prompt: Text("Your name").foregroundStyle(TatamiTokens.paperGhost)
-        )
-        .ikeruScaledFont(22, design: .serif, relativeTo: .title2)
-        .foregroundStyle(Color.ikeruTextPrimary)
-        .multilineTextAlignment(.center)
-        .padding(.vertical, IkeruTheme.Spacing.md)
-        .padding(.horizontal, IkeruTheme.Spacing.lg)
-        .background(Color.ikeruBackground.opacity(isNameFieldFocused ? 0.45 : 0.55))
-        .animation(.spring(response: 0.32, dampingFraction: 0.86), value: isNameFieldFocused)
-        .focused($isNameFieldFocused)
-        .submitLabel(.continue)
-        .onSubmit { submit() }
-        .textInputAutocapitalization(.words)
-        .autocorrectionDisabled()
-    }
-
-    // MARK: - Continue Button
-
-    private var continueButton: some View {
-        Button {
-            submit()
-        } label: {
-            HStack(spacing: 10) {
-                Text("\u{7D9A}\u{3051}\u{308B}")  // 続ける
-                    .ikeruScaledFont(15, design: .serif, relativeTo: .body)
-                Text("·")
-                    .ikeruScaledFont(15, weight: .light, relativeTo: .body)
-                    .foregroundStyle(Color(red: 0.16, green: 0.11, blue: 0.05).opacity(0.55))
-                Text("Continue")
-                    .ikeruScaledFont(14, weight: .semibold, relativeTo: .body)
-                    .tracking(1.0)
-                    .textCase(.uppercase)
-                Image(systemName: "arrow.right")
-                    .font(.system(size: 13, weight: .semibold))
-            }
-            .frame(maxWidth: .infinity)
-        }
-        .ikeruButtonStyle(.primary)
-        // isRestoringSignIn guards against creating a profile while the
-        // Apple sign-in sheet from `restoreSection` below is in flight —
-        // mirrors the same guard the previous `.welcome` step's own
-        // "Start" button carried.
-        .disabled(!isNameValid || isRestoringSignIn)
-        .opacity(isNameValid ? 1.0 : 0.45)
-        .scaleEffect(isNameValid ? 1.0 : 0.98)
-        .animation(.spring(response: 0.3, dampingFraction: 0.85), value: isNameValid)
-    }
-
-    // MARK: - Restore an existing account
-    //
-    // Discrete CTA at the foot of the screen (2026-08-14 remediation
-    // round) — moved here from a since-removed standalone `.welcome` step
-    // in front of `.name`. Same chrome, same copy, same
-    // `.contentShape(Rectangle())` fix, just relocated.
-
-    private var restoreSection: some View {
-        VStack(spacing: 6) {
-            Text("Already used Ikeru before?")
-                .ikeruScaledFont(12, relativeTo: .caption)
-                .foregroundStyle(Color.ikeruTextTertiary)
-
-            HStack(spacing: 10) {
-                restoreAccountButton
-                if isRestoringSignIn {
-                    ProgressView().tint(Color.ikeruPrimaryAccent)
-                }
-            }
-
-            Text("Signing in turns on backup, so we can restore your progress if you saved it before.")
-                .ikeruScaledFont(11, relativeTo: .caption2)
-                .foregroundStyle(TatamiTokens.paperGhost)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, IkeruTheme.Spacing.lg)
-
-            if let restoreErrorMessage {
-                Text(restoreErrorMessage)
-                    .ikeruScaledFont(11, relativeTo: .caption2)
-                    .foregroundStyle(Color.ikeruDanger)
-                    .multilineTextAlignment(.center)
-                    .padding(.top, 4)
-            }
-        }
-    }
-
-    /// Apple's own button as pure chrome (hit-testing off, VoiceOver-hidden)
-    /// — taps route through `onRestoreAccount`. The `.contentShape(Rectangle())`
-    /// is load-bearing, not decoration: see `SettingsView+AppleSignIn
-    /// .appleSignInRow`'s doc comment for the exact bug this avoids (a
-    /// `Button` derives its tappable region from its label's content; a
-    /// label with hit-testing disabled and no explicit content shape ends
-    /// up with NO tappable region at all).
-    private var restoreAccountButton: some View {
-        Button(action: onRestoreAccount) {
-            SignInWithAppleButton(.signIn) { _ in } onCompletion: { _ in }
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
-                .signInWithAppleButtonStyle(.whiteOutline)
-                .frame(height: 44)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .disabled(isRestoringSignIn)
-        .accessibilityLabel(Text("I already have an account", comment: "Accessibility label for the Sign in with Apple button at the foot of onboarding's name-entry screen"))
-    }
-
-    // MARK: - Actions
-
-    private func submit() {
-        // The keyboard's own Continue key must at least put the keyboard
-        // away when there is nothing to submit.
-        guard isNameValid else { isNameFieldFocused = false; return }
-        Logger.ui.info("Name submitted for profile creation")
-        isNameFieldFocused = false
-        onContinue(name)
-    }
-}
-
-// MARK: - PlacementStep
-//
-// One calm question after name entry: are you starting fresh, or do you
-// already know some Japanese? The answer sets the app's `DisplayMode` —
-// `.beginner` (reading aids on, the default) or `.tatami` (kanji-first,
-// translations hidden) — so experienced learners opt into density upfront
-// instead of having to discover the Settings toggle. Fully reversible there
-// ("Tatami interface"), so this is a gentle nudge, not a lock-in.
-
-private struct PlacementStep: View {
-
-    let onContinue: () -> Void
-
-    @Environment(\.modelContext) private var modelContext
-    @State private var contentAppeared = false
-
-    var body: some View {
-        ZStack {
-            IkeruScreenBackground()
-
-            VStack(spacing: 0) {
-                Spacer()
-
-                heroBlock
-                    .opacity(contentAppeared ? 1 : 0)
-                    .offset(y: contentAppeared ? 0 : 16)
-
-                Spacer().frame(height: IkeruTheme.Spacing.xxl)
-
-                VStack(spacing: IkeruTheme.Spacing.md) {
-                    choice(
-                        kanji: "\u{521D}",  // 初 — beginning
-                        title: "I'm just starting",
-                        subtitle: "Kana, romaji, and reading aids on. The gentle path.",
-                        mode: .beginner
-                    )
-                    choice(
-                        kanji: "\u{7573}",  // 畳 — tatami (mirrors the Settings toggle)
-                        title: "I know some already",
-                        subtitle: "Kanji-first, translations hidden. Change anytime in Settings.",
-                        mode: .tatami
-                    )
-                }
-                .opacity(contentAppeared ? 1 : 0)
-                .offset(y: contentAppeared ? 0 : 16)
-
-                Spacer()
-                Spacer()
-            }
-            .padding(.horizontal, IkeruTheme.Spacing.xl)
-        }
-        .onAppear {
-            withAnimation(.spring(response: 0.6, dampingFraction: 0.86).delay(0.1)) {
-                contentAppeared = true
-            }
-        }
-    }
-
-    // MARK: - Hero
-
-    private var heroBlock: some View {
-        VStack(spacing: 8) {
-            Text("ONE QUESTION")
-                .font(.ikeruMicro)
-                .ikeruTracking(.micro)
-                .foregroundStyle(Color.ikeruTextTertiary)
-
-            Text("Have you studied\nJapanese before?")
-                .ikeruScaledFont(30, weight: .light, relativeTo: .title)
-                .ikeruTracking(.display)
-                .foregroundStyle(Color.ikeruTextPrimary)
-                .multilineTextAlignment(.center)
-                .lineSpacing(4)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    // MARK: - Choice card
-
-    private func choice(
-        kanji: String,
-        title: LocalizedStringKey,
-        subtitle: LocalizedStringKey,
-        mode: DisplayMode
-    ) -> some View {
-        Button {
-            select(mode)
-        } label: {
-            HStack(spacing: IkeruTheme.Spacing.md) {
-                Text(kanji)
-                    .font(.system(size: 30, weight: .light, design: .serif))
-                    .foregroundStyle(Color.ikeruPrimaryAccent)
-                    .frame(width: 48)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(title)
-                        .ikeruScaledFont(17, weight: .regular, relativeTo: .body)
-                        .foregroundStyle(Color.ikeruTextPrimary)
-                    Text(subtitle)
-                        .ikeruScaledFont(12, relativeTo: .caption2)
-                        .foregroundStyle(Color.ikeruTextSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer()
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(TatamiTokens.goldDim)
-            }
-            .contentShape(Rectangle())
-            .tatamiRoom(.standard, padding: 18)
-        }
-        .buttonStyle(.plain)
-    }
-
-    // MARK: - Actions
-
-    private func select(_ mode: DisplayMode) {
-        makeDisplayModeRepo().set(mode)
-        NotificationCenter.default.post(name: .displayModeDidChange, object: nil)
-        Logger.ui.info("Placement chosen — displayMode=\(mode.rawValue, privacy: .public)")
-        onContinue()
-    }
-
-    /// Builds a repository the same way `MainTabView` does. The profile created
-    /// at name entry is already the active profile, so `set` writes to the
-    /// correct profile-scoped key.
-    private func makeDisplayModeRepo() -> UserDefaultsDisplayModePreferenceRepository {
-        let container = modelContext.container
-        return UserDefaultsDisplayModePreferenceRepository(
-            defaults: .standard,
-            activeProfileID: { ActiveProfileResolver.activeProfileID() },
-            profileCreatedAt: { id in
-                let descriptor = FetchDescriptor<UserProfile>(
-                    predicate: #Predicate { $0.id == id && $0.deletedAt == nil }
-                )
-                return (try? container.mainContext.fetch(descriptor))?.first?.createdAt
-            }
-        )
     }
 }
 

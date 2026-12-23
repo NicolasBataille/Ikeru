@@ -51,10 +51,6 @@ enum AppTab: Int, CaseIterable, Identifiable {
 
 struct MainTabView: View {
 
-    /// Retained for call-site compatibility with IkeruApp; the in-app feature
-    /// tour was removed in the beginner-first rework, so this is currently unused.
-    var isNewUserOnboarding: Bool = false
-
     @Environment(\.modelContext) private var modelContext
     @State private var selectedTab: AppTab = {
         if let raw = AppEnvironment.intArg("startTab"),
@@ -69,8 +65,8 @@ struct MainTabView: View {
     @State private var displayModeRepo: (any DisplayModePreferenceRepository)?
     @State private var displayModeCancellable: AnyCancellable?
 
-    /// In-app coach-mark tour over the three tabs. Per-profile "seen" flag, so
-    /// it runs once after onboarding (and on demand via Settings → replay).
+    /// Coach-mark tour over the tabs, on demand from Settings. It never starts
+    /// by itself: the first lesson shows what it used to tell.
     @State private var tourController = FeatureTourController()
 
     var body: some View {
@@ -108,11 +104,6 @@ struct MainTabView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onAppear {
             initializeDisplayModeRepo()
-            // Existing users (no sign-up cover) see the tour on first launch
-            // after this ships, once, if they've never completed it.
-            if !isNewUserOnboarding, let id = ActiveProfileResolver.activeProfileID() {
-                tourController.startIfNeeded(profileID: id)
-            }
         }
         .onReceive(NotificationCenter.default.publisher(for: .startQuizFromShortcut)) { _ in
             selectedTab = .practice
@@ -131,11 +122,6 @@ struct MainTabView: View {
             // re-read so beginner aids vs. tatami density apply without relaunch.
             if let repo = displayModeRepo {
                 displayMode = repo.current()
-            }
-        }
-        .onReceive(NotificationCenter.default.publisher(for: .requestFeatureTour)) { _ in
-            if let id = ActiveProfileResolver.activeProfileID() {
-                tourController.startIfNeeded(profileID: id)
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: .replayFeatureTour)) { _ in
@@ -219,8 +205,6 @@ struct MainTabView: View {
 // MARK: - Notifications
 
 extension Notification.Name {
-    /// Posted when sign-up onboarding finishes so the in-app feature tour can begin.
-    static let requestFeatureTour = Notification.Name("ikeru.requestFeatureTour")
     /// Posted from Settings to replay the feature tour on demand.
     static let replayFeatureTour = Notification.Name("ikeru.replayFeatureTour")
     /// Posted by any screen that wants to show the garden.
