@@ -46,7 +46,7 @@ struct HandwritingExerciseView: View {
                 square(size)
                 Group {
                     if moment == .recall {
-                        padTools
+                        if !typeSize.isAccessibilitySize { padTools }
                     } else if let line = caption {
                         line.font(.ikeruBodyLarge)
                             .foregroundStyle(Color.ikeruTextSecondary)
@@ -55,7 +55,7 @@ struct HandwritingExerciseView: View {
                     }
                 }
                 // The square stays put when the tools take the place of the caption.
-                .frame(minHeight: 44)
+                .frame(minHeight: typeSize.isAccessibilitySize ? 0 : 44)
             }
             .onAppear { padSize = size }
             .onChange(of: size) { _, new in padSize = new }
@@ -137,6 +137,12 @@ struct HandwritingExerciseView: View {
                 }
             )
             .id("\(character)\(size)")
+        case .recall where typeSize.isAccessibilitySize:
+            // Under the square, large words would push the tools off the page.
+            HStack(spacing: 8) {
+                pad(size)
+                VStack(spacing: 8) { tools }
+            }
         case .recall, .checked:
             pad(size)
         case .unsure:
@@ -159,21 +165,19 @@ struct HandwritingExerciseView: View {
         ) { viewModel.addStroke(points: $0) }
     }
 
-    private var padTools: some View {
-        DrillInlineActions {
-            DrillQuietButton(
-                title: "Drill.Write.Undo", symbol: "arrow.uturn.backward", isEnabled: !viewModel.strokes.isEmpty,
-                isSymbolOnly: typeSize.isAccessibilitySize
-            ) {
-                viewModel.undoLastStroke()
-            }
-            DrillQuietButton(
-                title: "Drill.Write.Clear", symbol: "eraser", isEnabled: !viewModel.strokes.isEmpty,
-                isSymbolOnly: typeSize.isAccessibilitySize
-            ) {
-                viewModel.clearCanvas()
-            }
-        }
+    private var padTools: some View { DrillInlineActions { tools } }
+
+    @ViewBuilder
+    private var tools: some View {
+        let isSymbolOnly = typeSize.isAccessibilitySize
+        DrillQuietButton(
+            title: "Drill.Write.Undo", symbol: "arrow.uturn.backward",
+            isEnabled: !viewModel.strokes.isEmpty, isSymbolOnly: isSymbolOnly
+        ) { viewModel.undoLastStroke() }
+        DrillQuietButton(
+            title: "Drill.Write.Clear", symbol: "eraser",
+            isEnabled: !viewModel.strokes.isEmpty, isSymbolOnly: isSymbolOnly
+        ) { viewModel.clearCanvas() }
     }
 
     // MARK: - Buttons

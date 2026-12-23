@@ -79,6 +79,14 @@ enum DrillContent {
 }
 
 extension String {
-    /// The bundle types its apostrophes straight; a page sets them curly.
-    var typeset: String { replacingOccurrences(of: "'", with: "\u{2019}") }
+    /// The bundle types its apostrophes and single quotes straight; a page sets
+    /// them curly.
+    var typeset: String {
+        var previous: Character = " "
+        return String(map { character in
+            defer { previous = character }
+            guard character == "'" else { return character }
+            return previous.isWhitespace || previous == "(" ? "\u{2018}" : "\u{2019}"
+        })
+    }
 }

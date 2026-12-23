@@ -16,6 +16,12 @@ struct DrillContentTests {
         #expect(RubyUnit.plain(units) == "水を飲みます。")
     }
 
+    @Test("Straight quotes are set curly, the right way round")
+    func typeset() {
+        #expect("De l'eau, s'il vous plaît.".typeset == "De l’eau, s’il vous plaît.")
+        #expect("Pronounced 'o'.".typeset == "Pronounced ‘o’.")
+    }
+
     @Test("Every sentence of the grammar drill has readings for all its kanji")
     func clozeReadings() async throws {
         let repository = try #require(BundledContent.makeRepository())
