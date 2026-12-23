@@ -2736,40 +2736,6 @@
         }
       }
     },
-    "Added to your dictionary" : {
-      "comment" : "Arriéré label: String (2026-09-10) — champ retypé en LocalizedStringKey ou String(localized:).",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Added to your dictionary"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajouté à ton dictionnaire"
-          }
-        }
-      }
-    },
-    "Couldn't add to dictionary" : {
-      "comment" : "Arriéré label: String (2026-09-10) — champ retypé en LocalizedStringKey ou String(localized:).",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Couldn't add to dictionary"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossible d’ajouter au dictionnaire"
-          }
-        }
-      }
-    },
     "Export failed: %@" : {
       "comment" : "Arriéré label: String (2026-09-10) — champ retypé en LocalizedStringKey ou String(localized:).",
       "localizations" : {
@@ -5669,7 +5635,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Let's go"
+            "value" : "Done"
           }
         },
         "fr" : {
@@ -5680,53 +5646,19 @@
         }
       }
     },
-    "Tour.Companion.Body" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "That little gold circle is me! Tap it from any screen to ask a question — I'll answer in plain English whenever you're stuck."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce petit rond doré, c’est moi ! Touche-le depuis n’importe quel écran pour poser une question. Je réponds en français dès que tu bloques."
-          }
-        }
-      }
-    },
-    "Tour.Companion.Title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Me, your tutor"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Moi, ta tutrice"
-          }
-        }
-      }
-    },
     "Tour.Finish.Body" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "That's the essentials! Pick your kana and dive in whenever you're ready — I'm never far. 頑張って (ganbatte) means \"good luck\"."
+            "value" : "頑張って, ganbatte: good luck."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voilà l’essentiel ! Choisis tes kana et lance-toi quand tu te sens prêt, je ne suis jamais loin. 頑張って (ganbatte) veut dire « bon courage »."
+            "value" : "頑張って, ganbatte : bon courage."
           }
         }
       }
@@ -5737,81 +5669,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your turn!"
+            "value" : "Your turn"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "À toi de jouer !"
-          }
-        }
-      }
-    },
-    "Tour.Home.Body" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your dashboard. At a glance: today's session (your short daily review) and how far you've come."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ton tableau de bord. D’un coup d’œil : ta session du jour (ta petite révision quotidienne) et ta progression."
-          }
-        }
-      }
-    },
-    "Tour.Home.Title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Home"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’accueil"
-          }
-        }
-      }
-    },
-    "Tour.RPG.Body" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your game profile: earn experience, level up (段 \"dan\" — ranks, like in martial arts) and unlock rewards as you learn."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ton profil de jeu : gagne de l’expérience, monte de niveau (段 « dan » : des rangs, comme aux arts martiaux) et débloque des récompenses en apprenant."
-          }
-        }
-      }
-    },
-    "Tour.RPG.Title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your progress"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ta progression"
+            "value" : "À toi de jouer"
           }
         }
       }
@@ -5822,13 +5686,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "It all starts here. First pick your kana (仮名を選ぶ), then your daily session launches from this button. You'll ease in with hiragana — about 46 basic sounds."
+            "value" : "What is fading comes back first, then a few new things. A few minutes are enough."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tout commence ici. Choisis d’abord tes kana (仮名を選ぶ), puis ta session quotidienne se lance depuis ce bouton. On débute en douceur avec les hiragana, environ 46 sons de base."
+            "value" : "D’abord ce qui pâlit, puis quelques nouveautés. Quelques minutes suffisent."
           }
         }
       }
@@ -5839,13 +5703,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Start practising"
+            "value" : "The session of the day"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Commencer à pratiquer"
+            "value" : "La séance du jour"
           }
         }
       }
@@ -5856,13 +5720,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Language, reminders, and the AI that powers me. Tip: you can replay this tour from here anytime."
+            "value" : "Language, reminders, backup, and the key of an AI if you want to talk freely with Sakura. This tour starts again from here."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Langue, rappels, et l’IA qui me fait parler. Astuce : tu peux relancer cette visite d’ici quand tu veux."
+            "value" : "La langue, les rappels, la sauvegarde, et la clé d’une IA si tu veux parler librement avec Sakura. Cette visite se relance d’ici."
           }
         }
       }
@@ -5896,41 +5760,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les réglages"
-          }
-        }
-      }
-    },
-    "Tour.Study.Body" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "All your exercises live here: writing, vocabulary, listening, kanji (the characters borrowed from Chinese)… They unlock gradually, at your pace."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ici, tous tes exercices : écriture, vocabulaire, écoute, kanji (les caractères venus du chinois)… Ils se débloquent petit à petit, à ton rythme."
-          }
-        }
-      }
-    },
-    "Tour.Study.Title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Study"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Étudier"
+            "value" : "Réglages"
           }
         }
       }
@@ -5941,13 +5771,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I'll be your guide while you learn Japanese — no prior knowledge needed. Let me show you around in about 30 seconds. Ready?"
+            "value" : "Four tabs, and only one thing to do each day."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Je vais t’accompagner dans ton apprentissage du japonais, sans aucune connaissance requise. Laisse-moi te faire visiter en 30 secondes. Prêt ?"
+            "value" : "Quatre onglets, et une seule chose à faire par jour."
           }
         }
       }
@@ -5958,13 +5788,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hi, I'm Sakura!"
+            "value" : "Around in thirty seconds"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enchantée, je suis Sakura !"
+            "value" : "Le tour en trente secondes"
           }
         }
       }
@@ -6834,142 +6664,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous"
-          }
-        }
-      }
-    },
-    "Missed" : {
-      "comment" : "Daily-term history filter — never opened",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Missed"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Manqués"
-          }
-        }
-      }
-    },
-    "Seen" : {
-      "comment" : "Daily-term history filter — already opened",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seen"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vus"
-          }
-        }
-      }
-    },
-    "No past terms yet" : {
-      "comment" : "Daily-term history empty state — primary line",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No past terms yet"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pas encore de termes passés"
-          }
-        }
-      }
-    },
-    "Nothing here for this filter" : {
-      "comment" : "Daily-term history empty state — when filter excludes everything",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nothing here for this filter"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rien à afficher pour ce filtre"
-          }
-        }
-      }
-    },
-    "Each day's term will appear here once a new one arrives." : {
-      "comment" : "Daily-term history empty state — explanatory body (all filter)",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Each day's term will appear here once a new one arrives."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le terme de chaque jour apparaîtra ici dès qu’un nouveau arrive."
-          }
-        }
-      }
-    },
-    "Switch filter to see your other terms." : {
-      "comment" : "Daily-term history empty state — body (non-all filter)",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Switch filter to see your other terms."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Change de filtre pour voir tes autres termes."
-          }
-        }
-      }
-    },
-    "Add to dictionary" : {
-      "comment" : "Daily-term reveal — primary action when not yet added",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add to dictionary"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajouter au dictionnaire"
-          }
-        }
-      }
-    },
-    "Added to dictionary" : {
-      "comment" : "Daily-term reveal — action label once the term is in the user's vocab",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Added to dictionary"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajouté au dictionnaire"
           }
         }
       }
@@ -10098,23 +9792,6 @@
         }
       }
     },
-    "NEW TERM ARRIVED" : {
-      "comment" : "Daily-term banner eyebrow on Home",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NEW TERM ARRIVED"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NOUVEAU TERME DU JOUR"
-          }
-        }
-      }
-    },
     "Next rank" : {
       "comment" : "RPG section header — preview of the next dan",
       "extractionState" : "stale",
@@ -10388,40 +10065,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "PARAMS"
-          }
-        }
-      }
-    },
-    "Past terms" : {
-      "comment" : "Daily-term reveal — link to history sheet",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Past terms"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Termes passés"
-          }
-        }
-      }
-    },
-    "PAST TERMS" : {
-      "comment" : "Daily-term history view — header eyebrow",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "PAST TERMS"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "TERMES PASSÉS"
           }
         }
       }
@@ -12191,23 +11834,6 @@
         }
       }
     },
-    "Tap to discover today's word" : {
-      "comment" : "Daily-term banner CTA on Home",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap to discover today's word"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Touche pour découvrir le mot du jour"
-          }
-        }
-      }
-    },
     "Tap to dismiss" : {
       "localizations" : {
         "fr" : {
@@ -12286,57 +11912,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Taux de rétention cible"
-          }
-        }
-      }
-    },
-    "TERM OF THE DAY" : {
-      "comment" : "Daily-term reveal view header eyebrow",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "TERM OF THE DAY"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "TERME DU JOUR"
-          }
-        }
-      }
-    },
-    "Opens today's new vocabulary term" : {
-      "comment" : "Daily-term banner accessibility hint",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opens today's new vocabulary term"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ouvre le nouveau terme de vocabulaire du jour"
-          }
-        }
-      }
-    },
-    "Re-open today's term" : {
-      "comment" : "Daily-term revealed pill accessibility hint",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Re-open today's term"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rouvre le terme du jour"
           }
         }
       }
@@ -12937,23 +12512,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your answer"
-          }
-        }
-      }
-    },
-    "Your discovery trail" : {
-      "comment" : "Daily-term history view — subtitle",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your discovery trail"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ton fil de découvertes"
           }
         }
       }
@@ -14270,13 +13828,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Home"
+            "value" : "Today"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’accueil"
+            "value" : "Aujourd’hui"
           }
         }
       }
@@ -14286,13 +13844,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your home base. Your daily session and your progress will show up here, day after day."
+            "value" : "What to do now, and why. The print follows the hour, the season and what you have learnt."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ton point de départ. Ta session du jour et ta progression apparaîtront ici, jour après jour."
+            "value" : "Ce qu’il y a à faire maintenant, et pourquoi. L’estampe suit l’heure, la saison et ce que tu as appris."
           }
         }
       }
@@ -14302,13 +13860,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Explore"
+            "value" : "Study"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Explorer"
+            "value" : "Étude"
           }
         }
       }
@@ -14318,13 +13876,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kana, your saved vocabulary, and Sakura — your AI conversation partner. Practise at your own pace."
+            "value" : "Kana, words, grammar, your own texts and Sakura. For the days you feel like more."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les kana, ton vocabulaire enregistré, et Sakura, ta partenaire de conversation IA. À ton rythme."
+            "value" : "Les kana, les mots, la grammaire, tes propres textes et Sakura. Pour les jours où tu as envie de plus."
           }
         }
       }
@@ -16073,57 +15631,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Il manque une clé IA. Ajoute-en une dans les Réglages."
-          }
-        }
-      }
-    },
-    "Sakura.CaughtUp.Dismiss" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Got it"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "C’est noté"
-          }
-        }
-      }
-    },
-    "Sakura.CaughtUp.Message" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You've begun every kana you picked — nicely done. I'll bring them back for review exactly when your memory needs a nudge: those growing gaps are how remembering gets built. Until then, add a new kana row in Explore → Kana, or meet today's word below."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu as entamé tous les kana que tu avais choisis. Beau travail. Je te les ramènerai en révision exactement quand ta mémoire en aura besoin : ces écarts qui grandissent, c’est comme ça qu’on retient. D’ici là, ajoute une nouvelle rangée de kana dans Étude → Kana, ou découvre le mot du jour juste en dessous."
-          }
-        }
-      }
-    },
-    "Sakura.CaughtUp.Title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "All caught up — what now?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tout est à jour, et maintenant ?"
           }
         }
       }
@@ -27191,6 +26698,125 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "DailyTerm.Title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Word of the day"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mot du jour"
+          }
+        }
+      }
+    },
+    "DailyTerm.Discover" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find out what it says"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Découvre ce qu’il dit"
+          }
+        }
+      }
+    },
+    "DailyTerm.Past" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Past days"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les jours passés"
+          }
+        }
+      }
+    },
+    "DailyTerm.Past.Empty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each day brings a word. You will find it here afterwards, even the ones you missed."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque jour apporte un mot. Tu le retrouveras ici ensuite, même ceux que tu as manqués."
+          }
+        }
+      }
+    },
+    "DailyTerm.Keep" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep this word"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garder ce mot"
+          }
+        }
+      }
+    },
+    "DailyTerm.Kept" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kept in your vocabulary"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gardé dans ton vocabulaire"
+          }
+        }
+      }
+    },
+    "DailyTerm.KeepFailed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The word could not be kept. Try again."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le mot n’a pas pu être gardé. Réessaie."
           }
         }
       }

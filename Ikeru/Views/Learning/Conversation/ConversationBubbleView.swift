@@ -286,6 +286,7 @@ private struct CorrectionItemView: View {
                 }
 
                 Image(systemName: "arrow.right")
+                    .accessibilityHidden(true)
                     .font(.caption2)
                     .foregroundStyle(.ikeruTextSecondary)
                     .padding(.top, 2)

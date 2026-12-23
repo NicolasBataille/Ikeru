@@ -148,7 +148,9 @@ struct GrammarPointView: View {
                         HStack(spacing: 8) {
                             Text("Grammar.Next \(next.pattern)")
                                 .multilineTextAlignment(.center)
-                            Image(systemName: "arrow.right").font(.system(size: 14, weight: .semibold))
+                            Image(systemName: "arrow.right")
+                                .font(.system(size: 14, weight: .semibold))
+                                .accessibilityHidden(true)
                         }
                         .padding(.vertical, 8)
                         .frame(maxWidth: .infinity)

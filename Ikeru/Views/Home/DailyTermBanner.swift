@@ -1,153 +1,58 @@
 import SwiftUI
 import IkeruCore
 
-// MARK: - DailyTermBanner
-
-/// Discreet banner shown on the Home screen when a new daily term is
-/// available. Tapping it opens the reveal popup.
-struct DailyTermBanner: View {
-
+/// The word of the day on the Home screen. Unopened, it lies there in loose
+/// grains; opened, it is printed with its meaning.
+struct DailyTermStrip: View {
     let term: DailyTermDTO
-    let yesterday: DailyTermDTO?
+    let isWaiting: Bool
     var onTap: () -> Void
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    @State private var pulse = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         Button(action: onTap) {
-            VStack(alignment: .leading, spacing: IkeruTheme.Spacing.sm) {
-                HStack(alignment: .center, spacing: IkeruTheme.Spacing.sm) {
-                    icon
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("NEW TERM ARRIVED")
-                            .font(.ikeruMicro)
-                            .ikeruTracking(.micro)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
+            let layout = typeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+                : AnyLayout(HStackLayout(alignment: .center, spacing: 16))
+            layout {
+                InkCharacter(
+                    text: term.word, size: term.word.count > 3 ? 30 : 42,
+                    strength: isWaiting ? 0.12 : 1, tint: isWaiting ? .action : .ink, ghost: isWaiting ? 0.3 : 0.1
+                )
+                .fixedSize(horizontal: term.word.count < 5, vertical: false)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("DailyTerm.Title")
+                        .font(.ikeruBody)
+                        .foregroundStyle(Color.ikeruTextSecondary)
+                    if isWaiting {
+                        Text("DailyTerm.Discover")
+                            .font(.ikeruHeading3)
                             .foregroundStyle(Color.ikeruPrimaryAccent)
-                        Text("Tap to discover today's word")
-                            .font(.ikeruBody)
+                    } else {
+                        Text(verbatim: term.meaning)
+                            .font(.ikeruHeading3)
                             .foregroundStyle(Color.ikeruTextPrimary)
+                            .lineLimit(2)
                     }
-                    Spacer()
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(Color.ikeruTextTertiary)
                 }
-                if let yesterday {
-                    yesterdayReminder(yesterday)
-                }
-            }
-            .tatamiRoom(.standard, padding: EdgeInsets(
-                top: IkeruTheme.Spacing.md,
-                leading: IkeruTheme.Spacing.md,
-                bottom: IkeruTheme.Spacing.md,
-                trailing: IkeruTheme.Spacing.md
-            ))
-            .shadow(color: Color.black.opacity(0.4), radius: 18, y: 8)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityHint("Opens today's new vocabulary term")
-        .onAppear {
-            // Reduce Motion: skip the ambient pulse loop entirely — the banner
-            // reads fine at rest, nothing else depends on `pulse` toggling.
-            guard !reduceMotion else { return }
-            withAnimation(.easeInOut(duration: 1.6).repeatForever(autoreverses: true)) {
-                pulse = true
-            }
-        }
-    }
-
-    private var icon: some View {
-        ZStack {
-            Rectangle()
-                .fill(Color.ikeruPrimaryAccent.opacity(0.18))
-                .frame(width: 36, height: 36)
-            Image(systemName: "sparkles")
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(Color.ikeruPrimaryAccent)
-        }
-    }
-
-    @ViewBuilder
-    private func yesterdayReminder(_ term: DailyTermDTO) -> some View {
-        HStack(spacing: 6) {
-            Image(systemName: "arrow.uturn.backward")
-                .font(.system(size: 10, weight: .semibold))
-                .foregroundStyle(Color.ikeruTextTertiary)
-            Text("Yesterday")
-                .font(.ikeruMicro)
-                .ikeruTracking(.micro)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .foregroundStyle(Color.ikeruTextTertiary)
-            Text(term.word)
-                .font(.ikeruCaption)
-                .foregroundStyle(Color.ikeruTextSecondary)
-            Text("·")
-                .font(.ikeruCaption)
-                .foregroundStyle(Color.ikeruTextTertiary)
-            Text(term.meaning)
-                .font(.ikeruCaption)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .foregroundStyle(Color.ikeruTextSecondary)
-        }
-    }
-}
-
-// MARK: - Revealed-state pill
-
-/// Compact pill replacing the banner once today's term has been opened.
-/// Lets the user re-open the popup, while staying out of the way.
-struct DailyTermRevealedPill: View {
-
-    let term: DailyTermDTO
-    let yesterday: DailyTermDTO?
-    var onTap: () -> Void
-
-    var body: some View {
-        Button(action: onTap) {
-            HStack(spacing: 10) {
-                Image(systemName: "checkmark.seal.fill")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(Color.ikeruPrimaryAccent)
-                Text("Today")
-                    .font(.ikeruMicro)
-                    .ikeruTracking(.micro)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .foregroundStyle(Color.ikeruTextTertiary)
-                Text(term.word)
-                    .font(.ikeruCaption)
-                    .foregroundStyle(Color.ikeruTextPrimary)
-                Text("·")
-                    .font(.ikeruCaption)
-                    .foregroundStyle(Color.ikeruTextTertiary)
-                Text(term.meaning)
-                    .font(.ikeruCaption)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .foregroundStyle(Color.ikeruTextSecondary)
+                .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
-                if yesterday != nil {
-                    Image(systemName: "clock.arrow.circlepath")
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(Color.ikeruTextTertiary)
-                }
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 10)
-            .background {
-                RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.ikeruSurface)
-                    .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(TatamiTokens.goldDim.opacity(0.5), lineWidth: 0.6))
-            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(16)
+            .sheetSurface()
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityHint("Re-open today's term")
+        .accessibilityElement(children: .combine)
+        // Unopened, the word stays a surprise for VoiceOver too.
+        .accessibilityLabel(
+            isWaiting
+                ? Text("DailyTerm.Title") + Text(verbatim: ", ") + Text("DailyTerm.Discover")
+                : Text("DailyTerm.Title") + Text(verbatim: ", \(term.reading), \(term.meaning)")
+        )
+        .accessibilityAddTraits(.isButton)
+        .accessibilityIdentifier("home.dailyTerm")
     }
 }

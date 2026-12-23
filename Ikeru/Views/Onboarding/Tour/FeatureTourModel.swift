@@ -30,9 +30,6 @@ struct TourStep: Identifiable {
     /// Tab to switch to before showing this step, so the user sees the
     /// destination behind the spotlight. `nil` leaves the current tab as-is.
     let tab: AppTab?
-    /// Small decorative kanji shown in the bubble — on-brand flavor, glossed by
-    /// the surrounding copy so it never blocks comprehension.
-    let kanji: String?
     let title: LocalizedStringKey
     let message: LocalizedStringKey
 }
@@ -47,7 +44,6 @@ extension TourStep {
             id: 0,
             target: nil,
             tab: .practice,
-            kanji: "\u{59CB}", // 始 — begin
             title: "Tour.Welcome.Title",
             message: "Tour.Welcome.Body"
         ),
@@ -55,7 +51,6 @@ extension TourStep {
             id: 1,
             target: .practiceTab,
             tab: .practice,
-            kanji: "\u{5BB6}", // 家 — home
             title: "Tour.Practice.Title",
             message: "Tour.Practice.Body"
         ),
@@ -63,7 +58,6 @@ extension TourStep {
             id: 2,
             target: .sessionCTA,
             tab: .practice,
-            kanji: "\u{7A3D}\u{53E4}", // 稽古 — practice
             title: "Tour.Session.Title",
             message: "Tour.Session.Body"
         ),
@@ -71,7 +65,6 @@ extension TourStep {
             id: 3,
             target: .gardenTab,
             tab: .garden,
-            kanji: "\u{5EAD}", // 庭 — garden
             title: "Tour.Garden.Title",
             message: "Tour.Garden.Body"
         ),
@@ -79,7 +72,6 @@ extension TourStep {
             id: 4,
             target: .exploreTab,
             tab: .explore,
-            kanji: "\u{5B66}", // 学 — study
             title: "Tour.Explore.Title",
             message: "Tour.Explore.Body"
         ),
@@ -87,7 +79,6 @@ extension TourStep {
             id: 5,
             target: .settingsTab,
             tab: .settings,
-            kanji: "\u{8A2D}", // 設 — settings
             title: "Tour.Settings.Title",
             message: "Tour.Settings.Body"
         ),
@@ -95,7 +86,6 @@ extension TourStep {
             id: 6,
             target: nil,
             tab: .practice,
-            kanji: "\u{884C}", // 行 — go
             title: "Tour.Finish.Title",
             message: "Tour.Finish.Body"
         ),
