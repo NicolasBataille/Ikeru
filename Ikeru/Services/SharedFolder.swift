@@ -18,10 +18,15 @@ final class SharedFolder {
 
     private let defaults: UserDefaults
     private var isBusy = false
+    /// The learner `name` and `taken` speak of.
+    private var shown: String?
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         recall()
+        NotificationCenter.default.addObserver(forName: .ikeruActiveProfileDidChange, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.recall() }
+        }
     }
 
     // MARK: - Choosing
@@ -35,21 +40,20 @@ final class SharedFolder {
             return
         }
         defaults.set(mark, forKey: key)
-        defaults.removeObject(forKey: key + Self.seen)
         recall()
         await sync(in: container)
     }
 
+    /// What was taken is remembered: chosen again, the folder brings nothing
+    /// twice.
     func stop() {
-        if let key = Self.key { Self.forget(key, in: defaults) }
+        if let key = Self.key { defaults.removeObject(forKey: key) }
         recall()
     }
 
-    static func clear(profileID: UUID, defaults: UserDefaults = .standard) { forget(prefix + profileID.uuidString, in: defaults) }
-
-    private static func forget(_ key: String, in defaults: UserDefaults) {
-        defaults.removeObject(forKey: key)
-        defaults.removeObject(forKey: key + seen)
+    static func clear(profileID: UUID, defaults: UserDefaults = .standard) {
+        defaults.removeObject(forKey: prefix + profileID.uuidString)
+        defaults.removeObject(forKey: prefix + profileID.uuidString + seen)
     }
 
     private static let prefix = "ikeru.sharedFolder.", seen = ".seen"
@@ -64,6 +68,7 @@ final class SharedFolder {
     }
 
     private func recall() {
+        shown = Self.key
         let hasOne = Self.key.flatMap { defaults.data(forKey: $0) } != nil
         let url = open()
         name = hasOne ? (url?.lastPathComponent ?? "") : nil
@@ -75,37 +80,50 @@ final class SharedFolder {
 
     /// Writes the notebook, then takes what was left. Asked when the app opens
     /// and after a session; does nothing without a folder.
-    func sync(in container: ModelContainer) async {
-        guard !isBusy, let key = Self.key, let url = open() else { return }
+    /// - Returns: whether something was added.
+    @discardableResult
+    func sync(in container: ModelContainer) async -> Bool {
+        if shown != Self.key { recall() }
+        guard !isBusy, let key = Self.key, let url = open() else { return false }
         isBusy = true
         defer { isBusy = false }
         let notebook = await LearnerNotebook.current(in: container, language: BundledContent.language)
-        let seen = Set(defaults.stringArray(forKey: key + Self.seen) ?? [])
+        // Someone else may hold the phone by now: a notebook belongs to one.
+        guard key == Self.key else { return false }
+        let seen = defaults.stringArray(forKey: key + Self.seen) ?? []
         // iCloud may have to fetch a file: never on the main thread.
-        let found = await Task.detached(priority: .utility) { () -> [AssistantFolder.Delivery]? in
+        let found = await Task.detached(priority: .utility) { () -> (place: URL, visit: AssistantFolder.Visit)? in
             let isOurs = url.startAccessingSecurityScopedResource()
             defer { if isOurs { url.stopAccessingSecurityScopedResource() } }
-            let folder = AssistantFolder(url: url)
             do {
+                let folder = try AssistantFolder(chosen: url)
                 try folder.write(notebook)
-                return folder.deliveries(except: seen)
+                return (folder.url, try folder.visit(except: Set(seen)))
             } catch {
                 Logger.content.error("Shared folder: \(error.localizedDescription, privacy: .public)")
                 return nil
             }
         }.value
+        guard key == Self.key else { return false }
         isLost = found == nil
-        guard let found, !found.isEmpty else { return }
+        guard let found else { return false }
+        let inside = found.place.lastPathComponent, chosen = url.lastPathComponent
+        name = inside == chosen ? chosen : "\(chosen) › \(inside)"
 
-        var outcomes: [AssistantFolder.Outcome] = []
-        for delivery in found { outcomes.append(await take(delivery, in: container)) }
-        defaults.set(Array((Array(seen) + found.map(\.stamp)).suffix(500)), forKey: key + Self.seen)
+        var outcomes: [AssistantFolder.Outcome] = [], dealt = seen.filter(found.visit.stamps.contains)
+        for delivery in found.visit.new where key == Self.key {
+            outcomes.append(await take(delivery, in: container))
+            dealt.append(delivery.stamp)
+        }
+        defaults.set(dealt, forKey: key + Self.seen)
+        guard key == Self.key, !outcomes.isEmpty else { return false }
         taken = outcomes
         await Task.detached(priority: .utility) { [outcomes] in
             let isOurs = url.startAccessingSecurityScopedResource()
             defer { if isOurs { url.stopAccessingSecurityScopedResource() } }
-            try? AssistantFolder(url: url).report(outcomes)
+            try? AssistantFolder(chosen: url).report(outcomes)
         }.value
+        return outcomes.contains { $0.added != nil }
     }
 
     private func take(_ delivery: AssistantFolder.Delivery, in container: ModelContainer) async -> AssistantFolder.Outcome {
@@ -116,10 +134,14 @@ final class SharedFolder {
             guard let talk = try? OwnTalks.add(text) else { return .init(file: file, faults: ["it could not be saved"]) }
             return .init(file: file, added: talk.title.text(BundledContent.language))
         case .success(.text(let text)):
-            _ = await TextImportRepository(modelContainer: container)
-                .create(content: text, source: .paste, coverage: nil, entryIDs: [])
+            let repository = TextImportRepository(modelContainer: container)
+            if await !repository.all().contains(where: { $0.content == text }) {
+                _ = await repository.create(content: text, source: .paste, coverage: nil, entryIDs: [])
+            }
             return .init(file: file, added: "\(text.prefix(12))…")
         case .success(.words(let words)):
+            let faults = await Self.contradictions(in: words)
+            guard faults.isEmpty else { return .init(file: file, faults: faults) }
             let repository = VocabularyRepository(modelContainer: container)
             var new: [String] = []
             for word in words where await !repository.hasEntry(forWord: word.word) {
@@ -128,5 +150,21 @@ final class SharedFolder {
             }
             return .init(file: file, added: "\(new.joined(separator: "、")) (\(new.count)/\(words.count))")
         }
+    }
+
+    /// Readings the dictionary knows to be wrong. A word it does not have is
+    /// left to the learner.
+    private static func contradictions(in words: [AssistantFolder.Word]) async -> [String] {
+        guard let dictionary = BundledContent.makeDictionary() else { return [] }
+        let known = await dictionary.entries(forForms: Set(words.map(\.word)))
+        return words.compactMap { word in
+            let readings = (known[word.word] ?? []).map(\.reading)
+            guard let first = readings.first, !readings.contains(where: { sound($0) == sound(word.reading) }) else { return nil }
+            return "« \(word.word) » is read \(first), not \(word.reading)"
+        }
+    }
+
+    private static func sound(_ reading: String) -> String {
+        reading.filter { !$0.isWhitespace }.applyingTransform(.hiraganaToKatakana, reverse: true) ?? reading
     }
 }

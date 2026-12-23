@@ -98,7 +98,7 @@ struct PlanView: View {
                 .font(.ikeruHeading2)
                 .foregroundStyle(Color.ikeruTextPrimary)
                 .accessibilityAddTraits(.isHeader)
-            ForEach(guide.memory.journal.suffix(showsWholeJournal ? 20 : Self.latest).reversed()) { change in
+            ForEach(guide.memory.journal.suffix(showsWholeJournal ? GuideMemory.journalLength : Self.latest).reversed()) { change in
                 HStack(alignment: .top, spacing: 12) {
                     VStack(alignment: .leading, spacing: 2) {
                         change.what

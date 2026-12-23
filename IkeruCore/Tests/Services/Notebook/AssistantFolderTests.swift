@@ -37,7 +37,7 @@ struct AssistantFolderTests {
         try leave("水;みず;l’eau\n\nカフェ ; カフェ ; le café\n", as: "b.csv")
         try leave("きのう、ねこが来ました。\n", as: "c.txt")
         try leave("rien", as: "d.png")
-        let found = folder.deliveries(except: [])
+        let found = try folder.visit(except: []).new
         #expect(found.map(\.file) == ["a.json", "b.csv", "c.txt"])
         guard case .success(.encounter(let text)) = found[0].gift else { return #expect(Bool(false), "no encounter") }
         #expect(throws: Never.self) { try GuidedTalkImport.read(text, id: "x") }
@@ -54,7 +54,7 @@ struct AssistantFolderTests {
     ])
     func refuses(file: String, text: String, reason: String) throws {
         try leave(text, as: file)
-        guard case .failure(let refusal) = try #require(folder.deliveries(except: []).first).gift else {
+        guard case .failure(let refusal) = try #require(try folder.visit(except: []).new.first).gift else {
             return #expect(Bool(false), "\(text) was taken")
         }
         #expect(refusal.faults.joined().contains(reason))
@@ -63,10 +63,11 @@ struct AssistantFolderTests {
     @Test("A file is taken once, and again only once corrected")
     func once() throws {
         try leave("水;mizu;l’eau", as: "mots.csv")
-        let first = try #require(folder.deliveries(except: []).first)
-        #expect(folder.deliveries(except: [first.stamp]).isEmpty)
+        let first = try #require(try folder.visit(except: []).new.first)
+        let again = try folder.visit(except: [first.stamp])
+        #expect(again.new.isEmpty && again.stamps == [first.stamp])
         try leave("水;みず;l’eau, froide", as: "mots.csv")
-        let second = folder.deliveries(except: [first.stamp])
+        let second = try folder.visit(except: [first.stamp]).new
         #expect(second.count == 1)
         #expect((try? second.first?.gift.get()) != nil)
     }
@@ -82,8 +83,38 @@ struct AssistantFolderTests {
 
     @Test("A folder that is gone gives nothing and says so")
     func gone() {
-        #expect(folder.deliveries(except: []).isEmpty)
+        #expect(throws: (any Error).self) { try folder.visit(except: []) }
+        #expect(throws: (any Error).self) { try AssistantFolder(chosen: place) }
         let nowhere = AssistantFolder(url: URL(fileURLWithPath: "/dev/null/ikeru"))
         #expect(throws: (any Error).self) { try nowhere.write(LearnerNotebook(garden: .empty, language: .french)) }
+    }
+
+    @Test("In a folder that is already in use, the app keeps to its own and touches nothing else")
+    func keepsToItself() throws {
+        try leave("mine", as: "notes.txt")
+        try Data("# My own project\n".utf8).write(to: place.appendingPathComponent(AssistantFolder.guide))
+        let own = try AssistantFolder(chosen: place)
+        #expect(own.url.lastPathComponent == "Ikeru")
+        try own.write(LearnerNotebook(garden: .empty, language: .french))
+        #expect(try read(AssistantFolder.guide) == "# My own project\n")
+        #expect(try own.visit(except: []).new.isEmpty)
+        #expect(try AssistantFolder(chosen: place).url.lastPathComponent == "Ikeru", "found again next time")
+        #expect(try AssistantFolder(chosen: own.url).url.path == own.url.path, "chosen itself, it is not nested")
+        try own.write(LearnerNotebook(garden: .empty, language: .english))
+        #expect(try AssistantFolder(chosen: place).url.lastPathComponent == "Ikeru", "in the other language too")
+
+        let empty = place.appendingPathComponent("empty")
+        try FileManager.default.createDirectory(at: empty, withIntermediateDirectories: true)
+        #expect(try AssistantFolder(chosen: empty).url.path == empty.path)
+    }
+
+    @Test("A file that cannot be read yet is neither taken nor refused")
+    func waits() throws {
+        try leave("水;みず;l’eau", as: "mots.csv")
+        let file = inbox.appendingPathComponent("mots.csv")
+        try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: file.path)
+        #expect(try folder.visit(except: []).new.isEmpty)
+        try FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: file.path)
+        #expect(try folder.visit(except: []).new.count == 1)
     }
 }

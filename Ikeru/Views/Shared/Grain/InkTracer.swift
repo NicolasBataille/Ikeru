@@ -49,7 +49,8 @@ struct InkTracer: View {
         .contentShape(Rectangle())
         .gesture(
             DragGesture(minimumDistance: 0, coordinateSpace: .local)
-                .onChanged { touch($0.location) }
+                .onChanged { apply(follower.touch(at: inBox($0.location))) }
+                .onEnded { apply(follower.lift(at: inBox($0.location))) }
         )
         .sensoryFeedback(.impact(weight: .light), trigger: tick)
         .accessibilityElement()
@@ -99,9 +100,8 @@ struct InkTracer: View {
         CGPoint(x: point.x * size / Self.box, y: point.y * size / Self.box)
     }
 
-    private func touch(_ location: CGPoint) {
-        let point = CGPoint(x: location.x * Self.box / size, y: location.y * Self.box / size)
-        apply(follower.touch(at: point))
+    private func inBox(_ location: CGPoint) -> CGPoint {
+        CGPoint(x: location.x * Self.box / size, y: location.y * Self.box / size)
     }
 
     private func apply(_ step: StrokeFollower.Step) {

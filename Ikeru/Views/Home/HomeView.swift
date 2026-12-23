@@ -171,7 +171,7 @@ struct HomeView: View {
             if phase == .active {
                 Task { await dailyTermViewModel?.reloadIfDayChanged() }
                 // Something may have been left there; never during a session.
-                if SharedFolder.shared.name != nil, !showSession, moment == nil { Task { await refresh() } }
+                if !showSession, moment == nil { exchange() }
             }
         }
         .onChange(of: dailyTermEnabled) { _, _ in
@@ -179,7 +179,8 @@ struct HomeView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: .askedByShortcut)) { _ in
             initializeViewModels()
-            answerShortcut()
+            // A page of the guide may be in front of Home: it leaves first.
+            if moment == nil { answerShortcut() } else { close { answerShortcut() } }
         }
         .onReceive(NotificationCenter.default.publisher(for: .openDailyTerm)) { _ in
             Task {
@@ -388,7 +389,8 @@ struct HomeView: View {
     }
 
     private func showArrival() {
-        guard !showSession, moment == nil, let place = guide?.view.arrival else { return }
+        guard !showSession, moment == nil, !isSeeingSakura, dailyTermSheet == nil, !showStudySetChooser, !showPrintLegend,
+              !showFirstSessionDailyTermPrompt, let place = guide?.view.arrival else { return }
         moment = .arrival(place)
     }
 
@@ -460,7 +462,22 @@ struct HomeView: View {
     private func refresh() async {
         await guide?.refresh(in: modelContext.container)
         await viewModel?.loadData()
-        await SharedFolder.shared.sync(in: modelContext.container)
+        findOwnTalk()
+        exchange()
+    }
+
+    /// The shared folder may be in iCloud and take its time: Home does not wait
+    /// for it, and only looks again if something had been left there.
+    private func exchange() {
+        Task {
+            guard await SharedFolder.shared.sync(in: modelContext.container), !showSession, moment == nil else { return }
+            await guide?.refresh(in: modelContext.container)
+            await viewModel?.loadData()
+            findOwnTalk()
+        }
+    }
+
+    private func findOwnTalk() {
         let done = GuidedTalkJournal.done
         ownTalk = OwnTalks.all().first { !done.contains($0.id) }
     }

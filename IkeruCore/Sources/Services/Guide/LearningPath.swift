@@ -213,6 +213,10 @@ public struct LearningPath: Sendable {
 }
 
 /// Puts a batch of the learning path into the learner's cards.
+///
+/// Two phones of one learner follow the same course, sometimes before they have
+/// heard of each other: each card is named after what it teaches, so that both
+/// make the same one and not two.
 public struct PathPlanter: Sendable {
     private let repository: CardRepository
 
@@ -224,7 +228,7 @@ public struct PathPlanter: Sendable {
         let met = LearningPath.Met(cards: await repository.allCards())
         var count = 0
         func add(_ front: String, _ back: String, _ type: CardType) async {
-            _ = await repository.createCard(front: front, back: back, type: type, dueDate: now)
+            await repository.plantCard(front: front, back: back, type: type, dueDate: now)
             count += 1
         }
         for sign in batch.kana.flatMap(\.characters) where !met.signs.contains(sign.character) {

@@ -57,6 +57,15 @@ public struct StrokeFollower: Sendable, Equatable {
         return completeStroke()
     }
 
+    /// The finger leaves the page. A hand often lifts just short of the end:
+    /// that stroke is written, there is nothing left to go back for.
+    @discardableResult
+    public mutating func lift(at point: CGPoint) -> Step {
+        let step = touch(at: point)
+        guard step == .none || step == .advanced, fraction >= 0.75 else { return step }
+        return completeStroke()
+    }
+
     /// Writes the current stroke: for who cannot, or would rather not, trace.
     @discardableResult
     public mutating func completeStroke() -> Step {

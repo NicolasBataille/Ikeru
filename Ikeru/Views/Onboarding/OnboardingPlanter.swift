@@ -9,6 +9,13 @@ struct OnboardingPlanter {
 
     private var cards: CardRepository { CardRepository(modelContainer: modelContainer) }
 
+    /// Someone new is a beginner until they say otherwise: left there, the app
+    /// opens on the first steps and not on everything at once.
+    static func begin() {
+        guard let profile = ActiveProfileResolver.activeProfileID() else { return }
+        GuideMemoryStore().save(GuideMemory(start: .fromZero), for: profile)
+    }
+
     /// Tells the guide where this learner starts from.
     /// - Parameter prepared: whether today's share of the course is there already.
     private func remember(_ start: GuideMemory.Start, prepared: Bool) {

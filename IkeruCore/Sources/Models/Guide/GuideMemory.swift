@@ -55,9 +55,9 @@ public struct GuideChange: Codable, Sendable, Equatable, Identifiable {
         case settling(misses: Int, of: Int)
         case brisk(right: Int, of: Int)
         case waitingForDue(Int)
-        /// Asked for by the learner, in the map or through a shortcut.
-        /// `minutes` is the length of a session before the change.
-        case asked(GuideRequest, minutes: Int?)
+        /// Asked for by the learner, in the map or through a shortcut, with
+        /// what they had chosen until then.
+        case asked(GuideRequest, before: GuideChoices)
     }
 
     public let id: UUID
@@ -71,6 +71,17 @@ public struct GuideChange: Codable, Sendable, Equatable, Identifiable {
         self.kind = kind
         self.isUndone = isUndone
     }
+}
+
+/// What a learner may choose, as it was before a change they asked for: taking
+/// the change back brings back exactly this.
+public struct GuideChoices: Codable, Sendable, Equatable {
+    public var minutes: Int?
+    public var leads: Bool
+    public var speaksJapanese: Bool
+    public var interest: Interest?
+    public var pins: [InterfacePlace]
+    public var vetoes: Set<String>
 }
 
 /// What the guide remembers of one learner between two launches.
@@ -149,7 +160,8 @@ public struct GuideMemory: Codable, Sendable, Equatable {
 
     /// Batches already prepared on the day of `now`.
     public func plantedToday(_ now: Date, calendar: Calendar = .current) -> Int {
-        guard let plantedOn, calendar.isDate(plantedOn, inSameDayAs: now) else { return 0 }
+        // A clock moved back must not bring a second share.
+        guard let plantedOn, plantedOn > now || calendar.isDate(plantedOn, inSameDayAs: now) else { return 0 }
         return planted
     }
 
@@ -182,31 +194,44 @@ extension GuideMemory {
     }
 
     /// A field added by a later version must not cost a beginner their app:
-    /// what is missing takes its first value.
+    /// what is missing takes its first value, and what is unknown is left out.
     public init(from decoder: Decoder) throws {
         let box = try decoder.container(keyedBy: Key.self)
         func read<Value: Decodable>(_ key: Key, _ first: Value) -> Value {
             (try? box.decodeIfPresent(Value.self, forKey: key)) ?? first
         }
-        start = try box.decode(Start.self, forKey: .start)
-        opened = read(.opened, [:])
-        presented = read(.presented, [])
-        visits = read(.visits, [:])
+        func list<Element: Decodable>(_ key: Key) -> [Element] {
+            (try? box.decodeIfPresent(Lenient<Element>.self, forKey: key))?.elements ?? []
+        }
+        func pairs<Value: Decodable>(_ key: Key) -> [InterfacePlace: Value] {
+            (try? box.decodeIfPresent(LenientPairs<InterfacePlace, Value>.self, forKey: key))?.pairs ?? [:]
+        }
+        start = try Start(rawValue: box.decode(String.self, forKey: .start)) ?? .before
+        opened = pairs(.opened)
+        presented = Set(list(.presented))
+        visits = pairs(.visits)
         declined = read(.declined, [:])
         vetoes = read(.vetoes, [])
-        journal = read(.journal, [])
-        turned = read(.turned, [])
+        journal = list(.journal)
+        turned = Set(list(.turned))
         reading = read(.reading, .native)
         sentence = try? box.decodeIfPresent(DailySentence.self, forKey: .sentence)
         lessons = read(.lessons, [])
         sessions = read(.sessions, [])
-        pins = read(.pins, [])
-        hushed = read(.hushed, [])
+        pins = list(.pins)
+        hushed = Set(list(.hushed))
         minutes = try? box.decodeIfPresent(Int.self, forKey: .minutes)
         planted = read(.planted, 0)
         plantedOn = try? box.decodeIfPresent(Date.self, forKey: .plantedOn)
         leads = read(.leads, start != .before)
         speaksJapanese = read(.speaksJapanese, start != .before)
         interest = try? box.decodeIfPresent(Interest.self, forKey: .interest)
+        // Only a beginner waits for places. For anyone else, one this record
+        // does not know yet is open, unless they put it away themselves.
+        guard start != .fromZero else { return }
+        for place in InterfacePlace.allCases where opened[place] == nil && !vetoes.contains(Self.veto(place)) {
+            opened[place] = Date()
+            presented.insert(place)
+        }
     }
 }

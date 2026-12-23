@@ -173,17 +173,15 @@ public final class KanaPoolViewModel {
 
     private let repository: KanaCardRepository
 
-    // MARK: Persistence
-
-    private static let storageKey = "ikeru.kana.selectedGroups"
-    private static let legacyExtendedGroupsMigratedKey = "ikeru.kana.migratedLegacyExtendedGroupsV1"
+    /// Whose table this is: a table left open must not write over the choice of
+    /// the next learner.
+    private let learner = ActiveProfileResolver.activeProfileID()
 
     // MARK: Init
 
     public init(repository: KanaCardRepository) {
         self.repository = repository
-        Self.migrateLegacyExtendedSelectionIfNeeded()
-        self.selectedGroups = Self.loadPersistedSelection() ?? [.hVowels]
+        self.selectedGroups = StudySetStore.selection ?? [.hVowels]
     }
 
     // MARK: Loading
@@ -395,79 +393,46 @@ public final class KanaPoolViewModel {
         StudySetStore.markChosen()
     }
 
-    // MARK: Persistence helpers
+    // MARK: Persistence
 
     private func persistSelection() {
-        do {
-            let data = try JSONEncoder().encode(selectedGroups)
-            UserDefaults.standard.set(data, forKey: Self.storageKey)
-        } catch {
-            Logger.content.error("KanaPool: failed to persist selection: \(error.localizedDescription)")
-        }
-    }
-
-    private static func loadPersistedSelection() -> Set<KanaGroup>? {
-        guard let data = UserDefaults.standard.data(forKey: storageKey) else { return nil }
-        return try? JSONDecoder().decode(Set<KanaGroup>.self, from: data)
-    }
-
-    /// One-time migration for testers who checked a dakuten/yōon group back
-    /// when those groups were scaffolded with an empty character table: the
-    /// selection persisted, but it cost nothing and displayed nothing. Now
-    /// that the table is populated (see `KanaGroup`), leaving a stale
-    /// selection in place would silently seed up to 116 kana cards — all due
-    /// at once — the next time `loadMasteries()` runs. Strip any non-`.base`
-    /// group from a selection that predates this migration so existing
-    /// installs don't wake up to an avalanche they never knowingly chose.
-    /// Runs once (gated by `legacyExtendedGroupsMigratedKey`): a group picked
-    /// AFTER this migration is a deliberate choice and is left alone.
-    private static func migrateLegacyExtendedSelectionIfNeeded() {
-        let defaults = UserDefaults.standard
-        guard !defaults.bool(forKey: legacyExtendedGroupsMigratedKey) else { return }
-        defer { defaults.set(true, forKey: legacyExtendedGroupsMigratedKey) }
-
-        guard let persisted = loadPersistedSelection() else { return }
-        let baseOnly = persisted.filter { $0.section == .base }
-        guard baseOnly != persisted else { return }
-        // A selection that was entirely non-base groups is not a real study
-        // set (nothing would have rendered pre-fix either) — fall back to the
-        // same default a fresh install gets, rather than persisting an empty
-        // selection that would silently leave the learner with zero cards.
-        let migrated = baseOnly.isEmpty ? [.hVowels] : baseOnly
-
-        do {
-            let data = try JSONEncoder().encode(migrated)
-            defaults.set(data, forKey: storageKey)
-            Logger.content.info(
-                "KanaPool: migrated legacy selection, dropped \(persisted.count - baseOnly.count) non-base group(s)"
-            )
-        } catch {
-            Logger.content.error("KanaPool: failed to persist migrated selection: \(error.localizedDescription)")
-        }
+        guard learner == ActiveProfileResolver.activeProfileID() else { return }
+        StudySetStore.keep(selectedGroups)
     }
 }
 
 // MARK: - StudySetStore
 
-/// Tiny persistence facade over the learner's chosen kana study set. It shares
-/// the `KanaPoolViewModel` selection key (so the pool selector and the Home
-/// gate are one source of truth) and adds a "has chosen" flag that Home reads
-/// to decide whether to invite the learner to pick their kana before practising.
+/// The kana a learner chose to study, one choice for each learner of the phone,
+/// and whether they chose at all: Home reads it to decide whether to invite
+/// them to.
 ///
-/// Lives here (rather than in its own file) because the app target is
-/// non-synchronised — folding it into an existing source file avoids a
-/// project.pbxproj edit. It is intentionally global/single-user, matching the
-/// existing selection persistence.
+/// It used to be one choice for the whole phone. It still answers for a learner
+/// who has not chosen since.
 enum StudySetStore {
-    private static let groupsKey = "ikeru.kana.selectedGroups"        // shared with KanaPoolViewModel
+    private static let groupsKey = "ikeru.kana.selectedGroups"
     private static let chosenKey = "ikeru.kana.hasChosenStudySet"
+    private static let migratedKey = "ikeru.kana.migratedLegacyExtendedGroupsV1"
+
+    private static func own(_ key: String, _ learner: UUID? = ActiveProfileResolver.activeProfileID()) -> String {
+        learner.map { "\(key).\($0.uuidString)" } ?? key
+    }
 
     /// Whether the learner has explicitly confirmed a study set at least once.
     static var hasChosenStudySet: Bool {
-        UserDefaults.standard.bool(forKey: chosenKey)
+        let defaults = UserDefaults.standard
+        return defaults.object(forKey: own(chosenKey)) as? Bool ?? defaults.bool(forKey: chosenKey)
     }
 
-    /// The chosen kana groups (decoded from the shared selection key).
+    /// What is ticked in the table, nothing included; `nil` if it was never
+    /// touched.
+    static var selection: Set<KanaGroup>? {
+        if let mine = read(own(groupsKey)) { return mine }
+        migrateSharedSelectionIfNeeded()
+        return read(groupsKey)
+    }
+
+    /// The chosen kana groups.
     ///
     /// Falls back to the same `[.hVowels]` default `KanaPoolViewModel.init`
     /// uses, and for a reason that bit us: the view model assigns that default
@@ -480,22 +445,78 @@ enum StudySetStore {
     /// Same story for learners grandfathered in by `refreshStudySetGate`, who
     /// never see the chooser at all.
     static var chosenGroups: Set<KanaGroup> {
-        guard let data = UserDefaults.standard.data(forKey: groupsKey),
-              let decoded = try? JSONDecoder().decode(Set<KanaGroup>.self, from: data),
-              !decoded.isEmpty
-        else { return [.hVowels] }
-        return decoded
+        guard let selection, !selection.isEmpty else { return [.hVowels] }
+        return selection
     }
 
-    /// Sets the study set outside the chooser (onboarding).
+    /// Keeps what is ticked, without calling it a choice yet.
+    static func keep(_ groups: Set<KanaGroup>) {
+        guard let data = try? JSONEncoder().encode(groups) else {
+            Logger.content.error("Study set: could not be written")
+            return
+        }
+        UserDefaults.standard.set(data, forKey: own(groupsKey))
+    }
+
+    /// Sets the study set outside the chooser (onboarding, the guide).
     static func choose(_ groups: Set<KanaGroup>) {
-        guard let data = try? JSONEncoder().encode(groups) else { return }
-        UserDefaults.standard.set(data, forKey: groupsKey)
+        keep(groups)
         markChosen()
     }
 
     /// Mark that the learner has made an explicit study-set choice.
     static func markChosen() {
-        UserDefaults.standard.set(true, forKey: chosenKey)
+        UserDefaults.standard.set(true, forKey: own(chosenKey))
+    }
+
+    /// A new learner has everything to choose, whatever the others chose.
+    static func begin(_ learner: UUID) {
+        guard let data = try? JSONEncoder().encode(Set([KanaGroup.hVowels])) else { return }
+        UserDefaults.standard.set(data, forKey: own(groupsKey, learner))
+        UserDefaults.standard.set(false, forKey: own(chosenKey, learner))
+    }
+
+    static func clear(profileID: UUID) {
+        for key in [groupsKey, chosenKey] { UserDefaults.standard.removeObject(forKey: own(key, profileID)) }
+    }
+
+    private static func read(_ key: String) -> Set<KanaGroup>? {
+        guard let data = UserDefaults.standard.data(forKey: key) else { return nil }
+        return try? JSONDecoder().decode(Set<KanaGroup>.self, from: data)
+    }
+
+    /// One-time migration for testers who checked a dakuten/yōon group back
+    /// when those groups were scaffolded with an empty character table: the
+    /// selection persisted, but it cost nothing and displayed nothing. Now
+    /// that the table is populated (see `KanaGroup`), leaving a stale
+    /// selection in place would silently seed up to 116 kana cards — all due
+    /// at once — the next time `loadMasteries()` runs. Strip any non-`.base`
+    /// group from a selection that predates this migration so existing
+    /// installs don't wake up to an avalanche they never knowingly chose.
+    /// Runs once (gated by `migratedKey`): a group picked
+    /// AFTER this migration is a deliberate choice and is left alone.
+    private static func migrateSharedSelectionIfNeeded() {
+        let defaults = UserDefaults.standard
+        guard !defaults.bool(forKey: migratedKey) else { return }
+        defer { defaults.set(true, forKey: migratedKey) }
+
+        guard let persisted = read(groupsKey) else { return }
+        let baseOnly = persisted.filter { $0.section == .base }
+        guard baseOnly != persisted else { return }
+        // A selection that was entirely non-base groups is not a real study
+        // set (nothing would have rendered pre-fix either) — fall back to the
+        // same default a fresh install gets, rather than persisting an empty
+        // selection that would silently leave the learner with zero cards.
+        let migrated = baseOnly.isEmpty ? [.hVowels] : baseOnly
+
+        do {
+            let data = try JSONEncoder().encode(migrated)
+            defaults.set(data, forKey: groupsKey)
+            Logger.content.info(
+                "KanaPool: migrated legacy selection, dropped \(persisted.count - baseOnly.count) non-base group(s)"
+            )
+        } catch {
+            Logger.content.error("KanaPool: failed to persist migrated selection: \(error.localizedDescription)")
+        }
     }
 }

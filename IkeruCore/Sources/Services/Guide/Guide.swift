@@ -106,7 +106,7 @@ public enum Guide {
             memory.minutes = fitted
             memory.sessions = []
             memory.write(.shorter(from: planned, to: fitted), on: now)
-        } else if cut.isEmpty, let shorter = memory.minutes, shorter < usualMinutes {
+        } else if cut.isEmpty, let shorter = memory.minutes, shorter < usualMinutes, !memory.vetoes.contains("longer") {
             let longer = min(usualMinutes, shorter + 3)
             memory.minutes = longer == usualMinutes ? nil : longer
             memory.sessions = []
@@ -285,11 +285,12 @@ public extension GuideMemory {
             vetoes.insert(Self.veto(place))
         case .turned(let words):
             vetoes.formUnion(words.map { "word.\($0.rawValue)" })
-        case .shorter:
-            minutes = nil
+        case .shorter(let from, _):
+            minutes = from == Guide.usualMinutes ? nil : from
             vetoes.insert("shorter")
         case .longer(let from, _):
             minutes = from
+            vetoes.insert("longer")
         case .pinned(let place, _):
             pins.removeAll { $0 == place }
             vetoes.insert("pin.\(place.rawValue)")
@@ -299,7 +300,7 @@ public extension GuideMemory {
         case .quiet:
             vetoes.insert("quiet")
         case .asked(let request, let before):
-            takeBack(request, minutes: before, date: change.date)
+            takeBack(request, to: before, date: change.date)
         case .faded, .settling, .brisk, .waitingForDue:
             break
         }
@@ -316,8 +317,11 @@ public extension GuideMemory {
 
     /// Does what the learner asked. Studying and going somewhere change
     /// nothing here: the screens take care of it.
-    /// - Parameter current: length of a session today, in minutes.
+    /// - Parameter current: usual length of a session, in minutes.
     mutating func grant(_ request: GuideRequest, minutes current: Int, on date: Date) {
+        let before = GuideChoices(
+            minutes: minutes, leads: leads, speaksJapanese: speaksJapanese, interest: interest, pins: pins, vetoes: vetoes
+        )
         switch request {
         case .study, .go: return
         case .pin(let place):
@@ -352,25 +356,28 @@ public extension GuideMemory {
             presented = Set(InterfacePlace.allCases)
         case .interest(let chosen): interest = chosen
         }
-        let isLength = request == .shorter || request == .longer
-        write(.asked(request, minutes: isLength ? current : nil), on: date)
+        write(.asked(request, before: before), on: date)
     }
 
-    private mutating func takeBack(_ request: GuideRequest, minutes before: Int?, date: Date) {
+    /// Back to what it was, not to the opposite: who already had no new cards
+    /// must not receive some for having changed their mind.
+    private mutating func takeBack(_ request: GuideRequest, to before: GuideChoices, date: Date) {
         switch request {
         case .pin(let place):
+            guard !before.pins.contains(place) else { return }
             pins.removeAll { $0 == place }
             vetoes.remove(Self.ownPin(place))
             vetoes.insert("pin.\(place.rawValue)")
         case .hide(let place): open(place, on: date)
         case .shorter, .longer:
-            minutes = before
-            vetoes.remove(Self.ownLength)
-        case .moreJapanese: speaksJapanese = false
-        case .lessJapanese: speaksJapanese = true
-        case .stopNew: leads = true
-        case .resumeNew: leads = false
-        case .interest: interest = nil
+            minutes = before.minutes
+            if !before.vetoes.contains(Self.ownLength) { vetoes.remove(Self.ownLength) }
+        case .moreJapanese:
+            speaksJapanese = before.speaksJapanese
+            vetoes.formUnion(before.vetoes.filter { $0.hasPrefix("word.") })
+        case .lessJapanese: speaksJapanese = before.speaksJapanese
+        case .stopNew, .resumeNew: leads = before.leads
+        case .interest: interest = before.interest
         case .study, .go, .openAll: break
         }
     }

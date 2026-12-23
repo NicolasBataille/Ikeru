@@ -34,6 +34,17 @@ struct StrokeFollowerTests {
         #expect(follower.fraction == written)
     }
 
+    @Test("A finger that lifts just short of the end has written the stroke; halfway, it has not")
+    func lifts() {
+        var follower = StrokeFollower(strokes: line)
+        for x in stride(from: CGFloat(0), through: 80, by: 8) { follower.touch(at: CGPoint(x: x, y: 0)) }
+        #expect(follower.strokeIndex == 0)
+        #expect(follower.lift(at: CGPoint(x: 82, y: 0)) == .strokeDone)
+        for y in stride(from: CGFloat(0), through: 48, by: 8) { follower.touch(at: CGPoint(x: 50, y: y)) }
+        #expect(follower.lift(at: CGPoint(x: 50, y: 50)) != .finished)
+        #expect(!follower.isFinished && follower.fraction > 0.4)
+    }
+
     @Test("It can be written for the learner, and started again")
     func helps() {
         var follower = StrokeFollower(strokes: line)

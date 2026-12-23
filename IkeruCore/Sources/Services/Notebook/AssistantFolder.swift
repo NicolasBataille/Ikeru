@@ -6,6 +6,9 @@ import Foundation
 /// The app writes what the learner knows, and reads what was left for them.
 /// No server, no account and no key: the learner picks the folder, sees what is
 /// in it, and stops whenever they like.
+///
+/// The folder may be one the assistant already works in. The app then keeps to
+/// a folder of its own inside it, and never writes over a file it did not make.
 public struct AssistantFolder: Sendable {
 
     public static let guide = "README.md"
@@ -58,9 +61,45 @@ public struct AssistantFolder: Sendable {
         }
     }
 
-    private let url: URL
+    /// The one the app writes in.
+    public let url: URL
 
-    public init(url: URL) { self.url = url }
+    init(url: URL) { self.url = url }
+
+    /// - Parameter chosen: the folder the learner picked.
+    public init(chosen: URL) throws {
+        url = try Self.home(in: chosen)
+    }
+
+    /// The first line of the guide: a folder that holds it is the app's own.
+    static let marks = (french: "# Ikeru, dossier partagé", english: "# Ikeru, shared folder")
+    private static let name = "Ikeru"
+
+    private static func home(in chosen: URL) throws -> URL {
+        func files(_ folder: URL) throws -> [URL] {
+            try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
+        }
+        let here = try files(chosen)
+        let isFree = here.allSatisfy { $0.lastPathComponent.hasPrefix(".") || $0.lastPathComponent == inbox }
+        if try isFree || isOurs(chosen, holding: here) { return chosen }
+        for turn in 1...9 {
+            let inside = chosen.appendingPathComponent(turn == 1 ? name : "\(name) \(turn)", isDirectory: true)
+            var isFolder: ObjCBool = false
+            guard FileManager.default.fileExists(atPath: inside.path, isDirectory: &isFolder) else { return inside }
+            guard isFolder.boolValue else { continue }
+            let there = try files(inside)
+            if try there.isEmpty || isOurs(inside, holding: there) { return inside }
+        }
+        throw CocoaError(.fileWriteFileExists)
+    }
+
+    /// A guide that is there and cannot be read yet, still in iCloud, stops
+    /// everything: better to wait than to take the folder for someone else's.
+    private static func isOurs(_ folder: URL, holding files: [URL]) throws -> Bool {
+        guard files.contains(where: { [guide, ".\(guide).icloud"].contains($0.lastPathComponent) }) else { return false }
+        let page = try read(folder.appendingPathComponent(guide))
+        return page.hasPrefix(marks.french) || page.hasPrefix(marks.english)
+    }
 
     // MARK: - What the app writes
 
@@ -87,7 +126,7 @@ public struct AssistantFolder: Sendable {
 
     private func put(_ text: String, in name: String) throws {
         let file = url.appendingPathComponent(name)
-        guard (try? read(file)) != text else { return }
+        guard (try? Self.read(file)) != text else { return }
         var refused: NSError?, done: Result<Void, any Error> = .failure(CocoaError(.fileWriteUnknown))
         NSFileCoordinator().coordinate(writingItemAt: file, options: .forReplacing, error: &refused) { place in
             done = Result { try Data(text.utf8).write(to: place, options: .atomic) }
@@ -103,14 +142,21 @@ public struct AssistantFolder: Sendable {
     private static let longestText = 4_000
     private static let mostFiles = 20, mostWords = 50
 
-    /// What was left since last time.
+    /// What the inbox holds.
+    public struct Visit: Sendable, Equatable {
+        /// Left since last time.
+        public var new: [Delivery] = []
+        /// Every file that is there, so that the app can forget the others.
+        public var stamps: Set<String> = []
+    }
+
     /// - Parameter seen: the stamps already dealt with.
-    public func deliveries(except seen: Set<String>) -> [Delivery] {
+    public func visit(except seen: Set<String>) throws -> Visit {
         let inbox = url.appendingPathComponent(Self.inbox, isDirectory: true)
         let keys: [URLResourceKey] = [.contentModificationDateKey, .fileSizeKey, .isRegularFileKey]
-        let files = (try? FileManager.default.contentsOfDirectory(at: inbox, includingPropertiesForKeys: keys)) ?? []
-        var found: [Delivery] = []
-        for file in files.sorted(by: { $0.lastPathComponent < $1.lastPathComponent }) where found.count < Self.mostFiles {
+        let files = try FileManager.default.contentsOfDirectory(at: inbox, includingPropertiesForKeys: keys)
+        var visit = Visit()
+        for file in files.sorted(by: { $0.lastPathComponent < $1.lastPathComponent }) {
             let name = file.lastPathComponent
             guard !name.hasPrefix(".") else {
                 // Still in iCloud: asked for now, read next time.
@@ -121,18 +167,25 @@ public struct AssistantFolder: Sendable {
                   ["json", "txt", "md", "csv"].contains(file.pathExtension.lowercased()) else { continue }
             let size = facts.fileSize ?? 0
             let stamp = "\(name)|\(size)|\(facts.contentModificationDate?.timeIntervalSince1970 ?? 0)"
-            guard !seen.contains(stamp) else { continue }
+            visit.stamps.insert(stamp)
+            guard !seen.contains(stamp), visit.new.count < Self.mostFiles else { continue }
             let gift: Result<Gift, Refusal>
             if size > Self.longest {
                 gift = .failure(Refusal(["the file is too long"]))
-            } else if let text = try? read(file) {
-                gift = Result { () throws(Refusal) in try Self.open(text, kind: file.pathExtension.lowercased()) }
             } else {
-                gift = .failure(Refusal(["the file is not UTF-8 text"]))
+                do {
+                    let text = try Self.read(file)
+                    gift = Result { () throws(Refusal) in try Self.open(text, kind: file.pathExtension.lowercased()) }
+                } catch CocoaError.fileReadInapplicableStringEncoding {
+                    gift = .failure(Refusal(["the file is not UTF-8 text"]))
+                } catch {
+                    // Not here yet, or held by another app: it stays unread.
+                    continue
+                }
             }
-            found.append(Delivery(file: name, stamp: stamp, gift: gift))
+            visit.new.append(Delivery(file: name, stamp: stamp, gift: gift))
         }
-        return found
+        return visit
     }
 
     static func open(_ text: String, kind: String) throws(Refusal) -> Gift {
@@ -195,7 +248,7 @@ public struct AssistantFolder: Sendable {
     }
 
     /// Asks for the file the way iCloud and the other app expect it.
-    private func read(_ file: URL) throws -> String {
+    private static func read(_ file: URL) throws -> String {
         var refused: NSError?, found: Result<String, any Error> = .failure(CocoaError(.fileReadUnknown))
         NSFileCoordinator().coordinate(readingItemAt: file, error: &refused) { place in
             found = Result {

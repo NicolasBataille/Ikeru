@@ -10,6 +10,8 @@ struct SettingsProfileView: View {
     @State private var editingName = ""
     @State private var showNewProfile = false
     @State private var newProfileName = ""
+    /// Someone new is asked what they read already, as on the first launch.
+    @State private var isStarting = false
     @State private var profileToDelete: UserProfile?
     @FocusState private var isNameFocused: Bool
 
@@ -30,12 +32,15 @@ struct SettingsProfileView: View {
                 let name = newProfileName.trimmingCharacters(in: .whitespacesAndNewlines)
                 if !name.isEmpty {
                     profileViewModel?.createProfile(name: name)
+                    OnboardingPlanter.begin()
                     profileViewModel?.loadProfile()
                     newProfileName = ""
+                    isStarting = true
                 }
             }
             Button("Cancel", role: .cancel) { newProfileName = "" }
         }
+        .fullScreenCover(isPresented: $isStarting) { NameEntryView(isNamed: true) }
         .sheet(item: $profileToDelete) { profile in
             DeleteProfileSheet(
                 profile: profile,

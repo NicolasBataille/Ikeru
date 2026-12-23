@@ -142,8 +142,10 @@ struct GuideModelTests {
         try Data("水;みず;l’eau\n犬;いぬ;le chien".utf8).write(to: inbox.appendingPathComponent("b.csv"))
         try Data("ねこがいます。".utf8).write(to: inbox.appendingPathComponent("c.txt"))
         try Data("水;mizu;l’eau".utf8).write(to: inbox.appendingPathComponent("d.csv"))
+        try Data("水;みす;l’eau\n犬;いぬ;le chien".utf8).write(to: inbox.appendingPathComponent("wrong.csv"))
         await folder.choose(place, in: phone.container)
-        #expect(folder.taken.map { $0.added != nil } == [true, true, true, false])
+        #expect(folder.taken.last?.faults == ["« 水 » is read みず, not みす"])
+        #expect(folder.taken.dropLast().map { $0.added != nil } == [true, true, true, false])
         #expect(OwnTalks.all().count == 1)
         #expect(await VocabularyRepository(modelContainer: phone.container).allEntries().map(\.word).sorted() == ["水", "犬"].sorted())
         #expect(await TextImportRepository(modelContainer: phone.container).all().map(\.content) == ["ねこがいます。"])
@@ -159,6 +161,79 @@ struct GuideModelTests {
         try Data("猫;ねこ;le chat".utf8).write(to: inbox.appendingPathComponent("e.csv"))
         await folder.sync(in: phone.container)
         #expect(await VocabularyRepository(modelContainer: phone.container).allEntries().count == 2)
+
+        // Chosen again: only what is new comes in.
+        await folder.choose(place, in: phone.container)
+        #expect(folder.taken.map(\.file) == ["e.csv"])
+        #expect(OwnTalks.all().count == 1)
+        #expect(await TextImportRepository(modelContainer: phone.container).all().count == 1)
+
+        // Someone else takes the phone: the folder is not theirs.
+        let other = UserProfile(displayName: "Mina")
+        phone.container.mainContext.insert(other)
+        try phone.container.mainContext.save()
+        ActiveProfileResolver.setActiveProfileID(other.id)
+        try Data("魚;さかな;le poisson".utf8).write(to: inbox.appendingPathComponent("f.csv"))
+        #expect(await folder.sync(in: phone.container) == false)
+        #expect(folder.name == nil && folder.taken.isEmpty)
+        #expect(await VocabularyRepository(modelContainer: phone.container).allEntries().isEmpty)
+    }
+
+    @Test("Each learner of the phone has their own signs, and the choice made before still answers")
+    func ownSigns() throws {
+        let phone = try makePhone(nil), other = UUID()
+        defer {
+            StudySetStore.clear(profileID: phone.profile)
+            StudySetStore.clear(profileID: other)
+            leave()
+        }
+        let defaults = UserDefaults.standard
+        defaults.set(try JSONEncoder().encode(Set([KanaGroup.hVowels, .hK])), forKey: Self.choice[0])
+        defaults.set(true, forKey: Self.choice[1])
+        #expect(StudySetStore.hasChosenStudySet && StudySetStore.chosenGroups == [.hVowels, .hK])
+        // What the guide brings is not mistaken for an old mistake to clean up.
+        StudySetStore.choose([.hVowels, .hK, .hG])
+        let table = KanaPoolViewModel(repository: KanaCardRepository(cardRepository: CardRepository(modelContainer: phone.container)))
+        #expect(table.selectedGroups == [.hVowels, .hK, .hG])
+
+        StudySetStore.begin(other)
+        ActiveProfileResolver.setActiveProfileID(other)
+        #expect(!StudySetStore.hasChosenStudySet && StudySetStore.chosenGroups == [.hVowels])
+        table.selectedGroups = [.kK]
+        #expect(StudySetStore.chosenGroups == [.hVowels], "a table left open writes nothing over the next learner")
+        ActiveProfileResolver.setActiveProfileID(phone.profile)
+        #expect(StudySetStore.chosenGroups == [.hVowels, .hK, .hG])
+    }
+
+    @Test("The course starts again from nothing for the next learner")
+    func nextLearner() async throws {
+        let phone = try makePhone(.fromZero)
+        defer { leave() }
+        let guide = GuideModel(store: phone.store)
+        await guide.refresh(in: phone.container)
+        let other = UserProfile(displayName: "Mina")
+        phone.container.mainContext.insert(other)
+        try phone.container.mainContext.save()
+        phone.store.save(GuideMemory(start: .fromZero), for: other.id)
+        ActiveProfileResolver.setActiveProfileID(other.id)
+        await guide.refresh(in: phone.container)
+        #expect(await CardRepository(modelContainer: phone.container).allCards().map(\.front).sorted() == ["あ", "い", "う", "え", "お"])
+        #expect(guide.learner.waiting == 5)
+    }
+
+    @Test("Shorter, then taken back, is the length it was; a short day is not the usual length")
+    func lengthComesBack() async throws {
+        let phone = try makePhone(.reader)
+        defer { leave() }
+        let guide = GuideModel(store: phone.store)
+        await guide.refresh(in: phone.container)
+        await guide.grant(.shorter, in: phone.container)
+        #expect(guide.memory.minutes == SessionLength.usual() - 5)
+        await guide.grant(.shorter, in: phone.container)
+        await guide.undo(try #require(guide.memory.journal.last), in: phone.container)
+        #expect(guide.memory.minutes == SessionLength.usual() - 5)
+        await guide.undo(try #require(guide.memory.journal.last { $0.canBeUndone }), in: phone.container)
+        #expect(guide.memory.minutes == nil)
     }
 
     @Test("A few rows known are only those rows")

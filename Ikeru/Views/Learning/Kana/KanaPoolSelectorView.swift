@@ -55,6 +55,12 @@ struct KanaPoolSelectorView: View {
             await viewModel?.loadMasteries()
             evaluateDrillModesExplainer()
         }
+        // Another learner has another table.
+        .onReceive(NotificationCenter.default.publisher(for: .ikeruActiveProfileDidChange)) { _ in
+            viewModel = nil
+            initializeIfNeeded()
+            Task { await viewModel?.loadMasteries() }
+        }
         .navigationDestination(isPresented: $showDrill) {
             if let mode = pendingMode {
                 KanaDrillModeSelector(

@@ -38,7 +38,12 @@ struct NameEntryView: View {
     @Environment(\.profileViewModel) private var profileViewModel
     @Environment(\.modelContext) private var modelContext
 
-    @State private var step: Step = .name
+    @State private var step: Step
+
+    /// - Parameter isNamed: the profile was created in Settings, only its
+    ///   starting point is missing.
+    init(isNamed: Bool = false) { _step = State(initialValue: isNamed ? .placement : .name) }
+
     /// Shown on `.name`, next to the restore CTA, after a failed restore
     /// attempt — cleared at the start of every new attempt. `nil` the rest
     /// of the time.
@@ -79,6 +84,7 @@ struct NameEntryView: View {
             WelcomeStep(
                 onContinue: { name in
                     profileViewModel?.createProfile(name: name)
+                    OnboardingPlanter.begin()
                     advance(to: .placement)
                 },
                 noBackupFoundNotice: noBackupFoundNotice,

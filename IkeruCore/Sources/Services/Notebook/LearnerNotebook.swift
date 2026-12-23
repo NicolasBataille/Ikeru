@@ -86,7 +86,7 @@ public struct LearnerNotebook: Sendable {
     public var folderGuide: String {
         let (notebook, inbox, answer) = (AssistantFolder.notebook, AssistantFolder.inbox, AssistantFolder.answer)
         return isFrench ? """
-            # Ikeru, dossier partagé
+            \(AssistantFolder.marks.french)
 
             Ikeru est une app iPhone qui m’apprend le japonais, jusqu’au JLPT N5. Elle écrit dans ce dossier ce que je sais. Tu peux y déposer ce que tu prépares pour moi.
 
@@ -107,7 +107,7 @@ public struct LearnerNotebook: Sendable {
             \(instructions(for: .encounter))
 
             """ : """
-            # Ikeru, shared folder
+            \(AssistantFolder.marks.english)
 
             Ikeru is an iPhone app that teaches me Japanese, up to JLPT N5. It writes what I know in this folder. You can leave here what you prepare for me.
 

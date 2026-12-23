@@ -54,13 +54,36 @@ struct GuideRequestTests {
             #expect(change.canBeUndone, "\(request)")
             memory.undo(change)
             #expect(memory.pins == start.pins && Set(memory.opened.keys) == Set(start.opened.keys), "\(request)")
-            #expect(memory.minutes == (request == .shorter || request == .longer ? 15 : nil))
+            #expect(memory.minutes == start.minutes, "\(request)")
             #expect(memory.leads == start.leads && memory.speaksJapanese == start.speaksJapanese && memory.interest == nil)
         }
         var memory = GuideMemory(start: .fromZero, now: today)
         memory.grant(.openAll, minutes: 15, on: today)
         #expect(Set(memory.opened.keys) == Set(InterfacePlace.allCases))
         #expect(memory.journal.last?.canBeUndone == false)
+    }
+
+    @Test("Taken back means as it was, not the opposite")
+    func asItWas() throws {
+        var memory = GuideMemory(start: .before, now: today)
+        #expect(!memory.leads && !memory.speaksJapanese)
+        memory.interest = .food
+        memory.minutes = 12
+        memory.pins = [.words]
+        let start = memory
+        for request in [GuideRequest.stopNew, .lessJapanese, .interest(.stories), .longer, .pin(.words)] {
+            var memory = start
+            memory.grant(request, minutes: 12, on: today)
+            memory.undo(try #require(memory.journal.last))
+            #expect(!memory.leads && !memory.speaksJapanese, "\(request)")
+            #expect(memory.interest == .food && memory.minutes == 12 && memory.pins == [.words], "\(request)")
+        }
+        // Words sent back one by one stay so when « more Japanese » is taken back.
+        memory.vetoes = ["word.home"]
+        memory.grant(.moreJapanese, minutes: 12, on: today)
+        #expect(memory.vetoes.isEmpty)
+        memory.undo(try #require(memory.journal.last))
+        #expect(memory.vetoes == ["word.home"])
     }
 
     @Test("A place put away does not come back by itself; two shortcuts at most")

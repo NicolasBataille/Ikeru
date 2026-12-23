@@ -9,6 +9,14 @@ public struct GuideMemoryStore {
     public init(defaults: UserDefaults = .standard) { self.defaults = defaults }
 
     static func key(_ profile: UUID) -> String { "ikeru.guide.\(profile.uuidString)" }
+    private static func readKey(_ profile: UUID) -> String { key(profile) + ".read" }
+
+    /// When the learner last looked at what was changed for them.
+    public func lastRead(_ profile: UUID) -> Date {
+        defaults.object(forKey: Self.readKey(profile)) as? Date ?? .distantPast
+    }
+
+    public func markRead(_ profile: UUID, on date: Date) { defaults.set(date, forKey: Self.readKey(profile)) }
 
     public func load(_ profile: UUID) -> GuideMemory? {
         guard let data = defaults.data(forKey: Self.key(profile)) else { return nil }
@@ -20,7 +28,10 @@ public struct GuideMemoryStore {
         defaults.set(data, forKey: Self.key(profile))
     }
 
-    public func clear(_ profile: UUID) { defaults.removeObject(forKey: Self.key(profile)) }
+    public func clear(_ profile: UUID) {
+        defaults.removeObject(forKey: Self.key(profile))
+        defaults.removeObject(forKey: Self.readKey(profile))
+    }
 
     public func clearAll() {
         for key in defaults.dictionaryRepresentation().keys where key.hasPrefix("ikeru.guide.") {

@@ -82,6 +82,7 @@ public final class ProfileViewModel {
             try modelContext.save()
             currentProfile = profile
             allProfiles.append(profile)
+            StudySetStore.begin(profile.id)
             ActiveProfileResolver.setActiveProfileID(profile.id)
             // New active profile: the cached display mode in MainTabView
             // must be re-read from the (now-different) active profile's
@@ -177,6 +178,7 @@ public final class ProfileViewModel {
         OnboardingFlags.clearAll(profileID: deletedID)
         GrammarReadLog.clear(profileID: deletedID)
         GuideMemoryStore().clear(deletedID)
+        StudySetStore.clear(profileID: deletedID)
 
         // Same reasoning again for the competency-booklet weekly-delta
         // baseline (chantier #45h): also UserDefaults-backed and keyed by

@@ -220,6 +220,64 @@ struct GuideHabitTests {
         #expect(back == full)
     }
 
+    @Test("A record written by a later version loses only what this one does not know")
+    func laterMemory() throws {
+        var full = GuideMemory(start: .fromZero, now: today)
+        full.open(.garden, on: today)
+        full.open(.words, on: today)
+        full.visit(.garden, on: today)
+        full.write(.opened(.garden, because: .sessions, count: 1), on: today)
+        full.write(.quiet(days: 9), on: today)
+        full.pins = [.words]
+        full.minutes = 6
+        let text = try #require(String(data: JSONEncoder().encode(full), encoding: .utf8))
+        #expect(text.contains("\"words\"") && text.contains("\"quiet\""))
+        let later = text.replacingOccurrences(of: "\"words\"", with: "\"planet\"").replacingOccurrences(of: "\"quiet\"", with: "\"loud\"")
+        let back = try JSONDecoder().decode(GuideMemory.self, from: Data(later.utf8))
+        #expect(back.start == .fromZero && back.minutes == 6 && back.pins.isEmpty)
+        #expect(Set(back.opened.keys) == [.garden] && Set(back.visits.keys) == [.garden])
+        #expect(back.journal.map(\.kind) == [.opened(.garden, because: .sessions, count: 1)])
+
+        let unknown = try JSONDecoder().decode(GuideMemory.self, from: Data(#"{"start":"fromTheMoon"}"#.utf8))
+        #expect(Set(unknown.opened.keys) == Set(InterfacePlace.allCases), "never an app that closed")
+    }
+
+    @Test("A place added by an update is open for those who had everything, and waits for a beginner")
+    func newPlace() throws {
+        func without(_ place: InterfacePlace, _ start: GuideMemory.Start, veto: Bool = false) throws -> GuideMemory {
+            var memory = GuideMemory(start: start, now: today)
+            memory.opened[place] = nil
+            if veto { memory.vetoes.insert(GuideMemory.veto(place)) }
+            return try JSONDecoder().decode(GuideMemory.self, from: JSONEncoder().encode(memory))
+        }
+        #expect(try without(.texts, .before).opened[.texts] != nil)
+        #expect(try without(.texts, .before, veto: true).opened[.texts] == nil)
+        #expect(try without(.texts, .fromZero).opened[.texts] == nil)
+    }
+
+    @Test("A longer session taken back does not come back by itself")
+    func noLonger() throws {
+        var memory = GuideMemory(start: .fromZero, now: today)
+        memory.minutes = 6
+        memory.sessions = (0..<5).map { _ in .init(date: today, minutes: 6, wasCut: false) }
+        let first = Guide.look(at: learner(signs: 10), memory: memory, now: today)
+        memory = first.memory
+        #expect(memory.minutes == 9)
+        memory.undo(try #require(memory.journal.last { if case .longer = $0.kind { true } else { false } }))
+        memory.sessions = (0..<5).map { _ in .init(date: today, minutes: 6, wasCut: false) }
+        #expect(Guide.look(at: learner(signs: 10), memory: memory, now: today).memory.minutes == 6)
+    }
+
+    @Test("A clock moved back does not bring a second share")
+    func clockBack() {
+        var memory = GuideMemory(start: .fromZero, now: today)
+        memory.planted = 1
+        memory.plantedOn = today
+        #expect(memory.plantedToday(today) == 1)
+        #expect(memory.plantedToday(day(-2)) == 1)
+        #expect(memory.plantedToday(day(1)) == 0)
+    }
+
     @Test("Two learners of one phone do not share a guide")
     func store() throws {
         let defaults = try #require(UserDefaults(suiteName: "guide.tests"))
@@ -228,6 +286,11 @@ struct GuideHabitTests {
         store.save(GuideMemory(start: .fromZero, now: today), for: one)
         #expect(store.load(one)?.start == .fromZero)
         #expect(store.load(other) == nil)
+        store.markRead(one, on: today)
+        #expect(store.lastRead(one) == today && store.lastRead(other) == .distantPast)
+        store.clear(one)
+        #expect(store.load(one) == nil && store.lastRead(one) == .distantPast)
+        store.save(GuideMemory(start: .fromZero, now: today), for: one)
         store.clearAll()
         #expect(store.load(one) == nil)
     }

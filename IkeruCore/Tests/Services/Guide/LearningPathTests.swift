@@ -123,6 +123,36 @@ struct LearningPathTests {
         #expect(LearningPath.Met(cards: cards) == .init(signs: ["あ", "い", "う", "え", "お"], kanji: ["水"], words: ["水"]))
     }
 
+    @Test("Two phones of one learner name the same card the same; a deleted one comes back under a new name")
+    func sameNames() async throws {
+        let learner = UUID()
+        func phone(_ owner: UUID) throws -> CardRepository {
+            let container = try ModelContainer(
+                for: UserProfile.self, Card.self, ReviewLog.self, RPGState.self,
+                configurations: ModelConfiguration(UUID().uuidString, isStoredInMemoryOnly: true)
+            )
+            let context = ModelContext(container), profile = UserProfile(displayName: "Test")
+            profile.id = owner
+            context.insert(profile)
+            try context.save()
+            return CardRepository(modelContainer: container)
+        }
+        let one = try phone(learner), two = try phone(learner), other = try phone(UUID())
+        let batch = LearningPath.Batch(kana: [.hVowels], words: [], kanji: [], readings: [:])
+        for repository in [one, two, other] { _ = await PathPlanter(repository: repository).plant(batch) }
+        let names = await Set(one.allCards().map(\.id))
+        #expect(names.count == 5)
+        #expect(await Set(two.allCards().map(\.id)) == names)
+        #expect(await Set(other.allCards().map(\.id)).isDisjoint(with: names))
+
+        let first = try #require(await one.allCards().first)
+        await one.deleteCard(by: first.id)
+        _ = await PathPlanter(repository: one).plant(batch)
+        let again = try #require(await one.allCards().first { $0.front == first.front })
+        #expect(again.id != first.id)
+        #expect(await one.allCards().count == 5)
+    }
+
     @Test("A guided session meets everything prepared for today")
     func guidedSession() async {
         func card(_ front: String, _ type: CardType, reps: Int = 0) -> CardDTO {

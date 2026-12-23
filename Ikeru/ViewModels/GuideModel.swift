@@ -18,13 +18,14 @@ final class GuideModel {
     private(set) var profile: UUID?
 
     private let store: GuideMemoryStore
-    private let content: ContentRepository?
+    /// The courses in the language of the app, which can change in Settings.
+    private var content: ContentRepository?
+    private var language: ContentLanguage?
     private var path: LearningPath?
     private var readings: [String: String] = [:]
 
-    init(store: GuideMemoryStore = GuideMemoryStore(), content: ContentRepository? = BundledContent.makeRepository()) {
+    init(store: GuideMemoryStore = GuideMemoryStore()) {
         self.store = store
-        self.content = content
         memory = GuideMemory(start: .before)
         view = .all
         recall()
@@ -34,6 +35,10 @@ final class GuideModel {
     /// once, the rest follows in `refresh`.
     private func recall() {
         profile = ActiveProfileResolver.activeProfileID()
+        // Nothing of the learner before.
+        path = nil
+        hasMore = true
+        learner = LearnerPortrait()
         memory = profile.flatMap(store.load) ?? GuideMemory(start: .before)
         view = .all
         view.open = Set(memory.opened.keys)
@@ -58,6 +63,7 @@ final class GuideModel {
         let before = turn
         let mine = Task { @MainActor in
             await before?.value
+            self.openContent()
             await work()
         }
         turn = mine
@@ -86,6 +92,15 @@ final class GuideModel {
         }
         await findSentence(now)
         keep()
+    }
+
+    /// The course and the readings speak the language of the app.
+    private func openContent() {
+        guard language != BundledContent.language else { return }
+        language = BundledContent.language
+        content = BundledContent.makeRepository()
+        path = nil
+        readings = [:]
     }
 
     /// Fewer words than this and no sentence can be read whole.
@@ -211,6 +226,8 @@ final class GuideModel {
     func undo(_ change: GuideChange, in container: ModelContainer) async {
         await inTurn {
             self.memory.undo(change)
+            self.path = nil
+            self.hasMore = true
             self.view.open = Set(self.memory.opened.keys)
             await self.look(in: container, now: Date())
             self.keep()
@@ -220,10 +237,9 @@ final class GuideModel {
     /// Does what the learner asked, then looks again so that the screen follows.
     func grant(_ request: GuideRequest, in container: ModelContainer) async {
         await inTurn {
-            self.memory.grant(request, minutes: SessionLength.minutes(), on: Date())
-            // A length chosen in the settings would hide this one.
-            if let minutes = self.memory.minutes { SessionLength.follow(minutes) }
+            self.memory.grant(request, minutes: self.memory.minutes ?? SessionLength.usual(), on: Date())
             self.path = nil
+            self.hasMore = true
             self.view.open = Set(self.memory.opened.keys)
             self.view.offer = nil
             await self.look(in: container, now: Date())
@@ -270,23 +286,16 @@ final class GuideModel {
     /// Something was changed that the learner has not looked at.
     var hasNews: Bool {
         guard let last = memory.journal.last else { return false }
-        return last.date > lastRead
-    }
-
-    private var lastRead: Date {
-        guard let profile else { return .distantFuture }
-        return UserDefaults.standard.object(forKey: Self.readKey(profile)) as? Date ?? .distantPast
+        return profile.map { last.date > store.lastRead($0) } ?? false
     }
 
     private(set) var readCount = 0
 
     func markRead(now: Date = Date()) {
         guard let profile else { return }
-        UserDefaults.standard.set(now, forKey: Self.readKey(profile))
+        store.markRead(profile, on: now)
         readCount += 1
     }
-
-    private static func readKey(_ profile: UUID) -> String { "ikeru.guide.\(profile.uuidString).read" }
 }
 
 /// How long the next session is meant to last: what the learner chose, or what
@@ -299,14 +308,16 @@ enum SessionLength {
 
     @MainActor static func minutes(defaults: UserDefaults = .standard) -> Int {
         if let once { return once }
-        let chosen = defaults.integer(forKey: key)
-        let usual = chosen > 0 ? chosen : ActiveProfileResolver.activeProfileID()
-            .flatMap(GuideMemoryStore(defaults: defaults).load)?.minutes ?? Guide.usualMinutes
+        let mine = ActiveProfileResolver.activeProfileID()
+            .flatMap(GuideMemoryStore(defaults: defaults).load)?.minutes ?? usual(defaults: defaults)
         // The first one after a long absence asks for little.
-        return GuideModel.shared.view.isQuiet ? min(usual, Guide.returnMinutes) : usual
+        return GuideModel.shared.view.isQuiet ? min(mine, Guide.returnMinutes) : mine
     }
 
-    static func follow(_ minutes: Int, defaults: UserDefaults = .standard) {
-        if defaults.integer(forKey: key) > 0 { defaults.set(minutes, forKey: key) }
+    /// As long as nobody asked for anything else: the length this phone was
+    /// set to before the guide existed, if there was one.
+    static func usual(defaults: UserDefaults = .standard) -> Int {
+        let chosen = defaults.integer(forKey: key)
+        return chosen > 0 ? chosen : Guide.usualMinutes
     }
 }
