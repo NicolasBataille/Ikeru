@@ -4,7 +4,8 @@ import SwiftUI
 /// The map of the app: what is there, what is coming and when, what the guide
 /// changed and why. Whatever it decides can be decided otherwise from here.
 struct PlanView: View {
-    let onGo: (InterfacePlace) -> Void
+    /// Asked for something that happens on another screen.
+    let onLeave: (GuideRequest) -> Void
 
     @Environment(GuideModel.self) private var guide: GuideModel?
     @Environment(\.modelContext) private var modelContext
@@ -21,6 +22,10 @@ struct PlanView: View {
                             .font(.ikeruHeading1)
                             .foregroundStyle(Color.ikeruTextPrimary)
                             .accessibilityAddTraits(.isHeader)
+                        RequestField { request in
+                            guard !request.isDoor else { return onLeave(request) }
+                            Task { await guide.grant(request, in: modelContext.container) }
+                        }
                         places(guide)
                         choices(guide)
                         if !guide.memory.journal.isEmpty { journal(guide) }
@@ -46,7 +51,7 @@ struct PlanView: View {
                 PlaceRow(
                     place: place, isOpen: guide.view.open.contains(place),
                     condition: place.conditions(for: guide.learner).first { !$0.isMet },
-                    onGo: { onGo(place) },
+                    onGo: { onLeave(.go(place.door)) },
                     onOpen: { withAnimation(.easeOut(duration: 0.4)) { guide.open(place) } }
                 )
                 if place != InterfacePlace.allCases.last { IkeruDivider() }
@@ -199,6 +204,17 @@ private struct PlaceRow: View {
 
 // MARK: - Words
 
+extension InterfacePlace {
+    /// The ruler is in the garden, and the study tab begins with the signs.
+    var door: GuideRequest.Door {
+        switch self {
+        case .time: .garden
+        case .study: .kana
+        default: .init(rawValue: rawValue) ?? .garden
+        }
+    }
+}
+
 extension PlaceCondition {
     /// « 12 / 20 signes »
     var text: LocalizedStringKey {
@@ -230,6 +246,7 @@ extension GuideChange {
         case .pinned(let place, _): Text("Change.Pinned") + Text(verbatim: " ") + Text(place.name)
         case .hushed(let place, _): Text("Change.Hushed") + Text(verbatim: " ") + Text(place.name)
         case .quiet: Text("Change.Quiet")
+        case .asked(let request, _): request.title
         case .settling, .waitingForDue: Text("Change.NothingNew")
         case .brisk: Text("Change.Faster")
         }
@@ -258,6 +275,7 @@ extension GuideChange {
         case .settling(let misses, let of): "Because.Misses \(misses) \(of)"
         case .waitingForDue(let due): "Because.Due \(due)"
         case .brisk(let right, let of): "Because.Right \(right) \(of)"
+        case .asked: "Because.Asked"
         }
     }
 }

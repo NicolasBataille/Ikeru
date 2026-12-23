@@ -62,8 +62,10 @@ public struct LearningPath: Sendable {
     private let vocabulary: [Vocabulary]
     private let kanji: [Kanji]
     private let grammar: [GrammarCloze]
+    private let interest: Interest?
 
-    public init(vocabulary: [Vocabulary], kanji: [Kanji], grammar: [GrammarCloze] = []) {
+    public init(vocabulary: [Vocabulary], kanji: [Kanji], grammar: [GrammarCloze] = [], interest: Interest? = nil) {
+        self.interest = interest
         self.vocabulary = vocabulary
         self.kanji = kanji
         self.grammar = grammar.sorted { Self.grammarRank($0) < Self.grammarRank($1) }
@@ -150,6 +152,13 @@ public struct LearningPath: Sendable {
         for kanji in fresh {
             // On its own first: 水 before 水曜日.
             take(candidates.first { $0.word == kanji } ?? candidates.first { $0.word.contains(kanji) })
+        }
+        // Half of the words at most: the rest of the course goes on.
+        var mine = count / 2
+        for word in interest?.words ?? [] where mine > 0 {
+            guard let found = candidates.first(where: { $0.word == word }), !chosen.contains(found) else { continue }
+            take(found)
+            mine -= 1
         }
         for word in Self.firstWords { take(candidates.first { $0.word == word }) }
         let latest = met.signs.compactMap { Self.order[$0] }.max() ?? 0

@@ -7,7 +7,7 @@ import os
 /// Routes AI requests to the appropriate provider tier with automatic fallback.
 ///
 /// Tier selection (per `PromptComplexity`):
-/// - Offline: always FoundationModels
+/// - Offline: always the on-device provider, when there is one
 /// - `.simple` (low latency wins): onDevice -> Cerebras -> Groq -> onDevice
 /// - `.medium` (balance): Cerebras -> Groq -> OpenRouter -> Gemini -> onDevice
 /// - `.complex` (quality wins): OpenRouter -> Gemini -> Cerebras -> Groq -> onDevice
@@ -86,13 +86,16 @@ public final class AIRouterService {
         })
     }
 
-    /// Convenience initializer that wires up all default providers (FoundationModels +
-    /// Gemini + Cerebras + Groq + OpenRouter + GitHub Models + Claude + LocalGPU).
+    /// Convenience initializer that wires up all default providers (Gemini + Cerebras + Groq + OpenRouter + GitHub Models + Claude + LocalGPU).
     /// Each provider self-checks key availability via Keychain at request time.
+    ///
+    /// The model of the phone is left out on purpose. Asked to be Sakura with
+    /// the real instructions, it « corrected » right Japanese into wrong in most
+    /// of its answers (ねこがすきです → ねこにすきです, 昨日 read きょう). Nothing is a
+    /// better teacher than that; what it does well is in `InterestReader`.
     public convenience init(networkChecker: any NetworkChecker = NWPathNetworkChecker()) {
         self.init(
             providers: [
-                .onDevice: FoundationModelsProvider(),
                 .gemini: GeminiProvider(),
                 .cerebras: CerebrasProvider(),
                 .groq: GroqProvider(),

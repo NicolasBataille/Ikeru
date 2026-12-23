@@ -12,6 +12,8 @@ public enum GuideOffer: Codable, Sendable, Hashable, Identifiable {
     case lead
     /// Let the interface turn Japanese.
     case speak
+    /// What brings you here? The words of the course follow.
+    case interest
 
     public var id: String {
         switch self {
@@ -20,6 +22,7 @@ public enum GuideOffer: Codable, Sendable, Hashable, Identifiable {
         case .taste(let place): "taste.\(place.rawValue)"
         case .lead: "lead"
         case .speak: "speak"
+        case .interest: "interest"
         }
     }
 }
@@ -52,6 +55,9 @@ public struct GuideChange: Codable, Sendable, Equatable, Identifiable {
         case settling(misses: Int, of: Int)
         case brisk(right: Int, of: Int)
         case waitingForDue(Int)
+        /// Asked for by the learner, in the map or through a shortcut.
+        /// `minutes` is the length of a session before the change.
+        case asked(GuideRequest, minutes: Int?)
     }
 
     public let id: UUID
@@ -125,6 +131,8 @@ public struct GuideMemory: Codable, Sendable, Equatable {
     public var leads = true
     /// The interface may turn Japanese.
     public var speaksJapanese = true
+    /// Whose words come first; `nil` until it was asked.
+    public var interest: Interest?
 
     public init(start: Start, now: Date = Date()) {
         self.start = start
@@ -170,7 +178,7 @@ public struct GuideMemory: Codable, Sendable, Equatable {
 extension GuideMemory {
     private enum Key: String, CodingKey {
         case start, opened, presented, visits, declined, vetoes, journal, turned, reading, sentence, lessons, sessions
-        case pins, hushed, minutes, planted, plantedOn, leads, speaksJapanese
+        case pins, hushed, minutes, planted, plantedOn, leads, speaksJapanese, interest
     }
 
     /// A field added by a later version must not cost a beginner their app:
@@ -199,5 +207,6 @@ extension GuideMemory {
         plantedOn = try? box.decodeIfPresent(Date.self, forKey: .plantedOn)
         leads = read(.leads, start != .before)
         speaksJapanese = read(.speaksJapanese, start != .before)
+        interest = try? box.decodeIfPresent(Interest.self, forKey: .interest)
     }
 }

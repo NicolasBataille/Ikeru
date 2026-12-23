@@ -51,6 +51,7 @@ struct GuideOfferCard: View {
                 .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         case .lead:
             InkCharacter(text: "道", size: 48, tint: .action, ghost: 0.2).fixedSize()
+        case .interest: EmptyView()
         case .speak:
             InkCharacter(text: "あ", size: 48, tint: .action, ghost: 0.2).fixedSize()
         }
@@ -63,6 +64,8 @@ struct GuideOfferCard: View {
         case .taste(let place): Text(place.name)
         case .lead: Text("Offer.Lead")
         case .speak: Text("Offer.Speak")
+        // Has a card of its own.
+        case .interest: Text("Offer.Interest")
         }
     }
 
@@ -73,6 +76,7 @@ struct GuideOfferCard: View {
         case .taste(let place): place.promise
         case .lead: "Offer.Lead.Why"
         case .speak: "Offer.Speak.Why"
+        case .interest: ""
         }
     }
 
@@ -80,7 +84,7 @@ struct GuideOfferCard: View {
         switch offer {
         case .twins, .stubborn: "Offer.Yes.Look"
         case .taste: "Arrival.Go"
-        case .lead, .speak: "Offer.Yes"
+        case .lead, .speak, .interest: "Offer.Yes"
         }
     }
 }

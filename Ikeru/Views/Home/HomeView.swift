@@ -234,6 +234,7 @@ struct HomeView: View {
             VStack(spacing: IkeruTheme.Spacing.lg) {
                 HomeLandscape(garden: vm.garden, topInset: screen.safeAreaInsets.top) { showPrintLegend = true }
                     .containerRelativeFrame(.vertical) { height, _ in min(440, max(230, height * 0.42)) }
+                    .overlay(alignment: .topTrailing) { corner.padding(.top, screen.safeAreaInsets.top) }
 
                 // Built once the facts are in, not hidden and filled in later:
                 // what appears is then new to VoiceOver as well.
@@ -257,7 +258,6 @@ struct HomeView: View {
             .containerRelativeFrame(.horizontal)
         }
         .ignoresSafeArea(edges: .top) }
-        .overlay(alignment: .topTrailing) { corner }
         .animation(.easeOut(duration: 0.25), value: vm.hasLoaded)
         .sheet(isPresented: $showPrintLegend) { PrintLegend(garden: vm.garden) }
     }
@@ -277,9 +277,15 @@ struct HomeView: View {
             .frame(maxWidth: .infinity)
         } else {
             if let offer = view.offer {
-                GuideOfferCard(offer: offer, onAccept: { accept(offer) }, onDecline: {
-                    withAnimation(.easeOut(duration: 0.3)) { guide?.decline(offer) }
-                })
+                if offer == .interest {
+                    InterestCard { interest in
+                        Task { await guide?.grant(.interest(interest), in: modelContext.container) }
+                    }
+                } else {
+                    GuideOfferCard(offer: offer, onAccept: { accept(offer) }, onDecline: {
+                        withAnimation(.easeOut(duration: 0.3)) { guide?.decline(offer) }
+                    })
+                }
             }
             if let guide, let sentence = guide.memory.sentence {
                 SentenceCard(sentence: sentence, kanji: Set(guide.learner.kanji.keys)).id(sentence.japanese)
@@ -319,16 +325,14 @@ struct HomeView: View {
         if let word = place.word { LivingLabel(word, place.name, alignment: .leading) } else { Text(place.name) }
     }
 
-    /// The map while there is something left on it, and the settings as long
-    /// as no tab leads to them.
+    /// The map, where the app is changed, and the settings as long as no tab
+    /// leads to them.
     @ViewBuilder
     private var corner: some View {
         if let guide {
             HStack(spacing: 8) {
-                if guide.isGrowing || (guide.hasNews && guide.readCount >= 0) {
-                    CornerButton(symbol: "map", label: "Plan.Title", hasNews: guide.hasNews) { moment = .plan }
-                        .accessibilityIdentifier("home.plan")
-                }
+                CornerButton(symbol: "map", label: "Plan.Title", hasNews: guide.hasNews && guide.readCount >= 0) { moment = .plan }
+                    .accessibilityIdentifier("home.plan")
                 if !guide.tabs.contains(.settings) {
                     CornerButton(symbol: "gearshape", label: "Tab.Settings") { moment = .settings }
                         .accessibilityIdentifier("home.settings")
@@ -357,7 +361,7 @@ struct HomeView: View {
                 close { startSession() }
             }
         case .plan:
-            ClosablePage(onClose: { close() }) { PlanView { place in close { go(to: place) } } }
+            ClosablePage(onClose: { close() }) { PlanView { request in close { follow(request) } } }
         case .settings:
             ClosablePage(onClose: { close { Task { await refresh() } } }) { NavigationStack { SettingsView() } }
         case .twins(let pair):
@@ -383,6 +387,25 @@ struct HomeView: View {
     /// First visit of a place that has just opened.
     private func arrive(at place: InterfacePlace) {
         if place == .daily { enableDailyTermFromPrompt() } else { go(to: place) }
+    }
+
+    /// A request that leads to another screen.
+    private func follow(_ request: GuideRequest) {
+        switch request {
+        case .go(.kana), .go(.kanji):
+            NotificationCenter.default.post(name: .openStudy, object: nil)
+        case .go(let door):
+            guard let place = door.place else { return }
+            guide?.open(place)
+            go(to: place)
+        case .study(let minutes):
+            SessionLength.once = minutes
+            Task {
+                await viewModel?.loadData()
+                if viewModel?.todayKind == .empty { SessionLength.once = nil } else { startSession() }
+            }
+        default: break
+        }
     }
 
     private func go(to place: InterfacePlace) {
@@ -421,6 +444,7 @@ struct HomeView: View {
                 await viewModel?.loadData()
             }
         case .speak: Task { await guide?.setSpeaksJapanese(true, in: modelContext.container) }
+        case .interest: break
         }
     }
 
@@ -540,7 +564,7 @@ struct HomeView: View {
 
     @ViewBuilder
     private var dailyTermSection: some View {
-        if dailyTermEnabled, let dvm = dailyTermViewModel, let term = dvm.today {
+        if dailyTermEnabled, guide?.view.open.contains(.daily) ?? true, let dvm = dailyTermViewModel, let term = dvm.today {
             DailyTermStrip(term: term, isWaiting: dvm.todayNeedsReveal) { dailyTermSheet = .reveal(term) }
         }
     }
@@ -681,6 +705,7 @@ struct HomeView: View {
             // is reachable. Only present the session if one actually started —
             // an empty plan must never show a hollow "0 cards / 0% recall" summary.
             let started = await svm.startSession()
+            SessionLength.once = nil
             showSession = started
             if !started {
                 // Nothing composable. Rather than the old silent no-op, land

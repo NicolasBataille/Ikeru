@@ -47,6 +47,16 @@ struct DailySentenceTests {
         #expect(later?.japanese == today.japanese)
     }
 
+    @Test("Only the polite form, the one the course teaches")
+    func polite() {
+        for text in ["水を飲みます。", "駅はどこですか？", "ちょっと待ってください。", "いい天気ですね。", "行きましょう！"] {
+            #expect(SentenceFinder.isPolite(text), "\(text)")
+        }
+        for text in ["あまり見えない。", "父は外出している。", "どこかに出かけるの？", "何でも聞いて！"] {
+            #expect(!SentenceFinder.isPolite(text), "\(text)")
+        }
+    }
+
     @Test("A sign or a word that was never met rules a sentence out")
     func nothingYet() async {
         // Katakana unknown, however well the words are known.

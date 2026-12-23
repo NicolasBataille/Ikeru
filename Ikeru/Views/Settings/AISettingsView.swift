@@ -2,15 +2,14 @@ import IkeruCore
 import os
 import SwiftUI
 
-/// Who answers when the learner talks freely with Sakura: the phone itself
-/// when it can, or a service the learner has a key for.
+/// Who answers when the learner talks freely with Sakura: a service the
+/// learner has a key for. The model of the phone only reads what they write.
 ///
 /// Keys live in the Keychain through `KeychainHelper`. This screen never keeps
 /// one after it is saved: the field empties, and only "a key is in place" is
 /// shown afterwards.
 struct AISettingsView: View {
 
-    @Environment(\.aiRouterService) private var aiRouterService
     @AppStorage(CloudAIConsent.defaultsKey) private var isCloudAllowed = false
 
     @State private var configured: Set<String> = []
@@ -76,8 +75,7 @@ struct AISettingsView: View {
         .alert("Settings.AI.Failed", isPresented: $hasFailed) { Button("OK", role: .cancel) {} }
         .task {
             configured = Set(CloudService.allCases.filter(isConfigured).map(\.id))
-            await aiRouterService?.refreshTierStatuses()
-            isOnDeviceReady = aiRouterService?.tierStatuses[.onDevice] == .available
+            isOnDeviceReady = InterestReader.hasModel
         }
     }
 

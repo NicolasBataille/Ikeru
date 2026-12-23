@@ -154,10 +154,7 @@ struct TextImportJournalView: View {
                         GrainProgressBar(value: coverage)
                         // Measured again with what is known today: the number
                         // kept at import time never moved.
-                        Text("Text.Journal.Known \(Int((coverage * 100).rounded()))")
-                            .font(.ikeruBody)
-                            .foregroundStyle(Color.ikeruTextSecondary)
-                            .fixedSize()
+                        KnownShare(value: coverage)
                     }
                 }
             }
@@ -204,7 +201,7 @@ struct TextImportJournalView: View {
         let stored = await repository.all()
         // Without the bundle there is no analyser: the stored figure stands.
         if let analyzer, let vocabulary {
-            let known = await LearnedWords.forms(vocabulary: vocabulary, cards: CardRepository(modelContainer: modelContainer))
+            let known = await LearnedWords.spellings(vocabulary: vocabulary, cards: CardRepository(modelContainer: modelContainer))
             imports = await TextImportLiveCoverage.refresh(stored, known: known, analyze: analyzer.analyze)
         } else {
             imports = stored
@@ -250,7 +247,7 @@ private struct SavedTextView: View {
         }
         .navigationBarTitleDisplayMode(.inline)
         .task {
-            known = await LearnedWords.forms(
+            known = await LearnedWords.spellings(
                 vocabulary: VocabularyRepository(modelContainer: modelContainer),
                 cards: CardRepository(modelContainer: modelContainer)
             )

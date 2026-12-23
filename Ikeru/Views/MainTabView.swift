@@ -79,7 +79,7 @@ struct MainTabView: View {
     @State private var tourController = FeatureTourController()
 
     /// What the app is for this learner, today.
-    @State private var guide = GuideModel()
+    @State private var guide = GuideModel.shared
 
     var body: some View {
         ZStack(alignment: .bottom) {

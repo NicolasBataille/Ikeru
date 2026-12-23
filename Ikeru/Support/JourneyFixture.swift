@@ -122,6 +122,10 @@ enum JourneyFixture {
             memory.sessions = Array((memory.sessions + [
                 .init(date: moment, minutes: moment.timeIntervalSince(first) / 60, wasCut: false)
             ]).suffix(10))
+            // Asked one evening, answered the next.
+            if memory.interest == nil, look(moment).view.offer == .interest, offset + 1 < days {
+                memory.grant(.interest(.travel), minutes: Guide.usualMinutes, on: moment)
+            }
             // What opened is looked at, then used now and then.
             if let arrival = look(moment).view.arrival {
                 memory.presented.insert(arrival)

@@ -45,8 +45,9 @@ struct GuideModelTests {
         let phone = try makePhone(.fromZero)
         defer { leave() }
         let guide = GuideModel(store: phone.store)
-        async let first: Void = guide.refresh(in: phone.container)
-        async let second: Void = guide.refresh(in: phone.container)
+        let container = phone.container
+        async let first: Void = guide.refresh(in: container)
+        async let second: Void = guide.refresh(in: container)
         _ = await (first, second)
 
         let fronts = await CardRepository(modelContainer: phone.container).allCards().map(\.front)
@@ -133,5 +134,31 @@ struct GuideModelTests {
         #expect(few.others.count < StudyShelf.allCases.count - 1)
         let all = study.standing(among: Set(InterfacePlace.allCases))
         #expect(all.others.count == StudyShelf.allCases.count - 1)
+    }
+
+    @Test("An encounter is measured on what is said, not on wrong answers")
+    func encounters() async throws {
+        for talk in GuidedTalk.library {
+            let off = talk.turns.flatMap { turn -> [String] in
+                guard case .choice(_, let options, _) = turn else { return [] }
+                return options.filter { $0.verdict != .best }.map(\.line.ja)
+            }
+            #expect(!talk.saidAloud.isEmpty)
+            #expect(Set(off).isDisjoint(with: talk.saidAloud), "\(talk.id)")
+        }
+    }
+
+    @Test("A change asked in the map is done at once, and undone from the journal")
+    func asked() async throws {
+        let phone = try makePhone(.reader)
+        defer { leave() }
+        let guide = GuideModel(store: phone.store)
+        await guide.refresh(in: phone.container)
+        await guide.grant(.hide(.sakura), in: phone.container)
+        await guide.grant(.pin(.grammar), in: phone.container)
+        #expect(!guide.view.open.contains(.sakura) && guide.view.pins == [.grammar])
+        #expect(GuideModel(store: phone.store).view.pins == [.grammar], "kept for the next launch")
+        for change in guide.memory.journal where change.canBeUndone { await guide.undo(change, in: phone.container) }
+        #expect(guide.view.open.contains(.sakura) && guide.view.pins.isEmpty)
     }
 }

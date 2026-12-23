@@ -387,6 +387,7 @@
 		7183E6F299B39B12D4451C64 /* SentenceCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = F159EBF3E9FD24A618937805 /* SentenceCard.swift */; };
 		2AEA8F0957B7CC5B4D17418F /* GuideModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F657C2EA5BE1E9B6A4A5ACC /* GuideModelTests.swift */; };
 		D976570CC3FADB7590D10F4E /* GrowingAppUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3B4118EE0E5B92B0334B89E /* GrowingAppUITests.swift */; };
+		6099AD1618A160321A6FDAB1 /* RequestField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2658811378EA61D19B8676E6 /* RequestField.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -811,6 +812,7 @@
 		F159EBF3E9FD24A618937805 /* SentenceCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SentenceCard.swift; sourceTree = "<group>"; };
 		7F657C2EA5BE1E9B6A4A5ACC /* GuideModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideModelTests.swift; sourceTree = "<group>"; };
 		A3B4118EE0E5B92B0334B89E /* GrowingAppUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrowingAppUITests.swift; sourceTree = "<group>"; };
+		2658811378EA61D19B8676E6 /* RequestField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RequestField.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -1665,6 +1667,7 @@
 		6A71312B35125836C81E4B9C /* Guide */ = {
 			isa = PBXGroup;
 			children = (
+				2658811378EA61D19B8676E6 /* RequestField.swift */,
 				F159EBF3E9FD24A618937805 /* SentenceCard.swift */,
 				9357057472682061E7C48BED /* PlanView.swift */,
 				79A9F3429DCBDF78EBFB9B80 /* PlacePrint.swift */,
@@ -2056,6 +2059,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6099AD1618A160321A6FDAB1 /* RequestField.swift in Sources */,
 				7183E6F299B39B12D4451C64 /* SentenceCard.swift in Sources */,
 				DC9D31BD036800FF9118D240 /* PlanView.swift in Sources */,
 				A5BDE62A3383B3F1CD746746 /* PlacePrint.swift in Sources */,

@@ -146,7 +146,7 @@ public final class TextImportViewModel {
         dictionaryAvailable = await dictionary.isAvailable()
         guard dictionaryAvailable else { return }
 
-        knownForms = await LearnedWords.forms(vocabulary: vocabulary, cards: cards)
+        knownForms = await LearnedWords.spellings(vocabulary: vocabulary, cards: cards)
         analysis = await analyzer.analyze(text)
         // Nouveau texte, nouvelle proposition : le plafond doit repartir, et
         // les choix faits sur le texte précédent n'ont plus de sens.
@@ -346,5 +346,14 @@ enum LearnedWords {
             .filter { $0.type == .vocabulary && !$0.isKana && $0.fsrsState.reps > 0 }
             .map(\.front) ?? []
         return Set(saved).union(met)
+    }
+
+    /// The same with how they are read: who knows 猫 reads ねこ, and a text for
+    /// beginners is mostly written in kana.
+    static func spellings(vocabulary: VocabularyRepository, cards: CardRepository?) async -> Set<String> {
+        let words = await forms(vocabulary: vocabulary, cards: cards)
+        let readings = await BundledContent.makeRepository()?.readingLookup(for: .n5) ?? [:]
+        let own = await vocabulary.allEntries().map(\.reading)
+        return words.union(words.compactMap { readings[$0] }).union(own.filter { $0.count > 1 })
     }
 }

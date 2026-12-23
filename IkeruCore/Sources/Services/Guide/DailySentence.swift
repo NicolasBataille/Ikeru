@@ -37,6 +37,7 @@ public enum SentenceFinder {
         let candidates = sentences.filter { sentence in
             let text = sentence.japanese
             return !text.isEmpty && text.count <= longest && !sentence.translation.isEmpty
+                && isPolite(text) && !loose.contains(text)
                 && KanaReader.kanji(in: text).allSatisfy(kanji.contains)
                 && KanaReader.signs(of: kana(of: text)).allSatisfy(signs.contains)
         }
@@ -54,6 +55,22 @@ public enum SentenceFinder {
         }
         return nil
     }
+
+    /// The course teaches the polite form: a plain one would read as a mistake.
+    static func isPolite(_ text: String) -> Bool {
+        var end = text[...]
+        while let last = end.last, "。！？!?ねかよ".contains(last) { end = end.dropLast() }
+        return ["です", "ます", "ません", "ました", "でした", "ましょう", "でしょう", "ください", "下さい"].contains { end.hasSuffix($0) }
+    }
+
+    /// Right on the page of a word, but translated too freely to be the one
+    /// sentence of a day, or strange when read alone.
+    private static let loose: Set<String> = [
+        "先生、どうもありがとうございました。", "人と話ができません。", "手を出してはいけません。", "今日は気分がいいですね。",
+        "後から一人きます。", "ネクタイを見せて下さい。", "どうぞお話し下さい。", "それを見たいものです。", "あれを見せてください。",
+        "あなたは学校へ行きます。", "学校へ行かせないでください。", "人は人です。", "出るか入るかどちらかにしてください。", "あなたにはついていけません。",
+        "日本語で話してはいけません。", "男の人はパンを食べました。", "お金を少しください。", "お話中です。", "話し中です。", "もう見ないでください！"
+    ]
 
     private static func kana(of text: String) -> String {
         text.filter { ("\u{3041}"..."\u{3096}").contains($0) || ("\u{30A1}"..."\u{30FC}").contains($0) }

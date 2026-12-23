@@ -124,6 +124,26 @@ struct NotebookIntent: AppIntent {
     }
 }
 
+/// « Moins de japonais dans les menus » said to Siri, or by an assistant that
+/// knows the learner: the same few changes as in the map, undone from there.
+struct ChangeIntent: AppIntent {
+    static let title: LocalizedStringResource = "Intent.Change.Title"
+    static let description = IntentDescription("Intent.Change.Body")
+
+    @Parameter(title: "Intent.Change.Request") var request: String
+    @Dependency private var container: ModelContainer
+
+    static var parameterSummary: some ParameterSummary { Summary("Intent.Change.Summary \(\.$request)") }
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        guard let change = await GuideRequest.understand(request) else { return .result(dialog: "Ask.Lost") }
+        guard !change.isDoor else { return .result(dialog: "Intent.Change.Inside") }
+        await GuideModel.shared.grant(change, in: container)
+        return .result(dialog: "Intent.Change.Done")
+    }
+}
+
 // MARK: - Bringing something in
 
 struct AddWordIntent: AppIntent {

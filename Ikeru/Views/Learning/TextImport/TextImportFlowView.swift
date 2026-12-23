@@ -322,8 +322,43 @@ struct TextCoverage: View {
             if percent > 0 {
                 GrainProgressBar(value: value)
                     .accessibilityHidden(true)
+                Text(ReadingZone(coverage: value).name)
+                    .font(.ikeruBody)
+                    .foregroundStyle(Color.ikeruTextSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
+    }
+}
+
+extension ReadingZone {
+    var name: LocalizedStringKey {
+        switch self {
+        case .near: "Zone.Near"
+        case .stretch: "Zone.Stretch"
+        case .far: "Zone.Far"
+        }
+    }
+}
+
+/// « 87 % connus », and a mark on what is within reach.
+struct KnownShare: View {
+    let value: Double
+
+    private var isNear: Bool { ReadingZone(coverage: value) == .near }
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Text("Text.Journal.Known \(Int((value * 100).rounded()))")
+            if isNear {
+                Image(systemName: "eye")
+                    .font(.system(size: 12, weight: .semibold))
+                    .accessibilityLabel(Text("Zone.Near"))
+            }
+        }
+        .font(.ikeruBody)
+        .foregroundStyle(isNear ? Color.ikeruSuccess : Color.ikeruTextSecondary)
+        .fixedSize()
     }
 }
 

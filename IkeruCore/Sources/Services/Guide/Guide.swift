@@ -94,7 +94,7 @@ public enum Guide {
     /// They come back to size once they are finished again.
     private static func fitSession(_ memory: inout GuideMemory, _ now: Date) {
         let latest = memory.sessions.suffix(5)
-        guard latest.count == 5 else { return }
+        guard latest.count == 5, !memory.vetoes.contains(GuideMemory.ownLength) else { return }
         let planned = memory.minutes ?? usualMinutes
         let cut = latest.filter(\.wasCut).map(\.minutes).sorted()
         if cut.count >= 3, !memory.vetoes.contains("shorter") {
@@ -130,12 +130,15 @@ public enum Guide {
         }
         // An unused shortcut leaves without a word: it was only a repetition.
         memory.pins.removeAll { place in
+            // One asked for stays until it is put away.
+            if memory.vetoes.contains(GuideMemory.ownPin(place)) { return false }
             guard let last = memory.visits[place]?.last else { return true }
             return daysBetween(last, now, calendar) >= 21
         }
         // Three weeks of study without ever going there is an answer.
         guard daysAway(learner, now, calendar) <= 3 else { return }
-        for place in [InterfacePlace.sakura] where !memory.hushed.contains(place) {
+        for place in [InterfacePlace.sakura]
+        where !memory.hushed.contains(place) && !memory.vetoes.contains(GuideMemory.ownPin(place)) {
             guard let opened = memory.opened[place], memory.start == .fromZero || learner.rhythm.days >= 10 else { continue }
             let since = daysBetween(max(opened, memory.visits[place]?.last ?? opened), now, calendar)
             guard since >= 21, !memory.vetoes.contains("hush.\(place.rawValue)") else { continue }
@@ -231,6 +234,8 @@ public enum Guide {
         }
         // Nothing left to meet and nobody to say what comes next.
         if !memory.leads, learner.waiting == 0 { offers.append(.lead) }
+        // Asked once words have begun: before that it changes nothing.
+        if memory.leads, memory.interest == nil, (4..<400).contains(learner.words.count) { offers.append(.interest) }
         offers += learner.rhythm.twins.map(GuideOffer.twins) + learner.rhythm.stubborn.map(GuideOffer.stubborn)
         if daysAway(learner, now, calendar) <= 3 {
             offers += [InterfacePlace.sakura, .grammar, .texts].filter { place in
@@ -242,7 +247,7 @@ public enum Guide {
             guard let refused = memory.declined[offer.id] else { return true }
             // A refused exercise may be useful in two weeks; a refused way of
             // working is an answer.
-            return daysBetween(refused, now, calendar) >= (offer == .lead || offer == .speak ? 90 : 14)
+            return daysBetween(refused, now, calendar) >= ([.lead, .speak, .interest].contains(offer) ? 90 : 14)
         }
     }
 
@@ -268,7 +273,8 @@ public extension GuideMemory {
 
     /// Takes a change back, and never makes it again by itself.
     mutating func undo(_ change: GuideChange) {
-        guard let index = journal.firstIndex(where: { $0.id == change.id }), !journal[index].isUndone else { return }
+        guard change.canBeUndone, let index = journal.firstIndex(where: { $0.id == change.id }), !journal[index].isUndone
+        else { return }
         journal[index].isUndone = true
         switch change.kind {
         case .opened(let place, _, _):
@@ -290,8 +296,80 @@ public extension GuideMemory {
             vetoes.insert("hush.\(place.rawValue)")
         case .quiet:
             vetoes.insert("quiet")
+        case .asked(let request, let before):
+            takeBack(request, minutes: before, date: change.date)
         case .faded, .settling, .brisk, .waitingForDue:
             break
+        }
+    }
+}
+
+public extension GuideMemory {
+
+    /// Two shortcuts fit on Home; a third takes the place of the oldest.
+    private static let mostPins = 2
+    static let shortest = 5, longest = 30
+    static let ownLength = "length"
+    static func ownPin(_ place: InterfacePlace) -> String { "keep.\(place.rawValue)" }
+
+    /// Does what the learner asked. Studying and going somewhere change
+    /// nothing here: the screens take care of it.
+    /// - Parameter current: length of a session today, in minutes.
+    mutating func grant(_ request: GuideRequest, minutes current: Int, on date: Date) {
+        switch request {
+        case .study, .go: return
+        case .pin(let place):
+            open(place, on: date)
+            presented.insert(place)
+            hushed.remove(place)
+            vetoes.remove("pin.\(place.rawValue)")
+            vetoes.insert(Self.ownPin(place))
+            // The word of the day has its own strip on Home.
+            if place != .daily { pins = Array((pins.filter { $0 != place } + [place]).suffix(Self.mostPins)) }
+        case .hide(let place):
+            opened[place] = nil
+            pins.removeAll { $0 == place }
+            vetoes.remove(Self.ownPin(place))
+            vetoes.insert(Self.veto(place))
+        // A length one asked for is one's own: the guide leaves it alone.
+        case .shorter:
+            minutes = max(Self.shortest, current - 5)
+            vetoes.insert(Self.ownLength)
+        case .longer:
+            minutes = min(Self.longest, current + 5)
+            vetoes.insert(Self.ownLength)
+        case .moreJapanese:
+            speaksJapanese = true
+            // Asking for Japanese again forgives the words sent back one by one.
+            vetoes = vetoes.filter { !$0.hasPrefix("word.") }
+        case .lessJapanese: speaksJapanese = false
+        case .stopNew: leads = false
+        case .resumeNew: leads = true
+        case .openAll:
+            for place in InterfacePlace.allCases { open(place, on: date) }
+            presented = Set(InterfacePlace.allCases)
+        case .interest(let chosen): interest = chosen
+        }
+        let isLength = request == .shorter || request == .longer
+        write(.asked(request, minutes: isLength ? current : nil), on: date)
+    }
+
+    private mutating func takeBack(_ request: GuideRequest, minutes before: Int?, date: Date) {
+        switch request {
+        case .pin(let place):
+            pins.removeAll { $0 == place }
+            vetoes.remove(Self.ownPin(place))
+            vetoes.insert("pin.\(place.rawValue)")
+        case .hide(let place): open(place, on: date)
+        case .shorter, .longer:
+            minutes = before
+            vetoes.remove(Self.ownLength)
+        case .moreJapanese: speaksJapanese = false
+        case .lessJapanese: speaksJapanese = true
+        case .stopNew: leads = true
+        case .resumeNew: leads = false
+        case .interest: interest = nil
+        case .study, .go, .openAll: break
         }
     }
 }
@@ -301,7 +379,8 @@ public extension GuideChange {
     var canBeUndone: Bool {
         guard !isUndone else { return false }
         return switch kind {
-        case .faded, .settling, .brisk, .waitingForDue: false
+        // What was opened may be in use since.
+        case .faded, .settling, .brisk, .waitingForDue, .asked(.openAll, _): false
         default: true
         }
     }

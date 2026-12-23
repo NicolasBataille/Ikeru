@@ -8,6 +8,9 @@ import SwiftData
 @MainActor
 @Observable
 final class GuideModel {
+    /// The one the screens show, which a shortcut may change too.
+    static let shared = GuideModel()
+
     private(set) var view: GuideView
     private(set) var memory: GuideMemory
     private(set) var learner = LearnerPortrait()
@@ -131,7 +134,7 @@ final class GuideModel {
         if path == nil {
             path = LearningPath(
                 vocabulary: await content.vocabularyByLevel(.n5), kanji: await content.kanjiByLevel(.n5),
-                grammar: await content.grammarClozes(for: .n5)
+                grammar: await content.grammarClozes(for: .n5), interest: memory.interest
             )
         }
         let repository = CardRepository(modelContainer: container)
@@ -210,6 +213,20 @@ final class GuideModel {
         }
     }
 
+    /// Does what the learner asked, then looks again so that the screen follows.
+    func grant(_ request: GuideRequest, in container: ModelContainer) async {
+        await inTurn {
+            self.memory.grant(request, minutes: SessionLength.minutes(), on: Date())
+            // A length chosen in the settings would hide this one.
+            if let minutes = self.memory.minutes { SessionLength.follow(minutes) }
+            self.path = nil
+            self.view.open = Set(self.memory.opened.keys)
+            self.view.offer = nil
+            await self.look(in: container, now: Date())
+            self.keep()
+        }
+    }
+
     func setLeads(_ leads: Bool, in container: ModelContainer) async {
         memory.leads = leads
         await refresh(in: container)
@@ -273,10 +290,18 @@ final class GuideModel {
 enum SessionLength {
     static let key = "ikeru.session.defaultDurationMinutes"
 
-    static func minutes(defaults: UserDefaults = .standard) -> Int {
+    /// « une séance de 5 minutes » : this one, not the next.
+    @MainActor static var once: Int?
+
+    @MainActor static func minutes(defaults: UserDefaults = .standard) -> Int {
+        if let once { return once }
         let chosen = defaults.integer(forKey: key)
         if chosen > 0 { return chosen }
         return ActiveProfileResolver.activeProfileID()
             .flatMap(GuideMemoryStore(defaults: defaults).load)?.minutes ?? Guide.usualMinutes
+    }
+
+    static func follow(_ minutes: Int, defaults: UserDefaults = .standard) {
+        if defaults.integer(forKey: key) > 0 { defaults.set(minutes, forKey: key) }
     }
 }
