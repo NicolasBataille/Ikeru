@@ -208,8 +208,8 @@ struct IkeruApp: App {
                     // process is IkeruTests' test host, not a real launch —
                     // see `isRunningUnderXCTest`'s doc comment.
                     guard !Self.isRunningUnderXCTest else { return }
-                    await LiveActivityManager.endLeftovers()
                     initializeProfileViewModel()
+                    LiveActivityManager.endLeftovers()
                     NotificationManager.shared.registerAsDelegate()
                     WatchConnectivityManager.shared.activate(modelContainer: modelContainer)
                     await scheduleNotificationsFromSettings()

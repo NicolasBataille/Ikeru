@@ -19,11 +19,15 @@ final class LiveActivityManager {
 
     /// Takes down what an earlier run left on the Lock Screen: an app killed in
     /// the middle of a session never gets to end its activity. Called at launch,
-    /// when no session can be running.
-    static func endLeftovers() async {
+    /// when no session can be running: the list is read at once, so an activity
+    /// started later is never in it.
+    ///
+    /// Nothing waits for the answer. The system may take its time to end an
+    /// activity it still holds for a killed app, and the launch waited with it.
+    static func endLeftovers() {
         for activity in Activity<SessionActivityAttributes>.activities {
             nonisolated(unsafe) let act = activity
-            await act.end(nil, dismissalPolicy: .immediate)
+            Task.detached(priority: .utility) { await act.end(nil, dismissalPolicy: .immediate) }
         }
     }
 

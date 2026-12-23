@@ -1,10 +1,34 @@
 import XCTest
 
 /// Nothing is due: what Home offers instead must be reachable from its very
-/// first load, by a finger and by VoiceOver alike. The screen is first drawn
-/// before its facts are known, and what is filled in afterwards can stay out
-/// of the accessibility tree.
+/// first load, whatever happened to the app before.
 final class HomeOffersUITests: IkeruUITestCase {
+
+    /// An app killed in the middle of a session leaves its Live Activity
+    /// behind. Launching again must not wait for it.
+    func testHomeOpensAfterASessionWasCutShort() {
+        let first = launch([
+            LaunchArguments.mockProfile,
+            LaunchArguments.skipTour,
+            LaunchArguments.skipHints,
+            LaunchArguments.mockLevel(12),
+            LaunchArguments.autoStartSession,
+            LaunchArguments.startTab(1),
+        ])
+        XCTAssertTrue(SessionPage(app: first).waitForCard(timeout: 30), "The session never opened")
+        first.terminate()
+
+        let again = launch([
+            LaunchArguments.mockProfile,
+            LaunchArguments.skipTour,
+            LaunchArguments.skipHints,
+            LaunchArguments.startTab(1),
+        ])
+        XCTAssertTrue(
+            again.buttons["home.beginPracticeButton"].waitForExistence(timeout: 20),
+            "Home never came back:\n\(again.debugDescription)"
+        )
+    }
 
     func testOffersAreReachableAfterTheFirstLoad() {
         let app = launch([
