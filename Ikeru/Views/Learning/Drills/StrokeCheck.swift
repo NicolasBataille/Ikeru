@@ -130,8 +130,8 @@ enum StrokeCheck {
         return CGRect(x: left, y: top, width: (x.max() ?? 0) - left, height: (y.max() ?? 0) - top)
     }
 
-    private static func distance(_ a: some Sequence<CGPoint>, _ b: [CGPoint]) -> CGFloat {
-        zip(a, b).reduce(0) { $0 + hypot($1.0.x - $1.1.x, $1.0.y - $1.1.y) } / CGFloat(samples)
+    private static func distance(_ drawn: some Sequence<CGPoint>, _ model: [CGPoint]) -> CGFloat {
+        zip(drawn, model).reduce(0) { $0 + hypot($1.0.x - $1.1.x, $1.0.y - $1.1.y) } / CGFloat(samples)
     }
 
     /// Part of `stroke` that lies close to any of `others`.

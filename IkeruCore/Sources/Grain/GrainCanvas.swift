@@ -104,7 +104,7 @@ public struct GrainCanvas: Sendable {
     public mutating func stroke(
         from start: SIMD2<Float>, to b: SIMD2<Float>,
         width w0: Float, _ w1: Float,
-        ramp rampIndex: UInt8, value v: Float, light: Float = 0
+        ramp rampIndex: UInt8, value level: Float, light: Float = 0
     ) {
         let reach = b - start
         let length = max(0.001, (reach.x * reach.x + reach.y * reach.y).squareRoot())
@@ -124,7 +124,7 @@ public struct GrainCanvas: Sendable {
                 if distance <= max(0.5, half) {
                     // Light comes from the upper left.
                     let side = half > 0.8 ? (-aside.x - aside.y) / (half * 1.6) : 0
-                    set(x, y, rampIndex, v + light * max(0, side))
+                    set(x, y, rampIndex, level + light * max(0, side))
                 }
             }
         }

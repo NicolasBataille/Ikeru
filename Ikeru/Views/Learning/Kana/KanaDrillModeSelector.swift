@@ -177,7 +177,7 @@ struct KanaDrillModeSelector: View {
         }
         // In the order of the syllabary; the drill itself shuffles.
         let order = Dictionary(
-            KanaGroup.allCases.flatMap(\.characters).enumerated().map { ($1.character, $0) }, uniquingKeysWith: { a, _ in a }
+            KanaGroup.allCases.flatMap(\.characters).enumerated().map { ($1.character, $0) }, uniquingKeysWith: { first, _ in first }
         )
         cards = result.sorted { (order[$0.front] ?? 0) < (order[$1.front] ?? 0) }
         hasRefreshed = true

@@ -22,6 +22,7 @@ struct QuizOutcomeLine: View {
     private var line: LocalizedStringKey {
         let grade = Self.gradeName(outcome.grade, locale: locale)
         let back = outcome.nextInterval
+        if outcome.comesBackHere { return "Quiz.Outcome.ComesBackHere \(grade)" }
         if outcome.grade == .again {
             return "Marked \(grade) · back in \(back)"
         }

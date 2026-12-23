@@ -31,12 +31,46 @@ public struct QuizGradeOutcome: Equatable, Sendable {
     /// Intervalle formaté (`formatFSRSInterval`) que la note appliquée produit
     /// VRAIMENT, avec la rétention du profil — jamais le défaut 0.9.
     public let nextInterval: String
+    /// Missed, and asked again before the drill ends: sooner than `nextInterval`.
+    public let comesBackHere: Bool
 
-    public init(grade: Grade, responseTimeMs: Int, isFirstEncounter: Bool, nextInterval: String) {
+    public init(
+        grade: Grade, responseTimeMs: Int, isFirstEncounter: Bool, nextInterval: String, comesBackHere: Bool = false
+    ) {
         self.grade = grade
         self.responseTimeMs = responseTimeMs
         self.isFirstEncounter = isFirstEncounter
         self.nextInterval = nextInterval
+        self.comesBackHere = comesBackHere
+    }
+}
+
+/// What a drill does with a miss: ask again a few questions later. The memory
+/// model alone would send a well-known character days away, right after the
+/// learner found out it had slipped. The practice session follows the same rule
+/// (`SessionRequeuePlanner`).
+struct DrillComebacks {
+    /// Then the item leaves the drill, so that a stubborn one cannot hold it open.
+    private static let limit = 2
+    /// Far enough for the answer to have left the eye.
+    private static let distance = 3
+
+    private var counts: [UUID: Int] = [:]
+
+    /// True once the item has been missed in this drill: its score is settled.
+    func holds(_ id: UUID) -> Bool { counts[id] != nil }
+
+    /// Where to put a missed item back, or nil when it has had its turns.
+    mutating func slot(for id: UUID, after index: Int, count: Int) -> Int? {
+        let taken = counts[id, default: 0]
+        guard taken < Self.limit else { return nil }
+        counts[id] = taken + 1
+        return min(index + 1 + Self.distance, count)
+    }
+
+    /// A quick answer minutes after the correction is not an easy memory.
+    func settled(_ grade: Grade, for id: UUID) -> Grade {
+        holds(id) && grade == .easy ? .good : grade
     }
 }
 

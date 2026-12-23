@@ -1161,6 +1161,23 @@
         }
       }
     },
+    "Quiz.Outcome.ComesBackHere %@" : {
+      "comment" : "Under a missed answer: the item is asked again before the drill ends",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marked “%@” · back in a moment"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noté « %@ » · de retour dans un instant"
+          }
+        }
+      }
+    },
     "Marked %@ · back in %@" : {
       "comment" : "OBS2-015 — la ligne de feedback du quiz qui rend visible le mapping vitesse→note.",
       "localizations" : {
@@ -18761,7 +18778,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld jours d’étude sur %lld"
+            "value" : "Jours d’étude : %lld sur %lld"
           }
         }
       }

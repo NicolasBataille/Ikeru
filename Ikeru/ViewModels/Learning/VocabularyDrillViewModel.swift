@@ -46,6 +46,9 @@ public final class VocabularyDrillViewModel {
 
     // MARK: - Dependencies
 
+    /// The words as given, before any comeback.
+    private let deck: [VocabularyEntryDTO]
+    private var comebacks = DrillComebacks()
     private let vocabularyRepository: VocabularyRepository
     private let allEntries: [VocabularyEntryDTO]
     /// Meanings from outside the learner's words, for a list too short to hide
@@ -66,6 +69,7 @@ public final class VocabularyDrillViewModel {
         self.fillers = fillers
         self.vocabularyRepository = vocabularyRepository
         self.now = now
+        self.deck = queue
         self.queue = queue.shuffled()
         let nowValue = now()
         self.startedAt = nowValue
@@ -116,18 +120,16 @@ public final class VocabularyDrillViewModel {
     public func grade(_ grade: Grade) async {
         guard let entry = currentEntry else { return }
         let elapsed = Int(now().timeIntervalSince(entryStartedAt) * 1000)
+        let isFirstAnswer = !comebacks.holds(entry.id)
+        let comesBack = grade == .again && bringBack(entry)
         await vocabularyRepository.gradeEntry(
             entryId: entry.id,
             grade: grade,
             responseTimeMs: max(0, elapsed),
             now: now()
         )
-        if grade == .again {
-            wrongCount += 1
-        } else {
-            correctCount += 1
-        }
-        results.append(DrillResult(id: entry.id, front: entry.word, back: entry.meaning, isCorrect: grade != .again))
+        if comesBack { await refreshComeback(of: entry) }
+        if isFirstAnswer { score(entry, isCorrect: grade != .again) }
         advance()
     }
 
@@ -144,11 +146,13 @@ public final class VocabularyDrillViewModel {
         let elapsedMs = Int(now().timeIntervalSince(entryStartedAt) * 1000)
         let isCorrect = selected == correctOption
         let isFirstEncounter = entry.fsrsState.reps == 0
-        let grade = mapQuizResultToGrade(
+        let grade = comebacks.settled(mapQuizResultToGrade(
             correct: isCorrect,
             responseTimeMs: elapsedMs,
             isFirstEncounter: isFirstEncounter
-        )
+        ), for: entry.id)
+        let isFirstAnswer = !comebacks.holds(entry.id)
+        let comesBack = !isCorrect && bringBack(entry)
         // La rétention du profil AVANT la prédiction : avec le défaut 0.9,
         // l'intervalle annoncé contredirait celui que `gradeEntry` applique.
         if cachedDesiredRetention == nil {
@@ -163,7 +167,8 @@ public final class VocabularyDrillViewModel {
             grade: grade,
             responseTimeMs: max(0, elapsedMs),
             isFirstEncounter: isFirstEncounter,
-            nextInterval: intervals[grade] ?? "—"
+            nextInterval: intervals[grade] ?? "—",
+            comesBackHere: comesBack
         )
 
         await vocabularyRepository.gradeEntry(
@@ -172,12 +177,30 @@ public final class VocabularyDrillViewModel {
             responseTimeMs: max(0, elapsedMs),
             now: now()
         )
-        if isCorrect {
-            correctCount += 1
-        } else {
-            wrongCount += 1
-        }
+        if comesBack { await refreshComeback(of: entry) }
+        if isFirstAnswer { score(entry, isCorrect: isCorrect) }
+    }
+
+    /// First answers only: what the learner knew before being told.
+    private func score(_ entry: VocabularyEntryDTO, isCorrect: Bool) {
+        if isCorrect { correctCount += 1 } else { wrongCount += 1 }
         results.append(DrillResult(id: entry.id, front: entry.word, back: entry.meaning, isCorrect: isCorrect))
+    }
+
+    // MARK: - Misses
+
+    /// Asks the item again a few questions later. False when it has had its turns.
+    private func bringBack(_ entry: VocabularyEntryDTO) -> Bool {
+        guard let slot = comebacks.slot(for: entry.id, after: currentIndex, count: queue.count) else { return false }
+        queue.insert(entry, at: slot)
+        return true
+    }
+
+    /// The copy waiting in the queue dates from before the miss was written.
+    private func refreshComeback(of entry: VocabularyEntryDTO) async {
+        guard let fresh = await vocabularyRepository.entry(by: entry.id),
+              let slot = queue.lastIndex(where: { $0.id == fresh.id }), slot > currentIndex else { return }
+        queue[slot] = fresh
     }
 
     // MARK: - Navigation
@@ -206,7 +229,8 @@ public final class VocabularyDrillViewModel {
     }
 
     public func restart() {
-        queue = queue.shuffled()
+        queue = deck.shuffled()
+        comebacks = DrillComebacks()
         currentIndex = 0
         correctCount = 0
         wrongCount = 0

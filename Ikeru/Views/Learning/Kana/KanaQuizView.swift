@@ -111,9 +111,9 @@ struct KanaQuizView: View {
                 viewModel.advance()
             } else {
                 Task {
-                    let correctBefore = viewModel.correctCount
+                    let isRight = viewModel.selectedOption == viewModel.correctOption
                     await viewModel.submitQuizAnswer()
-                    if viewModel.correctCount > correctBefore {
+                    if isRight {
                         feedbackTrigger &+= 1
                     } else {
                         errorTrigger &+= 1
