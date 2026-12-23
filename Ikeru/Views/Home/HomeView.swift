@@ -200,22 +200,26 @@ struct HomeView: View {
                 HomeLandscape(garden: vm.garden, topInset: screen.safeAreaInsets.top) { showPrintLegend = true }
                     .containerRelativeFrame(.vertical) { height, _ in min(440, max(230, height * 0.42)) }
 
-                VStack(alignment: .leading, spacing: IkeruTheme.Spacing.lg) {
-                    HomeReason(
-                        name: vm.displayName, reason: vm.reason, isRestDay: vm.restDayActive,
-                        isAboutCharacters: vm.todayCharacters.allSatisfy { $0.isNew || $0.isCharacter }
-                    )
-                    if !vm.todayCharacters.isEmpty {
-                        TodayCharacters(characters: vm.todayCharacters)
+                // Built once the facts are in, not hidden and filled in later:
+                // what appears is then new to VoiceOver as well.
+                if vm.hasLoaded {
+                    VStack(alignment: .leading, spacing: IkeruTheme.Spacing.lg) {
+                        HomeReason(
+                            name: vm.displayName, reason: vm.reason, isRestDay: vm.restDayActive,
+                            isAboutCharacters: vm.todayCharacters.allSatisfy { $0.isNew || $0.isCharacter }
+                        )
+                        if !vm.todayCharacters.isEmpty {
+                            TodayCharacters(characters: vm.todayCharacters)
+                        }
+                        action(vm)
+                        gardenStrip(vm)
+                        sakuraInvitation(vm)
+                        dailyTermSection
+                        nextStepSection(vm)
                     }
-                    action(vm)
-                    gardenStrip(vm)
-                    sakuraInvitation(vm)
-                    dailyTermSection
-                    nextStepSection(vm)
+                    .padding(.horizontal, IkeruTheme.Spacing.lg)
+                    .transition(.opacity)
                 }
-                .padding(.horizontal, IkeruTheme.Spacing.lg)
-                .opacity(vm.hasLoaded ? 1 : 0)
             }
             .padding(.bottom, 120)
             .containerRelativeFrame(.horizontal)

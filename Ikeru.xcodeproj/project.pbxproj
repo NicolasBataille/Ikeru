@@ -376,6 +376,7 @@
 		E994B9368ABAC6ADBE2F0B9B /* RigSettingsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69BDFCA5EDC795A99E53EB01 /* RigSettingsViewModel.swift */; };
 		664B5F2BA9FC359413ED0754 /* GrammarReadingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FFC9D26D20DB7C72B667C13 /* GrammarReadingsTests.swift */; };
 		CD2A5EBF2991374E8153772B /* HomeReloadTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D832881167C32863BDD2F025 /* HomeReloadTests.swift */; };
+		F357AE6F90F97B5776164E95 /* HomeOffersUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4305F6C03E9CF4BD9C93BAF6 /* HomeOffersUITests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -789,6 +790,7 @@
 		69BDFCA5EDC795A99E53EB01 /* RigSettingsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RigSettingsViewModel.swift; sourceTree = "<group>"; };
 		6FFC9D26D20DB7C72B667C13 /* GrammarReadingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrammarReadingsTests.swift; sourceTree = "<group>"; };
 		D832881167C32863BDD2F025 /* HomeReloadTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeReloadTests.swift; sourceTree = "<group>"; };
+		4305F6C03E9CF4BD9C93BAF6 /* HomeOffersUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeOffersUITests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -1143,6 +1145,7 @@
 		C866ECFDA9FD425ADC45AF9D /* IkeruUITests */ = {
 			isa = PBXGroup;
 			children = (
+				4305F6C03E9CF4BD9C93BAF6 /* HomeOffersUITests.swift */,
 				674341C4384336F178229332 /* TextImportUITests.swift */,
 				0E5659B039C080407686F6E3 /* Support */,
 				E90CE4FB4F89A69883403DA9 /* Pages */,
@@ -2239,6 +2242,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F357AE6F90F97B5776164E95 /* HomeOffersUITests.swift in Sources */,
 				EC6F1A82ED0CD525B8BF183E /* TextImportUITests.swift in Sources */,
 				E7F304F8F102F1676196A4EE /* LaunchArguments.swift in Sources */,
 				FAAD7FE5CBF2C0A6366F8813 /* IkeruUITestCase.swift in Sources */,
