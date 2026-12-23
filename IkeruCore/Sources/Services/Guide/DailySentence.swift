@@ -44,7 +44,9 @@ public enum SentenceFinder {
         // Another order each day, the same all day long. Sentences that use a
         // word still fresh come first: reading it is one more review.
         let day = calendar.dateComponents([.year, .month, .day], from: now)
-        let seed = UInt64((day.year ?? 0) * 372 + (day.month ?? 0) * 31 + (day.day ?? 0))
+        let year = day.year ?? 0, month = day.month ?? 0
+        let number: Int = year * 372 + month * 31 + (day.day ?? 0)
+        let seed = UInt64(number)
         let fresh = learner.words.filter { $0.value.stability < 12 }.map(\.key)
         let order = candidates.map { sentence in
             (sentence, fresh.contains { sentence.japanese.contains($0) } ? 0 : 1, mix(sentence.japanese, seed))
