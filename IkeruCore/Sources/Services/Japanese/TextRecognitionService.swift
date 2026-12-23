@@ -193,7 +193,7 @@ public protocol TextRecognitionProvider: Sendable {
     ) async throws -> [RecognizedTextFragment]
 }
 
-#if canImport(Vision)
+#if canImport(Vision) && !os(watchOS)
 import Vision
 
 // MARK: - Vision Text Recognition Provider
@@ -291,7 +291,7 @@ public struct TextRecognitionService: Sendable {
         self.provider = provider
     }
 
-    #if canImport(Vision)
+    #if canImport(Vision) && !os(watchOS)
     public init() {
         self.provider = VisionTextRecognitionProvider()
     }
