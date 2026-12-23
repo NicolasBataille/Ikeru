@@ -134,13 +134,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You have a %lld% chance of remembering it right now."
+            "value" : "You have a %lld%% chance of remembering it right now."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu as %lld % de chances de t’en souvenir maintenant."
+            "value" : "Tu as %lld %% de chances de t’en souvenir maintenant."
           }
         }
       }
@@ -27092,6 +27092,105 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prochaine révision %@"
+          }
+        }
+      }
+    },
+    "Grammar.Try" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try it yourself"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À toi de jouer"
+          }
+        }
+      }
+    },
+    "Home.Reason.Fading.Memories %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld memory is fading."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld memories are fading."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld souvenir pâlit."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld souvenirs pâlissent."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Home.Reason.Comeback.Memories %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Welcome back. %lld memory waited for you."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Welcome back. %lld memories waited for you."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Te revoilà. %lld souvenir t’a attendu."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Te revoilà. %lld souvenirs t’ont attendu."
+                }
+              }
+            }
           }
         }
       }

@@ -86,7 +86,7 @@ struct ActiveSessionView: View {
                 currentCard: viewModel.currentCard,
                 upcomingCards: viewModel.upcomingCards,
                 vocabularyPool: viewModel.vocabularyPool,
-                grammarClozes: viewModel.grammarClozes,
+                grammarCloze: viewModel.grammarCloze,
                 desiredRetention: viewModel.desiredRetention,
                 isPresentingNewCard: viewModel.isPresentingNewCard,
                 showsSwipeHint: showsSwipeHint,

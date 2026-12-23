@@ -21,7 +21,8 @@ struct ExerciseTransitionContainer: View {
     /// questions. Empty when the content bundle is missing: the drill then
     /// offers to move on.
     let vocabularyPool: [VocabularyItem]
-    var grammarClozes: [GrammarCloze] = []
+    /// The grammar question to ask now, for a drill or for a faded point.
+    var grammarCloze: GrammarCloze?
     var desiredRetention: Double = 0.9
     /// First meeting with a character: shown, not asked.
     var isPresentingNewCard = false
@@ -41,6 +42,11 @@ struct ExerciseTransitionContainer: View {
                         // A new identity per card: several can follow each
                         // other, and each must play its own sound and strokes.
                         MeetCardView(card: currentCard, onSeen: onPresentationAcknowledged)
+                            .id(position)
+                            .transition(.opacity)
+                    } else if currentCard.type == .grammar, let grammarCloze {
+                        // A pattern is reviewed by using it, not by turning a card.
+                        GrammarClozeDrillHost(cloze: grammarCloze, onComplete: onExerciseComplete)
                             .id(position)
                             .transition(.opacity)
                     } else {
@@ -136,7 +142,7 @@ struct ExerciseTransitionContainer: View {
             // `SessionViewModel.completeCurrentExercise`.
             HandwritingDrillHost(character: card.front, onComplete: onExerciseComplete)
         case .grammarExercise:
-            GrammarClozeDrillHost(clozes: grammarClozes, onComplete: onExerciseComplete)
+            GrammarClozeDrillHost(cloze: grammarCloze, onComplete: onExerciseComplete)
         case .listeningExercise:
             ListeningDrillHost(vocabulary: vocabularyPool, onComplete: onExerciseComplete)
         case .speakingExercise:
@@ -356,6 +362,33 @@ private struct ListeningDrillHost: View {
     }
 }
 
+/// Asks a grammar question, or says there is none: a single proposal would not
+/// be a question.
+struct GrammarClozeDrillHost: View {
+    let onComplete: (Grade) -> Void
+    /// Kept for the whole question, so that the proposals do not move.
+    @State private var cloze: GrammarCloze?
+    @State private var options: GrammarClozeOptions?
+
+    init(cloze: GrammarCloze?, onComplete: @escaping (Grade) -> Void) {
+        self.onComplete = onComplete
+        _cloze = State(initialValue: cloze)
+        // The wrong answers written for this very sentence: each one teaches
+        // something, see `GrammarCloze.distractors`.
+        _options = State(initialValue: cloze.map {
+            GrammarClozeOptionsBuilder.build(answer: $0.answer, pool: $0.distractors)
+        })
+    }
+
+    var body: some View {
+        if let cloze, let options, options.options.count >= 2 {
+            GrammarClozeView(cloze: cloze, options: options, onComplete: onComplete)
+        } else {
+            DrillUnavailableView { onComplete(.again) }
+        }
+    }
+}
+
 /// Owns one multiple-choice vocabulary-recall question for the lifetime of a
 /// `.vocabularyStudy` exercise. Picks a random target from the session
 /// vocabulary pool and builds its answer options ONCE (the container keeps view
@@ -373,54 +406,6 @@ private struct ListeningDrillHost: View {
 /// Falls back to `DrillUnavailableView` when the pool can't yield a full
 /// question (needs ≥ N+1 distinct meanings, e.g. an empty content bundle) so
 /// the session never dead-ends on a degenerate one-option question.
-/// Tire une question a trou parmi celles du bundle et construit ses options.
-///
-/// Comme les autres hotes, il ne pose une question que s'il peut en poser une
-/// honnete : deux propositions au minimum. Sous ce seuil il montre
-/// `DrillUnavailableView` plutot qu'un QCM a un seul choix.
-private struct GrammarClozeDrillHost: View {
-    let clozes: [GrammarCloze]
-    let onComplete: (Grade) -> Void
-    @State private var question: Question?
-
-    private struct Question: Equatable {
-        let cloze: GrammarCloze
-        let options: GrammarClozeOptions
-    }
-
-    init(clozes: [GrammarCloze], onComplete: @escaping (Grade) -> Void) {
-        self.clozes = clozes
-        self.onComplete = onComplete
-        _question = State(initialValue: Self.buildQuestion(from: clozes))
-    }
-
-    var body: some View {
-        if let question {
-            GrammarClozeView(
-                cloze: question.cloze,
-                options: question.options,
-                onComplete: onComplete
-            )
-        } else {
-            DrillUnavailableView { onComplete(.again) }
-        }
-    }
-
-    private static func buildQuestion(from clozes: [GrammarCloze]) -> Question? {
-        guard let target = clozes.randomElement() else { return nil }
-        // The wrong answers written for this very sentence teach something. Those
-        // of other sentences only fill in when there are too few.
-        var options = GrammarClozeOptionsBuilder.build(answer: target.answer, pool: target.distractors)
-        if options.options.count < 3 {
-            options = GrammarClozeOptionsBuilder.build(
-                answer: target.answer, pool: target.distractors + clozes.map(\.answer).filter { $0 != target.answer }
-            )
-        }
-        guard options.options.count >= 2 else { return nil }
-        return Question(cloze: target, options: options)
-    }
-}
-
 private struct VocabularyRecallDrillHost: View {
     let vocabulary: [VocabularyItem]
     let onComplete: (Grade) -> Void

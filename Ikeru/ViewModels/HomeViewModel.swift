@@ -161,6 +161,8 @@ public final class HomeViewModel {
         public let front: String
         public let strength: Double
         public let isNew: Bool
+        /// A kana or a kanji, as opposed to a word or a pattern.
+        public let isCharacter: Bool
     }
 
     /// The first characters of the next session, most faded first.
@@ -673,9 +675,9 @@ public final class HomeViewModel {
             let isNew = card.fsrsState.reps == 0
             let retrievability = FSRSService.retrievability(for: card.fsrsState, now: now)
             return TodayCharacter(
-                id: card.id, front: card.front,
+                id: card.id, front: card.shownFront,
                 strength: isNew ? 0 : Double(GrainMemory.strength(retrievability: retrievability)),
-                isNew: isNew
+                isNew: isNew, isCharacter: card.isKana || card.type == .kanji
             )
         }
         .sorted { ($0.isNew ? 1 : 0, $0.strength) < ($1.isNew ? 1 : 0, $1.strength) }

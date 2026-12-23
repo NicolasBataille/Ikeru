@@ -119,6 +119,8 @@ struct HomeReason: View {
     let name: String
     let reason: TodayReason
     let isRestDay: Bool
+    /// Words and patterns fade too, and are not « characters ».
+    var isAboutCharacters = true
 
     @Environment(\.locale) private var locale
 
@@ -159,10 +161,11 @@ struct HomeReason: View {
         if isRestDay { return "Home.Reason.Rest" }
         return switch reason {
         case .firstSteps: "Home.Reason.First"
-        case .comeback(_, let fading): "Home.Reason.Comeback \(fading)"
-        case .fading(let count): "Home.Reason.Fading \(count)"
+        case .comeback(_, let fading):
+            isAboutCharacters ? "Home.Reason.Comeback \(fading)" : "Home.Reason.Comeback.Memories \(fading)"
+        case .fading(let count), .mixed(let count, _):
+            isAboutCharacters ? "Home.Reason.Fading \(count)" : "Home.Reason.Fading.Memories \(count)"
         case .discover(let count): "Home.Reason.Discover \(count)"
-        case .mixed(let fading, _): "Home.Reason.Fading \(fading)"
         case .quiet: "Home.Reason.Quiet"
         }
     }

@@ -599,7 +599,7 @@ actor ContentDatabaseActor {
         )
         let sql = """
             SELECT id, \(title), cloze_sentence, cloze_answer, \(examples),
-                   COALESCE(cloze_distractors, '[]')
+                   COALESCE(cloze_distractors, '[]'), title
             FROM grammar_points
             WHERE jlpt_level = ?
               AND TRIM(COALESCE(cloze_sentence, '')) != ''
@@ -626,7 +626,8 @@ actor ContentDatabaseActor {
                 sentence: columnText(stmt, 2),
                 answer: columnText(stmt, 3),
                 translation: translation,
-                distractors: Self.decodeStrings(columnText(stmt, 5))
+                distractors: Self.decodeStrings(columnText(stmt, 5)),
+                name: columnText(stmt, 6)
             )
             guard !cloze.sentence.isEmpty, !cloze.answer.isEmpty else { continue }
             results.append(cloze)

@@ -79,6 +79,7 @@ extension SessionViewModel {
             return false
         }
 
+        let clozes = await ordered(composed.grammarClozes)
         sessionQueue = composed.sessionQueue
         resetSessionState()
         estimatedCardCount = composed.sessionExercises.count
@@ -86,7 +87,7 @@ extension SessionViewModel {
         endPolicy = composed.endPolicy
         sessionJLPTLevel = composed.jlptLevel
         vocabularyPool = composed.vocabularyPool
-        grammarClozes = composed.grammarClozes
+        grammarClozes = clozes
         cardsNeedingPresentation = composed.cardsNeedingPresentation
         planEstimatedDurationMinutes = composed.estimatedDurationMinutes
 
@@ -123,6 +124,7 @@ extension SessionViewModel {
             return false
         }
 
+        let clozes = await ordered(composed.grammarClozes)
         sessionQueue = composed.sessionQueue
         resetSessionState()
         estimatedCardCount = composed.sessionExercises.count
@@ -130,7 +132,7 @@ extension SessionViewModel {
         endPolicy = composed.endPolicy
         sessionJLPTLevel = composed.jlptLevel
         vocabularyPool = composed.vocabularyPool
-        grammarClozes = composed.grammarClozes
+        grammarClozes = clozes
         cardsNeedingPresentation = composed.cardsNeedingPresentation
         planEstimatedDurationMinutes = composed.estimatedDurationMinutes
 
@@ -172,6 +174,7 @@ extension SessionViewModel {
             return false
         }
 
+        let clozes = await ordered(composed.grammarClozes)
         sessionQueue = composed.sessionQueue
         resetSessionState()
         estimatedCardCount = composed.sessionExercises.count
@@ -179,7 +182,7 @@ extension SessionViewModel {
         endPolicy = composed.endPolicy
         sessionJLPTLevel = composed.jlptLevel
         vocabularyPool = composed.vocabularyPool
-        grammarClozes = composed.grammarClozes
+        grammarClozes = clozes
         cardsNeedingPresentation = composed.cardsNeedingPresentation
         planEstimatedDurationMinutes = composed.estimatedDurationMinutes
 

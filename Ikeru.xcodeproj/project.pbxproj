@@ -377,6 +377,7 @@
 		10BFA985EC69CC035F94B189 /* n5-content.sqlite in Resources */ = {isa = PBXBuildFile; fileRef = D5D9BA9F4FDA871221354B88 /* n5-content.sqlite */; };
 		603F40EF6C45EB2F606BD0E8 /* n5-content.sqlite in Resources */ = {isa = PBXBuildFile; fileRef = D5D9BA9F4FDA871221354B88 /* n5-content.sqlite */; };
 		E5DB513E1228DF9AD75A5B70 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = E2EB369AB07C4479E312335A /* Localizable.xcstrings */; };
+		E9BBF353E74DF37D4649707F /* GrammarInSessionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F0B26B81DCE54D028ED5DE9 /* GrammarInSessionTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -791,6 +792,7 @@
 		34BD9771FC4AB3E0B5DE82A9 /* SessionActivityViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionActivityViews.swift; sourceTree = "<group>"; };
 		FBC05A6C1D5AE10604090DE1 /* WatchGardenPayload.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchGardenPayload.swift; sourceTree = "<group>"; };
 		23145784A179B0E16AAC5D86 /* IkeruWatchWidgetBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IkeruWatchWidgetBundle.swift; sourceTree = "<group>"; };
+		0F0B26B81DCE54D028ED5DE9 /* GrammarInSessionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrammarInSessionTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -1091,6 +1093,7 @@
 		7344ECA701F647E161A3F97A /* IkeruTests */ = {
 			isa = PBXGroup;
 			children = (
+				0F0B26B81DCE54D028ED5DE9 /* GrammarInSessionTests.swift */,
 				2B5A10CF1919C84CDA98C53D /* CompanionSnapshotTests.swift */,
 				01FB42B54811E510627F4D52 /* StudyShelvesTests.swift */,
 				281DE504AAD1871FA8AAFD69 /* DrillContentTests.swift */,
@@ -1926,6 +1929,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				E9BBF353E74DF37D4649707F /* GrammarInSessionTests.swift in Sources */,
 				0502FB0A09A6492056EB2C96 /* CompanionSnapshotTests.swift in Sources */,
 				3D7E7FCB6464D52160C80E74 /* StudyShelvesTests.swift in Sources */,
 				4359083B065773EE41754699 /* DrillContentTests.swift in Sources */,

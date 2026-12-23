@@ -6,7 +6,10 @@ import SwiftUI
 struct GrammarReader: View {
     let points: [GrammarPoint]
     @State private var index: Int
+    @State private var clozes: [GrammarCloze] = []
+    @State private var tried: GrammarCloze?
 
+    @Environment(\.modelContext) private var modelContext
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(points: [GrammarPoint], start: GrammarPoint) {
@@ -19,7 +22,10 @@ struct GrammarReader: View {
             IkeruScreenBackground()
             if points.indices.contains(index) {
                 ScrollView {
-                    GrammarPointView(grammarPoint: points[index], next: next) {
+                    GrammarPointView(
+                        grammarPoint: points[index], next: next,
+                        onTry: question.map { cloze in { tried = cloze } }
+                    ) {
                         withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { index += 1 }
                     }
                 }
@@ -34,6 +40,30 @@ struct GrammarReader: View {
             }
         }
         .navigationBarTitleDisplayMode(.inline)
+        .task { clozes = await BundledContent.makeRepository()?.grammarClozes(for: .n5) ?? [] }
+        .fullScreenCover(item: $tried) { cloze in
+            GrammarTry(cloze: cloze) { grade in
+                tried = nil
+                Task { await remember(cloze, grade: grade) }
+            } onClose: {
+                tried = nil
+            }
+        }
+    }
+
+    private var question: GrammarCloze? {
+        points.indices.contains(index) ? clozes.first { $0.pointID == points[index].id } : nil
+    }
+
+    /// Answering puts the point in memory: it will come back in the sessions.
+    private func remember(_ cloze: GrammarCloze, grade: Grade) async {
+        GrammarReadLog.markRead(cloze.pointID, by: ActiveProfileResolver.activeProfileID())
+        let repository = CardRepository(modelContainer: modelContext.container)
+        let card = await GrammarMemory.card(for: cloze, in: repository)
+        await repository.gradeCard(
+            cardId: card.id, grade: grade, responseTimeMs: 0,
+            exerciseType: ExerciseType.grammarExercise.rawValue, surface: "study"
+        )
     }
 
     private var next: GrammarPoint? {
@@ -41,9 +71,38 @@ struct GrammarReader: View {
     }
 }
 
+/// One question about the point that has just been read.
+private struct GrammarTry: View {
+    let cloze: GrammarCloze
+    let onAnswer: (Grade) -> Void
+    let onClose: () -> Void
+
+    var body: some View {
+        ZStack {
+            IkeruScreenBackground()
+            VStack(spacing: 0) {
+                Button(action: onClose) {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(Color.ikeruTextSecondary)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel(Text("Close"))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.leading, 8)
+                .padding(.top, 6)
+                GrammarClozeDrillHost(cloze: cloze, onComplete: onAnswer)
+            }
+        }
+    }
+}
+
 struct GrammarPointView: View {
     let grammarPoint: GrammarPoint
     var next: GrammarPoint?
+    /// Absent when the bundle has no question about this point.
+    var onTry: (() -> Void)?
     var onNext: () -> Void = {}
 
     @Environment(\.locale) private var locale
@@ -78,18 +137,25 @@ struct GrammarPointView: View {
                 .sheetSurface()
             }
 
-            if let next {
-                Button(action: onNext) {
-                    HStack(spacing: 8) {
-                        Text("Grammar.Next \(next.pattern)")
-                            .multilineTextAlignment(.center)
-                        Image(systemName: "arrow.right").font(.system(size: 14, weight: .semibold))
-                    }
-                    .padding(.vertical, 8)
-                    .frame(maxWidth: .infinity)
+            VStack(spacing: IkeruTheme.Spacing.sm) {
+                if let onTry {
+                    Button(action: onTry) { Text("Grammar.Try").frame(maxWidth: .infinity) }
+                        .ikeruButtonStyle(.primary)
+                        .accessibilityIdentifier("grammar.try")
                 }
-                .ikeruButtonStyle(.primary)
-                .accessibilityIdentifier("grammar.nextPoint")
+                if let next {
+                    Button(action: onNext) {
+                        HStack(spacing: 8) {
+                            Text("Grammar.Next \(next.pattern)")
+                                .multilineTextAlignment(.center)
+                            Image(systemName: "arrow.right").font(.system(size: 14, weight: .semibold))
+                        }
+                        .padding(.vertical, 8)
+                        .frame(maxWidth: .infinity)
+                    }
+                    .ikeruButtonStyle(onTry == nil ? .primary : .ghost)
+                    .accessibilityIdentifier("grammar.nextPoint")
+                }
             }
         }
         .padding(.horizontal, IkeruTheme.Spacing.lg)

@@ -14,6 +14,19 @@ final class LiveActivityManager {
 
     private var currentActivity: Activity<SessionActivityAttributes>?
 
+    /// Past this, the system greys an activity that nothing updates any more.
+    private static var staleDate: Date { .now + 15 * 60 }
+
+    /// Takes down what an earlier run left on the Lock Screen: an app killed in
+    /// the middle of a session never gets to end its activity. Called at launch,
+    /// when no session can be running.
+    static func endLeftovers() async {
+        for activity in Activity<SessionActivityAttributes>.activities {
+            nonisolated(unsafe) let act = activity
+            await act.end(nil, dismissalPolicy: .immediate)
+        }
+    }
+
     // MARK: - Start
 
     /// Starts a Live Activity for a study session.
@@ -37,7 +50,7 @@ final class LiveActivityManager {
         do {
             let activity = try Activity.request(
                 attributes: attributes,
-                content: .init(state: initialState, staleDate: nil),
+                content: .init(state: initialState, staleDate: Self.staleDate),
                 pushType: nil
             )
             currentActivity = activity
@@ -70,7 +83,7 @@ final class LiveActivityManager {
         )
 
         nonisolated(unsafe) let act = activity
-        await act.update(.init(state: state, staleDate: nil))
+        await act.update(.init(state: state, staleDate: Self.staleDate))
     }
 
     // MARK: - End

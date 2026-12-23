@@ -216,7 +216,10 @@ struct HomeView: View {
                     .containerRelativeFrame(.vertical) { height, _ in min(440, max(230, height * 0.42)) }
 
                 VStack(alignment: .leading, spacing: IkeruTheme.Spacing.lg) {
-                    HomeReason(name: vm.displayName, reason: vm.reason, isRestDay: vm.restDayActive)
+                    HomeReason(
+                        name: vm.displayName, reason: vm.reason, isRestDay: vm.restDayActive,
+                        isAboutCharacters: vm.todayCharacters.allSatisfy { $0.isNew || $0.isCharacter }
+                    )
                     if !vm.todayCharacters.isEmpty {
                         TodayCharacters(characters: vm.todayCharacters)
                     }

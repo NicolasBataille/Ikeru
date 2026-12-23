@@ -282,6 +282,16 @@ public final class SessionViewModel {
     /// generateur — le conteneur degrade alors vers l'echappatoire.
     public internal(set) var grammarClozes: [GrammarCloze] = []
 
+    /// The question on screen: for a drill the most useful one, for a grammar
+    /// card that has faded its own.
+    public var grammarCloze: GrammarCloze? {
+        switch currentExercise {
+        case .grammarExercise: grammarClozes.first
+        case .srsReview(let card): GrammarMemory.cloze(for: card, in: grammarClozes)
+        default: nil
+        }
+    }
+
     /// The profile's desired retention, snapshotted at session start — feeds
     /// the per-card predicted intervals under the grade buttons so they match
     /// what `gradeCard` will actually schedule.

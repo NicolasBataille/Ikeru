@@ -112,16 +112,16 @@ struct SessionSummaryView: View {
     private var wall: some View {
         IkeruFlowLayout(spacing: 14) {
             ForEach(Array(traces.enumerated()), id: \.element.id) { index, trace in
-                let count = trace.card.front.count
+                let count = trace.card.shownFront.count
                 InkCharacter(
-                    text: trace.card.front, size: count > 2 ? 30 : 46,
+                    text: trace.card.shownFront, size: count > 2 ? 30 : 46,
                     strength: index < inked ? trace.grade.inkAfter : trace.before,
                     tint: trace.card.fsrsState.reps == 0 ? .action : .ink, ghost: 0.30
                 )
             }
         }
         .accessibilityElement()
-        .accessibilityLabel(Text(verbatim: traces.map(\.card.front).joined(separator: ", ")))
+        .accessibilityLabel(Text(verbatim: traces.map(\.card.shownFront).joined(separator: ", ")))
     }
 
     private var fragileOnes: some View {
@@ -132,14 +132,14 @@ struct SessionSummaryView: View {
                 .padding(.bottom, 8)
             ForEach(fragile.prefix(6)) { trace in
                 HStack(spacing: 14) {
-                    Text(verbatim: trace.card.front)
+                    Text(verbatim: trace.card.shownFront)
                         .font(.custom(IkeruTheme.Typography.FontFamily.kanjiSerif, size: 24, relativeTo: .title2))
                         .foregroundStyle(Color.ikeruTextPrimary)
                     Text(verbatim: trace.card.back)
                         .font(.ikeruBodyLarge)
                         .foregroundStyle(Color.ikeruTextSecondary)
                     Spacer(minLength: 0)
-                    if trace.card.isKana { ListenButton(text: trace.card.front, diameter: 44) }
+                    if trace.card.isKana { ListenButton(text: trace.card.shownFront, diameter: 44) }
                 }
                 .frame(minHeight: 52)
                 if trace.id != fragile.prefix(6).last?.id { IkeruDivider() }
