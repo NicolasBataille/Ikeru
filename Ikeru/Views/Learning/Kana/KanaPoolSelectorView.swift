@@ -62,7 +62,8 @@ struct KanaPoolSelectorView: View {
                     groups: pendingGroups,
                     cards: pendingCards,
                     characterFilter: pendingCharacterFilter,
-                    sessionLabel: pendingSessionLabel
+                    sessionLabel: pendingSessionLabel,
+                    onFinished: { showDrill = false }
                 )
             }
         }

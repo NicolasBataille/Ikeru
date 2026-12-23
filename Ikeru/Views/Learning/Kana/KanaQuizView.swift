@@ -11,6 +11,8 @@ struct KanaQuizView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State var viewModel: KanaDrillViewModel
+    /// Where « Done » leads; back one screen when nothing is said.
+    var onFinished: (() -> Void)?
     @State private var feedbackTrigger: Int = 0
     @State private var errorTrigger: Int = 0
 
@@ -21,7 +23,7 @@ struct KanaQuizView: View {
                 DrillSummary(
                     results: viewModel.results,
                     duration: Date().timeIntervalSince(viewModel.startedAt),
-                    onContinue: { dismiss() },
+                    onContinue: { if let onFinished { onFinished() } else { dismiss() } },
                     onRestart: { viewModel.restart() }
                 )
             } else {

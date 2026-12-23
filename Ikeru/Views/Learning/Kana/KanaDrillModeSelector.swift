@@ -24,6 +24,9 @@ struct KanaDrillModeSelector: View {
     /// the Flashcard/Quiz view models. `nil` (default) preserves the
     /// existing mode-name display.
     let sessionLabel: LocalizedStringKey?
+    /// Leaves for the pool, this screen included. A covered screen cannot
+    /// dismiss itself: only the one that pushed it can.
+    let onFinished: (() -> Void)?
 
     /// Live queue for this mode. Seeded from the snapshot captured when the
     /// drill was launched, then refreshed on every appear (including pop-back
@@ -47,12 +50,14 @@ struct KanaDrillModeSelector: View {
         groups: Set<KanaGroup>,
         cards: [CardDTO],
         characterFilter: Set<String>? = nil,
-        sessionLabel: LocalizedStringKey? = nil
+        sessionLabel: LocalizedStringKey? = nil,
+        onFinished: (() -> Void)? = nil
     ) {
         _mode = State(initialValue: mode)
         self.groups = groups
         self.characterFilter = characterFilter
         self.sessionLabel = sessionLabel
+        self.onFinished = onFinished
         _cards = State(initialValue: cards)
     }
 
@@ -96,13 +101,15 @@ struct KanaDrillModeSelector: View {
             Task { await refreshCards() }
         }
         .navigationDestination(isPresented: $goFlashcard) {
+            // A finished drill goes back to the pool: that is where the ink
+            // it put back shows.
             KanaFlashcardView(viewModel: KanaDrillViewModel(
                 mode: mode,
                 queue: cards,
                 cardRepository: cardRepository,
                 vocabularyRepository: vocabularyRepository,
                 sessionLabel: sessionLabel
-            ))
+            ), onFinished: onFinished)
             .id(runId)
         }
         .navigationDestination(isPresented: $goQuiz) {
@@ -112,7 +119,7 @@ struct KanaDrillModeSelector: View {
                 cardRepository: cardRepository,
                 vocabularyRepository: vocabularyRepository,
                 sessionLabel: sessionLabel
-            ))
+            ), onFinished: onFinished)
             .id(runId)
         }
     }

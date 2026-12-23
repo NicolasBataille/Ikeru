@@ -8,6 +8,8 @@ struct KanaFlashcardView: View {
 
     @Environment(\.dismiss) private var dismiss
     @State var viewModel: KanaDrillViewModel
+    /// Where « Done » leads; back one screen when nothing is said.
+    var onFinished: (() -> Void)?
     @State private var feedbackTrigger: Int = 0
     @State private var errorTrigger: Int = 0
 
@@ -19,7 +21,7 @@ struct KanaFlashcardView: View {
                 DrillSummary(
                     results: viewModel.results,
                     duration: Date().timeIntervalSince(viewModel.startedAt),
-                    onContinue: { dismiss() },
+                    onContinue: { if let onFinished { onFinished() } else { dismiss() } },
                     onRestart: { viewModel.restart() }
                 )
                 .transition(.opacity)
@@ -43,13 +45,11 @@ struct KanaFlashcardView: View {
     // predictions. One principle, one UI — Étude flashcards and session
     // reviews are the same gesture language.
 
-    @ViewBuilder
     private var content: some View {
-        VStack(spacing: 0) {
+        VStack(spacing: 8) {
             DrillProgress(index: viewModel.currentIndex, total: viewModel.queue.count)
                 .padding(.top, IkeruTheme.Spacing.sm)
             hiraganaBridgeHint
-            Spacer(minLength: 0)
             if let card = viewModel.currentCard {
                 SRSCardView(
                     card: card,
@@ -58,21 +58,26 @@ struct KanaFlashcardView: View {
                 ) { direction in
                     gradeAndAdvance(direction.grade)
                 }
+                // Room for the edges of the pile.
+                .padding(.bottom, 16)
             }
-            Spacer(minLength: 0)
-            if viewModel.isRevealed {
-                GradeButtonsView(
-                    onGrade: { grade in gradeAndAdvance(grade) },
-                    predictedIntervals: viewModel.predictedIntervals
-                )
-                .transition(.move(edge: .bottom).combined(with: .opacity))
-            } else {
-                Text("Drill.Cards.Turn")
-                    .font(.ikeruBody)
-                    .foregroundStyle(Color.ikeruTextSecondary)
-                    .frame(maxWidth: .infinity, minHeight: 44)
+            ZStack {
+                if viewModel.isRevealed {
+                    GradeButtonsView(
+                        onGrade: { grade in gradeAndAdvance(grade) },
+                        predictedIntervals: viewModel.predictedIntervals
+                    )
                     .transition(.opacity)
+                } else {
+                    Button { viewModel.reveal() } label: {
+                        Text("Drill.Cards.Reveal").frame(maxWidth: .infinity)
+                    }
+                    .ikeruButtonStyle(.primary)
+                    .transition(.opacity)
+                }
             }
+            // The foot keeps its height: nothing jumps when the card turns.
+            .frame(minHeight: 62)
         }
         .padding(.horizontal, IkeruTheme.Spacing.lg)
         .ikeruTabBarClearance()
@@ -122,7 +127,6 @@ struct KanaFlashcardView: View {
                     .font(.ikeruBody)
                     .foregroundStyle(Color.ikeruTextSecondary)
             }
-            .padding(.top, IkeruTheme.Spacing.sm)
             .transition(.opacity)
         }
     }

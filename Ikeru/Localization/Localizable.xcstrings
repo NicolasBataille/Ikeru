@@ -481,22 +481,6 @@
         }
       }
     },
-    "Drill.Cards.Turn" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap the card to turn it"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Touche la carte pour la retourner"
-          }
-        }
-      }
-    },
     "Drill.Option.Right" : {
       "localizations" : {
         "en" : {
@@ -614,13 +598,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "These held"
+            "value" : "Holding well"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ceux-là ont tenu"
+            "value" : "Bien en mémoire"
           }
         }
       }
@@ -662,13 +646,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "These slipped away, they will come back soon"
+            "value" : "Still shaky, back soon"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ceux-là t’ont échappé, ils reviendront vite"
+            "value" : "Encore fragile, bientôt de retour"
           }
         }
       }
@@ -2536,6 +2520,38 @@
         }
       }
     },
+    "Not selected" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not selected"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non sélectionné"
+          }
+        }
+      }
+    },
+    "Selected" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selected"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sélectionné"
+          }
+        }
+      }
+    },
     "Slow" : {
       "comment" : "Arriéré label: String (2026-09-10) — champ retypé en LocalizedStringKey ou String(localized:).",
       "localizations" : {
@@ -3550,6 +3566,22 @@
         }
       }
     },
+    "Text.Coverage.None" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every word here is new to you"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ici, tout est nouveau pour toi"
+          }
+        }
+      }
+    },
     "Text.Journal.DeleteBody" : {
       "localizations" : {
         "en" : {
@@ -4161,7 +4193,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Que gardes-tu ?"
+            "value" : "Que gardes⁠-⁠tu ?"
           }
         }
       }

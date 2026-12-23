@@ -14,6 +14,7 @@ struct VocabularyDictionaryView: View {
     @State private var viewModel: VocabularyDictionaryViewModel?
     @State private var opened: WordItem?
     @State private var isAdding = false
+    @State private var isDrilling = false
 
     var body: some View {
         ZStack {
@@ -38,6 +39,9 @@ struct VocabularyDictionaryView: View {
         // Per-profile since IkeruSchemaV6: see `ExploreView`.
         .onReceive(NotificationCenter.default.publisher(for: .ikeruActiveProfileDidChange)) { _ in
             Task { await load() }
+        }
+        .navigationDestination(isPresented: $isDrilling) {
+            VocabularyDrillModeSelector(modelContainer: modelContext.container) { isDrilling = false }
         }
         .sheet(item: $opened) { item in
             if let entryID = item.entryID {
@@ -70,7 +74,7 @@ struct VocabularyDictionaryView: View {
                     header(vm)
                     ForEach(vm.sections) { section in
                         if let shelf = section.shelf { sectionTitle(shelf, count: section.words.count) }
-                        ForEach(section.words) { item in
+                        ForEach(section.words, id: \.rowID) { item in
                             WordRow(item: item) { opened = item }
                             if item.id != section.words.last?.id { IkeruDivider() }
                         }
@@ -166,9 +170,7 @@ struct VocabularyDictionaryView: View {
     private func actionBar(_ vm: VocabularyDictionaryViewModel) -> some View {
         VStack(spacing: 2) {
             if !vm.entries.isEmpty {
-                NavigationLink {
-                    VocabularyDrillModeSelector(modelContainer: modelContext.container)
-                } label: {
+                Button { isDrilling = true } label: {
                     Text(reviewLabel(vm))
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity)
@@ -253,22 +255,26 @@ private struct WordRow: View {
     let item: WordItem
     let onOpen: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .body) private var glyphSize: CGFloat = 36
+
     var body: some View {
         let memory = item.memory(at: Date())
         HStack(spacing: 8) {
             Button(action: onOpen) {
                 VStack(alignment: .leading, spacing: 5) {
                     InkCharacter(
-                        text: item.word, size: 36,
-                        strength: memory.isMet ? memory.strength : 0,
-                        // However faded, a word in a list has to be read: the
-                        // grains it lost stay, pale.
-                        ghost: memory.isMet ? 0.55 : 0.9, grain: 1
+                        text: item.word, size: min(glyphSize, 60),
+                        // However faded, a word in a list has to be read: it
+                        // keeps a third of its ink, and the grains it lost
+                        // stay, pale.
+                        strength: memory.isMet ? 0.35 + 0.65 * memory.strength : 0,
+                        ghost: memory.isMet ? 0.75 : 0.9, grain: 1
                     )
                     .frame(maxWidth: .infinity, alignment: .leading)
                     line
                         .multilineTextAlignment(.leading)
-                        .lineLimit(2)
+                        .lineLimit(typeSize.isAccessibilitySize ? 4 : 2)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.vertical, 12)
@@ -287,7 +293,8 @@ private struct WordRow: View {
         var meaning = AttributedString(Gloss.bare(item.meaning))
         meaning.foregroundColor = Color.ikeruTextPrimary
         guard !item.reading.isEmpty, item.reading != item.word else { return Text(meaning).font(.ikeruBody) }
-        var reading = AttributedString(item.reading + "\u{2002}")
+        // In large text the two would break in the middle of the meaning.
+        var reading = AttributedString(item.reading + (typeSize.isAccessibilitySize ? "\n" : "\u{2002}"))
         reading.foregroundColor = Color.ikeruTextSecondary
         return Text(reading + meaning).font(.ikeruBody)
     }
@@ -297,12 +304,14 @@ private struct StarterRow: View {
     let word: Vocabulary
     let onKeep: () -> Void
 
+    @ScaledMetric(relativeTo: .body) private var glyphSize: CGFloat = 36
+
     var body: some View {
         HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 4) {
-                InkCharacter(text: word.word, size: 36, grain: 1)
+                InkCharacter(text: word.word, size: min(glyphSize, 60), grain: 1)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Text(verbatim: word.reading == word.word ? word.meaning : "\(word.reading)\u{2002}\(word.meaning)")
+                Text(verbatim: (word.reading == word.word ? "" : word.reading + "\u{2002}") + Gloss.bare(word.meaning))
                     .font(.ikeruBody)
                     .foregroundStyle(Color.ikeruTextSecondary)
                     .fixedSize(horizontal: false, vertical: true)

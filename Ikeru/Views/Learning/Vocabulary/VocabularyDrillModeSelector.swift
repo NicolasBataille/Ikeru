@@ -8,6 +8,8 @@ import IkeruCore
 struct VocabularyDrillModeSelector: View {
 
     let modelContainer: ModelContainer
+    /// Leaves for the list, this screen included.
+    var onFinished: (() -> Void)?
 
     @Environment(\.locale) private var locale
     @State private var dueEntries: [VocabularyEntryDTO] = []
@@ -44,7 +46,7 @@ struct VocabularyDrillModeSelector: View {
                 allEntries: allEntries,
                 vocabularyRepository: repo,
                 fillers: fillers
-            ))
+            ), onFinished: onFinished)
         }
         .navigationDestination(isPresented: $goQuiz) {
             VocabularyQuizView(viewModel: VocabularyDrillViewModel(
@@ -52,7 +54,7 @@ struct VocabularyDrillModeSelector: View {
                 allEntries: allEntries,
                 vocabularyRepository: repo,
                 fillers: fillers
-            ))
+            ), onFinished: onFinished)
         }
     }
 

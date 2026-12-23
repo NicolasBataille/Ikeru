@@ -19,6 +19,10 @@ struct WordItem: Identifiable, Equatable {
 
     var id: String { entryID?.uuidString ?? "session.\(word)" }
 
+    /// Identity of the row, not of the word. A lazy stack keeps the old row,
+    /// ink included, when the same id turns up under another heading.
+    var rowID: String { "\(id)/\(state.reps)" }
+
     func memory(at now: Date) -> ItemMemory { ItemMemory(state: state, dueDate: dueDate, now: now) }
 }
 
