@@ -160,7 +160,6 @@
 		98F793063A70505145D0FAFD /* RigSettingsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = FACB44C33C46EDA95CE1BA9E /* RigSettingsViewModel.swift */; };
 		99E26C3CCDD74700B6074011 /* TatamiTokens.swift in Sources */ = {isa = PBXBuildFile; fileRef = C36A9E890A5BA4545F916469 /* TatamiTokens.swift */; };
 		99E2914D358333A6A8868962 /* AppLocale.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8175DFE1144779F7DC87BB4 /* AppLocale.swift */; };
-		9B7FD90C901ED310BA49F1C6 /* SessionProgressBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 130C19D8358A2B30F37B94C9 /* SessionProgressBar.swift */; };
 		9BC4183DC3C8A7EC9B37686D /* HandwritingCanvasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2435124626D304119CA77076 /* HandwritingCanvasView.swift */; };
 		9CE7075A738FC2C1627420CD /* ExerciseTransitionContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFC50EBFAD8E44D18F442E7C /* ExerciseTransitionContainer.swift */; };
 		A044D9AF475761A9C1A91A82 /* VocabularyDrillViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9834BE2E79BA875F8F6A58DA /* VocabularyDrillViewModel.swift */; };
@@ -175,14 +174,12 @@
 		AA397C3039E08FF07C2ACE70 /* VocabularyDrillModeSelector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 674064B18632FB421FD3E37E /* VocabularyDrillModeSelector.swift */; };
 		AB876BD7DDC67C76C138EBDC /* PitchAccentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8AB076B8A600D63B3107B9F /* PitchAccentView.swift */; };
 		ABA74ED79DF7BC71F7543DBF /* ActiveSessionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C153A64FF1D3081D81EEFDCC /* ActiveSessionView.swift */; };
-		524D3563E401A4FCE430B8DC /* LevelUpView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C5C9EC363C339C0B3D867D8 /* LevelUpView.swift */; };
 		ABB829D69579D496F77AC77F /* ReadingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 406C6BA699B52A4C383A75E1 /* ReadingsView.swift */; };
 		AF2A856D7DBDC342722B07BD /* StrokeOrderExerciseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 903AD257C1627C8BC35CD73B /* StrokeOrderExerciseView.swift */; };
 		B17A0F60ECC498D27BD06EF2 /* MonCrestTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AE864AF29ACDCF1CF6A9FEB /* MonCrestTests.swift */; };
 		B2142C70A1C6014266FB9F2E /* ShadowingExerciseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CD329CF724A6DBCD80A22CD /* ShadowingExerciseView.swift */; };
 		B2A19C98B279E06BB89BFFB4 /* DensityAware.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF5EE898AF9C8846B82F6918 /* DensityAware.swift */; };
 		B3118C50A4B7018CE6CF5AE0 /* DrillUtilities.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDB2946DC6619B99A4BBD591 /* DrillUtilities.swift */; };
-		B4CFB1F4FADDBB4F9BBFF8EB /* SwipeTutorialView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B8AE7025BA6A20EFAD7609A /* SwipeTutorialView.swift */; };
 		B4D53BD2C72F596C888D6FAB /* KanjiStudyViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6C995B4118F51F9AD485135 /* KanjiStudyViewModelTests.swift */; };
 		B645B881692E0AE7FE378DE4 /* AdaptiveSessionViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 769F5F51519266322B36DD05 /* AdaptiveSessionViewModelTests.swift */; };
 		BBA6E2D02D5B48ED55329B5B /* EquippedCosmeticsBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5ED0FD029F24B4FBBB570679 /* EquippedCosmeticsBridge.swift */; };
@@ -245,7 +242,6 @@
 		F2A0D73D1228BC5748D9C024 /* SRSCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2CD2275E34C699B7B4288B1 /* SRSCardView.swift */; };
 		F692C438F2EC4A4E6BF13432 /* MountainGlyph.swift in Sources */ = {isa = PBXBuildFile; fileRef = D08D4F4B23347E79AF13DD74 /* MountainGlyph.swift */; };
 		F83318606CDD399E5B109CEB /* VocabularyExamplesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77C23A25576DBE04B0A332B8 /* VocabularyExamplesView.swift */; };
-		F876026CEC113A0CEE14A1CD /* KintsugiHairline.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03D5EA041D7435198DDAE364 /* KintsugiHairline.swift */; };
 		FCCD64A5882BBE00824541F2 /* PagedLearningStack.swift in Sources */ = {isa = PBXBuildFile; fileRef = C74A6E53252537F2C1769743 /* PagedLearningStack.swift */; };
 		FDA86090738921E4E18E79CE /* SessionSummaryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8BD1F07D5A033139C8C8A83 /* SessionSummaryView.swift */; };
 		FDC87A32E50CF633C3BDC97D /* HoldToConfirmButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2CBFF6AF9FE7C9F48E34A51 /* HoldToConfirmButton.swift */; };
@@ -295,6 +291,8 @@
 		541B2E37036094AFF88DBC70 /* WelcomeStep.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B84B74E58F3C2C8C6690C15 /* WelcomeStep.swift */; };
 		301639F026913FCBA1072720 /* InkTracer.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD7FCE118B52A5AD33840A75 /* InkTracer.swift */; };
 		42CD3D70F4C68F4466CE4C5C /* BloomView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34C73C084323FBEBFC3FD1CE /* BloomView.swift */; };
+		1DF8ECD0F999A129FC1B98AC /* MeetCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F02DD6586FCA0E6FF552A72 /* MeetCardView.swift */; };
+		3F2A8EC49C95FE982DA81386 /* SkillSymbol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05F754B9DE95B18940D59442 /* SkillSymbol.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -363,10 +361,8 @@
 
 /* Begin PBXFileReference section */
 		00356E3A4031A07E0D26E81C /* CornerTicks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CornerTicks.swift; sourceTree = "<group>"; };
-		03D5EA041D7435198DDAE364 /* KintsugiHairline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KintsugiHairline.swift; sourceTree = "<group>"; };
 		06D4DC8FC49CC9C5B56F5438 /* IkeruWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = IkeruWidget.entitlements; sourceTree = "<group>"; };
 		084D2D52890467EFF5C93131 /* VocabularyDrillSummary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyDrillSummary.swift; sourceTree = "<group>"; };
-		130C19D8358A2B30F37B94C9 /* SessionProgressBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionProgressBar.swift; sourceTree = "<group>"; };
 		1409278FFA9E85D0BE780A25 /* VocabularyQuizView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyQuizView.swift; sourceTree = "<group>"; };
 		3FED04FBB741134C30491E5F /* QuizOutcomeLine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuizOutcomeLine.swift; sourceTree = "<group>"; };
 		156EFFF0B204464405BC709E /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
@@ -417,7 +413,6 @@
 		5628B43A53BA4F60FC2FAA4E /* VocabularyDictionaryViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyDictionaryViewModel.swift; sourceTree = "<group>"; };
 		566DAE0C74757C138694AE80 /* KanjiStudyViewStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KanjiStudyViewStateTests.swift; sourceTree = "<group>"; };
 		5835C532A5799C48001C02D1 /* HapticPitchDrillView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HapticPitchDrillView.swift; sourceTree = "<group>"; };
-		5B8AE7025BA6A20EFAD7609A /* SwipeTutorialView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SwipeTutorialView.swift; sourceTree = "<group>"; };
 		5E70B7A4174B6CFE8ED602D4 /* InlineKanjiView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InlineKanjiView.swift; sourceTree = "<group>"; };
 		5ED0FD029F24B4FBBB570679 /* EquippedCosmeticsBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EquippedCosmeticsBridge.swift; sourceTree = "<group>"; };
 		5FF30B9862993AD81B2EA938 /* ProfileViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileViewModel.swift; sourceTree = "<group>"; };
@@ -529,7 +524,6 @@
 		BFC50EBFAD8E44D18F442E7C /* ExerciseTransitionContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExerciseTransitionContainer.swift; sourceTree = "<group>"; };
 		BFEC7CF072B2F623A157D5BE /* SakuraMark.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SakuraMark.swift; sourceTree = "<group>"; };
 		C153A64FF1D3081D81EEFDCC /* ActiveSessionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActiveSessionView.swift; sourceTree = "<group>"; };
-		4C5C9EC363C339C0B3D867D8 /* LevelUpView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LevelUpView.swift; sourceTree = "<group>"; };
 		C35F712DF50CE51F1C7EBF58 /* OnboardingFlags.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = OnboardingFlags.swift; sourceTree = "<group>"; };
 		C365C4F5BEDC3A891466ECC7 /* ToastManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToastManager.swift; sourceTree = "<group>"; };
 		C36A9E890A5BA4545F916469 /* TatamiTokens.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TatamiTokens.swift; sourceTree = "<group>"; };
@@ -648,6 +642,8 @@
 		8B84B74E58F3C2C8C6690C15 /* WelcomeStep.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeStep.swift; sourceTree = "<group>"; };
 		CD7FCE118B52A5AD33840A75 /* InkTracer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InkTracer.swift; sourceTree = "<group>"; };
 		34C73C084323FBEBFC3FD1CE /* BloomView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BloomView.swift; sourceTree = "<group>"; };
+		5F02DD6586FCA0E6FF552A72 /* MeetCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeetCardView.swift; sourceTree = "<group>"; };
+		05F754B9DE95B18940D59442 /* SkillSymbol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkillSymbol.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -872,7 +868,6 @@
 				637777A7F600934D6B10299E /* FeatureTourOverlay.swift */,
 				BFEC7CF072B2F623A157D5BE /* SakuraMark.swift */,
 				C35F712DF50CE51F1C7EBF58 /* OnboardingFlags.swift */,
-				5B8AE7025BA6A20EFAD7609A /* SwipeTutorialView.swift */,
 			);
 			name = Tour;
 			path = Tour;
@@ -1246,8 +1241,8 @@
 		E60A1010D4BD8AEAB2DAE87A /* Session */ = {
 			isa = PBXGroup;
 			children = (
+				5F02DD6586FCA0E6FF552A72 /* MeetCardView.swift */,
 				C153A64FF1D3081D81EEFDCC /* ActiveSessionView.swift */,
-				4C5C9EC363C339C0B3D867D8 /* LevelUpView.swift */,
 				BFC50EBFAD8E44D18F442E7C /* ExerciseTransitionContainer.swift */,
 				F8BD1F07D5A033139C8C8A83 /* SessionSummaryView.swift */,
 			);
@@ -1267,6 +1262,7 @@
 		E919265431000718FFB5D4FB /* Theme */ = {
 			isa = PBXGroup;
 			children = (
+				05F754B9DE95B18940D59442 /* SkillSymbol.swift */,
 				DF141412A4CE1AAA9CA80398 /* ColorExtensions.swift */,
 				00356E3A4031A07E0D26E81C /* CornerTicks.swift */,
 				C4EB5EA8CFACFEDD72045EB3 /* FontExtensions.swift */,
@@ -1277,9 +1273,7 @@
 				6443713592CC74FD3AECD921 /* IkeruGlass.swift */,
 				6CE66823D49245E40B9FB5AE /* IkeruLogo.swift */,
 				2CA34FB1B1DB4560EB47114B /* IkeruTabBar.swift */,
-				03D5EA041D7435198DDAE364 /* KintsugiHairline.swift */,
 				D08D4F4B23347E79AF13DD74 /* MountainGlyph.swift */,
-				130C19D8358A2B30F37B94C9 /* SessionProgressBar.swift */,
 				C365C4F5BEDC3A891466ECC7 /* ToastManager.swift */,
 				CCAD9A4831D219D1C4FC0037 /* ToastView.swift */,
 				5149A5F03A554ACABB12389B /* Tatami */,
@@ -1722,6 +1716,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				3F2A8EC49C95FE982DA81386 /* SkillSymbol.swift in Sources */,
+				1DF8ECD0F999A129FC1B98AC /* MeetCardView.swift in Sources */,
 				42CD3D70F4C68F4466CE4C5C /* BloomView.swift in Sources */,
 				301639F026913FCBA1072720 /* InkTracer.swift in Sources */,
 				541B2E37036094AFF88DBC70 /* WelcomeStep.swift in Sources */,
@@ -1750,7 +1746,6 @@
 				78EBAB8487F09970D54B4F08 /* AISettingsView.swift in Sources */,
 				09A567494E1C0017CD0F2625 /* ActiveProfileResolver.swift in Sources */,
 				ABA74ED79DF7BC71F7543DBF /* ActiveSessionView.swift in Sources */,
-				524D3563E401A4FCE430B8DC /* LevelUpView.swift in Sources */,
 				2D7ACFA4B2B18DF787E54372 /* AppEnvironment.swift in Sources */,
 				5E87D0B5628D6277A1DAFA4E /* DisplayGlosses.swift in Sources */,
 				5A1C0D3E7B9F42A18C6D0E32 /* BundledContent.swift in Sources */,
@@ -1812,7 +1807,6 @@
 				4C300AF08D17073C30F03BA3 /* KanjiDisplayView.swift in Sources */,
 				90422BEF9BC8E04D637D5227 /* KanjiStudyView.swift in Sources */,
 				EFB4AC9FEB8312A7E21BAB67 /* KanjiStudyViewModel.swift in Sources */,
-				F876026CEC113A0CEE14A1CD /* KintsugiHairline.swift in Sources */,
 				4547C70DA66DB999B294CC16 /* LaunchAnimationView.swift in Sources */,
 				3FF25A148A3F29A4766B9536 /* ListeningExerciseView.swift in Sources */,
 				0D7F6C804EBBBB485D58A756 /* ListeningPassageView.swift in Sources */,
@@ -1824,7 +1818,6 @@
 				512B2CA7687C117531286A50 /* FeatureTourOverlay.swift in Sources */,
 				31606D2D25C651AA5E65D33C /* SakuraMark.swift in Sources */,
 				EEF51136B82F1AB2A23851C1 /* OnboardingFlags.swift in Sources */,
-				B4CFB1F4FADDBB4F9BBFF8EB /* SwipeTutorialView.swift in Sources */,
 				C98990815A7397FAEECC5E9F /* MasteryBadge.swift in Sources */,
 				8079EBD85DD413FB6BA17D40 /* MnemonicView.swift in Sources */,
 				F692C438F2EC4A4E6BF13432 /* MountainGlyph.swift in Sources */,
@@ -1845,7 +1838,6 @@
 				F2A0D73D1228BC5748D9C024 /* SRSCardView.swift in Sources */,
 				03266CA2AC2C8FE09FF324D2 /* SentenceConstructionView.swift in Sources */,
 				EFA3DDE7B5BBFA82A09873CB /* SentenceConstructionViewModel.swift in Sources */,
-				9B7FD90C901ED310BA49F1C6 /* SessionProgressBar.swift in Sources */,
 				FDA86090738921E4E18E79CE /* SessionSummaryView.swift in Sources */,
 				65CFDAA2B97AA214A4AEEFA8 /* SessionViewModel.swift in Sources */,
 				C7EE3A721EAE46B793D58906 /* SessionComposer.swift in Sources */,

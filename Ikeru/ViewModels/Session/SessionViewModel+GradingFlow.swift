@@ -122,6 +122,7 @@ extension SessionViewModel {
 
         // Track consecutive correct (display / Live Activity streak only).
         trackCorrectness(isCorrect: isRecallSuccess)
+        gradedCards.append(GradedCard(card: card, grade: grade))
 
         // Card-derived grade side-effects (first-review `newItemsLearned`
         // counting, leech detection). Extracted so the `.kanjiStudy` drill
@@ -392,6 +393,7 @@ extension SessionViewModel {
         // the XP/RPG update (parity with `gradeAndAdvance`) and before the
         // exercise pointer advances. Every other non-SRS kind is XP-only.
         if let card = gradeableCard {
+            gradedCards.append(GradedCard(card: card, grade: grade))
             await applyCardGradeSideEffects(preGradeCard: card, grade: grade)
         }
 

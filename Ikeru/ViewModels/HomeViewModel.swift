@@ -450,14 +450,14 @@ public final class HomeViewModel {
     /// review history. Once the learner confirms a set in the chooser,
     /// `hasChosenStudySet` flips and this returns false.
     private func refreshStudySetGate() async {
+        let kana = await cardRepository.allCards().filter(\.isKana)
         if StudySetStore.hasChosenStudySet {
-            needsStudySetChoice = false
-            return
+            // The choice is stored per device, the cards per profile: a second
+            // learner on this phone still has everything to choose.
+            needsStudySetChoice = kana.isEmpty
+        } else {
+            needsStudySetChoice = !kana.contains { $0.fsrsState.lastReview != nil || $0.fsrsState.reps > 0 }
         }
-        let hasStudiedKana = (await cardRepository.allCards()).contains {
-            $0.isKana && ($0.fsrsState.lastReview != nil || $0.fsrsState.reps > 0)
-        }
-        needsStudySetChoice = !hasStudiedKana
     }
 
     private func loadRPGState() async {

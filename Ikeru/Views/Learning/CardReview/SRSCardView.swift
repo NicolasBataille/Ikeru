@@ -1,7 +1,7 @@
-import SwiftUI
 import IkeruCore
+import SwiftUI
 
-// MARK: - Swipe Direction
+// MARK: - Swipe direction
 
 enum SwipeDirection: Sendable, Equatable {
     case left
@@ -18,804 +18,424 @@ enum SwipeDirection: Sendable, Equatable {
         }
     }
 
+    var label: LocalizedStringKey { grade.label }
+    var color: Color { grade.color }
+
+    static func from(offset: CGSize, threshold: CGFloat) -> SwipeDirection? {
+        let width = abs(offset.width), height = abs(offset.height)
+        guard max(width, height) >= threshold else { return nil }
+        if width > height { return offset.width < 0 ? .left : .right }
+        return offset.height < 0 ? .up : .down
+    }
+}
+
+extension Grade {
     var label: LocalizedStringKey {
         switch self {
-        case .left: "Again"
-        case .right: "Good"
-        case .up: "Easy"
-        case .down: "Hard"
+        case .again: "Again"
+        case .hard: "Hard"
+        case .good: "Good"
+        case .easy: "Easy"
         }
     }
 
     var color: Color {
         switch self {
-        case .left: Color.ikeruSecondaryAccent // vermillion
-        case .right: .ikeruWarning
-        case .up: Color.ikeruSuccess // jade
-        case .down: .ikeruWarning
+        case .again: .ikeruDanger
+        case .hard: .ikeruWarning
+        case .good: .ikeruPrimaryAccent
+        case .easy: .ikeruSuccess
+        }
+    }
+
+    /// What this answer does to the ink of the card, 0...1.
+    var inkAfter: Double {
+        switch self {
+        case .again: 0.10
+        case .hard: 0.86
+        case .good, .easy: 1
         }
     }
 }
 
-// MARK: - SRSCardView (deck)
+// MARK: - The card
 
-/// A 3-layer deck showing the current card plus up to two peeks stacked
-/// behind it. Promotions are smooth: when the front card flies off, the
-/// second layer rises into the current slot (matched via `matchedGeometryEffect`
-/// using each card's stable id), the third layer slides into the second, and
-/// a brand-new third layer fades in at the back.
+/// One thing to recall. The character is printed as firmly as it is
+/// remembered; the answer re-inks it, or lets it go.
+///
+/// Tap to turn, then grade with the buttons below or by sliding the sheet.
 struct SRSCardView: View {
-
     let card: CardDTO
-    /// Upcoming cards (first is slot-1 peek, second is slot-2, third is slot-3).
-    /// The deck dynamically renders as many peeks as the array provides — so
-    /// the visible stack depth naturally reflects how many reviews remain.
     let upcomingCards: [CardDTO]
     @Binding var isRevealed: Bool
+    /// A grade given with a button: the ink answers before the sheet leaves.
+    var verdict: Grade?
     let onSwipe: (SwipeDirection) -> Void
 
-    /// Détail enrichi du kanji affiché, chargé au dos de la carte (OBS2-026).
-    /// `nil` pour une carte kana, pour un kanji absent du contenu embarqué, ou
-    /// tant que la requête n'a pas répondu — le dos rend alors exactement ce
-    /// qu'il rendait avant, jamais un trou réservé.
-    @State private var kanjiDetail: Kanji?
-
-    /// Même dépôt statique que `ExerciseTransitionContainer.kanaContentRepository`
-    /// et pour la même raison : une base SQLite en lecture seule, ouverte une
-    /// fois, partagée par toutes les cartes de la séance.
-    private static let bundledContent: ContentRepository? = BundledContent.makeRepository()
-
-    @State private var dragOffset: CGSize = .zero
+    @State private var offset: CGSize = .zero
     @State private var isDragging = false
-    @State private var isFlyingOff = false
-    @State private var thresholdCrossed = false
+    @State private var flying: Flying?
+    @State private var audio = AudioService()
+    @AppStorage("ikeru.audio.autoplay") private var isAutoplayOn = true
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    // Ephemeral "flying" state: when the user commits a swipe, we freeze the
-    // outgoing card's visuals here and advance the deck data IMMEDIATELY.
-    // The flying card animates off-screen as an overlay on top of the deck,
-    // letting the peek promote upward in parallel (no sequential dead-time).
-    @State private var flyingCard: CardDTO?
-    @State private var flyingOffset: CGSize = .zero
-    @State private var flyingRotation: Angle = .zero
-    @State private var flyingRevealed: Bool = false
-    @State private var flyingDirection: SwipeDirection?
-
-    /// Drives the kana pronunciation button. Plays a bundled VOICEVOX clip when
-    /// one exists for the character, else falls back to on-device synthesis —
-    /// either way, zero setup. Only the interactive (current) card shows it.
-    @State private var audioService = AudioService()
-
-    /// Auto-plays pronunciation the moment a card flips to its answer face.
-    /// Opt-out flag: toggled by the "自動再生 / Audio autoplay" row in
-    /// Settings → Practice (`SettingsView.practiceSection`), which writes
-    /// this same key. Defaults to on — for a syllabary especially, seeing
-    /// the glyph without hearing it is only half the lesson.
-    @AppStorage("ikeru.audio.autoplay") private var isAudioAutoplayEnabled: Bool = true
-
-    @Namespace private var deckNamespace
-
-    /// Distance (in points) at which the grade indicator starts appearing.
-    private let indicatorAppearanceDistance: CGFloat = 20
-    /// Distance at which the grade is "committed" (haptic + visual snap).
-    private let commitThreshold: CGFloat = 110
-    /// Max rotation angle (degrees) at full drag extension.
-    private let maxRotation: Double = 12
-    /// Reference distance used to normalize rotation/tilt scaling.
-    private let rotationReference: CGFloat = 320
-
-    // Deck layer styling helpers — a single formula drives offset/scale/opacity
-    // per depth so the stack visually thickens with more remaining cards.
-    private func layerYOffset(forDepth depth: Int) -> CGFloat {
-        CGFloat(depth) * 18
+    /// A sheet already graded, on its way out. The deck underneath has moved
+    /// on, so there is no wait between two cards.
+    private struct Flying {
+        let card: CardDTO
+        let direction: SwipeDirection
+        var offset: CGSize
+        var turn: Double
     }
-    private func layerScale(forDepth depth: Int) -> CGFloat {
-        max(0.80, 1.0 - CGFloat(depth) * 0.06)
-    }
-    private func layerOpacity(forDepth depth: Int) -> Double {
-        max(0.30, 1.0 - Double(depth) * 0.22)
+
+    private static let commit: CGFloat = 110
+
+    init(
+        card: CardDTO, upcomingCards: [CardDTO], isRevealed: Binding<Bool>,
+        verdict: Grade? = nil, onSwipe: @escaping (SwipeDirection) -> Void
+    ) {
+        self.card = card
+        self.upcomingCards = upcomingCards
+        _isRevealed = isRevealed
+        self.verdict = verdict
+        self.onSwipe = onSwipe
     }
 
     var body: some View {
         ZStack {
-            // Peeks rendered back-to-front. Each layer's styling comes from
-            // `layerYOffset/Scale/Opacity(forDepth:)` so the stack naturally
-            // thickens with more remaining cards and collapses when few
-            // reviews remain.
-            ForEach(Array(upcomingCards.enumerated().reversed()), id: \.element.id) { index, peek in
-                let depth = index + 1
-                deckLayer(card: peek)
-                    .offset(y: layerYOffset(forDepth: depth))
-                    .scaleEffect(layerScale(forDepth: depth))
-                    .opacity(layerOpacity(forDepth: depth))
-                    .matchedGeometryEffect(id: peek.id, in: deckNamespace)
+            pile
+            // The stale card would show again for a frame between the swipe
+            // and the queue moving on.
+            if flying?.card.id != card.id { front }
+            if let flying {
+                CardSheet(card: flying.card, isRevealed: true, verdict: flying.direction.grade)
+                    .overlay(outline(flying.direction, 1))
+                    .rotationEffect(.degrees(flying.turn), anchor: .bottom)
+                    .offset(flying.offset)
                     .allowsHitTesting(false)
-                    .zIndex(Double(upcomingCards.count - index))
-                    .transition(.opacity.combined(with: .scale(scale: 0.92)))
-            }
-
-            // Current card (interactive front) ---------------------------------
-            // Hide the current slot while the very same card is still flying
-            // off. Otherwise there's a brief window (between our sync state
-            // reset and the async viewModel advance) where the stale card
-            // data re-renders at the centre, making it look like the swiped
-            // card "pops back" onto the stack.
-            //
-            // `.id(card.id)` forces a fresh view instance when the card
-            // changes so SwiftUI doesn't interpolate visual properties
-            // (border tint, shadow colour) from the outgoing card onto the
-            // incoming one. The matchedGeometryEffect still runs because it
-            // matches by namespace+id, not by view identity.
-            if flyingCard?.id != card.id {
-                currentCard
-                    .overlay(dragBorderOverlay)
-                    .overlay(alignment: .top) { gradeIndicator }
-                    .shadow(color: swipeGlowColor, radius: swipeGlowRadius, y: 0)
-                    .matchedGeometryEffect(id: card.id, in: deckNamespace)
-                    .id(card.id)
-                    .offset(dragOffset)
-                    .rotationEffect(cardRotation, anchor: .bottom)
-                    .rotation3DEffect(
-                        cardTiltY,
-                        axis: (x: 0, y: 1, z: 0),
-                        anchor: .center,
-                        anchorZ: 0,
-                        perspective: 0.4
-                    )
-                    .contentShape(Rectangle())
-                    .onTapGesture {
-                        guard !isFlyingOff, flyingCard == nil else { return }
-                        withAnimation(.spring(response: 0.42, dampingFraction: 0.8)) {
-                            isRevealed.toggle()
-                        }
-                    }
-                    .highPriorityGesture(dragGesture, including: isRevealed ? .all : .subviews)
-                    .sensoryFeedback(.impact(weight: .medium), trigger: thresholdCrossed)
-                    .zIndex(1000)
-                    // The one stable handle a UI test has on a live session.
-                    // Only the interactive front carries it — the peek layers
-                    // above are `.allowsHitTesting(false)` decoration, and the
-                    // flying-card overlay below is ephemeral, so neither is
-                    // something a test should ever be able to address.
-                    //
-                    // `.contain` is load-bearing, and its absence is what GAP-18
-                    // actually was. Without it SwiftUI has no element to hang the
-                    // identifier on, so it pushes the identifier DOWN onto every
-                    // leaf `Text` in the card: the tree ended up with two
-                    // `StaticText`s both identified `session.card` (the character
-                    // and the "Kanji" caption) and nothing in `otherElements`.
-                    // The page object queried `otherElements` and found nothing —
-                    // while the card was plainly on screen. Same defect as
-                    // `home.caughtUpProposal` on Home, same one-line shape.
-                    //
-                    // `.contain` rather than `.combine`: combining would flatten
-                    // the card into a single label and lose the reveal/answer
-                    // structure VoiceOver needs.
-                    .accessibilityElement(children: .contain)
-                    .accessibilityIdentifier("session.card")
-            }
-
-            // Flying card overlay (ephemeral) ----------------------------------
-            // Rendered ON TOP of the deck while the old card animates off-screen.
-            // The deck data has already advanced, so the new current card is
-            // rising into place behind this overlay.
-            if let flying = flyingCard {
-                flyingCardView(for: flying)
-                    .zIndex(2000)
+                    .accessibilityHidden(true)
+                    .zIndex(3)
             }
         }
+        .animation(reduceMotion ? nil : .spring(response: 0.42, dampingFraction: 0.84), value: card.id)
         .onChange(of: card.id) { _, _ in
-            dragOffset = .zero
-            isFlyingOff = false
-            thresholdCrossed = false
+            offset = .zero
+            isDragging = false
         }
-        // Trigger on the false→true transition only — never in `body`, and
-        // never on every re-render (SwiftUI re-evaluates `body` far more
-        // often than the answer face actually flips). Gated on `card.isKana`
-        // to match the manual listen button (kanaListenButton): a `.grammar`
-        // front is a multi-word pattern and a `.listening` front is already
-        // an audio prompt, so autoplaying either would talk over the card.
-        .onChange(of: isRevealed) { wasRevealed, nowRevealed in
-            guard nowRevealed, !wasRevealed, isAudioAutoplayEnabled, card.isKana else { return }
+        .onChange(of: isRevealed) { was, now in
+            // Only kana: a pattern or a listening prompt would be talked over.
+            guard now, !was, isAutoplayOn, card.isKana else { return }
             let text = card.front
-            Task { await audioService.playTTS(text: text) }
+            Task { await audio.playTTS(text: text) }
         }
     }
 
-    // MARK: - Flying Card Overlay
+    private var front: some View {
+        CardSheet(card: card, isRevealed: isRevealed, verdict: verdict)
+            .overlay { if isDragging, let direction { outline(direction, progress) } }
+            .overlay(alignment: .top) { if isDragging, let direction { stamp(direction) } }
+            .rotationEffect(.degrees(max(-1, min(1, Double(offset.width) / 320)) * 9), anchor: .bottom)
+            .offset(offset)
+            .contentShape(Rectangle())
+            .onTapGesture {
+                guard flying == nil, verdict == nil else { return }
+                withAnimation(reduceMotion ? nil : .spring(response: 0.42, dampingFraction: 0.86)) {
+                    isRevealed.toggle()
+                }
+            }
+            .highPriorityGesture(drag, including: isRevealed && verdict == nil ? .all : .subviews)
+            .sensoryFeedback(.impact(weight: .medium), trigger: progress >= 1)
+            .id(card.id)
+            .transition(.asymmetric(
+                insertion: .scale(scale: 0.96).combined(with: .offset(y: 10)).combined(with: .opacity),
+                removal: .opacity
+            ))
+            .zIndex(2)
+            // `.contain`: without it the identifier slides down onto every
+            // text of the card and the UI tests find no card at all.
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("session.card")
+            .accessibilityAction(named: Text("Session.Reveal")) { isRevealed = true }
+    }
 
-    @ViewBuilder
-    private func flyingCardView(for card: CardDTO) -> some View {
-        cardContent(for: card, revealed: flyingRevealed)
-            .tatamiRoom(.glass, padding: EdgeInsets(top: 28, leading: 28, bottom: 28, trailing: 28))
-            .overlay(flyingBorderOverlay)
-            .offset(flyingOffset)
-            .rotationEffect(flyingRotation, anchor: .bottom)
+    /// The sheets still to come, as edges: enough to feel the pile go down.
+    private var pile: some View {
+        ForEach(Array(1...2).reversed(), id: \.self) { depth in
+            if upcomingCards.count >= depth {
+                Color.clear
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .sheetSurface(radius: 22)
+                    .scaleEffect(1 - CGFloat(depth) * 0.045, anchor: .bottom)
+                    .offset(y: CGFloat(depth) * 9)
+                    .transition(.opacity)
+                    .accessibilityHidden(true)
+            }
+        }
+    }
+
+    // MARK: Sliding
+
+    private var direction: SwipeDirection? { .from(offset: offset, threshold: 22) }
+
+    private var progress: Double {
+        let far = max(abs(offset.width), abs(offset.height))
+        return min(1, max(0, Double((far - 22) / (Self.commit - 22))))
+    }
+
+    private func outline(_ direction: SwipeDirection, _ amount: Double) -> some View {
+        RoundedRectangle(cornerRadius: 22, style: .continuous)
+            .strokeBorder(direction.color.opacity(0.4 + 0.6 * amount), lineWidth: 1.5 + 1.5 * amount)
             .allowsHitTesting(false)
     }
 
-    @ViewBuilder
-    private var flyingBorderOverlay: some View {
-        if let direction = flyingDirection {
-            RoundedRectangle(cornerRadius: IkeruTheme.Radius.md, style: .continuous)
-                .strokeBorder(direction.color.opacity(0.85), lineWidth: 3)
-        }
-    }
-
-    // MARK: - Card Layers
-
-    private var currentCard: some View {
-        cardContent(for: card, revealed: isRevealed, interactive: true)
-            .tatamiRoom(.glass, padding: EdgeInsets(top: 28, leading: 28, bottom: 28, trailing: 28))
-            // While dragging the glass card, the cards behind in the deck
-            // bleed through and read as a distracting visual halo. An
-            // opaque underlay only during drag eliminates the see-through
-            // without dimming the calm idle look.
-            .background(
-                Rectangle()
-                    .fill(Color.ikeruBackground.opacity(isDragging ? 0.85 : 0))
-                    .animation(.easeInOut(duration: 0.18), value: isDragging)
-            )
-    }
-
-    /// A peek layer. Always shows the front of the card (never the answer)
-    /// and uses the slightly softer `.standard` Tatami room surface.
-    private func deckLayer(card: CardDTO) -> some View {
-        cardContent(for: card, revealed: false)
-            .tatamiRoom(.standard, padding: EdgeInsets(top: 28, leading: 28, bottom: 28, trailing: 28))
-    }
-
-    // MARK: - Card Content
-    //
-    // The card is now framed like a traditional scroll mount (掛軸): faint
-    // corner ticks in each corner, a discreet category micro-label at the
-    // top, glyph centered, and a row of hint chips at the bottom. The answer
-    // state layers a kintsugi gold hairline between the kana and romaji —
-    // the literal "repair seam" between what you saw and what you know.
-
-    private func cardContent(for card: CardDTO, revealed: Bool, interactive: Bool = false) -> some View {
-        ZStack {
-            if revealed {
-                cardBackContent(for: card)
-                    .transition(.opacity.combined(with: .scale(scale: 0.92)))
-            } else {
-                cardFrontContent(for: card)
-                    .transition(.opacity.combined(with: .scale(scale: 0.92)))
-            }
-
-            // Bilingual deck label pinned to the top of the card. Replaces the
-            // earlier tracked-uppercase category chip — the Tatami direction
-            // uses serif Japanese + uppercase Latin chrome for category copy.
-            VStack {
-                let pair = bilingualLabelPair(for: card)
-                BilingualLabel(japanese: pair.japanese, chrome: pair.chrome)
-                    .padding(.top, 6)
-                Spacer()
-            }
+    private func stamp(_ direction: SwipeDirection) -> some View {
+        Text(direction.label)
+            .font(.ikeruHeading3)
+            .foregroundStyle(Color.ikeruSurface)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            .background(direction.color, in: Capsule())
+            .opacity(0.35 + 0.65 * progress)
+            .offset(y: -16)
             .allowsHitTesting(false)
-
-            // Kana pronunciation — the one real, wired control that replaces the
-            // old dead hint-chip row. Shown only for kana on the interactive
-            // (current) card, pinned to the bottom. The card front carries no
-            // drag gesture (reveal-before-swipe), so the button never fights a
-            // swipe. Plays a bundled VOICEVOX clip, falling back to synthesis.
-            if interactive && card.isKana {
-                VStack {
-                    Spacer()
-                    kanaListenButton(card)
-                        .padding(.bottom, 8)
-                }
-            }
-        }
-        .frame(maxWidth: .infinity)
-        .frame(minHeight: 360)
     }
 
-    /// Returns the `(japanese, chrome)` pair used by `BilingualLabel` at the
-    /// top of every card. The chrome value is a `LocalizedStringKey` so it
-    /// flows through `Localizable.xcstrings` and switches with the active
-    /// app language.
-    ///
-    /// Beginner kana cards are seeded with type `.kanji` upstream, so a
-    /// pure switch on `CardType` would mislabel hiragana/katakana as 漢字.
-    /// Detection by scalar range stays authoritative for `.kanji` cards.
-    private func bilingualLabelPair(for card: CardDTO) -> (japanese: String, chrome: LocalizedStringKey) {
-        switch card.type {
-        case .kanji:
-            return kanjiOrKanaLabelPair(front: card.front)
-        case .vocabulary:
-            // Kana cards are stored as single-character `.vocabulary` entries;
-            // detect them by scalar range so they read 平仮名 / 片仮名 rather
-            // than 語彙. Real (multi-character) vocabulary still reads 語彙.
-            if card.isKana { return kanjiOrKanaLabelPair(front: card.front) }
-            return ("\u{8A9E}\u{5F59}", "Vocabulary")          // 語彙
-        case .grammar:
-            return ("\u{6587}\u{6CD5}", "Grammar")             // 文法
-        case .listening:
-            return ("\u{8074}\u{89E3}", "Listening")           // 聴解
-        }
-    }
-
-    private func kanjiOrKanaLabelPair(front: String) -> (japanese: String, chrome: LocalizedStringKey) {
-        guard let scalar = front.unicodeScalars.first else {
-            return ("\u{6F22}\u{5B57}", "Kanji")               // 漢字
-        }
-        let v = scalar.value
-        // Hiragana block: U+3040..U+309F
-        if (0x3040...0x309F).contains(v) {
-            return ("\u{5E73}\u{4EEE}\u{540D}", "Hiragana")    // 平仮名
-        }
-        // Katakana block: U+30A0..U+30FF (and the phonetic extensions
-        // U+31F0..U+31FF for completeness)
-        if (0x30A0...0x30FF).contains(v) || (0x31F0...0x31FF).contains(v) {
-            return ("\u{7247}\u{4EEE}\u{540D}", "Katakana")    // 片仮名
-        }
-        // Default: treat as kanji (CJK Unified Ideographs and extensions).
-        return ("\u{6F22}\u{5B57}", "Kanji")                   // 漢字
-    }
-
-    @ViewBuilder
-    private func cardFrontContent(for card: CardDTO) -> some View {
-        switch card.type {
-        case .kanji:
-            // Tatami: large light serif with a warm gold shadow. The kana is
-            // the room's centrepiece — let it breathe.
-            Text(card.front)
-                .font(.system(size: 200, weight: .light, design: .serif))
-                .foregroundStyle(Color.ikeruTextPrimary)
-                .shadow(color: Color.ikeruPrimaryAccent.opacity(0.25), radius: 32, y: 4)
-                .minimumScaleFactor(0.4)
-                .lineLimit(1)
-
-        case .vocabulary:
-            Text(card.front)
-                .font(.system(size: 96, weight: .light, design: .serif))
-                .foregroundStyle(Color.ikeruTextPrimary)
-                .shadow(color: Color.ikeruPrimaryAccent.opacity(0.22), radius: 28, y: 4)
-                .multilineTextAlignment(.center)
-                .minimumScaleFactor(0.4)
-                .lineLimit(2)
-
-        case .grammar:
-            Text(card.front)
-                .font(.system(size: 36, weight: .regular, design: .serif))
-                .foregroundStyle(Color.ikeruTextPrimary)
-                .multilineTextAlignment(.center)
-
-        case .listening:
-            VStack(spacing: IkeruTheme.Spacing.sm) {
-                Image(systemName: "speaker.wave.2.fill")
-                    .font(.system(size: 40))
-                    .foregroundStyle(Color.ikeruPrimaryAccent)
-                Text(card.front)
-                    .font(.system(size: 22, weight: .regular, design: .serif))
-                    .foregroundStyle(.ikeruTextSecondary)
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func cardBackContent(for card: CardDTO) -> some View {
-        VStack(spacing: IkeruTheme.Spacing.md) {
-            Text(card.front)
-                .font(.system(size: 120, weight: .light, design: .serif))
-                .foregroundStyle(Color.ikeruTextSecondary)
-                .minimumScaleFactor(0.5)
-                .lineLimit(1)
-
-            // Kintsugi repair seam — the gold hairline between what you saw
-            // and what you now know. Fades at the edges so it reads as a
-            // quiet thread, not a rule.
-            KintsugiHairline()
-                .frame(maxWidth: 140)
-
-            Text(card.back)
-                .font(.system(size: 52, weight: .semibold, design: .rounded))
-                .foregroundStyle(Color.ikeruPrimaryAccent)
-                .multilineTextAlignment(.center)
-                .minimumScaleFactor(0.5)
-                .padding(.horizontal, IkeruTheme.Spacing.md)
-
-            // Le SENS et les AUTRES lectures (OBS2-026). Une carte kanji ne
-            // montrait que `card.back`, c'est-à-dire UNE lecture — 日 → « ひ »
-            // seul. L'apprenant mémorisait une correspondance incomplète et
-            // trompeuse, là où la carte kana lui donne glyphe + romaji + tracé
-            // + audio. Ce qu'on ajoute ne change pas ce qui est NOTÉ : la
-            // question reste la même, la réponse est simplement complète.
-            if let kanjiDetail {
-                kanjiEnrichment(kanjiDetail, answeredWith: card.back)
-            }
-        }
-        // Clé sur l'identifiant de carte : le deck réutilise cette vue d'une
-        // carte à l'autre, un `.task` nu ne se rejouerait jamais.
-        .task(id: card.id) {
-            kanjiDetail = nil
-            guard card.type == .kanji, let repo = Self.bundledContent else { return }
-            kanjiDetail = await repo.kanji(for: card.front)
-        }
-    }
-
-    /// Sens, puis lectures on'yomi et kun'yomi — en omettant celle qui vient
-    /// déjà d'être donnée comme réponse, pour ne pas la répéter à l'identique.
-    @ViewBuilder
-    private func kanjiEnrichment(_ kanji: Kanji, answeredWith answer: String) -> some View {
-        let meaning = kanji.meanings.prefix(3).joined(separator: ", ")
-        let on = kanji.onReadings.filter { $0 != answer }.prefix(3)
-        let kun = kanji.kunReadings.filter { $0 != answer }.prefix(3)
-
-        VStack(spacing: 6) {
-            if !meaning.isEmpty {
-                Text(meaning)
-                    .font(.ikeruBody)
-                    .foregroundStyle(Color.ikeruTextPrimary)
-                    .multilineTextAlignment(.center)
-                    .lineLimit(2)
-            }
-            if !on.isEmpty || !kun.isEmpty {
-                HStack(spacing: IkeruTheme.Spacing.md) {
-                    if !on.isEmpty {
-                        readingCluster(label: "\u{97F3}", readings: Array(on))
-                    }
-                    if !kun.isEmpty {
-                        readingCluster(label: "\u{8A13}", readings: Array(kun))
-                    }
-                }
-            }
-        }
-        .padding(.horizontal, IkeruTheme.Spacing.md)
-        .padding(.top, 2)
-    }
-
-    /// Un groupe de lectures, precede de son etiquette japonaise (音 / 訓) —
-    /// pas d'une glose a traduire : ces deux caracteres SONT le vocabulaire
-    /// que la carte enseigne.
-    private func readingCluster(label: LocalizedStringKey, readings: [String]) -> some View {
-        HStack(spacing: 5) {
-            Text(label)
-                .font(.system(size: 11, weight: .semibold, design: .serif))
-                .foregroundStyle(Color.ikeruTextTertiary)
-            Text(readings.joined(separator: "\u{30FB}"))
-                .font(.ikeruCaption)
-                .foregroundStyle(Color.ikeruTextSecondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-        }
-    }
-
-    // MARK: - Kana Pronunciation Button
-
-    /// A small speaker control that plays the kana's pronunciation. Lives in the
-    /// card's bottom region; tapping it neither reveals nor swipes (Button
-    /// consumes the tap, and the front has no drag gesture).
-    private func kanaListenButton(_ card: CardDTO) -> some View {
-        Button {
-            Task { await audioService.playTTS(text: card.front) }
-        } label: {
-            Image(systemName: "speaker.wave.2.fill")
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(Color.ikeruPrimaryAccent)
-                .frame(width: 42, height: 42)
-                .background(Color.ikeruPrimaryAccent.opacity(0.08))
-                .overlay(Circle().strokeBorder(TatamiTokens.goldDim.opacity(0.5), lineWidth: 1))
-                .clipShape(Circle())
-        }
-        .buttonStyle(.plain)
-        .contentShape(Circle())
-        .accessibilityLabel(Text("Listen"))
-    }
-
-    // MARK: - Dominant Direction (progressive)
-
-    private var currentDirection: SwipeDirection? {
-        let absWidth = abs(dragOffset.width)
-        let absHeight = abs(dragOffset.height)
-        let maxDimension = max(absWidth, absHeight)
-        guard maxDimension > indicatorAppearanceDistance else { return nil }
-
-        if absWidth > absHeight {
-            return dragOffset.width < 0 ? .left : .right
-        } else {
-            return dragOffset.height < 0 ? .up : .down
-        }
-    }
-
-    private var commitProgress: CGFloat {
-        let absWidth = abs(dragOffset.width)
-        let absHeight = abs(dragOffset.height)
-        let maxDimension = max(absWidth, absHeight)
-        let appearance = indicatorAppearanceDistance
-        guard maxDimension > appearance else { return 0 }
-        let commit = commitThreshold
-        let value = (maxDimension - appearance) / (commit - appearance)
-        return min(1, max(0, value))
-    }
-
-    // MARK: - Transforms
-
-    private var cardRotation: Angle {
-        let normalizedOffset = dragOffset.width / rotationReference
-        let clamped = max(-1, min(1, Double(normalizedOffset)))
-        return .degrees(clamped * maxRotation)
-    }
-
-    private var cardTiltY: Angle {
-        let normalized = dragOffset.width / (rotationReference * 2)
-        let clamped = max(-1, min(1, Double(normalized)))
-        return .degrees(clamped * 4)
-    }
-
-    // MARK: - Overlays
-
-    /// Colored border that grows thicker as the user approaches the commit
-    /// threshold. Gated on `isDragging && flyingCard == nil` so it can only
-    /// ever appear during an active drag on the live front card — never on
-    /// the promoted card or the ghost overlay.
-    @ViewBuilder
-    private var dragBorderOverlay: some View {
-        if let direction = currentDirection, isDragging, flyingCard == nil {
-            RoundedRectangle(cornerRadius: IkeruTheme.Radius.md, style: .continuous)
-                .strokeBorder(direction.color.opacity(0.5 + 0.45 * commitProgress),
-                              lineWidth: 1.5 + 2.5 * commitProgress)
-                .allowsHitTesting(false)
-        }
-    }
-
-    /// Soft outer glow that tints the card's shadow with the swipe color.
-    /// Also gated on active drag with no flying ghost.
-    private var swipeGlowColor: Color {
-        guard isDragging, flyingCard == nil, let direction = currentDirection else {
-            return Color.black.opacity(0.45)
-        }
-        return direction.color.opacity(0.35 + 0.35 * commitProgress)
-    }
-
-    private var swipeGlowRadius: CGFloat {
-        let base: CGFloat = 18
-        guard isDragging, flyingCard == nil, currentDirection != nil else { return base }
-        return base + 16 * commitProgress
-    }
-
-    @ViewBuilder
-    private var gradeIndicator: some View {
-        if let direction = currentDirection, isDragging {
-            Text(direction.label)
-                .font(.ikeruHeading2)
-                .foregroundStyle(direction.color)
-                .padding(.horizontal, IkeruTheme.Spacing.md)
-                .padding(.vertical, IkeruTheme.Spacing.sm)
-                .background {
-                    Capsule()
-                        .fill(direction.color.opacity(0.15 + 0.15 * commitProgress))
-                        .overlay {
-                            Capsule()
-                                .strokeBorder(direction.color.opacity(0.6 * commitProgress),
-                                              lineWidth: 1)
-                        }
-                }
-                .scaleEffect(0.85 + 0.15 * commitProgress)
-                .opacity(0.6 + 0.4 * commitProgress)
-                .padding(.top, -IkeruTheme.Spacing.md)
-                .transition(.scale(scale: 0.8).combined(with: .opacity))
-                .animation(.spring(response: 0.25, dampingFraction: 0.75), value: direction.label)
-                .animation(.spring(response: 0.2, dampingFraction: 0.8), value: commitProgress)
-        }
-    }
-
-    // MARK: - Drag Gesture
-
-    private var dragGesture: some Gesture {
-        DragGesture(minimumDistance: 4)
+    private var drag: some Gesture {
+        DragGesture(minimumDistance: 8)
             .onChanged { value in
-                guard !isFlyingOff, isRevealed else { return }
-
-                let raw = value.translation
-                let rubberBanded = rubberBand(raw)
-                dragOffset = rubberBanded
-                if !isDragging { isDragging = true }
-
-                let crossed = dominantDistance(of: raw) >= commitThreshold
-                if crossed && !thresholdCrossed {
-                    thresholdCrossed = true
-                } else if !crossed && thresholdCrossed {
-                    thresholdCrossed = false
-                }
+                guard flying == nil else { return }
+                isDragging = true
+                offset = CGSize(width: stretch(value.translation.width), height: stretch(value.translation.height))
             }
             .onEnded { value in
                 isDragging = false
-                guard !isFlyingOff, isRevealed else {
-                    snapBack()
+                let far = max(abs(value.translation.width), abs(value.translation.height))
+                guard flying == nil, far >= Self.commit, let direction else {
+                    withAnimation(.spring(response: 0.35, dampingFraction: 0.7)) { offset = .zero }
                     return
                 }
-
-                let committed = dominantDistance(of: value.translation) >= commitThreshold
-                guard committed, let direction = currentDirection else {
-                    snapBack()
-                    thresholdCrossed = false
-                    return
-                }
-
-                flyOff(direction: direction, predictedEndLocation: value.predictedEndTranslation)
+                fly(direction, towards: value.predictedEndTranslation)
             }
     }
 
-    // MARK: - Gesture Helpers
-
-    private func dominantDistance(of translation: CGSize) -> CGFloat {
-        max(abs(translation.width), abs(translation.height))
+    /// Past the point of no return the sheet resists.
+    private func stretch(_ value: CGFloat) -> CGFloat {
+        let far = abs(value)
+        guard far > Self.commit else { return value }
+        let held = Self.commit + (far - Self.commit) * 0.45
+        return value < 0 ? -held : held
     }
 
-    private func rubberBand(_ translation: CGSize) -> CGSize {
-        func band(_ value: CGFloat) -> CGFloat {
-            let absValue = abs(value)
-            guard absValue > commitThreshold else { return value }
-            let excess = absValue - commitThreshold
-            let dampened = commitThreshold + excess * 0.45
-            return value < 0 ? -dampened : dampened
+    private func fly(_ direction: SwipeDirection, towards end: CGSize) {
+        guard !reduceMotion else {
+            offset = .zero
+            onSwipe(direction)
+            isRevealed = false
+            return
         }
-        return CGSize(width: band(translation.width), height: band(translation.height))
-    }
-
-    private func snapBack() {
-        withAnimation(.spring(response: 0.35, dampingFraction: 0.68)) {
-            dragOffset = .zero
+        let away: CGFloat = 700
+        let target = switch direction {
+        case .left: CGSize(width: min(-away, end.width), height: end.height)
+        case .right: CGSize(width: max(away, end.width), height: end.height)
+        case .up: CGSize(width: end.width, height: min(-away, end.height))
+        case .down: CGSize(width: end.width, height: max(away, end.height))
         }
-        thresholdCrossed = false
-    }
-
-    /// Commits a swipe: snapshots the outgoing card into a flying overlay,
-    /// advances the deck data immediately, and animates the overlay off-screen
-    /// in parallel with the peek-to-current promotion (matchedGeometryEffect).
-    private func flyOff(direction: SwipeDirection, predictedEndLocation: CGSize) {
-        let minTravel: CGFloat = 700
-        let target: CGSize = {
-            switch direction {
-            case .left:
-                let x = min(-minTravel, predictedEndLocation.width)
-                return CGSize(width: x, height: predictedEndLocation.height)
-            case .right:
-                let x = max(minTravel, predictedEndLocation.width)
-                return CGSize(width: x, height: predictedEndLocation.height)
-            case .up:
-                let y = min(-minTravel, predictedEndLocation.height)
-                return CGSize(width: predictedEndLocation.width, height: y)
-            case .down:
-                let y = max(minTravel, predictedEndLocation.height)
-                return CGSize(width: predictedEndLocation.width, height: y)
-            }
-        }()
-
-        // Capture the outgoing card's visual state BEFORE resetting dragOffset.
-        let capturedOffset = dragOffset
-        let capturedRotation = cardRotation
-
-        // Apply the ghost's starting state AND reset the interactive drag
-        // state in a single animation-disabled transaction. Wrapping both in
-        // the same Transaction guarantees SwiftUI commits these values
-        // instantly for the current render — otherwise the withAnimation
-        // below would animate `flyingOffset` from its previous value (.zero)
-        // instead of from `capturedOffset`, causing the ghost to briefly
-        // appear at the centre before flying off.
-        var instant = Transaction()
-        instant.disablesAnimations = true
-        withTransaction(instant) {
-            flyingCard = card
-            flyingRevealed = isRevealed
-            flyingDirection = direction
-            flyingOffset = capturedOffset
-            flyingRotation = capturedRotation
-
-            dragOffset = .zero
-            isFlyingOff = true
-            thresholdCrossed = false
-            // Hide the answer BEFORE the new current card renders — otherwise
-            // the promoted peek briefly inherits isRevealed=true and flashes
-            // its answer for one frame.
+        let turn = max(-1, min(1, Double(offset.width) / 320)) * 9
+        // One transaction without animation: the leaving sheet starts where
+        // the finger left it, and the next card never inherits its answer.
+        var still = Transaction()
+        still.disablesAnimations = true
+        withTransaction(still) {
+            flying = Flying(card: card, direction: direction, offset: offset, turn: turn)
+            offset = .zero
             isRevealed = false
         }
-
-        // Advance data IMMEDIATELY — peek promotion starts now (this change
-        // IS animated by the parent's spring since it changes currentCard.id).
         onSwipe(direction)
-
-        // Defer the fly-off animation to the NEXT run-loop tick so SwiftUI
-        // has already committed `flyingOffset = capturedOffset` above. Without
-        // this deferral, both assignments land in the same render pass and
-        // SwiftUI animates from the prior `.zero` — making the ghost appear
-        // to pop at the centre before flying off.
-        let flyOffDuration: TimeInterval = 0.34
-        let spinBias: Double = direction == .left ? -18 : (direction == .right ? 18 : 0)
-        DispatchQueue.main.async {
-            withAnimation(.timingCurve(0.25, 0.0, 0.25, 1.0, duration: flyOffDuration)) {
-                self.flyingOffset = target
-                self.flyingRotation = capturedRotation + .degrees(spinBias)
-            }
-        }
-
-        // Clear the overlay once it's safely off-screen and unlock interaction.
         Task { @MainActor in
-            try? await Task.sleep(for: .seconds(flyOffDuration + 0.05))
-            flyingCard = nil
-            flyingDirection = nil
-            isFlyingOff = false
-        }
-    }
-}
-
-// MARK: - Swipe Direction Helpers
-
-extension SwipeDirection {
-    static func from(offset: CGSize, threshold: CGFloat) -> SwipeDirection? {
-        let absWidth = abs(offset.width)
-        let absHeight = abs(offset.height)
-        let maxDimension = max(absWidth, absHeight)
-
-        guard maxDimension >= threshold else { return nil }
-
-        if absWidth > absHeight {
-            return offset.width < 0 ? .left : .right
-        } else {
-            return offset.height < 0 ? .up : .down
-        }
-    }
-}
-
-// MARK: - Preview
-
-#Preview("SRSCardView") {
-    let card = CardDTO(
-        id: UUID(),
-        front: "\u{6F22}",
-        back: "kanji",
-        type: .kanji,
-        fsrsState: FSRSState(),
-        easeFactor: 2.5,
-        interval: 0,
-        dueDate: Date(),
-        lapseCount: 0,
-        leechFlag: false
-    )
-    let nextCard = CardDTO(
-        id: UUID(),
-        front: "\u{5B66}",
-        back: "study",
-        type: .kanji,
-        fsrsState: FSRSState(),
-        easeFactor: 2.5,
-        interval: 0,
-        dueDate: Date(),
-        lapseCount: 0,
-        leechFlag: false
-    )
-    let after = CardDTO(
-        id: UUID(),
-        front: "\u{751F}",
-        back: "life",
-        type: .kanji,
-        fsrsState: FSRSState(),
-        easeFactor: 2.5,
-        interval: 0,
-        dueDate: Date(),
-        lapseCount: 0,
-        leechFlag: false
-    )
-
-    struct PreviewWrapper: View {
-        @State var revealed = true
-        let card: CardDTO
-        let upcoming: [CardDTO]
-        var body: some View {
-            ZStack {
-                Color.ikeruBackground.ignoresSafeArea()
-                SRSCardView(
-                    card: card,
-                    upcomingCards: upcoming,
-                    isRevealed: $revealed
-                ) { direction in
-                    print("Swiped: \(direction)")
-                }
-                .padding(IkeruTheme.Spacing.lg)
+            await Task.yield()
+            withAnimation(.timingCurve(0.25, 0, 0.25, 1, duration: 0.34)) {
+                flying?.offset = target
+                flying?.turn = turn + (direction == .left ? -18 : direction == .right ? 18 : 0)
             }
-            .preferredColorScheme(.dark)
+            try? await Task.sleep(for: .milliseconds(390))
+            flying = nil
         }
     }
-    return PreviewWrapper(card: card, upcoming: [nextCard, after])
+}
+
+// MARK: - The sheet
+
+/// The printed side of a card, question then answer.
+private struct CardSheet: View {
+    let card: CardDTO
+    let isRevealed: Bool
+    let verdict: Grade?
+
+    /// Other readings and the meaning of a kanji, once found in the bundle.
+    @State private var kanji: Kanji?
+    @State private var reading = ""
+    @Environment(\.locale) private var locale
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private static let content: ContentRepository? = BundledContent.makeRepository()
+
+    private var language: ContentLanguage { ContentLanguage(locale: locale) }
+    private var isKanji: Bool { card.type == .kanji && !card.isKana }
+
+    /// Never less than what can be read at a glance: this is a test of memory,
+    /// not of eyesight.
+    private var strength: Double {
+        if let verdict { return verdict.inkAfter }
+        guard card.fsrsState.reps > 0 else { return 0.74 }
+        let held = GrainMemory.strength(retrievability: FSRSService.retrievability(for: card.fsrsState, now: Date()))
+        return max(0.62, Double(held))
+    }
+
+    var body: some View {
+        GeometryReader { space in
+            VStack(spacing: isRevealed ? 14 : 0) {
+                Text(question)
+                    .font(.ikeruBody)
+                    .foregroundStyle(Color.ikeruTextSecondary)
+                    .multilineTextAlignment(.center)
+                    .opacity(isRevealed ? 0 : 1)
+                    .frame(height: isRevealed ? 0 : nil)
+                    .accessibilityHidden(isRevealed)
+                Spacer(minLength: 0)
+                figure(space.size)
+                if isRevealed {
+                    answer
+                        .transition(.opacity.combined(with: .offset(y: 12)))
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(20)
+            .frame(width: space.size.width, height: space.size.height)
+        }
+        .frame(minHeight: 300)
+        .sheetSurface(radius: 22)
+        .animation(reduceMotion ? nil : .easeOut(duration: verdict == .again ? 0.5 : 0.34), value: verdict)
+        .task(id: card.id) {
+            guard let content = Self.content else { return }
+            if isKanji {
+                kanji = await content.kanji(for: card.front)
+            } else if card.type == .vocabulary, !card.isKana {
+                reading = await content.readingLookup(for: .n5)[card.front] ?? ""
+            }
+        }
+    }
+
+    private var question: LocalizedStringKey {
+        switch card.type {
+        case .kanji: "Session.Ask.Reading"
+        case .vocabulary: card.isKana ? "Session.Ask.Reading" : "Session.Ask.Meaning"
+        case .grammar: "Session.Ask.Pattern"
+        case .listening: "Session.Ask.Heard"
+        }
+    }
+
+    // MARK: Question
+
+    @ViewBuilder
+    private func figure(_ space: CGSize) -> some View {
+        switch card.type {
+        case .kanji, .vocabulary:
+            let room = min(space.width - 56, 420)
+            let count = CGFloat(max(1, card.front.count))
+            let tall = min(count > 1 ? 150 : 236, space.height * 0.52, room / count)
+            InkCharacter(
+                text: card.front, size: isRevealed ? min(tall, space.height * 0.30) : tall,
+                strength: strength, ghost: 0.34, grain: count > 1 ? 1.34 : 2
+            )
+            .accessibilityHidden(false)
+            .accessibilityElement()
+            .accessibilityLabel(Text(verbatim: card.front))
+            .accessibilityAddTraits(.isButton)
+            .accessibilityHint(isRevealed ? Text(verbatim: "") : Text("Session.Reveal"))
+        case .grammar:
+            Text(verbatim: card.front)
+                .font(.ikeruHeading1)
+                .foregroundStyle(Color.ikeruTextPrimary)
+                .multilineTextAlignment(.center)
+                .minimumScaleFactor(0.5)
+        case .listening:
+            ListenButton(text: card.front, diameter: 96, glyphSize: 34)
+        }
+    }
+
+    // MARK: Answer
+
+    private var answer: some View {
+        ViewThatFits(in: .vertical) {
+            answer(helped: true)
+            answer(helped: false)
+        }
+        .layoutPriority(1)
+    }
+
+    private func answer(helped: Bool) -> some View {
+        VStack(spacing: 12) {
+            HStack(spacing: 14) {
+                Text(verbatim: card.back)
+                    .ikeruScaledFont(card.back.count > 14 ? 22 : 40, weight: .semibold, design: .serif, relativeTo: .title)
+                    .foregroundStyle(Color.ikeruTextPrimary)
+                    .multilineTextAlignment(.center)
+                    .minimumScaleFactor(0.5)
+                if let spoken { ListenButton(text: spoken, diameter: 44, glyphSize: 16) }
+            }
+            if !reading.isEmpty, reading != card.front, reading != card.back {
+                Text(verbatim: reading).font(.ikeruBodyLarge).foregroundStyle(Color.ikeruTextSecondary)
+            }
+            if let kanji { readings(kanji) }
+            if helped { help }
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private var spoken: String? {
+        switch card.type {
+        case .kanji: card.isKana ? card.front : card.back
+        case .vocabulary: reading.isEmpty ? card.front : reading
+        case .grammar, .listening: nil
+        }
+    }
+
+    /// The image or the rule that makes the answer findable next time.
+    @ViewBuilder
+    private var help: some View {
+        if let memo = KanaMemo.library[card.front] {
+            Text(KanaMemoCard.highlighted(memo.memo(language)))
+                .font(.ikeruBodyLarge)
+                .foregroundStyle(Color.ikeruTextSecondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        } else if let rule = KanaRule(card.front) {
+            Text(rule.sentence)
+                .font(.ikeruBodyLarge)
+                .foregroundStyle(Color.ikeruTextSecondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// The card asks for one reading; the others and the meaning come with it.
+    @ViewBuilder
+    private func readings(_ kanji: Kanji) -> some View {
+        let meaning = kanji.meanings.prefix(3).joined(separator: ", ")
+        let others = (kanji.kunReadings + kanji.onReadings).filter { $0 != card.back }.prefix(4)
+        VStack(spacing: 4) {
+            if !meaning.isEmpty {
+                Text(verbatim: meaning)
+                    .font(.ikeruBodyLarge)
+                    .foregroundStyle(Color.ikeruTextPrimary)
+                    .multilineTextAlignment(.center)
+            }
+            if !others.isEmpty {
+                Text("Session.OtherReadings \(others.joined(separator: "、"))")
+                    .font(.ikeruBody)
+                    .foregroundStyle(Color.ikeruTextSecondary)
+                    .multilineTextAlignment(.center)
+            }
+        }
+    }
 }

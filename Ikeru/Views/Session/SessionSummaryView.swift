@@ -1,280 +1,204 @@
-import SwiftUI
 import IkeruCore
-import os
+import SwiftUI
 
-// MARK: - SessionSummaryView
-//
-// Tatami-direction restyle (Plan T6a): a triumph header (kanji kicker +
-// serif "Practice complete" + italic proverb), three large serif numerals
-// for cards / recall % / time, an XP-fusuma rail with the bright "new gain"
-// segment glow, two split cells (NEW LEARNED / REVIEWED) crested with mon,
-// and a sharp gold "続ける · CONTINUE" CTA framed in sumi corners.
-//
-// All numerals render in serif. The summary uses `IkeruScreenBackground`
-// with the `.summary` marble variant — the calmer of the five textures.
-
+/// The end of a session: what was fading is printed again, in front of the
+/// learner's eyes, and what is new opens.
 struct SessionSummaryView: View {
-
     let viewModel: SessionViewModel
 
+    @State private var inked = 0
+    @State private var blossom = 0.0
+    @State private var next: (count: Int, date: Date)?
+    @State private var tick = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.locale) private var locale
+
+    /// One entry per card, with its last answer.
+    private struct Trace: Identifiable {
+        let card: CardDTO
+        let before: Double
+        let grade: Grade
+        var id: UUID { card.id }
+    }
+
+    private var traces: [Trace] {
+        var order: [UUID] = [], byCard: [UUID: Trace] = [:]
+        for answer in viewModel.gradedCards {
+            let state = answer.card.fsrsState
+            let held = state.reps > 0
+                ? Double(GrainMemory.strength(retrievability: FSRSService.retrievability(for: state, now: viewModel.sessionStartTime)))
+                : 0
+            if let known = byCard[answer.card.id] {
+                byCard[answer.card.id] = Trace(card: known.card, before: known.before, grade: answer.grade)
+            } else {
+                order.append(answer.card.id)
+                byCard[answer.card.id] = Trace(card: answer.card, before: min(0.6, held), grade: answer.grade)
+            }
+        }
+        return order.compactMap { byCard[$0] }
+    }
+
+    private var revived: Int { traces.count - viewModel.newItemsLearned }
+    private var fragile: [Trace] { traces.filter { viewModel.missedCardIDs.contains($0.card.id) } }
+
     var body: some View {
-        ZStack {
-            IkeruScreenBackground()
-                .ignoresSafeArea()
-            ScrollView(showsIndicators: false) {
-                VStack(spacing: 18) {
-                    triumphHeader
-                    heroStatRow
-                    splitCells
-                    actions
+        GeometryReader { space in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    if viewModel.newItemsLearned > 0 {
+                        BloomView(open: blossom, fade: 0.2)
+                            .frame(height: min(340, space.size.height * 0.40))
+                    } else {
+                        Color.clear.frame(height: 72)
+                    }
+                    page.padding(.horizontal, 24)
                 }
-                .padding(.horizontal, 22)
-                .padding(.top, 20)
-                .padding(.bottom, 40)
+                .containerRelativeFrame(.horizontal)
+                .padding(.bottom, 24)
             }
+            .scrollBounceBehavior(.basedOnSize)
         }
+        .ignoresSafeArea(edges: .top)
+        .safeAreaInset(edge: .bottom, spacing: 0) { foot }
+        .sensoryFeedback(.impact(weight: .light, intensity: 0.5), trigger: tick)
+        .task { await lookAhead() }
+        .task { await ink() }
     }
 
-    // MARK: - Triumph Header
-
-    private var triumphHeader: some View {
-        VStack(spacing: 6) {
-            Text("稽古終わり")
-                .ikeruScaledFont(11, weight: .bold, relativeTo: .caption2)
-                .foregroundStyle(Color.ikeruPrimaryAccent)
-                .tracking(3)
-                .textCase(.uppercase)
-            Text("Practice complete", comment: "Session summary headline")
-                .ikeruScaledFont(32, weight: .light, design: .serif, relativeTo: .title)
-                .foregroundStyle(Color.ikeruTextPrimary)
-            Text("七転び八起き · Fall seven, rise eight")
-                .ikeruScaledFont(12, relativeTo: .caption2)
-                .italic()
+    private var page: some View {
+        VStack(alignment: .leading, spacing: 22) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(title)
+                    .font(.ikeruHeading1)
+                    .foregroundStyle(Color.ikeruTextPrimary)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityIdentifier("session.summary.title")
+                Text(detail)
+                    .font(.ikeruBodyLarge)
+                    .foregroundStyle(Color.ikeruTextSecondary)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            if !traces.isEmpty { wall }
+            if !fragile.isEmpty { fragileOnes }
+            if let next {
+                Label {
+                    Text("Session.End.Next \(next.count) \(day(next.date))")
+                } icon: {
+                    Image(systemName: "calendar").foregroundStyle(Color.ikeruPrimaryAccent)
+                }
+                .font(.ikeruBody)
                 .foregroundStyle(Color.ikeruTextSecondary)
-                .padding(.top, 4)
+            }
         }
-        .frame(maxWidth: .infinity)
+        .padding(.top, 12)
     }
 
-    // MARK: - Hero Stat Row (Cards / Recall % / Time)
+    private var title: LocalizedStringKey {
+        let new = viewModel.newItemsLearned
+        if traces.isEmpty { return "Session.End.Met" }
+        if new == 0 { return "Session.End.Revived \(revived)" }
+        if revived <= 0 { return "Session.End.New \(new)" }
+        return "Session.End.Both \(new) \(revived)"
+    }
 
-    private var heroStatRow: some View {
-        HStack(spacing: 0) {
-            VStack(spacing: 6) {
-                SerifNumeral(cardsCount, size: 56, color: .ikeruPrimaryAccent)
-                Text("CARDS", comment: "Summary stat label")
-                    .ikeruScaledFont(10, weight: .semibold, relativeTo: .caption2)
-                    .tracking(1.6)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .foregroundStyle(Color.ikeruTextSecondary)
+    private var detail: LocalizedStringKey {
+        guard viewModel.gradedAttemptCount > 0 else { return "Session.End.Met.Body" }
+        let minutes = max(1, Int((viewModel.elapsedTime / 60).rounded()))
+        return "Session.End.Detail \(viewModel.correctCount) \(viewModel.gradedAttemptCount) \(minutes)"
+    }
+
+    // MARK: The wall
+
+    private var wall: some View {
+        IkeruFlowLayout(spacing: 14) {
+            ForEach(Array(traces.enumerated()), id: \.element.id) { index, trace in
+                let count = trace.card.front.count
+                InkCharacter(
+                    text: trace.card.front, size: count > 2 ? 30 : 46,
+                    strength: index < inked ? trace.grade.inkAfter : trace.before,
+                    tint: trace.card.fsrsState.reps == 0 ? .action : .ink, ghost: 0.30
+                )
             }
-            .frame(maxWidth: .infinity)
+        }
+        .accessibilityElement()
+        .accessibilityLabel(Text(verbatim: traces.map(\.card.front).joined(separator: ", ")))
+    }
 
-            // Recall % is only meaningful when at least one card was actually
-            // GRADED — showing "0%" on an empty session (or one that only
-            // presented brand-new kana without testing any of them yet)
-            // reads as failure. Drop the whole column (and a hairline) to a
-            // clean CARDS | TIME layout instead. Gated on `gradedAttemptCount`
-            // rather than `reviewedCount`, which also counts ungraded
-            // new-card presentation passes (see `recallPercentage`).
-            if viewModel.gradedAttemptCount > 0 {
-                verticalHairline
-
-                VStack(spacing: 6) {
-                    // 100% used to wrap onto two lines because the column width
-                    // couldn't host "100" at 56pt + a "%" beside it. Combine
-                    // into a single Text so it scales as one unit.
-                    Text("\(recallPercentage)%")
-                        .font(.system(size: 56, weight: .light, design: .serif))
-                        .foregroundStyle(Color.ikeruPrimaryAccent)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.5)
-                    Text("RECALL", comment: "Summary stat label")
-                        .ikeruScaledFont(10, weight: .semibold, relativeTo: .caption2)
-                        .tracking(1.6)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+    private var fragileOnes: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("Session.End.Fragile")
+                .font(.ikeruHeading3)
+                .foregroundStyle(Color.ikeruTextPrimary)
+                .padding(.bottom, 8)
+            ForEach(fragile.prefix(6)) { trace in
+                HStack(spacing: 14) {
+                    Text(verbatim: trace.card.front)
+                        .font(.custom(IkeruTheme.Typography.FontFamily.kanjiSerif, size: 24, relativeTo: .title2))
+                        .foregroundStyle(Color.ikeruTextPrimary)
+                    Text(verbatim: trace.card.back)
+                        .font(.ikeruBodyLarge)
                         .foregroundStyle(Color.ikeruTextSecondary)
+                    Spacer(minLength: 0)
+                    if trace.card.isKana { ListenButton(text: trace.card.front, diameter: 44) }
                 }
-                .frame(maxWidth: .infinity)
-            }
-
-            verticalHairline
-
-            VStack(spacing: 6) {
-                SerifNumeral(timeString, size: 40, color: .ikeruPrimaryAccent)
-                Text("TIME", comment: "Summary stat label")
-                    .ikeruScaledFont(10, weight: .semibold, relativeTo: .caption2)
-                    .tracking(1.6)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .foregroundStyle(Color.ikeruTextSecondary)
-            }
-            .frame(maxWidth: .infinity)
-        }
-        .tatamiRoom(.glass, padding: 22)
-    }
-
-    private var verticalHairline: some View {
-        Rectangle()
-            .fill(TatamiTokens.goldDim.opacity(0.4))
-            .frame(width: 1, height: 56)
-    }
-
-    // MARK: - Split Cells (NEW LEARNED / REVIEWED)
-
-    private var splitCells: some View {
-        HStack(spacing: 10) {
-            cell(label: "NEW LEARNED", count: newCount,
-                 color: Color.ikeruSuccess,
-                 mon: .maru)
-            cell(label: "REVIEWED", count: reviewedCount,
-                 color: Color.ikeruPrimaryAccent,
-                 mon: .kikkou)
-        }
-    }
-
-    @ViewBuilder
-    private func cell(label: LocalizedStringKey, count: Int, color: Color, mon: MonKind) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 6) {
-                MonCrest(kind: mon, size: 11, color: color)
-                Text(label)
-                    .ikeruScaledFont(10, weight: .semibold, relativeTo: .caption2)
-                    .foregroundStyle(TatamiTokens.paperGhost)
-                    .tracking(1.2)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-            }
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
-                SerifNumeral(count, size: 28, color: color)
-                Text("札")
-                    .font(.system(size: 11, design: .serif))
-                    .foregroundStyle(TatamiTokens.paperGhost)
+                .frame(minHeight: 52)
+                if trace.id != fragile.prefix(6).last?.id { IkeruDivider() }
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .tatamiRoom(.standard, padding: 14)
+        .tatamiRoom(padding: 16)
     }
 
-    // MARK: - Actions
-
-    private var actions: some View {
-        VStack(spacing: 8) {
-            Button { onContinue() } label: {
-                HStack {
-                    Spacer()
-                    Text("続ける · ")
-                        .ikeruScaledFont(13, weight: .regular, design: .serif, relativeTo: .caption)
-                    Text("CONTINUE", comment: "Summary primary CTA")
-                        .ikeruScaledFont(13, weight: .bold, relativeTo: .caption)
-                        .tracking(1.6)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                    Spacer()
+    private var foot: some View {
+        VStack(spacing: 2) {
+            Button { viewModel.dismissSession() } label: { Text("Session.End.Back").frame(maxWidth: .infinity) }
+                .ikeruButtonStyle(.primary)
+                .accessibilityIdentifier("session.summary.continue")
+            if !fragile.isEmpty {
+                Button { Task { await viewModel.startReviewMistakes() } } label: {
+                    Text("Session.End.Again").frame(maxWidth: .infinity)
                 }
-                .foregroundStyle(Color.ikeruBackground)
-                .padding(.vertical, 14)
-                .background(Color.ikeruPrimaryAccent)
+                .ikeruButtonStyle(.ghost)
             }
-            .buttonStyle(.plain)
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 12)
+        .background(Color.ikeruBackground)
+    }
 
-            // Hide the secondary CTA when there are no mistakes — there's
-            // nothing to re-queue, so the button would dead-end.
-            if !viewModel.missedCardIDs.isEmpty {
-                Button { onReviewMistakes() } label: {
-                    Text("REVIEW MISTAKES", comment: "Summary secondary CTA")
-                        .ikeruScaledFont(11, weight: .semibold, relativeTo: .caption2)
-                        .tracking(1.4)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                        .foregroundStyle(Color.ikeruTextSecondary)
-                        .padding(.vertical, 12)
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.plain)
-            }
+    // MARK: Moves
+
+    private func ink() async {
+        guard !reduceMotion else {
+            inked = traces.count
+            blossom = 1
+            return
+        }
+        try? await Task.sleep(for: .milliseconds(500))
+        withAnimation(.spring(response: 1.5, dampingFraction: 0.74)) { blossom = 1 }
+        let step = min(140, 1800 / max(1, traces.count))
+        for index in traces.indices {
+            guard !Task.isCancelled else { return }
+            withAnimation(.easeOut(duration: 0.7)) { inked = index + 1 }
+            if index < 12 { tick += 1 }
+            try? await Task.sleep(for: .milliseconds(step))
         }
     }
 
-    // MARK: - Actions
-
-    private func onContinue() {
-        viewModel.dismissSession()
+    /// The next day something comes back, and how much of it.
+    private func lookAhead() async {
+        let calendar = Calendar.current, now = Date()
+        let due = await viewModel.cardRepository.allCards()
+            .filter { $0.fsrsState.reps > 0 && $0.dueDate > now }.map(\.dueDate).sorted()
+        guard let first = due.first else { return }
+        let count = due.prefix { calendar.isDate($0, inSameDayAs: first) }.count
+        next = (count, first)
     }
 
-    private func onReviewMistakes() {
-        Task { await viewModel.startReviewMistakes() }
+    private func day(_ date: Date) -> String {
+        let calendar = Calendar.current
+        let bundle = AppLocale.bundle(for: locale)
+        if calendar.isDateInToday(date) { return String(localized: "Session.End.Today", bundle: bundle) }
+        if calendar.isDateInTomorrow(date) { return String(localized: "Session.End.Tomorrow", bundle: bundle) }
+        return date.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(locale))
     }
-
-    // MARK: - Derived display values
-    //
-    // The view-model does not expose recall % / xp-progress / rank labels
-    // directly — derive them locally from the canonical fields on
-    // `SessionViewModel` without mutating its state.
-
-    /// Deliberately `gradedAttemptCount`, not `reviewedCount`: the latter
-    /// also counts ungraded new-card presentation passes (see
-    /// `SessionViewModel.completeNewCardPresentation`), which are encounters
-    /// — not reviewed cards. Keeping this in step with `gradedAttemptCount`
-    /// also keeps `newCount + reviewedCount == cardsCount` below, so the
-    /// NEW LEARNED / REVIEWED split cells always sum to the headline number.
-    private var cardsCount: Int { viewModel.gradedAttemptCount }
-
-    /// Recall percentage = total correct grades over total GRADED attempts
-    /// (`gradedAttemptCount`), not over `reviewedCount`. `reviewedCount` also
-    /// counts ungraded new-card presentation passes (see
-    /// `SessionViewModel.completeNewCardPresentation`) — those can never
-    /// fail (there's no grade to fail), so dividing by them would dilute an
-    /// intro-heavy session's recall % below what the learner actually
-    /// demonstrated. Uses the dedicated `correctCount` (incremented per-card)
-    /// instead of the streak-based `consecutiveCorrect`, which used to read
-    /// 0% the moment the user hit a single .hard or .again even if every
-    /// other card was correct. Returns 0 when nothing was graded.
-    private var recallPercentage: Int {
-        guard viewModel.gradedAttemptCount > 0 else { return 0 }
-        let ratio = Double(viewModel.correctCount) / Double(viewModel.gradedAttemptCount)
-        return Int((ratio * 100).rounded())
-    }
-
-    private var timeString: String { viewModel.elapsedTimeFormatted }
-
-    private var newCount: Int { viewModel.newItemsLearned }
-
-    /// Everything ELSE that was actually GRADED (`gradedAttemptCount`) minus
-    /// the newly-learned count — deliberately over `viewModel.reviewedCount`,
-    /// which also counts ungraded new-card presentation passes (see
-    /// `SessionViewModel.completeNewCardPresentation`). Those presentation
-    /// steps are neither "new learned" (that credit lands on the SAME card's
-    /// later, delayed graded test) nor a review of anything — dividing
-    /// against it would have miscounted every intro as a review.
-    ///
-    /// ### Pourquoi « REVIEWED » et non « RE-LEARN » (OBS2-027)
-    ///
-    /// Ce nombre n'a jamais compté les échecs : c'est « tout ce qui a été noté
-    /// et qui n'était pas neuf », autrement dit les révisions ordinaires.
-    /// Étiqueté « À REVOIR » et peint en vermillon, il se lisait pourtant
-    /// comme un reproche — le reviewer a mesuré « À REVOIR 25札 » en rouge à
-    /// l'issue d'une séance à **100 % de rappel**. Le calcul était juste, le
-    /// cadrage mentait.
-    ///
-    /// La couleur change aussi, et pour une raison écrite dans le thème :
-    /// `TatamiTokens.vermilion` se documente lui-même comme « the single warm
-    /// red of the entire UI, used only on hanko stamps, at most once per
-    /// screen ». Une statistique neutre n'y avait pas sa place.
-    private var reviewedCount: Int {
-        max(0, viewModel.gradedAttemptCount - viewModel.newItemsLearned)
-    }
-}
-
-// MARK: - Preview
-
-#Preview("SessionSummaryView") {
-    ZStack {
-        IkeruScreenBackground()
-        Text("Preview: See ActiveSessionView preview for full flow")
-            .foregroundStyle(Color.ikeruTextPrimary)
-    }
-    .preferredColorScheme(.dark)
 }

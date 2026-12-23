@@ -126,23 +126,35 @@ private struct ForgettingCurve: View {
 /// Writes a character once, stroke by stroke, at the pace of a hand.
 struct WritingGlyph: View {
     let strokes: [[CGPoint]]
+    var cells = 100
+    var tint: GrainTint = .action
     var onFinished: () -> Void = {}
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var start = Date()
+    @State private var isDone = false
 
     private var duration: Double { 0.35 + Double(strokes.count) * 0.55 }
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 30)) { context in
-            let progress = reduceMotion ? 1 : min(1, context.date.timeIntervalSince(start) / duration)
-            GrainGlyphView(
-                glyph: GrainGlyph(strokes: strokes, size: 100, weight: 0.066, progress: progress),
-                strength: 1, tint: .action
-            )
+        TimelineView(.animation(minimumInterval: 1 / 30, paused: isDone || reduceMotion)) { context in
+            let progress = isDone || reduceMotion ? 1 : min(1, context.date.timeIntervalSince(start) / duration)
+            ZStack {
+                GrainGlyphView(
+                    glyph: GrainGlyph(strokes: strokes, size: cells, weight: 0.066),
+                    strength: 0, tint: tint, ghost: 0.22
+                )
+                GrainGlyphView(
+                    glyph: GrainGlyph(strokes: strokes, size: cells, weight: 0.066, progress: progress),
+                    strength: 1, tint: tint
+                )
+            }
         }
         .task {
-            try? await Task.sleep(for: .seconds(duration + 0.6))
+            try? await Task.sleep(for: .seconds(duration + 0.05))
+            guard !Task.isCancelled else { return }
+            isDone = true
+            try? await Task.sleep(for: .seconds(0.6))
             if !Task.isCancelled { onFinished() }
         }
     }

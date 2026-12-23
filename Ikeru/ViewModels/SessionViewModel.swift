@@ -63,6 +63,16 @@ public final class SessionViewModel {
     /// every session start (including when re-starting in mistakes mode).
     public internal(set) var missedCardIDs: Set<UUID> = []
 
+    /// One answer of the session, with the card as it was before it.
+    public struct GradedCard: Identifiable, Sendable {
+        public let id = UUID()
+        public let card: CardDTO
+        public let grade: Grade
+    }
+
+    /// Every answer given, in order. The end screen re-inks these.
+    public internal(set) var gradedCards: [GradedCard] = []
+
     /// Total cards graded `.good`, `.easy`, or `.hard` this session — i.e.
     /// every grade except `.again`, matching `missedCardIDs`' definition of
     /// a miss. `.hard` means the recall was slow but ultimately correct, so

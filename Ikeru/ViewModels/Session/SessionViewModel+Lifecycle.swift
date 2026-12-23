@@ -37,6 +37,7 @@ extension SessionViewModel {
         correctCount = 0
         gradedAttemptCount = 0
         missedCardIDs = []
+        gradedCards = []
         sessionMode = .normal
         retryCounts = [:]
         newItemCountedIDs = []
