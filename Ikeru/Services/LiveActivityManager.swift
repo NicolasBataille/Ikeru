@@ -25,9 +25,12 @@ final class LiveActivityManager {
     /// Nothing waits for the answer. The system may take its time to end an
     /// activity it still holds for a killed app, and the launch waited with it.
     static func endLeftovers() {
-        for activity in Activity<SessionActivityAttributes>.activities {
-            nonisolated(unsafe) let act = activity
-            Task.detached(priority: .utility) { await act.end(nil, dismissalPolicy: .immediate) }
+        let leftovers = Set(Activity<SessionActivityAttributes>.activities.map(\.id))
+        guard !leftovers.isEmpty else { return }
+        Task.detached(priority: .utility) {
+            for activity in Activity<SessionActivityAttributes>.activities where leftovers.contains(activity.id) {
+                await activity.end(nil, dismissalPolicy: .immediate)
+            }
         }
     }
 
