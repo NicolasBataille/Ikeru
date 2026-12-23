@@ -321,7 +321,6 @@
 		621261EED310246B9C6501D0 /* PracticeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49C13C268C8003ECF629514E /* PracticeView.swift */; };
 		D074D453A8D4EC8665357FB8 /* WatchPieces.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C32C30286127867A267A22E /* WatchPieces.swift */; };
 		11B05029B7E775BCC54DFBA0 /* IkeruCore in Frameworks */ = {isa = PBXBuildFile; productRef = DD9E0D080E4B07C10968B7BE /* IkeruCore */; };
-		C060E02BDBA690A154C18AFE /* IkeruWatchWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 416F942366562D26E864FCF3 /* IkeruWatchWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		0E6E47CFEB05903D2897E0FE /* IkeruPlatformTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5E4550783515A4C00B4F420 /* IkeruPlatformTheme.swift */; };
 		37DA3897197DB0376EF4C7E0 /* IkeruPlatformTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5E4550783515A4C00B4F420 /* IkeruPlatformTheme.swift */; };
 		53616974EBBC2DA9429D99C4 /* CompanionText.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5690BA30B2E2B857814286D /* CompanionText.swift */; };
@@ -427,13 +426,6 @@
 			remoteGlobalIDString = 5A17E0000000000000000001;
 			remoteInfo = IkeruShare;
 		};
-		EC865A22127560017B0D82B8 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 44FF3435A5B11DC2E0D31918 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = BADC37FCCFE45485F45D2589;
-			remoteInfo = IkeruWatchWidget;
-		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -458,17 +450,6 @@
 				A0D20F1CE0000000000B0001 /* IkeruWatch.app in Embed Watch Content */,
 			);
 			name = "Embed Watch Content";
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		1F67835DB2E76FEC7360AE72 /* Embed Foundation Extensions */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = "";
-			dstSubfolderSpec = 13;
-			files = (
-				C060E02BDBA690A154C18AFE /* IkeruWatchWidget.appex in Embed Foundation Extensions */,
-			);
-			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXCopyFilesBuildPhase section */
@@ -1711,12 +1692,10 @@
 				54342E9728AE8A29CCF86C92 /* Sources */,
 				22069A737D28651902763C82 /* Frameworks */,
 				A0D10F1CE0000000000B0003 /* Resources */,
-				1F67835DB2E76FEC7360AE72 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				9BC614B7884E63E494F539E9 /* PBXTargetDependency */,
 			);
 			name = IkeruWatch;
 			packageProductDependencies = (
@@ -2371,11 +2350,6 @@
 			isa = PBXTargetDependency;
 			target = 5A17E0000000000000000001 /* IkeruShare */;
 			targetProxy = 5A17E0000000000000000012 /* PBXContainerItemProxy */;
-		};
-		9BC614B7884E63E494F539E9 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = BADC37FCCFE45485F45D2589 /* IkeruWatchWidget */;
-			targetProxy = EC865A22127560017B0D82B8 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 

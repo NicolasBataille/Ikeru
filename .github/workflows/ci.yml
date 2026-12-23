@@ -95,10 +95,9 @@ jobs:
   # runner must never execute a stranger's pull request. The Mac enforces the
   # same rule on its side; this one only keeps those jobs working.
   #
-  # The device build uses the Mac on pull requests only. Once merged, it runs
-  # on GitHub's machines, like the TestFlight upload it guards: their older
-  # Xcode is the one that ships the app, and it has rejected code the newer
-  # one accepts.
+  # The TestFlight upload stays on GitHub's machines, with their older Xcode.
+  # Its archive compiles everything again there, so code that this Xcode
+  # rejects stops at that step: nothing broken is ever uploaded.
   #
   # Mac unavailable? Set the repository variable CI_ON_GITHUB to `true` and
   # everything runs on GitHub's machines again, without a commit.
@@ -108,7 +107,6 @@ jobs:
     permissions: {}
     outputs:
       labels: ${{ steps.pick.outputs.labels }}
-      device: ${{ steps.pick.outputs.device }}
     steps:
       - id: pick
         env:
@@ -119,18 +117,12 @@ jobs:
             || github.event.pull_request.head.repo.full_name == github.repository) }}
           ON_GITHUB: ${{ vars.CI_ON_GITHUB }}
         run: |
-          github='["macos-15"]'
-          labels=$github
+          labels='["macos-15"]'
           if [ "$TRUSTED" = "true" ] && [ "$ON_GITHUB" != "true" ]; then
             labels='["self-hosted","ikeru-mac"]'
           fi
-          device=$labels
-          if [ "$GITHUB_EVENT_NAME" != "pull_request" ]; then
-            device=$github
-          fi
           echo "labels=$labels" >> "$GITHUB_OUTPUT"
-          echo "device=$device" >> "$GITHUB_OUTPUT"
-          echo "$labels, device build: $device"
+          echo "$labels"
 
   build:
     name: Build (${{ matrix.scheme }})
@@ -469,7 +461,7 @@ jobs:
 
   device-build-check:
     name: Device Build (no signing)
-    runs-on: ${{ fromJSON(needs.machine.outputs.device) }}
+    runs-on: ${{ fromJSON(needs.machine.outputs.labels) }}
     needs: machine
     timeout-minutes: 60
     steps:
