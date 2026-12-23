@@ -9,7 +9,7 @@ enum EstampeFlower {
     ///   - open: 0 a tight bud, 1 fully open.
     ///   - flat: small flowers are cut from flat blocks, large ones may dither.
     static func draw(
-        on c: inout GrainCanvas, center: SIMD2<Float>, radius: Float, open: Float,
+        on canvas: inout GrainCanvas, center: SIMD2<Float>, radius: Float, open: Float,
         season: EstampeSeason, turn: Float = 0, flat: Bool
     ) {
         let open = min(1, max(0, open))
@@ -18,19 +18,19 @@ enum EstampeFlower {
         let cx = Int(center.x), cy = Int(center.y)
         for y in (cy - reach)...(cy + reach) {
             for x in (cx - reach)...(cx + reach) {
-                let d = SIMD2(Float(x) + 0.5, Float(y) + 0.5) - center
-                let r = (d.x * d.x + d.y * d.y).squareRoot() / size
+                let offset = SIMD2(Float(x) + 0.5, Float(y) + 0.5) - center
+                let r = (offset.x * offset.x + offset.y * offset.y).squareRoot() / size
                 guard r <= 1.02 else { continue }
-                let angle = atan2(d.y, d.x) + turn
+                let angle = atan2(offset.y, offset.x) + turn
                 guard let tone = tone(r: r, angle: angle, open: open, season: season) else { continue }
                 // Light from the upper left, as everywhere in the print.
-                let lit = tone + (-d.x - d.y) / size * 0.07
+                let lit = tone + (-offset.x - offset.y) / size * 0.07
                 let value = flat ? (min(1, max(0, lit)) * 3).rounded() / 3 : lit
-                c.set(x, y, EstampeRamp.flower.rawValue, min(1, max(0, value)))
+                canvas.set(x, y, EstampeRamp.flower.rawValue, min(1, max(0, value)))
             }
         }
         guard season != .autumn, open > 0.5 else { return }
-        stamens(on: &c, center: center, size: size, open: open, turn: turn, flat: flat, season: season)
+        stamens(on: &canvas, center: center, size: size, open: open, turn: turn, flat: flat, season: season)
     }
 
     /// Position on the flower ramp, or `nil` outside the flower.
@@ -81,12 +81,12 @@ enum EstampeFlower {
     }
 
     private static func stamens(
-        on c: inout GrainCanvas, center: SIMD2<Float>, size: Float, open: Float,
+        on canvas: inout GrainCanvas, center: SIMD2<Float>, size: Float, open: Float,
         turn: Float, flat: Bool, season: EstampeSeason
     ) {
         guard season != .summer else { return }
         guard !flat else {
-            c.set(Int(center.x), Int(center.y), EstampeRamp.light.rawValue, 0.6)
+            canvas.set(Int(center.x), Int(center.y), EstampeRamp.light.rawValue, 0.6)
             return
         }
         let count = 15
@@ -94,9 +94,9 @@ enum EstampeFlower {
             let angle = Float(i) / Float(count) * 2 * .pi + turn + GrainNoise.hash(i, 3, 61) * 0.2
             let length = size * (0.30 + 0.16 * GrainNoise.hash(i, 7, 61)) * open
             let tip = center + SIMD2(cos(angle), sin(angle)) * length
-            c.stroke(from: center, to: tip, width: 1, 1, ramp: EstampeRamp.flower.rawValue, value: 0.12)
+            canvas.stroke(from: center, to: tip, width: 1, 1, ramp: EstampeRamp.flower.rawValue, value: 0.12)
             let dot = max(1.6, size * 0.055)
-            c.stroke(from: tip, to: tip + SIMD2(0.1, 0), width: dot, dot, ramp: EstampeRamp.light.rawValue, value: 0.55, light: 0.4)
+            canvas.stroke(from: tip, to: tip + SIMD2(0.1, 0), width: dot, dot, ramp: EstampeRamp.light.rawValue, value: 0.55, light: 0.4)
         }
     }
 }
@@ -120,21 +120,21 @@ public struct EstampeBloom: Sendable {
         heart = SIMD2(w * 0.47, h * 0.50)
         radius = unit * 0.29
 
-        var c = GrainCanvas(width: self.width, height: self.height)
+        var canvas = GrainCanvas(width: self.width, height: self.height)
         for y in 0..<self.height {
-            let k = Float(y) / h
+            let depth = Float(y) / h
             for x in 0..<self.width {
                 let cloud = GrainNoise.fbm(Float(x) / unit * 2.2, Float(y) / unit * 6.5, 17) - 0.5
-                c.set(x, y, EstampeRamp.sky.rawValue, 0.16 + 0.80 * k * k * (3 - 2 * k) + cloud * 0.10)
+                canvas.set(x, y, EstampeRamp.sky.rawValue, 0.16 + 0.80 * depth * depth * (3 - 2 * depth) + cloud * 0.10)
             }
         }
         // The far shoulder of the mountain, out of focus: haze first.
         for x in 0..<self.width {
-            let u = Float(x) / w
-            let slope = h * (0.80 + 0.26 * abs(u - 0.22)) + GrainNoise.fbm(u * 7, 1, 5) * h * 0.03
+            let across = Float(x) / w
+            let slope = h * (0.80 + 0.26 * abs(across - 0.22)) + GrainNoise.fbm(across * 7, 1, 5) * h * 0.03
             for y in max(0, Int(slope))..<max(Int(slope), self.height) {
                 let below = (Float(y) - slope) / h
-                c.set(x, y, EstampeRamp.mountain.rawValue, 0.80 - below * 1.4, cover: min(1, 0.30 + below * 5))
+                canvas.set(x, y, EstampeRamp.mountain.rawValue, 0.80 - below * 1.4, cover: min(1, 0.30 + below * 5))
             }
         }
 
@@ -144,9 +144,9 @@ public struct EstampeBloom: Sendable {
             [1.06, 0.93], [0.86, 0.80], [0.68, 0.755], [0.49, 0.62], [0.33, 0.60], [0.17, 0.45], [0.02, 0.41]
         ]
         let thick: [Float] = [0.125, 0.100, 0.082, 0.062, 0.048, 0.032, 0.018]
-        func at(_ p: SIMD2<Float>) -> SIMD2<Float> { SIMD2(p.x * w, p.y * h) }
+        func at(_ spot: SIMD2<Float>) -> SIMD2<Float> { SIMD2(spot.x * w, spot.y * h) }
         for i in 1..<spine.count {
-            c.stroke(from: at(spine[i - 1]), to: at(spine[i]), width: thick[i - 1] * unit, thick[i] * unit,
+            canvas.stroke(from: at(spine[i - 1]), to: at(spine[i]), width: thick[i - 1] * unit, thick[i] * unit,
                      ramp: EstampeRamp.branch.rawValue, value: 0.14, light: 0.8)
         }
         let shoots: [(SIMD2<Float>, SIMD2<Float>, SIMD2<Float>)] = [
@@ -154,29 +154,29 @@ public struct EstampeBloom: Sendable {
             ([0.33, 0.60], [0.24, 0.76], [0.20, 0.92]),
             ([0.17, 0.45], [0.20, 0.26], [0.13, 0.10])
         ]
-        for (a, b, d) in shoots {
-            c.stroke(from: at(a), to: at(b), width: 0.030 * unit, 0.020 * unit, ramp: EstampeRamp.branch.rawValue, value: 0.16, light: 0.7)
-            c.stroke(from: at(b), to: at(d), width: 0.020 * unit, 0.008 * unit, ramp: EstampeRamp.branch.rawValue, value: 0.16, light: 0.7)
+        for (root, bend, tip) in shoots {
+            canvas.stroke(from: at(root), to: at(bend), width: 0.030 * unit, 0.020 * unit, ramp: EstampeRamp.branch.rawValue, value: 0.16, light: 0.7)
+            canvas.stroke(from: at(bend), to: at(tip), width: 0.020 * unit, 0.008 * unit, ramp: EstampeRamp.branch.rawValue, value: 0.16, light: 0.7)
         }
         // Buds: all that is still to be learnt.
         let buds: [SIMD2<Float>] = [[0.80, 0.52], [0.865, 0.33], [0.24, 0.76], [0.19, 0.29], [0.055, 0.40], [0.655, 0.70]]
         for (i, bud) in buds.enumerated() {
             let place = at(bud) + SIMD2(i % 2 == 0 ? -1 : 1, -0.5) * unit * 0.022
-            EstampeFlower.draw(on: &c, center: place, radius: unit * 0.062, open: 0.12, season: season == .autumn ? .winter : season, turn: Float(i), flat: false)
+            EstampeFlower.draw(on: &canvas, center: place, radius: unit * 0.062, open: 0.12, season: season == .autumn ? .winter : season, turn: Float(i), flat: false)
         }
-        base = c
+        base = canvas
     }
 
     /// - Parameters:
     ///   - open: 0 a bud, 1 fully open.
     ///   - fade: fraction of the height, at the foot, that melts into the page.
     public func image(open: Double, fade: Double = 0) -> CGImage? {
-        var c = base
+        var canvas = base
         // The stalk that carries it.
         let foot = SIMD2(Float(width) * 0.50, Float(height) * 0.635)
-        c.stroke(from: foot, to: heart, width: radius * 0.10, radius * 0.08, ramp: EstampeRamp.branch.rawValue, value: 0.2, light: 0.7)
-        EstampeFlower.draw(on: &c, center: heart, radius: radius, open: Float(open), season: season, turn: -.pi / 10, flat: false)
-        var pixels = c.resolve(ramps)
+        canvas.stroke(from: foot, to: heart, width: radius * 0.10, radius * 0.08, ramp: EstampeRamp.branch.rawValue, value: 0.2, light: 0.7)
+        EstampeFlower.draw(on: &canvas, center: heart, radius: radius, open: Float(open), season: season, turn: -.pi / 10, flat: false)
+        var pixels = canvas.resolve(ramps)
         GrainImage.dissolveFoot(&pixels, width: width, height: height, fade: fade)
         return GrainImage.make(pixels, width: width, height: height)
     }

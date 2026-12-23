@@ -55,13 +55,13 @@ struct EstampeTree: Sendable {
         var limbs: [Limb] = []
         var raw: [SIMD2<Float>] = []
 
-        func beads(_ a: SIMD2<Float>, _ b: SIMD2<Float>, _ width: Float, every gap: Float) {
-            let d = b - a
-            let count = max(1, Int((d.x * d.x + d.y * d.y).squareRoot() / gap))
+        func beads(_ start: SIMD2<Float>, _ b: SIMD2<Float>, _ width: Float, every gap: Float) {
+            let reach = b - start
+            let count = max(1, Int((reach.x * reach.x + reach.y * reach.y).squareRoot() / gap))
             for i in 0..<count {
-                let k = (Float(i) + random.unit()) / Float(count)
+                let part = (Float(i) + random.unit()) / Float(count)
                 let away = 1.2 + width * 0.55
-                raw.append(a + d * k + SIMD2(random.range(-1, 1), random.range(-1, 0.7)) * away)
+                raw.append(start + reach * part + SIMD2(random.range(-1, 1), random.range(-1, 0.7)) * away)
             }
         }
 
@@ -84,18 +84,18 @@ struct EstampeTree: Sendable {
 
         func bough(_ points: [SIMD2<Float>], _ width: Float, dense: Bool) {
             for i in 1..<points.count {
-                let a = corner + points[i - 1] * unit, b = corner + points[i] * unit
+                let start = corner + points[i - 1] * unit, b = corner + points[i] * unit
                 let k0 = Float(i - 1) / Float(points.count - 1), k1 = Float(i) / Float(points.count - 1)
                 let w0 = max(1, width * unit * (1 - 0.72 * k0)), w1 = max(1, width * unit * (1 - 0.72 * k1))
-                limbs.append(Limb(from: a, to: b, w0: w0, w1: w1))
+                limbs.append(Limb(from: start, to: b, w0: w0, w1: w1))
                 guard dense else { continue }
-                beads(a, b, w1, every: unit * 0.020)
+                beads(start, b, w1, every: unit * 0.020)
                 // Plum shoots stand straight up; a few hang.
                 for place in [Float(0.35), 0.95] {
                     let up = random.unit() < 0.76
                     let angle = up ? -Float.pi / 2 + random.range(-0.75, 0.35) : Float.pi * 0.62 + random.range(-0.3, 0.3)
                     let length = unit * random.range(0.07, 0.15) * (up ? 1 : 0.55)
-                    twig(a + (b - a) * place, angle, length, max(1, w1 * 0.55), fork: up)
+                    twig(start + (b - start) * place, angle, length, max(1, w1 * 0.55), fork: up)
                 }
             }
         }
@@ -120,42 +120,42 @@ struct EstampeTree: Sendable {
         }
     }
 
-    func draw(on c: inout GrainCanvas, snowy: Bool) {
+    func draw(on canvas: inout GrainCanvas, snowy: Bool) {
         // A shoulder of shore under the tree.
         let shore = size.y * 0.90
         for x in Int(size.x * 0.52)..<Int(size.x) {
-            let u = max(0, (Float(x) / size.x - 0.52) / 0.48)
+            let across = max(0, (Float(x) / size.x - 0.52) / 0.48)
             let bump = GrainNoise.fbm(Float(x) * 0.07, 2, 81) * 0.35 + 0.75
-            let top = size.y - (size.y - shore) * pow(u, 0.75) * bump
+            let top = size.y - (size.y - shore) * pow(across, 0.75) * bump
             for y in Int(top)..<Int(size.y) {
                 let below = Float(y) - top
                 if snowy, below < 2.2 {
-                    c.set(x, y, EstampeRamp.snow.rawValue, 0.8 - below * 0.2)
+                    canvas.set(x, y, EstampeRamp.snow.rawValue, 0.8 - below * 0.2)
                 } else {
-                    c.set(x, y, EstampeRamp.ground.rawValue, 0.5 - below * 0.05)
+                    canvas.set(x, y, EstampeRamp.ground.rawValue, 0.5 - below * 0.05)
                 }
             }
         }
         for limb in limbs {
-            c.stroke(
+            canvas.stroke(
                 from: limb.from, to: limb.to, width: limb.w0, limb.w1,
                 ramp: EstampeRamp.branch.rawValue, value: 0.16, light: 0.7
             )
         }
         guard snowy else { return }
         for limb in limbs where limb.w0 > 1.1 {
-            let d = limb.to - limb.from
+            let reach = limb.to - limb.from
             // Snow only rests on what is not too steep.
-            guard abs(d.x) > abs(d.y) * 0.55 else { continue }
-            let steps = max(1, Int(max(abs(d.x), abs(d.y))))
+            guard abs(reach.x) > abs(reach.y) * 0.55 else { continue }
+            let steps = max(1, Int(max(abs(reach.x), abs(reach.y))))
             for i in 0...steps {
-                let k = Float(i) / Float(steps)
-                let p = limb.from + d * k
-                let w = limb.w0 + (limb.w1 - limb.w0) * k
-                let y = Int(p.y - w / 2)
-                if GrainNoise.hash(Int(p.x), y, 9) > 0.18 {
-                    c.set(Int(p.x), y, EstampeRamp.snow.rawValue, 0.9)
-                    if w > 4 { c.set(Int(p.x), y - 1, EstampeRamp.snow.rawValue, 1) }
+                let part = Float(i) / Float(steps)
+                let point = limb.from + reach * part
+                let w = limb.w0 + (limb.w1 - limb.w0) * part
+                let y = Int(point.y - w / 2)
+                if GrainNoise.hash(Int(point.x), y, 9) > 0.18 {
+                    canvas.set(Int(point.x), y, EstampeRamp.snow.rawValue, 0.9)
+                    if w > 4 { canvas.set(Int(point.x), y - 1, EstampeRamp.snow.rawValue, 1) }
                 }
             }
         }
@@ -186,7 +186,7 @@ enum EstampeSprite {
     private static let mapleSmall: [[String]] = [["3.3", ".2.", "3.3"], [".3", "32"], ["32", ".2"]]
 
     static func blossom(
-        on c: inout GrainCanvas, x: Int, y: Int,
+        on canvas: inout GrainCanvas, x: Int, y: Int,
         strength: Float, variant: Int, season: EstampeSeason
     ) {
         let leafy = season == .autumn
@@ -199,10 +199,10 @@ enum EstampeSprite {
             rows = bud[variant % 3]
         }
         let oy = y - rows.count / 2, ox = x - (rows.first?.count ?? 0) / 2
-        for (j, row) in rows.enumerated() {
+        for (line, row) in rows.enumerated() {
             for (i, ch) in row.enumerated() {
                 guard let level = ch.wholeNumberValue else { continue }
-                c.set(ox + i, oy + j, EstampeRamp.flower.rawValue, (Float(level) - 1) / 3)
+                canvas.set(ox + i, oy + line, EstampeRamp.flower.rawValue, (Float(level) - 1) / 3)
             }
         }
     }

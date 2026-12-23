@@ -60,9 +60,9 @@ struct GrainBrush {
         let left = Int(box.minX), top = Int(box.minY)
         let last = to ?? from
         for y in 0..<height {
-            let k = Float(y) / Float(max(1, height - 1))
+            let part = Float(y) / Float(max(1, height - 1))
             for x in 0..<width where mask[y * width + x] > 110 {
-                var tone = from + (last - from) * k
+                var tone = from + (last - from) * part
                 if grain > 0 { tone += (GrainNoise.hash(left + x, top + y, 7) - 0.5) * grain }
                 canvas.set(left + x, top + y, ramp, tone, cover: cover)
             }
@@ -107,7 +107,7 @@ struct GrainBrush {
                 path.closeSubpath()
                 return
             }
-            func middle(_ a: CGPoint, _ b: CGPoint) -> CGPoint { CGPoint(x: (a.x + b.x) / 2, y: (a.y + b.y) / 2) }
+            func middle(_ first: CGPoint, _ b: CGPoint) -> CGPoint { CGPoint(x: (first.x + b.x) / 2, y: (first.y + b.y) / 2) }
             path.move(to: middle(points[points.count - 1], points[0]))
             for (index, point) in points.enumerated() {
                 path.addQuadCurve(to: middle(point, points[(index + 1) % points.count]), control: point)

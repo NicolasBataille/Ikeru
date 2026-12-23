@@ -99,8 +99,8 @@ struct GardenSnapshotTests {
         let after = snapshot.applying([
             .init(front: "あ", isCorrect: true, date: now), .init(front: "い", isCorrect: false, date: now)
         ])
-        let a = try #require(after.memories.first), i = try #require(after.memories.last)
-        #expect(a.strength(at: now) == 1)
+        let first = try #require(after.memories.first), i = try #require(after.memories.last)
+        #expect(first.strength(at: now) == 1)
         #expect(i.strength(at: now) < snapshot.memories[1].strength(at: now) + 0.001)
         #expect(after.dueCount(at: now) == 1)
     }

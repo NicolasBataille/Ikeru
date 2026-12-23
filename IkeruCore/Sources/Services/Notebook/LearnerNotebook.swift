@@ -111,7 +111,8 @@ public struct LearnerNotebook: Sendable {
     }
 
     private static let encounterFrench = """
-        Écris-moi une petite conversation en japonais. Mon app, Ikeru, va me la faire jouer : Sakura, ma voisine, me parle, et je réponds en choisissant une phrase ou en remettant des mots dans l’ordre.
+        Écris-moi une petite conversation en japonais. Mon app, Ikeru, va me la faire jouer : Sakura, ma voisine, me parle, \
+        et je réponds en choisissant une phrase ou en remettant des mots dans l’ordre.
         - Niveau JLPT N5. Sers-toi surtout des mots de mon carnet, plus 3 à 6 mots nouveaux, que tu mets dans « words ».
         - Une situation précise, une surprise, une fin. De 8 à 14 tours, dont 4 à 6 pour moi.
         - Quand je choisis : une réponse « best », une « ok » (on me comprend, mais c’est maladroit) et une « off » (à côté). La « note » dit pourquoi, en une phrase.

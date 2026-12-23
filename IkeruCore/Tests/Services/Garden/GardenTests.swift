@@ -72,10 +72,10 @@ struct GardenTests {
     @Test("A studied kana card becomes a known kana plant; ids carry the kind")
     func knownKana() {
         let garden = Garden(cards: [Self.card("あ", "a")])
-        let a = garden.kana.first { $0.front == "あ" }
-        #expect(a?.isKnown == true)
-        #expect(a?.id == "kana.あ")
-        #expect(a?.back == "a")
+        let plant = garden.kana.first { $0.front == "あ" }
+        #expect(plant?.isKnown == true)
+        #expect(plant?.id == "kana.あ")
+        #expect(plant?.back == "a")
         #expect(garden.known(.kana) == 1)
         #expect(garden.blossoms(at: Self.now).count == 1)
     }
@@ -106,8 +106,8 @@ struct GardenTests {
         let strong = Self.card("あ", "strong", type: .kanji, state: Self.state(reps: 9, stability: 50))
         for cards in [[weak, strong], [strong, weak]] {
             let garden = Garden(cards: cards)
-            let a = garden.kana.first { $0.front == "あ" }
-            #expect(a?.state?.reps == 9)
+            let plant = garden.kana.first { $0.front == "あ" }
+            #expect(plant?.state?.reps == 9)
         }
     }
 
@@ -162,8 +162,8 @@ struct GardenTests {
 
     @Test("One window for every three known words, rounded up")
     func windows() {
-        func windows(_ n: Int) -> Int {
-            Garden(cards: [], dictionary: (0..<n).map { Self.entry("w\($0)") }).windows
+        func windows(_ count: Int) -> Int {
+            Garden(cards: [], dictionary: (0..<count).map { Self.entry("w\($0)") }).windows
         }
         #expect(windows(0) == 0)
         #expect(windows(1) == 1)
@@ -182,9 +182,9 @@ struct GardenTests {
         #expect(plant.strength(at: Self.now) == 1)
         var last: Float = 2
         for days in [0.0, 1, 3, 7, 20, 60, 400] {
-            let s = plant.strength(at: Self.now.addingTimeInterval(days * Self.day))
-            #expect(s >= 0 && s <= 1 && s <= last)
-            last = s
+            let strength = plant.strength(at: Self.now.addingTimeInterval(days * Self.day))
+            #expect(strength >= 0 && strength <= 1 && strength <= last)
+            last = strength
         }
         #expect(last < 0.05)
     }
@@ -199,8 +199,8 @@ struct GardenTests {
     @Test("The far future leaves almost nothing and does not trap")
     func strengthInTheFarFuture() {
         let plant = Garden(cards: [Self.card("あ")]).kana.first { $0.front == "あ" }!
-        let s = plant.strength(at: .distantFuture)
-        #expect(s >= 0 && s < 0.01)
+        let strength = plant.strength(at: .distantFuture)
+        #expect(strength >= 0 && strength < 0.01)
     }
 
     @Test("A plant with zero stability has no ink")
@@ -238,18 +238,18 @@ struct GardenTests {
 
     @Test("nextDue is the earliest due date strictly after the given date")
     func nextDue() {
-        let t = Self.now
+        let now = Self.now
         let cards = [
-            Self.card("あ", due: t.addingTimeInterval(-Self.day)),
-            Self.card("い", due: t.addingTimeInterval(5 * Self.day)),
-            Self.card("う", due: t.addingTimeInterval(2 * Self.day)),
-            Self.card("え", state: FSRSState(), due: t.addingTimeInterval(Self.day / 2))
+            Self.card("あ", due: now.addingTimeInterval(-Self.day)),
+            Self.card("い", due: now.addingTimeInterval(5 * Self.day)),
+            Self.card("う", due: now.addingTimeInterval(2 * Self.day)),
+            Self.card("え", state: FSRSState(), due: now.addingTimeInterval(Self.day / 2))
         ]
         let garden = Garden(cards: cards)
-        #expect(garden.nextDue(after: t) == t.addingTimeInterval(2 * Self.day))
-        #expect(garden.nextDue(after: t.addingTimeInterval(2 * Self.day)) == t.addingTimeInterval(5 * Self.day))
-        #expect(garden.nextDue(after: t.addingTimeInterval(5 * Self.day)) == nil)
-        #expect(garden.nextDue(after: .distantPast) == t.addingTimeInterval(-Self.day))
+        #expect(garden.nextDue(after: now) == now.addingTimeInterval(2 * Self.day))
+        #expect(garden.nextDue(after: now.addingTimeInterval(2 * Self.day)) == now.addingTimeInterval(5 * Self.day))
+        #expect(garden.nextDue(after: now.addingTimeInterval(5 * Self.day)) == nil)
+        #expect(garden.nextDue(after: .distantPast) == now.addingTimeInterval(-Self.day))
         #expect(garden.nextDue(after: .distantFuture) == nil)
     }
 
@@ -276,9 +276,9 @@ struct GardenTests {
 struct TodayAdvisorTests {
 
     private static var calendar: Calendar {
-        var c = Calendar(identifier: .gregorian)
-        c.timeZone = TimeZone(identifier: "UTC") ?? .gmt
-        return c
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC") ?? .gmt
+        return calendar
     }
     private static let now = Date(timeIntervalSince1970: 1_800_000_000)   // a fixed instant, 12:00 UTC is not assumed
     private static func ago(_ days: Int) -> Date { calendar.date(byAdding: .day, value: -days, to: now) ?? now }

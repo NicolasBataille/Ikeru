@@ -83,9 +83,9 @@ public struct GardenSnapshot: Sendable, Equatable {
     /// Characters, palest first; what is due comes before what is not.
     public func palest(at date: Date) -> [Memory] {
         characters.sorted {
-            let a = ($0.due <= date ? 0 : 1, $0.strength(at: date), $0.front)
+            let mine = ($0.due <= date ? 0 : 1, $0.strength(at: date), $0.front)
             let b = ($1.due <= date ? 0 : 1, $1.strength(at: date), $1.front)
-            return a < b
+            return mine < b
         }
     }
 
@@ -213,7 +213,7 @@ extension GardenSnapshot: Codable {
     /// JSON text. A string rather than `Data`: watch builds already installed
     /// pass the whole context through `JSONSerialization`, which raises on data.
     public var json: String? {
-        (try? JSONEncoder().encode(self)).map { String(decoding: $0, as: UTF8.self) }
+        (try? JSONEncoder().encode(self)).flatMap { String(bytes: $0, encoding: .utf8) }
     }
 
     public init?(json: String?) {

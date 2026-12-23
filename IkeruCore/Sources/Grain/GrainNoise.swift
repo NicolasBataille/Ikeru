@@ -65,10 +65,10 @@ public enum GrainNoise {
     public static func value(_ x: Float, _ y: Float, _ seed: UInt32 = 0) -> Float {
         let xi = Int(x.rounded(.down)), yi = Int(y.rounded(.down))
         let xf = x - Float(xi), yf = y - Float(yi)
-        let u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf)
-        let a = hash(xi, yi, seed), b = hash(xi + 1, yi, seed)
-        let c = hash(xi, yi + 1, seed), d = hash(xi + 1, yi + 1, seed)
-        return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v
+        let easeX = xf * xf * (3 - 2 * xf), easeY = yf * yf * (3 - 2 * yf)
+        let topLeft = hash(xi, yi, seed), b = hash(xi + 1, yi, seed)
+        let bottomLeft = hash(xi, yi + 1, seed), bottomRight = hash(xi + 1, yi + 1, seed)
+        return topLeft + (b - topLeft) * easeX + (bottomLeft - topLeft) * easeY + (topLeft - b - bottomLeft + bottomRight) * easeX * easeY
     }
 
     /// Three octaves of value noise, 0...1.
@@ -139,10 +139,10 @@ public struct GrainRandom: RandomNumberGenerator, Sendable {
 
     public mutating func next() -> UInt64 {
         state &+= 0x9E37_79B9_7F4A_7C15
-        var z = state
-        z = (z ^ (z >> 30)) &* 0xBF58_476D_1CE4_E5B9
-        z = (z ^ (z >> 27)) &* 0x94D0_49BB_1331_11EB
-        return z ^ (z >> 31)
+        var mixed = state
+        mixed = (mixed ^ (mixed >> 30)) &* 0xBF58_476D_1CE4_E5B9
+        mixed = (mixed ^ (mixed >> 27)) &* 0x94D0_49BB_1331_11EB
+        return mixed ^ (mixed >> 31)
     }
 
     /// Next value in 0..<1.

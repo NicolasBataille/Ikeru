@@ -333,7 +333,6 @@ public final class SessionViewModel {
 
     // MARK: - Adaptive Session State
 
-
     /// The most recent leech event detected during this session, if any.
     public internal(set) var lastLeechEvent: LeechEvent?
 
@@ -458,7 +457,6 @@ public final class SessionViewModel {
     public func clearLevelUp() {
         levelUpLevel = nil
     }
-
 
     /// Pauses the current session.
     public func pauseSession() {

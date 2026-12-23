@@ -66,8 +66,8 @@ extension EstampeScene {
     /// only what is opaque and picks the colour itself.
     public func oneInkImage(at time: Double = 0, ink: GrainInk = GrainInk(0xFFFFFF)) -> CGImage? {
         var pixels = frame(at: time)
-        func light(_ p: UInt32) -> Float {
-            let r = Float(p & 0xFF), g = Float((p >> 8) & 0xFF), b = Float((p >> 16) & 0xFF)
+        func light(_ pixel: UInt32) -> Float {
+            let r = Float(pixel & 0xFF), g = Float((pixel >> 8) & 0xFF), b = Float((pixel >> 16) & 0xFF)
             return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255
         }
         let lights = pixels.filter { $0 != 0 }.map(light).sorted()
@@ -80,8 +80,8 @@ extension EstampeScene {
             for x in 0..<spec.width {
                 let i = y * spec.width + x
                 guard pixels[i] != 0 else { continue }
-                let k = min(1, max(0, (light(pixels[i]) - floor) / range))
-                pixels[i] = k * k * 0.95 > GrainNoise.blue(x, y) ? ink.packed : 0
+                let part = min(1, max(0, (light(pixels[i]) - floor) / range))
+                pixels[i] = part * part * 0.95 > GrainNoise.blue(x, y) ? ink.packed : 0
             }
         }
         return GrainImage.make(pixels, width: spec.width, height: spec.height)

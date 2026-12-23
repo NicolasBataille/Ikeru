@@ -105,7 +105,7 @@ struct KanaMemoContentTests {
         #expect(throws: (any Error).self) { try KanaMemo.decode(Data()) }
     }
 
-    private static func isKana(_ s: Unicode.Scalar) -> Bool {
-        (0x3040...0x309F).contains(s.value) || (0x30A0...0x30FF).contains(s.value)
+    private static func isKana(_ scalar: Unicode.Scalar) -> Bool {
+        (0x3040...0x309F).contains(scalar.value) || (0x30A0...0x30FF).contains(scalar.value)
     }
 }

@@ -38,8 +38,8 @@ struct TimeSlider: View {
                 .contentShape(Rectangle())
                 .gesture(
                     DragGesture(minimumDistance: 0).onChanged { value in
-                        let k = min(1, max(0, (value.location.x - 15) / max(1, width - 30)))
-                        days = pow(k, Self.bend) * Self.longest
+                        let part = min(1, max(0, (value.location.x - 15) / max(1, width - 30)))
+                        days = pow(part, Self.bend) * Self.longest
                     }
                 )
             }

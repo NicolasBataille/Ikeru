@@ -46,10 +46,10 @@ final class GrainStripCache {
     private var strips: [String: CGImage] = [:]
 
     func strip(
-        from a: GrainInk, to b: GrainInk, length: Int, vertical: Bool, span: ClosedRange<Double>
+        from first: GrainInk, to b: GrainInk, length: Int, vertical: Bool, span: ClosedRange<Double>
     ) -> CGImage? {
         let length = min(1200, max(1, length))
-        let key = "\(a.packed).\(b.packed).\(length).\(vertical).\(span.lowerBound).\(span.upperBound)"
+        let key = "\(first.packed).\(b.packed).\(length).\(vertical).\(span.lowerBound).\(span.upperBound)"
         if let known = strips[key] { return known }
         let across = 64
         let width = vertical ? across : length, height = vertical ? length : across
@@ -57,9 +57,9 @@ final class GrainStripCache {
         let start = Float(span.lowerBound), extent = Float(max(0.001, span.upperBound - span.lowerBound))
         for y in 0..<height {
             for x in 0..<width {
-                let k = (Float(vertical ? y : x) + 0.5) / Float(length)
-                let amount = min(1, max(0, (k - start) / extent))
-                pixels[y * width + x] = (amount > GrainNoise.blue(x, y) ? b : a).packed
+                let part = (Float(vertical ? y : x) + 0.5) / Float(length)
+                let amount = min(1, max(0, (part - start) / extent))
+                pixels[y * width + x] = (amount > GrainNoise.blue(x, y) ? b : first).packed
             }
         }
         guard let image = GrainImage.make(pixels, width: width, height: height) else { return nil }

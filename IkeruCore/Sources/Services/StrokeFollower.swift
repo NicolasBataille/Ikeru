@@ -91,9 +91,9 @@ public struct StrokeFollower: Sendable, Equatable {
             let target = whole * CGFloat(step) / CGFloat(count - 1)
             while segment < points.count - 1, lengths[segment] < target { segment += 1 }
             let span = lengths[segment] - lengths[segment - 1]
-            let k = span > 0 ? min(1, (target - lengths[segment - 1]) / span) : 0
-            let a = points[segment - 1], b = points[segment]
-            return CGPoint(x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k)
+            let part = span > 0 ? min(1, (target - lengths[segment - 1]) / span) : 0
+            let start = points[segment - 1], b = points[segment]
+            return CGPoint(x: start.x + (b.x - start.x) * part, y: start.y + (b.y - start.y) * part)
         }
     }
 }

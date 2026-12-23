@@ -178,11 +178,11 @@ private struct ShelfPainter {
                 let across = right * cosine + up * sine
                 let along = up * cosine - right * sine
                 guard across >= 0, across < Float(w), along >= 0, along < Float(h) else { continue }
-                let k = across / Float(w), t = along / Float(h)
-                var value = 0.16 + 0.66 * k
-                if k > 0.86 { value = 0.96 }
-                let isBand = !isPlain && ((0.84...0.88).contains(t) || (0.10...0.13).contains(t))
-                let isLabel = hasLabel && (0.52...0.72).contains(t) && (0.22...0.74).contains(k)
+                let acrossPart = across / Float(w), alongPart = along / Float(h)
+                var value = 0.16 + 0.66 * acrossPart
+                if acrossPart > 0.86 { value = 0.96 }
+                let isBand = !isPlain && ((0.84...0.88).contains(alongPart) || (0.10...0.13).contains(alongPart))
+                let isLabel = hasLabel && (0.52...0.72).contains(alongPart) && (0.22...0.74).contains(acrossPart)
                 let place = (x0 + px, height - 1 - py)
                 if isBand || isLabel {
                     canvas.set(place.0, place.1, Ink.sheet, 0, cover: 0.35 + 0.65 * strength)
@@ -297,11 +297,11 @@ private struct ShelfPainter {
                 canvas.set(x + i, y + row, ramp, 1, cover: cover)
             }
         }
-        for j in 0..<7 where GrainNoise.hash(seed, j, 21) > 0.12 {
-            canvas.set(x + stem, y + j, ramp, 1, cover: cover)
+        for step in 0..<7 where GrainNoise.hash(seed, step, 21) > 0.12 {
+            canvas.set(x + stem, y + step, ramp, 1, cover: cover)
         }
         if GrainNoise.hash(seed, 4, 23) > 0.5 {
-            for j in 0..<4 { canvas.set(x + 3 - j, y + 3 + j, ramp, 1, cover: cover) }
+            for step in 0..<4 { canvas.set(x + 3 - step, y + 3 + step, ramp, 1, cover: cover) }
         }
     }
 
@@ -416,7 +416,7 @@ private struct ShelfPainter {
         let plum = Float(min(space.xs.count, space.ys.count)) * 0.22
         for y in space.ys {
             for x in space.xs {
-                let i = x - space.xs.lowerBound, j = y - space.ys.lowerBound
+                let i = x - space.xs.lowerBound, step = y - space.ys.lowerBound
                 canvas.set(x, y, Ink.sheet, 0)
                 switch pattern {
                 case .plum:
@@ -428,21 +428,21 @@ private struct ShelfPainter {
                         canvas.set(x, y, Ink.sheet, 1)
                     }
                 case .waves:
-                    let row = j / 5, wx = (i + (row % 2) * 6) % 12 - 6, wy = 5 - j % 5
+                    let row = step / 5, wx = (i + (row % 2) * 6) % 12 - 6, wy = 5 - step % 5
                     let ring = Int(Float(wx * wx + wy * wy).squareRoot())
                     if ring == 6 || ring == 3 { canvas.set(x, y, Ink.bright, 0) }
                 case .checks:
-                    if (i / 4 + j / 4) % 2 == 0 { canvas.set(x, y, Ink.bright, 0) }
+                    if (i / 4 + step / 4) % 2 == 0 { canvas.set(x, y, Ink.bright, 0) }
                 case .stripes:
-                    if (i + j) % 6 < 3 { canvas.set(x, y, Ink.line, 0.9) }
+                    if (i + step) % 6 < 3 { canvas.set(x, y, Ink.line, 0.9) }
                 case .scales:
-                    let row = j % 6, column = (i + (j / 6 % 2) * 4) % 8
+                    let row = step % 6, column = (i + (step / 6 % 2) * 4) % 8
                     if abs(column - 4) * 3 <= row * 2 { canvas.set(x, y, Ink.line, 0.9) }
                 case .spots:
-                    let dx = (i + (j / 6 % 2) * 4) % 8 - 4, dy = j % 6 - 3
+                    let dx = (i + (step / 6 % 2) * 4) % 8 - 4, dy = step % 6 - 3
                     if dx * dx + dy * dy <= 4 { canvas.set(x, y, Ink.bright, 0) }
                 case .lattice:
-                    if (i + j) % 7 == 0 || (i - j + 7000) % 7 == 0 { canvas.set(x, y, Ink.line, 0.9) }
+                    if (i + step) % 7 == 0 || (i - step + 7000) % 7 == 0 { canvas.set(x, y, Ink.line, 0.9) }
                 }
             }
         }
@@ -491,9 +491,9 @@ private struct ShelfPainter {
 
     private mutating func stamp(_ text: String, cells: Int, centre: (Int, Int), ramp: UInt8, value: Float) {
         let glyph = GlyphPress.shared.glyph(text, cells: cells)
-        for j in 0..<glyph.height {
-            for i in 0..<glyph.width where glyph.density[j * glyph.width + i] > 0.38 {
-                canvas.set(centre.0 - glyph.width / 2 + i, centre.1 - glyph.height / 2 + j, ramp, value)
+        for step in 0..<glyph.height {
+            for i in 0..<glyph.width where glyph.density[step * glyph.width + i] > 0.38 {
+                canvas.set(centre.0 - glyph.width / 2 + i, centre.1 - glyph.height / 2 + step, ramp, value)
             }
         }
     }

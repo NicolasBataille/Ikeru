@@ -29,7 +29,6 @@ public struct RecognizedTextFragment: Sendable, Equatable {
     /// Engine confidence, 0.0 (no confidence) to 1.0 (certain).
     public let confidence: Double
 
-
     public init(text: String, boundingBox: CGRect, confidence: Double) {
         self.text = text
         self.boundingBox = boundingBox
@@ -432,20 +431,20 @@ public struct TextRecognitionService: Sendable {
     /// Whether two fragments read as part of the same block.
     static func belongTogether(_ left: RecognizedTextFragment,
                                _ right: RecognizedTextFragment) -> Bool {
-        let a = left.boundingBox, b = right.boundingBox
-        guard a.height > 0, b.height > 0 else { return false }
+        let leftBox = left.boundingBox, b = right.boundingBox
+        guard leftBox.height > 0, b.height > 0 else { return false }
 
         // Taille comparable : un titre et une légende ne sont pas le même bloc.
-        let sizeRatio = max(a.height, b.height) / min(a.height, b.height)
+        let sizeRatio = max(leftBox.height, b.height) / min(leftBox.height, b.height)
         guard sizeRatio <= 2.0 else { return false }
 
         // Même colonne : les boîtes doivent se recouvrir horizontalement.
-        let overlap = min(a.maxX, b.maxX) - max(a.minX, b.minX)
+        let overlap = min(leftBox.maxX, b.maxX) - max(leftBox.minX, b.minX)
         guard overlap > 0 else { return false }
 
         // Et se suivre : au plus deux interlignes d'écart vertical.
-        let gap = max(a.minY, b.minY) - min(a.maxY, b.maxY)
-        return gap <= max(a.height, b.height) * 2.0
+        let gap = max(leftBox.minY, b.minY) - min(leftBox.maxY, b.maxY)
+        return gap <= max(leftBox.height, b.height) * 2.0
     }
 
     /// Whether a block is Japanese text, as opposed to a block of interface

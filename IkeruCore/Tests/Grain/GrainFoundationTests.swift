@@ -13,9 +13,9 @@ struct GrainFoundationTests {
         var seen = Set<Int>()
         for y in 0..<8 {
             for x in 0..<8 {
-                let t = GrainNoise.bayer(x, y)
-                #expect(t > 0 && t < 1)
-                seen.insert(Int((t * 64).rounded(.down)))
+                let threshold = GrainNoise.bayer(x, y)
+                #expect(threshold > 0 && threshold < 1)
+                seen.insert(Int((threshold * 64).rounded(.down)))
             }
         }
         #expect(seen.count == 64)
@@ -39,24 +39,24 @@ struct GrainFoundationTests {
         let mean = table.reduce(0, +) / Float(table.count)
         #expect(abs(mean - 0.5) < 0.05)
         // Roughly uniform: each quarter of the range holds about a quarter.
-        for q in 0..<4 {
-            let n = table.filter { Int($0 * 4) == q }.count
-            #expect(n > 700 && n < 1350)
+        for quarter in 0..<4 {
+            let count = table.filter { Int($0 * 4) == quarter }.count
+            #expect(count > 700 && count < 1350)
         }
     }
 
     @Test("hash, value and fbm are pure and stay in 0...1")
     func noiseIsPureAndBounded() {
         for i in -20..<20 {
-            for j in -20..<20 {
-                let h = GrainNoise.hash(i, j, 7)
+            for row in -20..<20 {
+                let h = GrainNoise.hash(i, row, 7)
                 #expect(h >= 0 && h < 1)
-                #expect(h == GrainNoise.hash(i, j, 7))
-                let x = Float(i) * 0.37, y = Float(j) * 0.41
-                let v = GrainNoise.value(x, y, 3)
-                #expect(v >= -0.0001 && v <= 1.0001)
-                let f = GrainNoise.fbm(x, y, 3)
-                #expect(f >= -0.0001 && f <= 1.0001)
+                #expect(h == GrainNoise.hash(i, row, 7))
+                let x = Float(i) * 0.37, y = Float(row) * 0.41
+                let noise = GrainNoise.value(x, y, 3)
+                #expect(noise >= -0.0001 && noise <= 1.0001)
+                let layered = GrainNoise.fbm(x, y, 3)
+                #expect(layered >= -0.0001 && layered <= 1.0001)
             }
         }
         #expect(GrainNoise.hash(1, 2, 0) != GrainNoise.hash(1, 2, 1))
@@ -71,19 +71,19 @@ struct GrainFoundationTests {
 
     @Test("GrainRandom repeats from a seed and stays in range")
     func randomIsDeterministic() {
-        var a = GrainRandom(seed: 42), b = GrainRandom(seed: 42), c = GrainRandom(seed: 43)
+        var first = GrainRandom(seed: 42), b = GrainRandom(seed: 42), canvas = GrainRandom(seed: 43)
         var different = false
         for _ in 0..<100 {
-            let x = a.unit()
+            let x = first.unit()
             #expect(x == b.unit())
             #expect(x >= 0 && x < 1)
-            if x != c.unit() { different = true }
+            if x != canvas.unit() { different = true }
         }
         #expect(different)
         var r = GrainRandom(seed: 1)
         for _ in 0..<100 {
-            let v = r.range(-3, 5)
-            #expect(v >= -3 && v < 5)
+            let noise = r.range(-3, 5)
+            #expect(noise >= -3 && noise < 5)
         }
     }
 
@@ -112,40 +112,40 @@ struct GrainFoundationTests {
 
     @Test("Canvas sizes are clamped to at least 1x1")
     func canvasMinimumSize() {
-        let c = GrainCanvas(width: 0, height: -5)
-        #expect(c.width == 1 && c.height == 1)
-        #expect(c.resolve([[GrainInk(0xFF0000)]]).count == 1)
+        let canvas = GrainCanvas(width: 0, height: -5)
+        #expect(canvas.width == 1 && canvas.height == 1)
+        #expect(canvas.resolve([[GrainInk(0xFF0000)]]).count == 1)
     }
 
     @Test("Setting outside the canvas is ignored; empty canvas prints nothing")
     func canvasBounds() {
-        var c = GrainCanvas(width: 4, height: 4)
-        c.set(-1, 0, 0, 1)
-        c.set(4, 0, 0, 1)
-        c.set(0, 99, 0, 1)
-        c.shift(-3, -3, by: 1)
-        #expect(c.rampAt(-1, 0) == GrainCanvas.empty)
-        #expect(c.valueAt(99, 99) == 0)
-        let pixels = c.resolve([[GrainInk(0x112233)]])
+        var canvas = GrainCanvas(width: 4, height: 4)
+        canvas.set(-1, 0, 0, 1)
+        canvas.set(4, 0, 0, 1)
+        canvas.set(0, 99, 0, 1)
+        canvas.shift(-3, -3, by: 1)
+        #expect(canvas.rampAt(-1, 0) == GrainCanvas.empty)
+        #expect(canvas.valueAt(99, 99) == 0)
+        let pixels = canvas.resolve([[GrainInk(0x112233)]])
         #expect(pixels.allSatisfy { $0 == 0 })
-        c.set(2, 2, 0, 1)
-        #expect(c.rampAt(2, 2) == 0)
-        #expect(c.resolve([[GrainInk(0x112233)]])[2 * 4 + 2] == GrainInk(0x112233).packed)
+        canvas.set(2, 2, 0, 1)
+        #expect(canvas.rampAt(2, 2) == 0)
+        #expect(canvas.resolve([[GrainInk(0x112233)]])[2 * 4 + 2] == GrainInk(0x112233).packed)
     }
 
     @Test("A ramp index with no matching ramp prints nothing and does not trap")
     func unknownRamp() {
-        var c = GrainCanvas(width: 3, height: 3)
-        c.set(1, 1, 5, 0.5)
-        #expect(c.resolve([[GrainInk(0xFFFFFF)]]).allSatisfy { $0 == 0 })
+        var canvas = GrainCanvas(width: 3, height: 3)
+        canvas.set(1, 1, 5, 0.5)
+        #expect(canvas.resolve([[GrainInk(0xFFFFFF)]]).allSatisfy { $0 == 0 })
     }
 
     @Test("Dithering only prints inks of the ramp, and follows the value")
     func resolveUsesOnlyRampInks() {
         let dark = GrainInk(0x101010), light = GrainInk(0xF0F0F0)
-        var c = GrainCanvas(width: 32, height: 32)
-        for y in 0..<32 { for x in 0..<32 { c.set(x, y, 0, 0.5) } }
-        let out = c.resolve([[dark, light]])
+        var canvas = GrainCanvas(width: 32, height: 32)
+        for y in 0..<32 { for x in 0..<32 { canvas.set(x, y, 0, 0.5) } }
+        let out = canvas.resolve([[dark, light]])
         #expect(Set(out) == [dark.packed, light.packed])
         let lights = out.filter { $0 == light.packed }.count
         #expect(abs(Double(lights) / 1024 - 0.5) < 0.1)
@@ -159,35 +159,35 @@ struct GrainFoundationTests {
 
     @Test("Out-of-range and non-finite values are clamped when resolving")
     func resolveClampsValues() {
-        let a = GrainInk(0x202020), b = GrainInk(0xE0E0E0)
-        var c = GrainCanvas(width: 8, height: 8)
-        c.set(0, 0, 0, -3)
-        c.set(1, 0, 0, 9)
-        let out = c.resolve([[a, b]])
-        #expect(out[0] == a.packed)
+        let first = GrainInk(0x202020), b = GrainInk(0xE0E0E0)
+        var canvas = GrainCanvas(width: 8, height: 8)
+        canvas.set(0, 0, 0, -3)
+        canvas.set(1, 0, 0, 9)
+        let out = canvas.resolve([[first, b]])
+        #expect(out[0] == first.packed)
         #expect(out[1] == b.packed)
     }
 
     @Test("Partial cover keeps part of what was behind")
     func coverDithers() {
-        var c = GrainCanvas(width: 32, height: 32)
-        for y in 0..<32 { for x in 0..<32 { c.set(x, y, 0, 0) } }
-        for y in 0..<32 { for x in 0..<32 { c.set(x, y, 1, 0, cover: 0.5) } }
-        let top = (0..<32).flatMap { y in (0..<32).map { x in c.rampAt(x, y) } }.filter { $0 == 1 }.count
+        var canvas = GrainCanvas(width: 32, height: 32)
+        for y in 0..<32 { for x in 0..<32 { canvas.set(x, y, 0, 0) } }
+        for y in 0..<32 { for x in 0..<32 { canvas.set(x, y, 1, 0, cover: 0.5) } }
+        let top = (0..<32).flatMap { y in (0..<32).map { x in canvas.rampAt(x, y) } }.filter { $0 == 1 }.count
         #expect(abs(Double(top) / 1024 - 0.5) < 0.1)
     }
 
     @Test("Stroke prints between its ends, survives off-canvas and zero length")
     func stroke() {
-        var c = GrainCanvas(width: 40, height: 40)
-        c.stroke(from: [5, 20], to: [35, 20], width: 4, 4, ramp: 0, value: 1)
-        #expect(c.rampAt(20, 20) == 0)
-        #expect(c.rampAt(20, 5) == GrainCanvas.empty)
-        var d = GrainCanvas(width: 10, height: 10)
-        d.stroke(from: [-500, -500], to: [-400, -400], width: 3, 3, ramp: 0, value: 1)
-        d.stroke(from: [5, 5], to: [5, 5], width: 2, 2, ramp: 0, value: 1)
-        d.stroke(from: [1e6, 1e6], to: [2e6, 2e6], width: 3, 3, ramp: 0, value: 1)
-        #expect(d.rampAt(5, 5) == 0)
+        var canvas = GrainCanvas(width: 40, height: 40)
+        canvas.stroke(from: [5, 20], to: [35, 20], width: 4, 4, ramp: 0, value: 1)
+        #expect(canvas.rampAt(20, 20) == 0)
+        #expect(canvas.rampAt(20, 5) == GrainCanvas.empty)
+        var other = GrainCanvas(width: 10, height: 10)
+        other.stroke(from: [-500, -500], to: [-400, -400], width: 3, 3, ramp: 0, value: 1)
+        other.stroke(from: [5, 5], to: [5, 5], width: 2, 2, ramp: 0, value: 1)
+        other.stroke(from: [1e6, 1e6], to: [2e6, 2e6], width: 3, 3, ramp: 0, value: 1)
+        #expect(other.rampAt(5, 5) == 0)
     }
 
     @Test("GrainImage wraps matching pixels only")

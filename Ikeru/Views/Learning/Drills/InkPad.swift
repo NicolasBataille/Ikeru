@@ -92,8 +92,8 @@ struct InkPad: View {
     private func render(correction: [[CGPoint]]?, progress: Double) -> CGImage? {
         let cell = GrainScale.cell(2, displayScale: displayScale)
         let cells = max(1, Int(size / cell))
-        let k = Self.box / size
-        let mine = (strokes + (current.isEmpty ? [] : [current])).map { $0.map { CGPoint(x: $0.x * k, y: $0.y * k) } }
+        let zoom = Self.box / size
+        let mine = (strokes + (current.isEmpty ? [] : [current])).map { $0.map { CGPoint(x: $0.x * zoom, y: $0.y * zoom) } }
         var printer = GrainPrinter(width: cells, height: cells)
         printer.print(
             GrainGlyph(strokes: mine, size: cells, weight: 0.066), x: 0, y: 0,

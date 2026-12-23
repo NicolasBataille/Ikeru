@@ -31,9 +31,9 @@ struct StrokeLibraryTests {
             #expect(!strokes.isEmpty, "\(character)")
             for stroke in strokes {
                 #expect(stroke.count >= 2, "\(character) has a degenerate stroke")
-                for p in stroke {
-                    #expect(p.x.isFinite && p.y.isFinite)
-                    #expect(p.x > -5 && p.x < 115 && p.y > -5 && p.y < 115, "\(character) \(p)")
+                for point in stroke {
+                    #expect(point.x.isFinite && point.y.isFinite)
+                    #expect(point.x > -5 && point.x < 115 && point.y > -5 && point.y < 115, "\(character) \(point)")
                 }
             }
         }
@@ -48,10 +48,10 @@ struct StrokeLibraryTests {
 
     @Test("Loading is repeatable")
     func deterministic() {
-        let a = StrokeLibrary.load(bundleURL: Self.bundle)
+        let strokes = StrokeLibrary.load(bundleURL: Self.bundle)
         let b = StrokeLibrary.load(bundleURL: Self.bundle)
-        #expect(a.keys.sorted() == b.keys.sorted())
-        #expect(a["あ"] == b["あ"])
+        #expect(strokes.keys.sorted() == b.keys.sorted())
+        #expect(strokes["あ"] == b["あ"])
     }
 
     @Test("A missing or unreadable bundle gives an empty library, not a crash")

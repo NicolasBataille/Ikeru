@@ -26,10 +26,10 @@ struct GrainGlyphTests {
     func memoryStrength() {
         var last: Float = -1
         for i in 0...100 {
-            let s = GrainMemory.strength(retrievability: Double(i) / 100)
-            #expect(s >= 0 && s <= 1)
-            #expect(s >= last)
-            last = s
+            let strength = GrainMemory.strength(retrievability: Double(i) / 100)
+            #expect(strength >= 0 && strength <= 1)
+            #expect(strength >= last)
+            last = strength
         }
         #expect(GrainMemory.strength(retrievability: 1) == 1)
         #expect(GrainMemory.strength(retrievability: 0) == 0)
@@ -41,8 +41,8 @@ struct GrainGlyphTests {
 
     @Test("A card at the default 90 % target sits near the due strength")
     func dueStrength() {
-        let s = GrainMemory.strength(retrievability: 0.9)
-        #expect(s > GrainMemory.due)
+        let strength = GrainMemory.strength(retrievability: 0.9)
+        #expect(strength > GrainMemory.due)
         #expect(GrainMemory.strength(retrievability: 0.8) < GrainMemory.due)
     }
 
@@ -57,10 +57,10 @@ struct GrainGlyphTests {
     func coverageIsMonotone() {
         var last = -1
         for step in 0...20 {
-            let c = Self.coverage(Self.printed(strength: Float(step) / 20, ghost: 0))
+            let covered = Self.coverage(Self.printed(strength: Float(step) / 20, ghost: 0))
             // Drifting grains may overlap each other; allow a sliver of slack.
-            #expect(c >= last - 12, "strength \(Float(step) / 20): \(c) < \(last)")
-            last = max(last, c)
+            #expect(covered >= last - 12, "strength \(Float(step) / 20): \(covered) < \(last)")
+            last = max(last, covered)
         }
         #expect(Self.coverage(Self.printed(strength: 1)) == 40 * 40)
         #expect(Self.coverage(Self.printed(strength: 0, ghost: 0)) == 0)
@@ -68,14 +68,14 @@ struct GrainGlyphTests {
 
     @Test("Halfway coverage lies strictly between nothing and everything")
     func halfStrength() {
-        let c = Self.coverage(Self.printed(strength: 0.5, ghost: 0))
-        #expect(c > 100 && c < 40 * 40)
+        let covered = Self.coverage(Self.printed(strength: 0.5, ghost: 0))
+        #expect(covered > 100 && covered < 40 * 40)
     }
 
     @Test("A forgotten glyph still shows its ghost")
     func ghost() {
-        let c = Self.coverage(Self.printed(strength: 0, ghost: 0.10))
-        #expect(c > 40 * 40 / 25 && c < 40 * 40 / 4)
+        let covered = Self.coverage(Self.printed(strength: 0, ghost: 0.10))
+        #expect(covered > 40 * 40 / 25 && covered < 40 * 40 / 4)
     }
 
     @Test("Strength out of range or NaN is clamped and does not trap")
@@ -128,12 +128,12 @@ struct GrainGlyphTests {
 
     @Test("Strokes draw ink, deterministically, at the requested size")
     func strokesGlyph() {
-        let a = GrainGlyph(strokes: Self.diagonal, size: 64)
+        let glyph = GrainGlyph(strokes: Self.diagonal, size: 64)
         let b = GrainGlyph(strokes: Self.diagonal, size: 64)
-        #expect(a == b)
-        #expect(a.width == 64 && a.height == 64 && a.density.count == 4096)
-        #expect(Self.inked(a) > 100)
-        #expect(a.density.allSatisfy { $0 >= 0 && $0 <= 1 })
+        #expect(glyph == b)
+        #expect(glyph.width == 64 && glyph.height == 64 && glyph.density.count == 4096)
+        #expect(Self.inked(glyph) > 100)
+        #expect(glyph.density.allSatisfy { $0 >= 0 && $0 <= 1 })
     }
 
     @Test("Ink grows with stroke progress")
@@ -141,9 +141,9 @@ struct GrainGlyphTests {
         var last = -1
         for step in 0...10 {
             let g = GrainGlyph(strokes: Self.diagonal, size: 64, progress: CGFloat(step) / 10)
-            let n = Self.inked(g)
-            #expect(n >= last)
-            last = n
+            let count = Self.inked(g)
+            #expect(count >= last)
+            last = count
         }
         #expect(Self.inked(GrainGlyph(strokes: Self.diagonal, size: 64, progress: 0)) == 0)
         #expect(Self.inked(GrainGlyph(strokes: Self.diagonal, size: 64, progress: -2)) == 0)

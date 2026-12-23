@@ -175,9 +175,9 @@ enum EncounterPlaces {
         // One leaf-laden branch close to us.
         b.line(land(.branch), 0.3, [(-r - 2, 8), (-r * 0.5, 16), (-r * 0.05, 9)], width: 3.4, end: 1)
         for index in 0..<26 {
-            let k = CGFloat(GrainNoise.hash(index, 7, 3))
+            let chance = CGFloat(GrainNoise.hash(index, 7, 3))
             let ramp = season == .summer || season == .winter ? land(.leaf) : land(.flower)
-            b.oval(ramp, 0.95, 0.35, -r + k * r * 0.98, 11 + CGFloat(GrainNoise.hash(index, 8, 3)) * 14 - 5, 7, 5, grain: 0.3)
+            b.oval(ramp, 0.95, 0.35, -r + chance * r * 0.98, 11 + CGFloat(GrainNoise.hash(index, 8, 3)) * 14 - 5, 7, 5, grain: 0.3)
         }
     }
 

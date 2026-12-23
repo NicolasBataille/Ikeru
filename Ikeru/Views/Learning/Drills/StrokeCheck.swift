@@ -39,8 +39,8 @@ enum StrokeCheck {
     static func compare(
         drawn: [[CGPoint]], canvas: CGFloat, model: [[CGPoint]], rivals: [String: [[CGPoint]]] = [:]
     ) -> Verdict {
-        let k = box / max(1, canvas)
-        let raw = drawn.map { $0.map { CGPoint(x: $0.x * k, y: $0.y * k) } }.filter { length($0) > 2 }
+        let zoom = box / max(1, canvas)
+        let raw = drawn.map { $0.map { CGPoint(x: $0.x * zoom, y: $0.y * zoom) } }.filter { length($0) > 2 }
         let theirs = model.map { resample($0) }
         guard !raw.isEmpty, !theirs.isEmpty else {
             return Verdict(feedback: .incorrect, closeness: 0, remark: .count(drawn: raw.count, expected: model.count), stroke: nil)
@@ -167,13 +167,13 @@ enum StrokeCheck {
         }
         var result = [first]
         var walked: CGFloat = 0
-        for (a, b) in zip(points, points.dropFirst()) {
-            let span = hypot(b.x - a.x, b.y - a.y)
+        for (start, b) in zip(points, points.dropFirst()) {
+            let span = hypot(b.x - start.x, b.y - start.y)
             while result.count < samples {
                 let target = whole * CGFloat(result.count) / CGFloat(samples - 1)
                 guard target <= walked + span + 0.001, span > 0 else { break }
                 let part = min(1, (target - walked) / span)
-                result.append(CGPoint(x: a.x + (b.x - a.x) * part, y: a.y + (b.y - a.y) * part))
+                result.append(CGPoint(x: start.x + (b.x - start.x) * part, y: start.y + (b.y - start.y) * part))
             }
             walked += span
         }

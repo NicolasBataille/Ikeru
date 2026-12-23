@@ -121,7 +121,7 @@ public enum CounterReading {
     }
 
     private static let h: Set = [1, 6, 8, 10, 100]
-    private static let s: Set = [1, 8, 10]
+    private static let afterS: Set = [1, 8, 10]
 
     private static let sounds: [String: Sound] = [
         "匹": Sound(plain: "ひき", shortens: h, afterShort: "ぴき", after: [3: "びき", howMany: "びき"]),
@@ -132,13 +132,13 @@ public enum CounterReading {
         "階": Sound(plain: "かい", shortens: h, afterShort: "かい", after: [3: "がい"]),
         "個": Sound(plain: "こ", shortens: h, afterShort: "こ"),
         "軒": Sound(plain: "けん", shortens: h, afterShort: "けん", after: [3: "げん", howMany: "げん"]),
-        "歳": Sound(plain: "さい", shortens: s, afterShort: "さい"),
-        "才": Sound(plain: "さい", shortens: s, afterShort: "さい"),
-        "冊": Sound(plain: "さつ", shortens: s, afterShort: "さつ"),
-        "足": Sound(plain: "そく", shortens: s, afterShort: "そく", after: [3: "ぞく", howMany: "ぞく"]),
-        "着": Sound(plain: "ちゃく", shortens: s, afterShort: "ちゃく"),
-        "頭": Sound(plain: "とう", shortens: s, afterShort: "とう"),
-        "週間": Sound(plain: "しゅうかん", shortens: s, afterShort: "しゅうかん"),
+        "歳": Sound(plain: "さい", shortens: afterS, afterShort: "さい"),
+        "才": Sound(plain: "さい", shortens: afterS, afterShort: "さい"),
+        "冊": Sound(plain: "さつ", shortens: afterS, afterShort: "さつ"),
+        "足": Sound(plain: "そく", shortens: afterS, afterShort: "そく", after: [3: "ぞく", howMany: "ぞく"]),
+        "着": Sound(plain: "ちゃく", shortens: afterS, afterShort: "ちゃく"),
+        "頭": Sound(plain: "とう", shortens: afterS, afterShort: "とう"),
+        "週間": Sound(plain: "しゅうかん", shortens: afterS, afterShort: "しゅうかん"),
         "時": Sound(plain: "じ", numbers: [4: "よ", 7: "しち", 9: "く"]),
         "時間": Sound(plain: "じかん", numbers: [4: "よ", 7: "しち", 9: "く"]),
         "月": Sound(plain: "がつ", numbers: [4: "し", 7: "しち", 9: "く"]),

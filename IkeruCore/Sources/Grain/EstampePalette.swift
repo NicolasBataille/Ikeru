@@ -32,8 +32,8 @@ public struct EstampeSun: Sendable, Equatable {
 
     /// Weights of night, dawn, day and dusk at `hour`; they always sum to 1.
     public func weights(at hour: Double) -> (night: Float, dawn: Float, day: Float, dusk: Float) {
-        func ramp(_ a: Double, _ b: Double) -> Double { min(1, max(0, (hour - a) / (b - a))) }
-        func smooth(_ v: Double) -> Double { v * v * (3 - 2 * v) }
+        func ramp(_ start: Double, _ b: Double) -> Double { min(1, max(0, (hour - start) / (b - start))) }
+        func smooth(_ part: Double) -> Double { part * part * (3 - 2 * part) }
         let dawnIn = smooth(ramp(sunrise - 1.2, sunrise - 0.1))
         let dawnOut = smooth(ramp(sunrise + 0.6, sunrise + 2.4))
         let duskIn = smooth(ramp(sunset - 2.0, sunset - 0.3))
@@ -57,12 +57,12 @@ public enum EstampePalette {
         let w = EstampeSun(month: month, day: day).weights(at: hour)
         let season = EstampeSeason(month: month)
         return EstampeRamp.allCases.map { slot in
-            let n = inks(slot, .night, season), a = inks(slot, .dawn, season)
-            let d = inks(slot, .day, season), u = inks(slot, .dusk, season)
-            return n.indices.map { i in
+            let nightInks = inks(slot, .night, season), dawnInks = inks(slot, .dawn, season)
+            let dayInks = inks(slot, .day, season), duskInks = inks(slot, .dusk, season)
+            return nightInks.indices.map { i in
                 func sum(_ key: KeyPath<GrainInk, Float>) -> Float {
-                    n[i][keyPath: key] * w.night + a[i][keyPath: key] * w.dawn
-                        + d[i][keyPath: key] * w.day + u[i][keyPath: key] * w.dusk
+                    nightInks[i][keyPath: key] * w.night + dawnInks[i][keyPath: key] * w.dawn
+                        + dayInks[i][keyPath: key] * w.day + duskInks[i][keyPath: key] * w.dusk
                 }
                 return GrainInk(red: sum(\.red), green: sum(\.green), blue: sum(\.blue))
             }

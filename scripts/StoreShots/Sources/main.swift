@@ -70,9 +70,9 @@ func text(_ string: String, _ size: CGFloat, _ color: NSColor, serif: Bool, alig
 /// A screen standing in the lake: its foot breaks into grain between two
 /// heights, given as fractions of the canvas.
 func stand(_ screen: CGImage, at phone: CGRect, unit: CGFloat, on context: CGContext, drowned: Double, gone: Double) {
-    let W = CGFloat(context.width), H = CGFloat(context.height)
+    let fullWidth = CGFloat(context.width), fullHeight = CGFloat(context.height)
     let bezel = 15 * unit, corner = 132 * unit, cell = 6 * unit
-    let columns = Int((W / cell).rounded(.up)), rows = Int((H / cell).rounded(.up))
+    let columns = Int((fullWidth / cell).rounded(.up)), rows = Int((fullHeight / cell).rounded(.up))
     var mask = [UInt8](repeating: 0, count: columns * rows)
     for y in 0..<rows {
         let left = Float(1 - max(0, min(1, (Double(y) / Double(rows) - drowned) / (gone - drowned))))
@@ -85,7 +85,7 @@ func stand(_ screen: CGImage, at phone: CGRect, unit: CGFloat, on context: CGCon
     ) else { return }
     context.saveGState()
     context.interpolationQuality = .none
-    context.clip(to: CGRect(x: 0, y: H - CGFloat(rows) * cell, width: CGFloat(columns) * cell, height: CGFloat(rows) * cell), mask: grain)
+    context.clip(to: CGRect(x: 0, y: fullHeight - CGFloat(rows) * cell, width: CGFloat(columns) * cell, height: CGFloat(rows) * cell), mask: grain)
     context.setFillColor(CGColor(srgbRed: 0.045, green: 0.06, blue: 0.11, alpha: 1))
     context.addPath(CGPath(roundedRect: phone.insetBy(dx: -bezel, dy: -bezel), cornerWidth: corner + bezel, cornerHeight: corner + bezel, transform: nil))
     context.fillPath()
@@ -101,19 +101,19 @@ func compose(_ background: CGImage, screen: CGImage, words: [String], width: Int
         data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
         space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
     ) else { throw Failure(what: "no canvas") }
-    let unit = CGFloat(width) / 1320, W = CGFloat(width), H = CGFloat(height)
+    let unit = CGFloat(width) / 1320, fullWidth = CGFloat(width), fullHeight = CGFloat(height)
     context.interpolationQuality = .none
-    context.draw(background, in: CGRect(x: 0, y: 0, width: W, height: H))
+    context.draw(background, in: CGRect(x: 0, y: 0, width: fullWidth, height: fullHeight))
 
     let phoneWidth = (936 * unit).rounded(), phoneHeight = (phoneWidth * CGFloat(screen.height) / CGFloat(screen.width)).rounded()
-    let phone = CGRect(x: ((W - phoneWidth) / 2).rounded(), y: H - 640 * unit - phoneHeight, width: phoneWidth, height: phoneHeight)
+    let phone = CGRect(x: ((fullWidth - phoneWidth) / 2).rounded(), y: fullHeight - 640 * unit - phoneHeight, width: phoneWidth, height: phoneHeight)
     stand(screen, at: phone, unit: unit, on: context, drowned: Double(Panorama.skyline) + 0.075, gone: 0.985)
 
     // The words.
     func draw(_ string: NSAttributedString, top: CGFloat, width: CGFloat) -> CGFloat {
         let setter = CTFramesetterCreateWithAttributedString(string)
         let size = CTFramesetterSuggestFrameSizeWithConstraints(setter, CFRange(), nil, CGSize(width: width, height: 2000), nil)
-        let box = CGRect(x: (W - width) / 2, y: H - top - size.height - 4, width: width, height: size.height + 4)
+        let box = CGRect(x: (fullWidth - width) / 2, y: fullHeight - top - size.height - 4, width: width, height: size.height + 4)
         CTFrameDraw(CTFramesetterCreateFrame(setter, CFRange(), CGPath(rect: box, transform: nil), nil), context)
         return size.height
     }
@@ -121,12 +121,12 @@ func compose(_ background: CGImage, screen: CGImage, words: [String], width: Int
     while size > 60 * unit {
         // Two lines at most.
         let setter = CTFramesetterCreateWithAttributedString(text(words[0], size, ink, serif: true))
-        let high = CTFramesetterSuggestFrameSizeWithConstraints(setter, CFRange(), nil, CGSize(width: W - 150 * unit, height: 3000), nil).height
+        let high = CTFramesetterSuggestFrameSizeWithConstraints(setter, CFRange(), nil, CGSize(width: fullWidth - 150 * unit, height: 3000), nil).height
         if high < size * 2.5 { break }
         size -= 2 * unit
     }
-    let title = draw(text(words[0], size, ink, serif: true), top: 118 * unit, width: W - 150 * unit)
-    _ = draw(text(words[1], 47 * unit, quiet, serif: false), top: 118 * unit + title + 24 * unit, width: W - 190 * unit)
+    let title = draw(text(words[0], size, ink, serif: true), top: 118 * unit, width: fullWidth - 150 * unit)
+    _ = draw(text(words[1], 47 * unit, quiet, serif: false), top: 118 * unit + title + 24 * unit, width: fullWidth - 190 * unit)
     guard let image = context.makeImage() else { throw Failure(what: "no image") }
     return image
 }

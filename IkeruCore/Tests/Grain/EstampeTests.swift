@@ -41,7 +41,7 @@ struct EstampePaletteTests {
             for tenth in -50...300 {
                 let hour = Double(tenth) / 10
                 let w = sun.weights(at: hour)
-                for v in [w.night, w.dawn, w.day, w.dusk] { #expect(v >= -0.0001 && v <= 1.0001) }
+                for share in [w.night, w.dawn, w.day, w.dusk] { #expect(share >= -0.0001 && share <= 1.0001) }
                 #expect(abs(w.night + w.dawn + w.day + w.dusk - 1) < 0.01,
                         "month \(month) hour \(hour)")
             }
@@ -66,7 +66,7 @@ struct EstampePaletteTests {
                 for ramp in ramps {
                     #expect(!ramp.isEmpty)
                     for ink in ramp {
-                        for c in [ink.red, ink.green, ink.blue] { #expect(c >= -0.001 && c <= 1.001) }
+                        for channel in [ink.red, ink.green, ink.blue] { #expect(channel >= -0.001 && channel <= 1.001) }
                     }
                 }
             }
@@ -117,10 +117,10 @@ struct EstampeSceneTests {
     @Test("The same spec gives the same pixels, frame after frame")
     func deterministic() {
         let spec = Self.spec(hour: 22, blossoms: Array(repeating: 0.8, count: 40), windows: 9)
-        let a = EstampeScene(spec), b = EstampeScene(spec)
-        #expect(a.frame(at: 0) == b.frame(at: 0))
-        #expect(a.frame(at: 1.7) == b.frame(at: 1.7))
-        #expect(a.frame(at: 1.7) == a.frame(at: 1.7))
+        let first = EstampeScene(spec), b = EstampeScene(spec)
+        #expect(first.frame(at: 0) == b.frame(at: 0))
+        #expect(first.frame(at: 1.7) == b.frame(at: 1.7))
+        #expect(first.frame(at: 1.7) == first.frame(at: 1.7))
     }
 
     @Test("A frame has width x height pixels and an image of that size")
@@ -199,7 +199,7 @@ struct EstampeSceneTests {
     @Test("Negative or NaN time does not trap")
     func oddTime() {
         let scene = EstampeScene(Self.spec(hour: 23, blossoms: [1]))
-        for t in [-1.0, -1e9, 1e12, .nan, .infinity] { #expect(scene.frame(at: t).count == 96 * 160) }
+        for instant in [-1.0, -1e9, 1e12, .nan, .infinity] { #expect(scene.frame(at: instant).count == 96 * 160) }
     }
 
     // MARK: - Blossoms
@@ -209,9 +209,9 @@ struct EstampeSceneTests {
         let scene0 = EstampeScene(Self.spec(blossoms: []))
         #expect(scene0.blossomCount == 0)
         var last = 0
-        for n in [1, 2, 5, 20, 60, 120] {
-            let count = EstampeScene(Self.spec(blossoms: Array(repeating: 1, count: n))).blossomCount
-            #expect(count == n, "asked \(n), got \(count)")
+        for known in [1, 2, 5, 20, 60, 120] {
+            let count = EstampeScene(Self.spec(blossoms: Array(repeating: 1, count: known))).blossomCount
+            #expect(count == known, "asked \(known), got \(count)")
             #expect(count >= last)
             last = count
         }
@@ -229,10 +229,10 @@ struct EstampeSceneTests {
     func blossomsChangePixels() {
         let bare = EstampeScene(Self.spec(width: 200, height: 320)).frame(at: 0)
         var last = 0
-        for n in [3, 15, 60] {
-            let frame = EstampeScene(Self.spec(width: 200, height: 320, blossoms: Array(repeating: 1, count: n))).frame(at: 0)
+        for count in [3, 15, 60] {
+            let frame = EstampeScene(Self.spec(width: 200, height: 320, blossoms: Array(repeating: 1, count: count))).frame(at: 0)
             let changed = zip(bare, frame).filter { $0 != $1 }.count
-            #expect(changed > last, "\(n) blossoms changed \(changed) pixels, previous \(last)")
+            #expect(changed > last, "\(count) blossoms changed \(changed) pixels, previous \(last)")
             last = changed
         }
     }
@@ -259,9 +259,9 @@ struct EstampeSceneTests {
 
     @Test("More windows light at least as many pixels, up to a cap")
     func windowsMonotoneAndCapped() {
-        func changed(_ n: Int) -> Int {
+        func changed(_ count: Int) -> Int {
             let base = EstampeScene(Self.spec(width: 200, height: 320, hour: 23)).frame(at: 0)
-            let lit = EstampeScene(Self.spec(width: 200, height: 320, hour: 23, windows: n)).frame(at: 0)
+            let lit = EstampeScene(Self.spec(width: 200, height: 320, hour: 23, windows: count)).frame(at: 0)
             return zip(base, lit).filter { $0 != $1 }.count
         }
         let (one, ten, seventy, huge) = (changed(1), changed(10), changed(70), changed(100_000))
@@ -281,16 +281,16 @@ struct EstampeSceneTests {
         let top = faded[0..<120].filter { $0 == 0 }.count
         #expect(top == 0)
         // Fade beyond 1 or NaN stays well-formed.
-        for f: Float in [1, 5, -1, .nan] {
-            #expect(EstampeScene(Self.spec(width: 40, height: 60, fade: f)).frame(at: 0).count == 2400)
+        for moment: Float in [1, 5, -1, .nan] {
+            #expect(EstampeScene(Self.spec(width: 40, height: 60, fade: moment)).frame(at: 0).count == 2400)
         }
     }
 
     @Test("The seed changes the tree, not the sky")
     func seed() {
-        let a = EstampeScene(Self.spec(blossoms: [1, 1, 1], seed: 1)).frame(at: 0)
+        let first = EstampeScene(Self.spec(blossoms: [1, 1, 1], seed: 1)).frame(at: 0)
         let b = EstampeScene(Self.spec(blossoms: [1, 1, 1], seed: 2)).frame(at: 0)
-        #expect(a != b)
+        #expect(first != b)
         #expect(EstampeScene(Self.spec(seed: 0)).frame(at: 0).count == 96 * 160)
         #expect(EstampeScene(Self.spec(seed: .max)).frame(at: 0).count == 96 * 160)
     }

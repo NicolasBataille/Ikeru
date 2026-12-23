@@ -34,8 +34,8 @@ public struct GrainGlyph: Sendable, Equatable {
                 guard part > 0, let first = stroke.first else { continue }
                 // KanjiVG is already centred; y grows downwards there and
                 // upwards in the bitmap context.
-                func place(_ p: CGPoint) -> CGPoint {
-                    CGPoint(x: p.x * scale, y: CGFloat(size) - p.y * scale)
+                func place(_ point: CGPoint) -> CGPoint {
+                    CGPoint(x: point.x * scale, y: CGFloat(size) - point.y * scale)
                 }
                 let brush = CGFloat(size) * weight
                 let points = stroke.count > 1 ? stroke : [first, first]
@@ -45,12 +45,12 @@ public struct GrainGlyph: Sendable, Equatable {
                 }
                 let whole = max(0.001, lengths[lengths.count - 1])
                 for i in 1..<points.count {
-                    let k = lengths[i] / whole
+                    let reached = lengths[i] / whole
                     guard lengths[i - 1] / whole <= part else { break }
                     // Heavier at the attack, lighter in the run, a taper at
                     // the very end.
-                    let attack = max(0, 1 - k / 0.16) * 0.22
-                    let taper = max(0, (k - 0.78) / 0.22) * 0.34
+                    let attack = max(0, 1 - reached / 0.16) * 0.22
+                    let taper = max(0, (reached - 0.78) / 0.22) * 0.34
                     context.setLineWidth(brush * (1 + attack - taper))
                     context.move(to: place(points[i - 1]))
                     context.addLine(to: place(points[i]))
@@ -109,8 +109,8 @@ public enum GrainMemory {
     /// has visibly begun to go, a coin toss is nearly gone. One scale for the
     /// whole app, so the picture never says something the scheduler does not.
     public static func strength(retrievability r: Double) -> Float {
-        let k = min(1, max(0, (r - 0.35) / 0.62))
-        return Float(pow(k, 2.6))
+        let part = min(1, max(0, (r - 0.35) / 0.62))
+        return Float(pow(part, 2.6))
     }
 }
 
@@ -139,25 +139,25 @@ public struct GrainPrinter: Sendable {
     ) {
         let solid = ink.packed
         let faint = (ghostInk ?? ink).packed
-        let s = min(1, max(0, strength))
+        let held = min(1, max(0, strength))
         // Grains inside this band are on the move.
-        let band: Float = 0.26 * (1 - abs(s * 2 - 1)) + 0.02
+        let band: Float = 0.26 * (1 - abs(held * 2 - 1)) + 0.02
         let reach = Float(max(4, min(glyph.width, glyph.height))) * 0.30
-        for j in 0..<glyph.height {
+        for row in 0..<glyph.height {
             for i in 0..<glyph.width {
-                let density = glyph.density[j &* glyph.width &+ i]
+                let density = glyph.density[row &* glyph.width &+ i]
                 guard density > 0.32 else { continue }
-                let resistance = GrainNoise.blue(x &+ i, y &+ j)
-                if resistance < s || s >= 0.999 {
-                    put(x &+ i, y &+ j, solid)
-                } else if resistance < s + band, s > 0.001 {
-                    let away = (resistance - s) / band
-                    let turn = GrainNoise.hash(i, j, 23) - 0.5
+                let resistance = GrainNoise.blue(x &+ i, y &+ row)
+                if resistance < held || held >= 0.999 {
+                    put(x &+ i, y &+ row, solid)
+                } else if resistance < held + band, held > 0.001 {
+                    let away = (resistance - held) / band
+                    let turn = GrainNoise.hash(i, row, 23) - 0.5
                     let dx = drift.x * away * reach + turn * reach * 0.35 * away
                     let dy = drift.y * away * reach + turn * reach * 0.5 * away
-                    put(x &+ i &+ Int(dx), y &+ j &+ Int(dy), solid)
+                    put(x &+ i &+ Int(dx), y &+ row &+ Int(dy), solid)
                 } else if resistance > 1 - ghost {
-                    put(x &+ i, y &+ j, faint)
+                    put(x &+ i, y &+ row, faint)
                 }
             }
         }

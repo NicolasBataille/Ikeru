@@ -37,14 +37,14 @@ struct IkeruPaperTests {
 
     static func luminance(_ hex: UInt32) -> Double {
         func lin(_ shift: UInt32) -> Double {
-            let c = Double((hex >> shift) & 0xFF) / 255
-            return c <= 0.04045 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4)
+            let channel = Double((hex >> shift) & 0xFF) / 255
+            return channel <= 0.04045 ? channel / 12.92 : pow((channel + 0.055) / 1.055, 2.4)
         }
         return 0.2126 * lin(16) + 0.7152 * lin(8) + 0.0722 * lin(0)
     }
 
-    static func contrast(_ a: UInt32, _ b: UInt32) -> Double {
-        let (la, lb) = (luminance(a), luminance(b))
+    static func contrast(_ first: UInt32, _ b: UInt32) -> Double {
+        let (la, lb) = (luminance(first), luminance(b))
         return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
     }
 
@@ -88,10 +88,10 @@ struct IkeruPaperTests {
     @Test("Text levels step down: primary reads at least as well as secondary, then tertiary")
     func hierarchy() {
         for theme in [Self.paper, Self.ink] {
-            let p = Self.contrast(theme.primary, theme.background)
-            let s = Self.contrast(theme.secondary, theme.background)
-            let t = Self.contrast(theme.tertiary, theme.background)
-            #expect(p >= s && s >= t, "\(theme.name)")
+            let primary = Self.contrast(theme.primary, theme.background)
+            let secondary = Self.contrast(theme.secondary, theme.background)
+            let tertiary = Self.contrast(theme.tertiary, theme.background)
+            #expect(primary >= secondary && secondary >= tertiary, "\(theme.name)")
         }
     }
 
