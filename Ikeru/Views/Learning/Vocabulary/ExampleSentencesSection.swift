@@ -3,15 +3,8 @@ import IkeruCore
 
 // MARK: - ExampleSentencesSection
 //
-// The reader the bundled example sentences never had.
-//
-// 632 sentences ship with the app, each filed under a vocabulary word and
-// paired with a translation. Until now the only views that read them
-// (`VocabularyExamplesView`, `VocabularyStudyView`) were instantiated by
-// nothing — verified 2026-08-16, and the chain is longer than it looks:
-// `VocabularyExamplesView` is built only by `KanjiStudyView`, and
-// `KanjiStudyView` is itself built nowhere, because a session's `.kanjiStudy`
-// exercise renders `HandwritingDrillHost` instead.
+// The reader of the bundled example sentences: each is filed under a
+// vocabulary word and paired with a translation.
 //
 // Shown on the two surfaces a learner genuinely reaches:
 // `VocabularyEntryDetailView` (Étude → dictionary → a word) and

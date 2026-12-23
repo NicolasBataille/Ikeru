@@ -12,10 +12,8 @@ import Foundation
 /// use, so the reader this type serves pairs the two.
 ///
 /// It is deliberately a *new* type rather than a widening of
-/// `exampleSentences`. That property feeds two views which nothing
-/// instantiates today (`VocabularyStudyView`, `VocabularyExamplesView` — see
-/// the PR that added this file); changing its element type would have dragged
-/// dead code into a wiring change.
+/// `exampleSentences`, whose only reader (`VocabularyExamplesView`) is not
+/// reached from any screen.
 ///
 /// ## `translation` is never empty, and never the wrong language
 ///
